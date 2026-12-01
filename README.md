@@ -6,7 +6,7 @@ Pi and adds session goals and session import.
 ## Install
 
 ```sh
-pi install npm:rosetta-pi
+pi install git:github.com/scottdraper8/rosetta-pi
 ```
 
 ## Rules

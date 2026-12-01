@@ -1,0 +1,294 @@
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { homedir } from "node:os";
+import { basename, join } from "node:path";
+import {
+  antigravityTranscriptPath,
+  claudeProjectsDir,
+  codexHome,
+  lookupCodexThread,
+  type ResolvedTranscript,
+  withReadonlyDb,
+} from "../sessions.js";
+import {
+  asNumber,
+  asRecord,
+  asString,
+  findRepoRoot,
+  forEachLine,
+  inSessionScope,
+  isDirectory,
+  isFile,
+  realOrResolved,
+} from "../shared.js";
+import { type GoalProvider, type GoalStatus, importedStatus } from "./store.js";
+
+export interface GoalCandidate {
+  provider: Exclude<GoalProvider, "pi">;
+  objective: string;
+  providerStatus: string;
+  status: GoalStatus;
+  usedSeconds?: number | undefined;
+  timeIsEstimate: boolean;
+  cwd?: string | undefined;
+  updatedMs: number;
+  threadId?: string | undefined;
+  goalId?: string | undefined;
+  transcript?: ResolvedTranscript | undefined;
+  progress?: string | undefined;
+}
+
+const CLAUDE_CLEAR = new Set(["clear", "stop", "off", "reset", "none", "cancel"]);
+const CLAUDE_SCAN_LIMIT = 60;
+
+export async function codexGoals(sessionCwd: string): Promise<GoalCandidate[]> {
+  const goalsPath = join(codexHome(), "goals_1.sqlite");
+  if (!isFile(goalsPath)) return [];
+  const rows = await withReadonlyDb(goalsPath, (db) =>
+    db
+      .prepare(
+        "SELECT thread_id, goal_id, objective, status, updated_at_ms, time_used_seconds FROM thread_goals ORDER BY updated_at_ms DESC",
+      )
+      .all(),
+  );
+  const candidates: GoalCandidate[] = [];
+  for (const value of rows) {
+    const row = asRecord(value);
+    const threadId = asString(row?.thread_id);
+    const objective = asString(row?.objective);
+    const providerStatus = asString(row?.status);
+    if (!threadId || !objective || !providerStatus) continue;
+    const thread = await lookupCodexThread(threadId);
+    if (!inSessionScope(thread?.cwd, sessionCwd)) continue;
+    candidates.push({
+      provider: "codex",
+      objective,
+      providerStatus,
+      status: importedStatus(providerStatus),
+      usedSeconds: asNumber(row?.time_used_seconds),
+      timeIsEstimate: false,
+      cwd: thread?.cwd,
+      updatedMs: asNumber(row?.updated_at_ms) ?? 0,
+      threadId,
+      goalId: asString(row?.goal_id),
+      transcript:
+        thread?.rolloutPath && isFile(thread.rolloutPath)
+          ? {
+              provider: "codex",
+              id: threadId,
+              path: thread.rolloutPath,
+              cwd: thread.cwd,
+              model: thread.model,
+            }
+          : undefined,
+    });
+  }
+  return candidates;
+}
+
+export function claudeProjectKey(path: string): string {
+  return path.replace(/[^A-Za-z0-9]/g, "-");
+}
+
+function claudeCommand(text: string): { name: string; args: string } | undefined {
+  const name = text.match(/<command-name>\s*\/?([^<\s]+)\s*<\/command-name>/)?.[1];
+  if (!name) return undefined;
+  const args = text.match(/<command-args>([\s\S]*?)<\/command-args>/)?.[1] ?? "";
+  return { name, args: args.trim() };
+}
+
+function messageText(content: unknown): string {
+  if (typeof content === "string") return content;
+  if (!Array.isArray(content)) return "";
+  return content.map((block) => asString(asRecord(block)?.text) ?? "").join("\n");
+}
+
+export async function readClaudeGoal(path: string): Promise<GoalCandidate | undefined> {
+  let cwd: string | undefined;
+  let objective: string | undefined;
+  let setAt: number | undefined;
+  let lastAt: number | undefined;
+  let status: GoalStatus = "paused";
+  let providerStatus = "inactive";
+  let sessionId: string | undefined;
+  await forEachLine(path, (line) => {
+    if (!line?.includes("goal")) {
+      if (line) {
+        const stamp = line.match(/"timestamp"\s*:\s*"([^"]+)"/)?.[1];
+        const ms = stamp ? Date.parse(stamp) : NaN;
+        if (Number.isFinite(ms)) lastAt = ms;
+      }
+      return;
+    }
+    let rec: Record<string, unknown> | undefined;
+    try {
+      rec = asRecord(JSON.parse(line));
+    } catch {
+      return;
+    }
+    if (!rec) return;
+    const ms = Date.parse(asString(rec.timestamp) ?? "");
+    if (Number.isFinite(ms)) lastAt = ms;
+    cwd = asString(rec.cwd) ?? cwd;
+    sessionId = asString(rec.sessionId) ?? sessionId;
+    const type = asString(rec.type);
+    if (type === "user") {
+      const command = claudeCommand(messageText(asRecord(rec.message)?.content));
+      if (command?.name !== "goal" || !command.args) return;
+      if (CLAUDE_CLEAR.has(command.args.toLowerCase())) {
+        if (objective) {
+          status = "cancelled";
+          providerStatus = "cleared";
+        }
+        return;
+      }
+      objective = command.args;
+      setAt = Number.isFinite(ms) ? ms : undefined;
+      status = "paused";
+      providerStatus = "set";
+      return;
+    }
+    if (type === "assistant" || !objective || status !== "paused") return;
+    if (/goal[^\n]{0,80}\b(achieved|met|completed|satisfied)\b/i.test(line)) {
+      status = "complete";
+      providerStatus = "achieved";
+    }
+  });
+  if (!objective) return undefined;
+  const id = sessionId ?? basename(path, ".jsonl");
+  return {
+    provider: "claude",
+    objective,
+    providerStatus,
+    status,
+    usedSeconds:
+      setAt !== undefined && lastAt !== undefined && lastAt > setAt
+        ? (lastAt - setAt) / 1000
+        : undefined,
+    timeIsEstimate: true,
+    cwd,
+    updatedMs: lastAt ?? 0,
+    threadId: id,
+    transcript: { provider: "claude", id, path, cwd },
+  };
+}
+
+export async function claudeGoals(sessionCwd: string): Promise<GoalCandidate[]> {
+  const root = claudeProjectsDir();
+  if (!isDirectory(root)) return [];
+  const scope = findRepoRoot(sessionCwd) ?? realOrResolved(sessionCwd);
+  const key = claudeProjectKey(scope);
+  const files: Array<{ path: string; mtime: number }> = [];
+  for (const dir of readdirSync(root, { withFileTypes: true })) {
+    if (!dir.isDirectory() || (dir.name !== key && !dir.name.startsWith(`${key}-`))) continue;
+    for (const file of readdirSync(join(root, dir.name), { withFileTypes: true })) {
+      if (!file.isFile() || !file.name.endsWith(".jsonl")) continue;
+      const path = join(root, dir.name, file.name);
+      try {
+        files.push({ path, mtime: statSync(path).mtimeMs });
+      } catch {}
+    }
+  }
+  files.sort((a, b) => b.mtime - a.mtime);
+  const candidates: GoalCandidate[] = [];
+  for (const file of files.slice(0, CLAUDE_SCAN_LIMIT)) {
+    const goal = await readClaudeGoal(file.path);
+    if (goal && inSessionScope(goal.cwd, sessionCwd))
+      candidates.push({ ...goal, updatedMs: goal.updatedMs || file.mtime });
+  }
+  return candidates;
+}
+
+function antigravityBrainDirs(): string[] {
+  const roots = [
+    join(homedir(), ".gemini", "antigravity", "brain"),
+    join(homedir(), ".gemini", "antigravity-cli", "brain"),
+  ];
+  const dirs: string[] = [];
+  for (const root of roots) {
+    if (!isDirectory(root)) continue;
+    for (const entry of readdirSync(root, { withFileTypes: true })) {
+      if (entry.isDirectory()) dirs.push(join(root, entry.name));
+    }
+  }
+  return dirs;
+}
+
+function readIfFile(path: string): string {
+  try {
+    return isFile(path) ? readFileSync(path, "utf8") : "";
+  } catch {
+    return "";
+  }
+}
+
+function referencesScope(text: string, scope: string, sessionCwd: string): boolean {
+  for (const match of text.matchAll(/(?:file:\/\/)?(\/[^\s)"'\]>`]+)/g)) {
+    let path = match[1];
+    if (path === undefined) continue;
+    try {
+      path = decodeURI(path);
+    } catch {
+      continue;
+    }
+    if ((path === scope || path.startsWith(`${scope}/`)) && inSessionScope(path, sessionCwd))
+      return true;
+  }
+  return false;
+}
+
+function firstHeading(markdown: string): string | undefined {
+  const heading = markdown.match(/^#\s+(.+)$/m)?.[1]?.trim();
+  if (heading) return heading;
+  return markdown
+    .split("\n")
+    .map((line) => line.trim())
+    .find((line) => line && !line.startsWith("---"));
+}
+
+export function antigravityGoals(sessionCwd: string): GoalCandidate[] {
+  const scope = findRepoRoot(sessionCwd) ?? realOrResolved(sessionCwd);
+  const candidates: GoalCandidate[] = [];
+  for (const dir of antigravityBrainDirs()) {
+    const plan = readIfFile(join(dir, "implementation_plan.md"));
+    const task = readIfFile(join(dir, "task.md"));
+    if (!plan && !task) continue;
+    let metadata = "";
+    try {
+      for (const name of readdirSync(dir))
+        if (name.endsWith(".metadata.json")) metadata += readIfFile(join(dir, name));
+    } catch {
+      metadata = "";
+    }
+    if (!referencesScope(`${plan}\n${task}\n${metadata}`, scope, sessionCwd)) continue;
+    const objective = firstHeading(plan) ?? firstHeading(task);
+    if (!objective) continue;
+    const done = (task.match(/^\s*[-*]\s+\[[xX]\]/gm) ?? []).length;
+    const open = (task.match(/^\s*[-*]\s+\[[ /]\]/gm) ?? []).length;
+    const total = done + open;
+    const times = ["implementation_plan.md", "task.md"]
+      .map((name) => join(dir, name))
+      .filter(isFile)
+      .map((path) => statSync(path));
+    const started = Math.min(...times.map((stat) => stat.birthtimeMs || stat.mtimeMs));
+    const updated = Math.max(...times.map((stat) => stat.mtimeMs));
+    const id = basename(dir);
+    const transcriptPath = antigravityTranscriptPath(id);
+    candidates.push({
+      provider: "antigravity",
+      objective,
+      providerStatus: total > 0 ? `${done}/${total} tasks done` : "plan only",
+      status: total > 0 && open === 0 ? "complete" : "paused",
+      usedSeconds:
+        Number.isFinite(started) && updated > started ? (updated - started) / 1000 : undefined,
+      timeIsEstimate: true,
+      cwd: scope,
+      updatedMs: updated,
+      threadId: id,
+      progress: total > 0 ? `${done}/${total} tasks done` : undefined,
+      transcript: transcriptPath
+        ? { provider: "antigravity", id, path: transcriptPath, cwd: scope }
+        : undefined,
+    });
+  }
+  return candidates.sort((a, b) => b.updatedMs - a.updatedMs);
+}

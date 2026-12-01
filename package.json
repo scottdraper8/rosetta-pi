@@ -1,0 +1,61 @@
+{
+  "name": "rosetta-pi",
+  "version": "0.1.0",
+  "description": "Claude Code, Codex, and Antigravity parity for Pi: rules, skills, goals, and session import.",
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/scottdraper8/rosetta-pi.git"
+  },
+  "homepage": "https://github.com/scottdraper8/rosetta-pi#readme",
+  "bugs": {
+    "url": "https://github.com/scottdraper8/rosetta-pi/issues"
+  },
+  "keywords": [
+    "pi-package",
+    "pi",
+    "claude-code",
+    "codex",
+    "antigravity",
+    "goal"
+  ],
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "pi": {
+    "extensions": [
+      "./src/index.ts"
+    ]
+  },
+  "packageManager": "pnpm@12.18.0",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "check:policy": "node scripts/check-policy.ts",
+    "lint": "biome check . && markdownlint-cli2 \"**/*.md\" \"#node_modules\"",
+    "format": "biome check --write .",
+    "typecheck": "tsc -p tsconfig.json",
+    "check": "pnpm run check:policy && pnpm run lint && pnpm run typecheck"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*",
+    "typebox": "*"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "@earendil-works/pi-coding-agent": "1.7.0",
+    "@earendil-works/pi-tui": "1.7.0",
+    "@types/node": "24.19.4",
+    "markdownlint-cli2": "0.24.2",
+    "typebox": "1.3.27",
+    "typescript": "7.0.2"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

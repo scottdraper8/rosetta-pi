@@ -112,6 +112,7 @@ export function registerGoals(pi: ExtensionAPI): void {
   let goal: Goal | null = null;
   let lastCtx: ExtensionContext | undefined;
   let heartbeatTimer: ReturnType<typeof setInterval> | undefined;
+  let statusTimer: ReturnType<typeof setTimeout> | undefined;
   let productiveToolCalls = 0;
   let idleContinuations = 0;
   let autoContinuations = 0;
@@ -124,11 +125,40 @@ export function registerGoals(pi: ExtensionAPI): void {
         goal.status === "active" && goal.activeSince ? Date.parse(goal.activeSince) : null,
     };
 
+  const statusText = (): string | undefined => {
+    if (!goal) return undefined;
+    if (goal.status !== "active") return `goal ${label(goal.status)}`;
+    return `goal active ${formatElapsed(elapsedSeconds(goal))}`;
+  };
+
+  const writeStatus = () => {
+    try {
+      lastCtx?.ui.setStatus(STATUS_KEY, statusText());
+    } catch {}
+  };
+
+  const stopStatusClock = () => {
+    if (statusTimer) clearTimeout(statusTimer);
+    statusTimer = undefined;
+  };
+
+  const scheduleStatusClock = () => {
+    stopStatusClock();
+    if (goal?.status !== "active") return;
+    const elapsed = elapsedSeconds(goal);
+    const unitMs = elapsed >= 86_400 ? 60_000 : 1_000;
+    const delay = Math.max(50, Math.ceil(unitMs - ((elapsed * 1000) % unitMs)));
+    statusTimer = setTimeout(() => {
+      writeStatus();
+      scheduleStatusClock();
+    }, delay);
+    statusTimer.unref?.();
+  };
+
   const publish = () => {
     pi.events.emit(GOAL_CHANNEL, snapshot());
-    try {
-      lastCtx?.ui.setStatus(STATUS_KEY, goal ? `goal ${label(goal.status)}` : undefined);
-    } catch {}
+    writeStatus();
+    scheduleStatusClock();
   };
 
   const stopHeartbeat = () => {
@@ -189,6 +219,7 @@ export function registerGoals(pi: ExtensionAPI): void {
 
   pi.on("session_shutdown", () => {
     stopHeartbeat();
+    stopStatusClock();
     if (goal?.status === "active") {
       try {
         writeGoal(stopClock(goal));

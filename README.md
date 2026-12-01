@@ -54,7 +54,8 @@ A goal belongs to one Pi session and is stored at `~/.pi/agent/rosetta/goals/<se
   an interrupted run, and on a run that ends in an error.
 - Elapsed time accrues while the goal is active and the session is open. A heartbeat every minute
   bounds the time recorded across a crash.
-- Goal state is published on the `rosetta:goal` event channel and as the `rosetta-goal` status.
+- Goal state is published on the `rosetta:goal` event channel and as the `rosetta-goal` status,
+  whose text (for example `goal active 4m 12s`) updates when the displayed time changes.
 
 ### Goal import sources
 

@@ -53,6 +53,10 @@ function checkWorkflows(): void {
       if (!/#\s*v\d/.test(match[2] ?? ""))
         failures.push(`${label} uses ${reference} without a version comment`);
     }
+    for (const install of text.matchAll(/pip install[^\n]*/g)) {
+      if (!/--require-hashes/.test(install[0]))
+        failures.push(`${label} installs Python packages without --require-hashes`);
+    }
     if (/permissions:\s*(?:read-all|write-all)/.test(text))
       failures.push(`${label} grants blanket permissions`);
     if (!/^permissions:/m.test(text)) failures.push(`${label} has no top-level permissions block`);

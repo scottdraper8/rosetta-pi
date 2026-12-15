@@ -17,7 +17,6 @@ import {
   isFile,
   mtimeMs,
   previewLine,
-  redactText,
 } from "./shared.js";
 
 export type SessionProvider = "codex" | "claude" | "antigravity";
@@ -149,7 +148,7 @@ class TurnBuffer {
   private pendingTool = false;
 
   push(role: "user" | "assistant", text: string, timestamp: number): void {
-    let body = redactText(text);
+    let body = text;
     if (body.length > MAX_CHARS) body = body.slice(0, MAX_CHARS);
     if (this.pendingTool) {
       body = body.trim() ? `${body}\n[tool call omitted]` : "[tool call omitted]";

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { agentDir, asNumber, asRecord, asString, redactText } from "../shared.js";
+import { agentDir, asNumber, asRecord, asString } from "../shared.js";
 
 export type GoalStatus = "active" | "paused" | "complete" | "cancelled";
 export type GoalProvider = "pi" | "codex" | "claude" | "antigravity";
@@ -137,8 +137,8 @@ export function heartbeat(goal: Goal, now = Date.now()): Goal {
 }
 
 export function cleanObjective(objective: string): string {
-  const cleaned = redactText(objective).trim();
-  if (!cleaned) throw new Error("The objective is empty after removing credential-like text.");
+  const cleaned = objective.trim();
+  if (!cleaned) throw new Error("The objective is empty.");
   return cleaned;
 }
 
@@ -190,7 +190,7 @@ export function transition(goal: Goal, next: GoalStatus, reason?: string, now = 
     status: next,
     updatedAt: iso,
     activeSince: next === "active" ? iso : null,
-    reason: reason?.trim() ? redactText(reason.trim()) : undefined,
+    reason: reason?.trim() ? reason.trim() : undefined,
   };
 }
 

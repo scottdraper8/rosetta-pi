@@ -4,13 +4,6 @@ import { basename, dirname, isAbsolute, join, relative, resolve } from "node:pat
 
 export const MAX_LINE_CHARS = 1_500_000;
 
-const SECRET_KEY =
-  /(?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|aws_secret_access_key|secret|password|passwd|auth[_-]?token)/i;
-const ASSIGNMENT =
-  /([A-Za-z0-9_."'-]{0,80}(?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|aws_secret_access_key|secret|password|passwd|auth[_-]?token)[A-Za-z0-9_."'-]{0,40})\s*([:=])\s*("(?:\\.|[^"])*"|'(?:\\.|[^'])*'|\S+)/gi;
-const PRIVATE_KEY_BEGIN = /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----/;
-const PRIVATE_KEY_END = /-----END [A-Z0-9 ]+-----/;
-
 export function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
@@ -84,44 +77,6 @@ export function inSessionScope(candidateCwd: string | undefined, sessionCwd: str
 export function previewLine(text: string, max = 80): string {
   const line = text.replace(/\s+/g, " ").trim();
   return line.length <= max ? line : `${line.slice(0, max - 1)}…`;
-}
-
-function isSecretValue(value: string, separator: string): boolean {
-  const raw = value.replace(/^['"]|['"]$/g, "");
-  if (!raw || /^(true|false|null|none|undefined|enabled|disabled)$/i.test(raw)) return false;
-  if (separator === ":" && raw.length < 8 && !/\d/.test(raw) && !/^['"]/.test(value)) return false;
-  return true;
-}
-
-export function redactText(text: string): string {
-  const out: string[] = [];
-  let inKey = false;
-  for (const line of text.split("\n")) {
-    if (inKey) {
-      out.push("[redacted]");
-      if (PRIVATE_KEY_END.test(line)) inKey = false;
-      continue;
-    }
-    if (PRIVATE_KEY_BEGIN.test(line)) {
-      inKey = !PRIVATE_KEY_END.test(line);
-      out.push("[redacted]");
-      continue;
-    }
-    if (/authorization\s*:/i.test(line)) {
-      out.push("[redacted]");
-      continue;
-    }
-    ASSIGNMENT.lastIndex = 0;
-    out.push(
-      line
-        .replace(/bearer\s+[A-Za-z0-9._~+/-]{12,}/gi, "[redacted]")
-        .replace(ASSIGNMENT, (full, key: string, separator: string, value: string) => {
-          if (!SECRET_KEY.test(key) || !isSecretValue(value, separator)) return full;
-          return `${key}=[redacted]`;
-        }),
-    );
-  }
-  return out.join("\n");
 }
 
 export function formatElapsed(totalSeconds: number): string {

@@ -12,7 +12,8 @@ pi install git:github.com/scottdraper8/rosetta-pi
 ## Rules
 
 Rules are added to the system prompt in a `rosetta-rules` section. Project rules load once the
-project is trusted, from each directory between the repository root and the working directory.
+project is trusted, from each directory between the repository root and the working directory. A
+file reached by more than one path, or with the same text as an earlier rule, loads once.
 
 | Source      | Files                                                                                     |
 | ----------- | ----------------------------------------------------------------------------------------- |
@@ -24,10 +25,10 @@ Each rule follows its trigger:
 
 | Trigger                                    | Handling                                                     |
 | ------------------------------------------ | ------------------------------------------------------------ |
-| `always_on`, or no trigger                 | Included in the prompt                                       |
+| `always_on`, or no trigger                 | Included in the prompt, up to 40,000 characters in total; a rule that does not fit is replaced by its path |
 | `model_decision`                           | Listed with its description and path                         |
 | `glob` (Antigravity `globs`, Claude `paths`) | Listed, and attached to the first matching `read`, `edit`, or `write` result in a session |
-| `manual`                                   | Registered as `/rule-<name>`, which places the rule in the editor |
+| `manual`, or Antigravity `glob` with no `globs` | Registered as `/rule-<name>`, which places the rule in the editor, followed by any arguments |
 
 ## Skills and prompt templates
 
@@ -54,16 +55,18 @@ A goal belongs to one Pi session and is stored at `~/.pi/agent/rosetta/goals/<se
   an interrupted run, and on a run that ends in an error.
 - Elapsed time accrues while the goal is active and the session is open. A heartbeat every minute
   bounds the time recorded across a crash.
-- Goal state is published on the `rosetta:goal` event channel and as the `rosetta-goal` status,
-  whose text (for example `goal active 4m 12s`) updates when the displayed time changes.
+- Goal state is published on the `rosetta:goal` event channel as `{ status, usedSeconds,
+  activeSince }` (or `null` when there is no goal or the session shuts down), and as the
+  `rosetta-goal` status, whose text (for example `goal active 4m 12s`) updates when the displayed
+  time changes. An event on `rosetta:goal:request` republishes the current state.
 
 ### Goal import sources
 
 | Source      | Goal                                                                          |
 | ----------- | ----------------------------------------------------------------------------- |
 | Codex       | `goals_1.sqlite`, with `state_5.sqlite` for the thread directory and rollout   |
-| Claude Code | The last `/goal <condition>` in transcripts under `~/.claude/projects/<repository>`; a later `/goal clear` marks it cancelled; elapsed time is estimated |
-| Antigravity | A `~/.gemini/antigravity/brain` conversation whose plan or task list links into the repository; the plan's first heading is the objective and `task.md` checkboxes give progress; elapsed time is estimated |
+| Claude Code | The last `/goal <condition>` in each of the 60 most recently modified transcripts under `~/.claude/projects` for the repository and its subdirectories; a later `/goal clear` (or `stop`, `off`, `reset`, `none`, `cancel`) marks it cancelled, and a later non-assistant line reporting the goal achieved, met, completed, or satisfied marks it complete; elapsed time is estimated |
+| Antigravity | A conversation in `~/.gemini/antigravity/brain` or `~/.gemini/antigravity-cli/brain` whose plan, task list, or metadata references the repository; the first heading of `implementation_plan.md` (or `task.md`) is the objective, `task.md` checkboxes give progress, and a task list with every box checked marks it complete; elapsed time is estimated |
 
 Importing opens a new Pi session seeded with the source conversation and attaches the goal to it.
 A repository scope covers the repository root and its subdirectories; outside a repository the
@@ -71,15 +74,19 @@ scope is the working directory itself.
 
 ## Session import
 
-`/import-session list [codex|claude|antigravity]` lists recent sessions.
-`/import-session load <provider> <id-or-jsonl>` opens a new Pi session with the last 40 text turns,
-each capped at 8000 characters, with tool calls summarized as `[tool call omitted]` and credentials
-redacted. The import note records the full transcript path.
+`/import-session list [codex|claude|antigravity]` lists the 20 most recent sessions.
+`/import-session load <provider> <id-or-jsonl>` opens a new Pi session with the last 40 user and
+assistant text turns, each capped at 8000 characters. Tool calls and tool results are omitted and
+marked `[tool call omitted]`. The import note records the source working directory and the full
+transcript path. Antigravity sessions are read from Antigravity CLI transcripts in
+`~/.gemini/antigravity-cli/brain`, whose format is undocumented. `/import-session help` shows the
+usage.
 
 ## Other commands
 
-- `/rosetta` lists loaded rules, added skill and prompt directories, and MCP server names
-  configured for Claude Code, Codex, or Antigravity, marking which are present in Pi.
+- `/rosetta` places a report in the editor: loaded rules, added skill and prompt directories, and
+  the names of MCP servers configured for Claude Code, Codex, or Antigravity, marking which are
+  present in Pi.
 - `/exit`, `/clear`, and `/reasoning <level>` exit Pi, start a new session, and set the thinking
   level.
 
@@ -93,8 +100,9 @@ pre-commit install
 pnpm run check
 ```
 
-`pnpm run check` runs the policy check, Biome, and the TypeScript compiler. `pre-commit run
---all-files` runs those plus gitleaks, actionlint, markdownlint, and the unstale advisory check.
+`pnpm run check` runs the policy check, Biome, markdownlint, and the TypeScript compiler.
+`pre-commit run --all-files` runs those plus the unstale advisory check, gitleaks, actionlint, and
+the standard pre-commit file checks.
 
 ## Release
 

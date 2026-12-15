@@ -116,6 +116,14 @@ export function registerGoals(pi: ExtensionAPI): void {
   let productiveToolCalls = 0;
   let idleContinuations = 0;
   let autoContinuations = 0;
+  let continuing = false;
+
+  const resetContinuations = () => {
+    productiveToolCalls = 0;
+    idleContinuations = 0;
+    autoContinuations = 0;
+    continuing = false;
+  };
 
   const snapshot = (): GoalSnapshot | null =>
     goal && {
@@ -183,7 +191,6 @@ export function registerGoals(pi: ExtensionAPI): void {
     goal = next;
     if (next) writeGoal(next);
     else if (sessionId) deleteGoal(sessionId);
-    idleContinuations = 0;
     syncHeartbeat();
     publish();
   };
@@ -212,7 +219,7 @@ export function registerGoals(pi: ExtensionAPI): void {
     const stored = sessionId ? readGoal(sessionId) : null;
     goal = stored ? recoverClock(stored) : null;
     if (goal) writeGoal(goal);
-    idleContinuations = 0;
+    resetContinuations();
     syncHeartbeat();
     publish();
   });
@@ -230,11 +237,7 @@ export function registerGoals(pi: ExtensionAPI): void {
 
   pi.on("before_agent_start", (event, ctx) => {
     lastCtx = ctx;
-    if (event.messageType === "user") {
-      idleContinuations = 0;
-      autoContinuations = 0;
-      productiveToolCalls = 0;
-    }
+    if (event.messageType === "user") resetContinuations();
     const sections = event.systemPromptOptions.sections;
     if (goal?.status === "active") sections[SECTION] = promptSection(goal);
     else delete sections[SECTION];
@@ -262,7 +265,9 @@ export function registerGoals(pi: ExtensionAPI): void {
   pi.on("agent_before_settle", (event, ctx) => {
     if (goal?.status !== "active") return;
     const progressed = productiveToolCalls > 0;
+    const wasContinuation = continuing;
     productiveToolCalls = 0;
+    continuing = false;
     if (event.outcome === "error") {
       pauseActive(
         "The run ended with an error.",
@@ -272,8 +277,8 @@ export function registerGoals(pi: ExtensionAPI): void {
       return;
     }
     if (event.outcome !== "completed" || !event.context.canContinue) return;
-    idleContinuations = progressed ? 0 : idleContinuations + 1;
-    if (idleContinuations > MAX_IDLE_CONTINUATIONS) {
+    idleContinuations = wasContinuation && !progressed ? idleContinuations + 1 : 0;
+    if (idleContinuations >= MAX_IDLE_CONTINUATIONS) {
       pauseActive(
         `No successful tool calls in ${MAX_IDLE_CONTINUATIONS} automatic continuations.`,
         "Goal paused: the agent stopped making progress. Use /goal resume to continue.",
@@ -290,6 +295,7 @@ export function registerGoals(pi: ExtensionAPI): void {
       return;
     }
     autoContinuations += 1;
+    continuing = true;
     return {
       entries: [
         ...event.entries,
@@ -460,6 +466,7 @@ export function registerGoals(pi: ExtensionAPI): void {
         return;
       }
       setObjective(objective, ctx.cwd);
+      resetContinuations();
       ctx.ui.notify("Goal set. Timer started.", "info");
       startWork(`Goal set: ${goal?.objective}\nStart working on it.`);
       return;
@@ -471,6 +478,7 @@ export function registerGoals(pi: ExtensionAPI): void {
     }
     if (name === "resume") {
       save(transition(requireGoal(), "active"));
+      resetContinuations();
       ctx.ui.notify("Goal resumed.", "info");
       startWork(`Goal resumed: ${goal?.objective}\nContinue working on it.`);
       return;

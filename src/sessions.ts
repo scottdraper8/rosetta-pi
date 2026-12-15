@@ -87,8 +87,25 @@ export function antigravityCliBrainDir(): string {
   return join(homedir(), ".gemini", "antigravity-cli", "brain");
 }
 
+let sqliteModule: Promise<typeof import("node:sqlite")> | undefined;
+
+function loadSqlite(): Promise<typeof import("node:sqlite")> {
+  if (!sqliteModule) {
+    const emitWarning = process.emitWarning;
+    process.emitWarning = ((warning: string | Error, ...rest: unknown[]) => {
+      const message = typeof warning === "string" ? warning : warning.message;
+      if (message.includes("SQLite is an experimental feature")) return;
+      Reflect.apply(emitWarning, process, [warning, ...rest]);
+    }) as typeof process.emitWarning;
+    sqliteModule = import("node:sqlite").finally(() => {
+      process.emitWarning = emitWarning;
+    });
+  }
+  return sqliteModule;
+}
+
 export async function withReadonlyDb<T>(path: string, fn: (db: DatabaseSync) => T): Promise<T> {
-  const { DatabaseSync } = await import("node:sqlite");
+  const { DatabaseSync } = await loadSqlite();
   const db = new DatabaseSync(path, { readOnly: true });
   try {
     return fn(db);

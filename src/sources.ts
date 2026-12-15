@@ -218,8 +218,8 @@ function relativeLabel(cwd: string, path: string): string {
 }
 
 function displayPath(path: string): string {
-  const home = homedir();
-  return path.startsWith(`${home}/`) ? `~/${path.slice(home.length + 1)}` : path;
+  const rel = relative(homedir(), path);
+  return rel && !rel.startsWith("..") && !isAbsolute(rel) ? join("~", rel) : path;
 }
 
 export function rulesSection(rules: Rule[]): string | undefined {

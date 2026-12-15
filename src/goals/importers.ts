@@ -18,6 +18,7 @@ import {
   inSessionScope,
   isDirectory,
   isFile,
+  isWithin,
   realOrResolved,
 } from "../shared.js";
 import { type GoalProvider, type GoalStatus, importedStatus } from "./store.js";
@@ -147,11 +148,6 @@ export async function readClaudeGoal(path: string): Promise<GoalCandidate | unde
       providerStatus = "set";
       return;
     }
-    if (type === "assistant" || !objective || status !== "paused") return;
-    if (/goal[^\n]{0,80}\b(achieved|met|completed|satisfied)\b/i.test(line)) {
-      status = "complete";
-      providerStatus = "achieved";
-    }
   });
   if (!objective) return undefined;
   const id = sessionId ?? basename(path, ".jsonl");
@@ -222,7 +218,7 @@ function readIfFile(path: string): string {
 }
 
 function referencesScope(text: string, scope: string, sessionCwd: string): boolean {
-  for (const match of text.matchAll(/(?:file:\/\/)?(\/[^\s)"'\]>`]+)/g)) {
+  for (const match of text.matchAll(/(?:file:\/\/\/?)?((?:[A-Za-z]:)?[\\/][^\s)"'\]>`]+)/g)) {
     let path = match[1];
     if (path === undefined) continue;
     try {
@@ -230,8 +226,7 @@ function referencesScope(text: string, scope: string, sessionCwd: string): boole
     } catch {
       continue;
     }
-    if ((path === scope || path.startsWith(`${scope}/`)) && inSessionScope(path, sessionCwd))
-      return true;
+    if (isWithin(scope, path) && inSessionScope(path, sessionCwd)) return true;
   }
   return false;
 }

@@ -51,8 +51,9 @@ A goal belongs to one Pi session and is stored at `~/.pi/agent/rosetta/goals/<se
 
 - The model's `goal` tool supports `get`, `set`, `pause`, `resume`, and `complete`.
 - While a goal is active, Pi continues automatically when a run ends. The goal pauses after three
-  continuations without a successful tool call, after 25 continuations without a user message, on
-  an interrupted run, and on a run that ends in an error.
+  consecutive continuations without a successful tool call, after 25 continuations, on an
+  interrupted run, and on a run that ends in an error. A user message, `/goal set`, and
+  `/goal resume` reset both counts.
 - Elapsed time accrues while the goal is active and the session is open. A heartbeat every minute
   bounds the time recorded across a crash.
 - Goal state is published on the `rosetta:goal` event channel as `{ status, usedSeconds,
@@ -65,7 +66,7 @@ A goal belongs to one Pi session and is stored at `~/.pi/agent/rosetta/goals/<se
 | Source      | Goal                                                                          |
 | ----------- | ----------------------------------------------------------------------------- |
 | Codex       | `goals_1.sqlite`, with `state_5.sqlite` for the thread directory and rollout   |
-| Claude Code | The last `/goal <condition>` in each of the 60 most recently modified transcripts under `~/.claude/projects` for the repository and its subdirectories; a later `/goal clear` (or `stop`, `off`, `reset`, `none`, `cancel`) marks it cancelled, and a later non-assistant line reporting the goal achieved, met, completed, or satisfied marks it complete; elapsed time is estimated |
+| Claude Code | The last `/goal <condition>` in each of the 60 most recently modified transcripts under `~/.claude/projects` for the repository and its subdirectories; a later `/goal clear` (or `stop`, `off`, `reset`, `none`, `cancel`) marks it cancelled; elapsed time is estimated |
 | Antigravity | A conversation in `~/.gemini/antigravity/brain` or `~/.gemini/antigravity-cli/brain` whose plan, task list, or metadata references the repository; the first heading of `implementation_plan.md` (or `task.md`) is the objective, `task.md` checkboxes give progress, and a task list with every box checked marks it complete; elapsed time is estimated |
 
 Importing opens a new Pi session seeded with the source conversation and attaches the goal to it.

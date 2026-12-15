@@ -222,6 +222,10 @@ export function registerGoals(pi: ExtensionAPI): void {
     sessionId = ctx.sessionManager.getSessionId();
     const stored = sessionId ? readGoal(sessionId) : null;
     goal = stored ? recoverClock(stored) : null;
+    if (goal?.status === "active") {
+      goal = transition(goal, "paused", "The session was reopened.");
+      ctx.ui.notify("Goal paused when the session reopened. Use /goal resume to continue.", "info");
+    }
     if (goal) writeGoal(goal);
     resetContinuations();
     syncHeartbeat();
@@ -264,6 +268,12 @@ export function registerGoals(pi: ExtensionAPI): void {
         "Goal paused because the run was interrupted. Use /goal resume to continue.",
         ctx,
       );
+    else
+      pauseActive(
+        "The agent stopped without continuing.",
+        "Goal paused because the agent stopped. Use /goal resume to continue.",
+        ctx,
+      );
   });
 
   pi.on("agent_before_settle", (event, ctx) => {
@@ -280,7 +290,7 @@ export function registerGoals(pi: ExtensionAPI): void {
       );
       return;
     }
-    if (event.outcome !== "completed" || !event.context.canContinue) return;
+    if (event.outcome !== "completed") return;
     idleContinuations = wasContinuation && !progressed ? idleContinuations + 1 : 0;
     if (idleContinuations >= MAX_IDLE_CONTINUATIONS) {
       pauseActive(
@@ -411,7 +421,7 @@ export function registerGoals(pi: ExtensionAPI): void {
         sessionId,
         cwd: ctx.cwd,
         objective: chosen.objective,
-        status: chosen.status,
+        status: chosen.status === "active" ? "paused" : chosen.status,
         usedSeconds: chosen.usedSeconds,
         source: {
           provider: chosen.provider,

@@ -50,10 +50,12 @@ A goal belongs to one Pi session and is stored at `~/.pi/agent/rosetta/goals/<se
 | `/goal import`            | Imports a goal for this repository from Codex, Claude Code, or Antigravity |
 
 - The model's `goal` tool supports `get`, `set`, `pause`, `resume`, and `complete`.
-- While a goal is active, Pi continues automatically when a run ends. The goal pauses after three
-  consecutive continuations without a successful tool call, after 25 continuations, on an
-  interrupted run, and on a run that ends in an error. A user message, `/goal set`, and
-  `/goal resume` reset both counts.
+- While a goal is active, Pi continues automatically when a run ends, so an active goal always has
+  the agent working. The goal pauses after three consecutive continuations without a successful
+  tool call, after 25 continuations, on an interrupted run, on a run that ends in an error, and
+  whenever the agent stops without continuing. A user message, `/goal set`, and `/goal resume`
+  reset both counts.
+- A goal that was active when its session closed is paused when the session reopens.
 - Elapsed time accrues while the goal is active and the session is open. A heartbeat every minute
   bounds the time recorded across a crash.
 - Goal state is published on the `rosetta:goal` event channel as `{ status, usedSeconds,
@@ -69,7 +71,8 @@ A goal belongs to one Pi session and is stored at `~/.pi/agent/rosetta/goals/<se
 | Claude Code | The last `/goal <condition>` in each of the 60 most recently modified transcripts under `~/.claude/projects` for the repository and its subdirectories; a later `/goal clear` (or `stop`, `off`, `reset`, `none`, `cancel`) marks it cancelled; elapsed time is estimated |
 | Antigravity | A conversation in `~/.gemini/antigravity/brain` or `~/.gemini/antigravity-cli/brain` whose plan, task list, or metadata references the repository; the first heading of `implementation_plan.md` (or `task.md`) is the objective, `task.md` checkboxes give progress, and a task list with every box checked marks it complete; elapsed time is estimated |
 
-Importing attaches the goal, its status, and its elapsed time to the current session. The goal
+Importing attaches the goal and its elapsed time to the current session, paused; `/goal resume`
+starts work on it. The goal
 records where the source conversation is stored, and the `goal` tool reports that path to the
 model. A repository scope covers the repository root and its subdirectories; outside a repository the
 scope is the working directory itself.

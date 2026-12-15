@@ -13,6 +13,7 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-24.04
+    environment: npm
     timeout-minutes: 15
     permissions:
       contents: read

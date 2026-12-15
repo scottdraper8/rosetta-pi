@@ -1,14 +1,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
-import { basename, join } from "node:path";
-import {
-  antigravityTranscriptPath,
-  claudeProjectsDir,
-  codexHome,
-  lookupCodexThread,
-  type ResolvedTranscript,
-  withReadonlyDb,
-} from "../sessions.js";
+import { basename, join, resolve } from "node:path";
+import type { DatabaseSync } from "node:sqlite";
 import {
   asNumber,
   asRecord,
@@ -34,12 +27,55 @@ export interface GoalCandidate {
   updatedMs: number;
   threadId?: string | undefined;
   goalId?: string | undefined;
-  transcript?: ResolvedTranscript | undefined;
-  progress?: string | undefined;
+  transcriptPath?: string | undefined;
 }
 
 const CLAUDE_CLEAR = new Set(["clear", "stop", "off", "reset", "none", "cancel"]);
 const CLAUDE_SCAN_LIMIT = 60;
+
+function codexHome(): string {
+  const env = process.env.CODEX_HOME?.trim();
+  return env ? resolve(env) : join(homedir(), ".codex");
+}
+
+let sqliteModule: Promise<typeof import("node:sqlite")> | undefined;
+
+function loadSqlite(): Promise<typeof import("node:sqlite")> {
+  if (!sqliteModule) {
+    const emitWarning = process.emitWarning;
+    process.emitWarning = ((warning: string | Error, ...rest: unknown[]) => {
+      const message = typeof warning === "string" ? warning : warning.message;
+      if (message.includes("SQLite is an experimental feature")) return;
+      Reflect.apply(emitWarning, process, [warning, ...rest]);
+    }) as typeof process.emitWarning;
+    sqliteModule = import("node:sqlite").finally(() => {
+      process.emitWarning = emitWarning;
+    });
+  }
+  return sqliteModule;
+}
+
+async function withReadonlyDb<T>(path: string, fn: (db: DatabaseSync) => T): Promise<T> {
+  const { DatabaseSync } = await loadSqlite();
+  const db = new DatabaseSync(path, { readOnly: true });
+  try {
+    return fn(db);
+  } finally {
+    db.close();
+  }
+}
+
+async function lookupCodexThread(
+  id: string,
+): Promise<{ cwd?: string | undefined; rolloutPath?: string | undefined } | undefined> {
+  const statePath = join(codexHome(), "state_5.sqlite");
+  if (!isFile(statePath)) return undefined;
+  return withReadonlyDb(statePath, (db) => {
+    const row = asRecord(db.prepare("SELECT cwd, rollout_path FROM threads WHERE id = ?").get(id));
+    if (!row) return undefined;
+    return { cwd: asString(row.cwd), rolloutPath: asString(row.rollout_path) };
+  });
+}
 
 export async function codexGoals(sessionCwd: string): Promise<GoalCandidate[]> {
   const goalsPath = join(codexHome(), "goals_1.sqlite");
@@ -71,16 +107,8 @@ export async function codexGoals(sessionCwd: string): Promise<GoalCandidate[]> {
       updatedMs: asNumber(row?.updated_at_ms) ?? 0,
       threadId,
       goalId: asString(row?.goal_id),
-      transcript:
-        thread?.rolloutPath && isFile(thread.rolloutPath)
-          ? {
-              provider: "codex",
-              id: threadId,
-              path: thread.rolloutPath,
-              cwd: thread.cwd,
-              model: thread.model,
-            }
-          : undefined,
+      transcriptPath:
+        thread?.rolloutPath && isFile(thread.rolloutPath) ? thread.rolloutPath : undefined,
     });
   }
   return candidates;
@@ -164,12 +192,12 @@ export async function readClaudeGoal(path: string): Promise<GoalCandidate | unde
     cwd,
     updatedMs: lastAt ?? 0,
     threadId: id,
-    transcript: { provider: "claude", id, path, cwd },
+    transcriptPath: path,
   };
 }
 
 export async function claudeGoals(sessionCwd: string): Promise<GoalCandidate[]> {
-  const root = claudeProjectsDir();
+  const root = join(homedir(), ".claude", "projects");
   if (!isDirectory(root)) return [];
   const scope = findRepoRoot(sessionCwd) ?? realOrResolved(sessionCwd);
   const key = claudeProjectKey(scope);
@@ -266,8 +294,6 @@ export function antigravityGoals(sessionCwd: string): GoalCandidate[] {
       .map((path) => statSync(path));
     const started = Math.min(...times.map((stat) => stat.birthtimeMs || stat.mtimeMs));
     const updated = Math.max(...times.map((stat) => stat.mtimeMs));
-    const id = basename(dir);
-    const transcriptPath = antigravityTranscriptPath(id);
     candidates.push({
       provider: "antigravity",
       objective,
@@ -278,11 +304,8 @@ export function antigravityGoals(sessionCwd: string): GoalCandidate[] {
       timeIsEstimate: true,
       cwd: scope,
       updatedMs: updated,
-      threadId: id,
-      progress: total > 0 ? `${done}/${total} tasks done` : undefined,
-      transcript: transcriptPath
-        ? { provider: "antigravity", id, path: transcriptPath, cwd: scope }
-        : undefined,
+      threadId: basename(dir),
+      transcriptPath: dir,
     });
   }
   return candidates.sort((a, b) => b.updatedMs - a.updatedMs);

@@ -4,7 +4,6 @@ import type {
   ExtensionContext,
 } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
-import { openImportedSession, readTranscript } from "../sessions.js";
 import { errorMessage, formatElapsed, previewLine } from "../shared.js";
 import { antigravityGoals, claudeGoals, codexGoals, type GoalCandidate } from "./importers.js";
 import {
@@ -67,7 +66,12 @@ function describe(goal: Goal | null): string {
   const time = formatElapsed(elapsedSeconds(goal));
   const lines = [`Goal ${label(goal.status)} (${time}): ${goal.objective}`];
   if (goal.reason) lines.push(`Reason: ${goal.reason}`);
-  if (goal.source.provider !== "pi") lines.push(`Imported from ${goal.source.provider}.`);
+  if (goal.source.provider !== "pi")
+    lines.push(
+      goal.source.transcriptPath
+        ? `Imported from ${goal.source.provider}. Its history is at ${goal.source.transcriptPath}.`
+        : `Imported from ${goal.source.provider}.`,
+    );
   return lines.join("\n");
 }
 
@@ -397,22 +401,15 @@ export function registerGoals(pi: ExtensionAPI): void {
         `It is still active in ${chosen.provider}. Pause it there first so two agents do not work on it at once.`,
       );
     if (chosen.timeIsEstimate) warnings.push("The elapsed time is estimated from file timestamps.");
-    if (!chosen.transcript)
-      warnings.push(
-        "No transcript was found, so the goal is attached to this session without history.",
-      );
-    else warnings.push("A new Pi session opens with the recent conversation.");
     const confirmed = await ctx.ui.confirm(
       "Continue this goal in Pi?",
       [candidateLine(chosen), "", previewLine(chosen.objective, 400), "", ...warnings].join("\n"),
     );
     if (!confirmed) return ctx.ui.notify("Import cancelled.", "info");
-
-    const cwd = ctx.cwd;
-    const imported = (targetSession: string) =>
+    save(
       createGoal({
-        sessionId: targetSession,
-        cwd,
+        sessionId,
+        cwd: ctx.cwd,
         objective: chosen.objective,
         status: chosen.status,
         usedSeconds: chosen.usedSeconds,
@@ -420,32 +417,12 @@ export function registerGoals(pi: ExtensionAPI): void {
           provider: chosen.provider,
           threadId: chosen.threadId,
           goalId: chosen.goalId,
-          transcriptPath: chosen.transcript?.path,
+          transcriptPath: chosen.transcriptPath,
         },
-      });
-
-    if (!chosen.transcript) {
-      save(imported(sessionId));
-      ctx.ui.notify(`Imported the ${chosen.provider} goal into this session.`, "info");
-      return;
-    }
-    const transcript = await readTranscript(chosen.transcript);
-    const extra = [
-      `Imported goal (${chosen.provider}, ${chosen.providerStatus}): ${chosen.objective}`,
-      ...(chosen.progress ? [`Progress: ${chosen.progress}.`] : []),
-    ];
-    await openImportedSession(ctx, chosen.transcript, transcript, {
-      extraNote: extra,
-      notice: `Imported the ${chosen.provider} goal and ${transcript.turns.length} turns.`,
-      onCreated: (newSessionId) => {
-        try {
-          writeGoal(imported(newSessionId));
-          return undefined;
-        } catch (error) {
-          return `The goal could not be saved: ${errorMessage(error)}`;
-        }
-      },
-    });
+      }),
+    );
+    resetContinuations();
+    ctx.ui.notify(`Imported the ${chosen.provider} goal into this session.`, "info");
   };
 
   const handleCommand = async (args: string, ctx: ExtensionCommandContext) => {

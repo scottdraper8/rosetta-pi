@@ -6,6 +6,7 @@ import type {
   ExtensionCommandContext,
   ExtensionContext,
 } from "@earendil-works/pi-coding-agent";
+import { showPanel } from "./panel.js";
 import {
   agentDir,
   asRecord,
@@ -33,7 +34,6 @@ export interface Rule {
   body: string;
 }
 
-const ALWAYS_ON_LIMIT = 40_000;
 const SECTION = "rosetta-rules";
 const GLOB_TOOLS = new Set(["read", "edit", "write"]);
 
@@ -231,16 +231,8 @@ export function rulesSection(rules: Rule[]): string | undefined {
   const parts: string[] = [
     "Instructions from other agent harnesses (Claude Code, Codex, Antigravity) that apply to this session.",
   ];
-  let budget = ALWAYS_ON_LIMIT;
-  for (const rule of always) {
-    const header = `## ${rule.name} (${rule.origin}, ${displayPath(rule.path)})`;
-    if (rule.body.length > budget) {
-      parts.push(`${header}\nOmitted for length. Read ${rule.path} if it is relevant.`);
-      continue;
-    }
-    budget -= rule.body.length;
-    parts.push(`${header}\n${rule.body}`);
-  }
+  for (const rule of always)
+    parts.push(`## ${rule.name} (${rule.origin}, ${displayPath(rule.path)})\n${rule.body}`);
   if (onDemand.length) {
     parts.push(
       "## Rules to read when relevant",
@@ -498,7 +490,7 @@ export function registerSources(pi: ExtensionAPI): void {
           "Add missing servers with `pi mcp add` or by copying entries into ~/.pi/agent/mcp.json.",
         );
       }
-      ctx.ui.setEditorText(lines.join("\n"));
+      await showPanel(ctx, lines);
     },
   });
 }

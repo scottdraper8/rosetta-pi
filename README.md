@@ -1,7 +1,7 @@
 # rosetta-pi
 
 A [Pi](https://pi.dev) extension that loads Claude Code, Codex, and Antigravity configuration into
-Pi and adds session goals and session import.
+Pi and adds session goals.
 
 ## Install
 
@@ -25,7 +25,7 @@ Each rule follows its trigger:
 
 | Trigger                                    | Handling                                                     |
 | ------------------------------------------ | ------------------------------------------------------------ |
-| `always_on`, or no trigger                 | Included in the prompt, up to 40,000 characters in total; a rule that does not fit is replaced by its path |
+| `always_on`, or no trigger                 | Included in the prompt                                       |
 | `model_decision`                           | Listed with its description and path                         |
 | `glob` (Antigravity `globs`, Claude `paths`) | Listed, and attached to the first matching `read`, `edit`, or `write` result in a session |
 | `manual`, or Antigravity `glob` with no `globs` | Registered as `/rule-<name>`, which places the rule in the editor, followed by any arguments |
@@ -69,25 +69,16 @@ A goal belongs to one Pi session and is stored at `~/.pi/agent/rosetta/goals/<se
 | Claude Code | The last `/goal <condition>` in each of the 60 most recently modified transcripts under `~/.claude/projects` for the repository and its subdirectories; a later `/goal clear` (or `stop`, `off`, `reset`, `none`, `cancel`) marks it cancelled; elapsed time is estimated |
 | Antigravity | A conversation in `~/.gemini/antigravity/brain` or `~/.gemini/antigravity-cli/brain` whose plan, task list, or metadata references the repository; the first heading of `implementation_plan.md` (or `task.md`) is the objective, `task.md` checkboxes give progress, and a task list with every box checked marks it complete; elapsed time is estimated |
 
-Importing opens a new Pi session seeded with the source conversation and attaches the goal to it.
-A repository scope covers the repository root and its subdirectories; outside a repository the
+Importing attaches the goal, its status, and its elapsed time to the current session. The goal
+records where the source conversation is stored, and the `goal` tool reports that path to the
+model. A repository scope covers the repository root and its subdirectories; outside a repository the
 scope is the working directory itself.
-
-## Session import
-
-`/import-session list [codex|claude|antigravity]` lists the 20 most recent sessions.
-`/import-session load <provider> <id-or-jsonl>` opens a new Pi session with the last 40 user and
-assistant text turns, each capped at 8000 characters. Tool calls and tool results are omitted and
-marked `[tool call omitted]`. The import note records the source working directory and the full
-transcript path. Antigravity sessions are read from Antigravity CLI transcripts in
-`~/.gemini/antigravity-cli/brain`, whose format is undocumented. `/import-session help` shows the
-usage.
 
 ## Other commands
 
-- `/rosetta` places a report in the editor: loaded rules, added skill and prompt directories, and
-  the names of MCP servers configured for Claude Code, Codex, or Antigravity, marking which are
-  present in Pi.
+- `/rosetta` opens a panel showing whether project sources are loaded, the loaded rules, the added
+  skill and prompt directories, and the names of MCP servers configured for Claude Code, Codex, or
+  Antigravity, marking which are present in Pi. Arrow keys scroll it and Escape closes it.
 - `/exit`, `/clear`, and `/reasoning <level>` exit Pi, start a new session, and set the thinking
   level.
 

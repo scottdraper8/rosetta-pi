@@ -1,7 +1,7 @@
 {
   "name": "rosetta-pi",
   "version": "0.1.0",
-  "description": "Claude Code, Codex, and Antigravity parity for Pi: rules, skills, goals, and session import.",
+  "description": "Claude Code, Codex, and Antigravity parity for Pi: rules, skills, and goals.",
   "type": "module",
   "license": "AGPL-3.0-only",
   "repository": {
@@ -43,6 +43,7 @@
   },
   "peerDependencies": {
     "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-tui": "*",
     "typebox": "*"
   },
   "devDependencies": {

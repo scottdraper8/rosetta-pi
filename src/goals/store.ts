@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { agentDir, asNumber, asRecord, asString } from "../shared.js";
 
 export type GoalStatus = "active" | "paused" | "complete" | "cancelled";
-export type GoalProvider = "pi" | "codex" | "claude" | "antigravity";
+export type GoalProvider = "pi" | "codex" | "claude" | "antigravity" | "grok";
 
 export interface GoalSource {
   provider: GoalProvider;
@@ -30,7 +30,7 @@ export interface Goal {
 }
 
 const STATUSES = new Set<GoalStatus>(["active", "paused", "complete", "cancelled"]);
-const PROVIDERS = new Set<GoalProvider>(["pi", "codex", "claude", "antigravity"]);
+const PROVIDERS = new Set<GoalProvider>(["pi", "codex", "claude", "antigravity", "grok"]);
 
 export function goalDir(): string {
   return join(agentDir(), "rosetta", "goals");

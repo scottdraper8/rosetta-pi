@@ -5,7 +5,13 @@ import type {
 } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
 import { errorMessage, formatElapsed, previewLine } from "../shared.js";
-import { antigravityGoals, claudeGoals, codexGoals, type GoalCandidate } from "./importers.js";
+import {
+  antigravityGoals,
+  claudeGoals,
+  codexGoals,
+  type GoalCandidate,
+  grokGoals,
+} from "./importers.js";
 import {
   createGoal,
   deleteGoal,
@@ -378,6 +384,7 @@ export function registerGoals(pi: ExtensionAPI): void {
       ["codex", () => codexGoals(ctx.cwd)],
       ["claude", () => claudeGoals(ctx.cwd)],
       ["antigravity", async () => antigravityGoals(ctx.cwd)],
+      ["grok", async () => grokGoals(ctx.cwd)],
     ] as const) {
       try {
         candidates.push(...(await load()));
@@ -389,7 +396,7 @@ export function registerGoals(pi: ExtensionAPI): void {
       ctx.ui.notify(`Some goal sources could not be read. ${failures.join("; ")}`, "warning");
     if (candidates.length === 0) {
       ctx.ui.notify(
-        "No Codex, Claude Code, or Antigravity goal was found for this repository.",
+        "No Codex, Claude Code, Antigravity, or Grok Build goal was found for this repository.",
         "warning",
       );
       return;

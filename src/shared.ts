@@ -1,4 +1,5 @@
-import { createReadStream, existsSync, realpathSync, statSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { createReadStream, existsSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 
@@ -27,6 +28,20 @@ export function expandHome(path: string): string {
   if (path === "~") return homedir();
   if (path.startsWith("~/")) return join(homedir(), path.slice(2));
   return path;
+}
+
+export function codexHome(): string {
+  const env = process.env.CODEX_HOME?.trim();
+  return env ? resolve(expandHome(env)) : join(homedir(), ".codex");
+}
+
+export function grokHome(): string {
+  const env = process.env.GROK_HOME?.trim();
+  return env ? resolve(expandHome(env)) : join(homedir(), ".grok");
+}
+
+export function geminiHome(): string {
+  return join(homedir(), ".gemini");
 }
 
 export function agentDir(): string {
@@ -59,6 +74,22 @@ export function findRepoRoot(cwd: string): string | undefined {
     if (parent === directory) return undefined;
     directory = parent;
   }
+}
+
+export function projectDirs(cwd: string): string[] {
+  const start = realOrResolved(cwd);
+  const root = findRepoRoot(start);
+  if (!root) return [start];
+  const dirs: string[] = [];
+  let current = start;
+  for (;;) {
+    dirs.unshift(current);
+    if (current === root) break;
+    const parent = dirname(current);
+    if (parent === current) break;
+    current = parent;
+  }
+  return dirs;
 }
 
 export function isWithin(root: string, target: string): boolean {
@@ -269,4 +300,45 @@ export function mtimeMs(path: string): number {
   } catch {
     return 0;
   }
+}
+
+export function readText(path: string): string | undefined {
+  try {
+    const text = readFileSync(path, "utf8")
+      .replace(/^\uFEFF/, "")
+      .trim();
+    return text || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export function readJson(path: string): unknown {
+  const text = readText(path);
+  if (!text) return undefined;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+}
+
+export function normalizeText(text: string): string {
+  return text
+    .replace(/^\uFEFF/, "")
+    .replace(/\r\n?/g, "\n")
+    .split("\n")
+    .map((line) => line.trimEnd())
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+export function contentKey(text: string): string {
+  return createHash("sha256").update(normalizeText(text)).digest("hex");
+}
+
+export function displayPath(path: string): string {
+  const rel = relative(homedir(), path);
+  return rel && !rel.startsWith("..") && !isAbsolute(rel) ? join("~", rel) : path;
 }

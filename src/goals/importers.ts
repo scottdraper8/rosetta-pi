@@ -1,17 +1,21 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
-import { basename, join, resolve } from "node:path";
+import { basename, join } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import {
   asNumber,
   asRecord,
   asString,
+  codexHome,
   findRepoRoot,
   forEachLine,
+  grokHome,
   inSessionScope,
   isDirectory,
   isFile,
   isWithin,
+  readJson,
+  readText,
   realOrResolved,
 } from "../shared.js";
 import { type GoalProvider, type GoalStatus, importedStatus } from "./store.js";
@@ -32,11 +36,6 @@ export interface GoalCandidate {
 
 const CLAUDE_CLEAR = new Set(["clear", "stop", "off", "reset", "none", "cancel"]);
 const CLAUDE_SCAN_LIMIT = 60;
-
-function codexHome(): string {
-  const env = process.env.CODEX_HOME?.trim();
-  return env ? resolve(env) : join(homedir(), ".codex");
-}
 
 let sqliteModule: Promise<typeof import("node:sqlite")> | undefined;
 
@@ -307,6 +306,57 @@ export function antigravityGoals(sessionCwd: string): GoalCandidate[] {
       threadId: basename(dir),
       transcriptPath: dir,
     });
+  }
+  return candidates.sort((a, b) => b.updatedMs - a.updatedMs);
+}
+
+function grokGroupCwd(dir: string, name: string): string | undefined {
+  const recorded = readText(join(dir, ".cwd"));
+  if (recorded) return recorded;
+  try {
+    return decodeURIComponent(name);
+  } catch {
+    return undefined;
+  }
+}
+
+export function grokGoals(sessionCwd: string): GoalCandidate[] {
+  const root = join(grokHome(), "sessions");
+  if (!isDirectory(root)) return [];
+  const candidates: GoalCandidate[] = [];
+  for (const group of readdirSync(root, { withFileTypes: true })) {
+    if (!group.isDirectory()) continue;
+    const groupDir = join(root, group.name);
+    const cwd = grokGroupCwd(groupDir, group.name);
+    if (!cwd || !inSessionScope(cwd, sessionCwd)) continue;
+    for (const session of readdirSync(groupDir, { withFileTypes: true })) {
+      if (!session.isDirectory()) continue;
+      const dir = join(groupDir, session.name);
+      const statePath = join(dir, "goal", "state.json");
+      const state = asRecord(readJson(statePath));
+      const objective = asString(state?.objective)?.trim();
+      if (!state || !objective) continue;
+      const providerStatus = asString(state.status) ?? "unknown";
+      const elapsedMs = asNumber(state.elapsed_ms);
+      const updates = join(dir, "updates.jsonl");
+      let updatedMs = 0;
+      try {
+        updatedMs = statSync(statePath).mtimeMs;
+      } catch {}
+      candidates.push({
+        provider: "grok",
+        objective,
+        providerStatus,
+        status: importedStatus(providerStatus),
+        usedSeconds: elapsedMs === undefined ? undefined : elapsedMs / 1000,
+        timeIsEstimate: false,
+        cwd,
+        updatedMs,
+        threadId: session.name,
+        goalId: asString(state.goal_id),
+        transcriptPath: isFile(updates) ? updates : dir,
+      });
+    }
   }
   return candidates.sort((a, b) => b.updatedMs - a.updatedMs);
 }

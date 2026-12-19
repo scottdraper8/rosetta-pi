@@ -15,9 +15,9 @@ import {
   handlerMatches,
   parseOutcome,
   type ToolView,
-  toolView,
+  toolViews,
 } from "./protocol.js";
-import { execHook, hookEnv, resolvedCommand } from "./run.js";
+import { execHook, hookCwd, hookEnv, resolvedCommand } from "./run.js";
 
 const SECTION = "rosetta-hooks";
 const MAX_STOP_CONTINUATIONS = 8;
@@ -151,27 +151,29 @@ export function registerHooks(pi: ExtensionAPI): void {
     const selected: Array<{ handler: HookHandler; view: ToolView | undefined }> = [];
     for (const handler of handlers) {
       if (!accept(handler)) continue;
-      const view = data.tool
-        ? toolView(handler.format, data.tool.piName, data.tool.input)
-        : undefined;
-      if (!handlerMatches(handler, data, view)) continue;
-      if (handler.condition && view && !conditionMatches(handler.condition, view)) continue;
-      const key = dedupeKey(handler);
-      if (seen.has(key)) continue;
-      seen.add(key);
-      selected.push({ handler, view });
+      const views: Array<ToolView | undefined> = data.tool
+        ? toolViews(handler.format, data.tool.piName, data.tool.input)
+        : [undefined];
+      for (const view of views) {
+        if (!handlerMatches(handler, data, view)) continue;
+        if (handler.condition && view && !conditionMatches(handler.condition, view)) continue;
+        const key = `${dedupeKey(handler)}\0${view?.part ?? ""}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        selected.push({ handler, view });
+      }
     }
     const outcomes = await Promise.all(
       selected.map(async ({ handler, view }) => {
         let seconds = handler.timeout ?? defaultTimeout(handler.format, data.event);
         if (data.event === "SessionEnd") seconds = Math.min(seconds, SESSION_END_LIMIT);
         const run = execHook(handler, buildPayload(handler, data, view), {
-          cwd: ctx.cwd,
+          cwd: hookCwd(handler, data),
           env: hookEnv(handler, data),
           timeoutMs: Math.max(0.1, seconds) * 1000,
         });
         if (handler.async) return undefined;
-        const outcome = parseOutcome(handler, data.event, await run);
+        const outcome: HookOutcome = { ...parseOutcome(handler, data.event, await run), view };
         if (outcome.failure) reportFailure(ctx, handler, outcome.failure);
         if (outcome.message) notify(ctx, `${label(handler)}: ${outcome.message}`, "warning");
         return outcome;
@@ -250,7 +252,10 @@ export function registerHooks(pi: ExtensionAPI): void {
 
   pi.on("turn_end", (event, ctx) => {
     turnIndex = event.turnIndex;
-    observe(ctx, base(ctx, "PostModel"));
+    observe(ctx, {
+      ...base(ctx, "PostModel"),
+      lastAssistantMessage: lastAssistantText([event.message]),
+    });
   });
 
   pi.on("tool_call", async (event, ctx) => {
@@ -274,9 +279,9 @@ export function registerHooks(pi: ExtensionAPI): void {
     }
     for (const outcome of outcomes) {
       if (outcome.updatedInput === undefined) continue;
-      const view = toolView(outcome.handler.format, event.toolName, input);
+      if (!outcome.view) continue;
       const problem = applyUpdatedInput(
-        view,
+        outcome.view,
         event.toolName,
         input,
         outcome.updatedInput,
@@ -351,7 +356,12 @@ export function registerHooks(pi: ExtensionAPI): void {
     if (stopContinuations >= MAX_STOP_CONTINUATIONS) return undefined;
     const outcomes = await dispatch(
       ctx,
-      { ...base(ctx, "Stop"), stopActive: stopContinuations > 0, lastAssistantMessage },
+      {
+        ...base(ctx, "Stop"),
+        stopActive: stopContinuations > 0,
+        stopCount: stopContinuations,
+        lastAssistantMessage,
+      },
       (handler) => handler.event === "Stop",
     );
     if (outcomes.some((outcome) => outcome.halt !== undefined)) return undefined;

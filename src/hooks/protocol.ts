@@ -1,3 +1,4 @@
+import { resolve } from "node:path";
 import { asNumber, asRecord, asString } from "../shared.js";
 import type { HookEvent, HookFormat, HookHandler } from "./config.js";
 
@@ -5,6 +6,7 @@ export interface ToolView {
   name: string;
   input: Record<string, unknown>;
   names: string[];
+  part?: number | undefined;
 }
 
 export interface ToolData {
@@ -32,6 +34,7 @@ export interface EventData {
   trigger?: "manual" | "auto";
   customInstructions?: string | undefined;
   stopActive?: boolean;
+  stopCount?: number;
   lastAssistantMessage?: string;
 }
 
@@ -50,28 +53,12 @@ export interface HookOutcome {
   context: string[];
   updatedInput?: unknown;
   mergeInput: boolean;
+  view?: ToolView | undefined;
   replaceOutput?: string;
   halt?: string;
   message?: string;
   failure?: string;
 }
-
-const GROK_TOOLS: Record<string, string> = {
-  bash: "run_terminal_command",
-  read: "read_file",
-  edit: "search_replace",
-  write: "search_replace",
-  grep: "grep",
-  find: "list_dir",
-  ls: "list_dir",
-};
-
-const ANTIGRAVITY_TOOLS: Record<string, string> = {
-  bash: "run_command",
-  read: "read_file",
-  edit: "edit_file",
-  write: "write_file",
-};
 
 function compact(record: Record<string, unknown>): Record<string, unknown> {
   return Object.fromEntries(Object.entries(record).filter(([, value]) => value !== undefined));
@@ -119,13 +106,13 @@ function claudeView(tool: string, input: Record<string, unknown>): ToolView {
           command: input.command,
           timeout: typeof input.timeout === "number" ? input.timeout * 1000 : undefined,
         }),
-        names: ["Bash", tool],
+        names: ["Bash"],
       };
     case "read":
       return {
         name: "Read",
         input: compact({ file_path: filePath, offset: input.offset, limit: input.limit }),
-        names: ["Read", tool],
+        names: ["Read"],
       };
     case "edit": {
       const edits = textEdits(input);
@@ -139,7 +126,7 @@ function claudeView(tool: string, input: Record<string, unknown>): ToolView {
               new_string: single.newText,
               replace_all: false,
             },
-            names: ["Edit", "MultiEdit", tool],
+            names: ["Edit", "MultiEdit"],
           }
         : {
             name: "MultiEdit",
@@ -147,14 +134,14 @@ function claudeView(tool: string, input: Record<string, unknown>): ToolView {
               file_path: filePath,
               edits: edits.map((edit) => ({ old_string: edit.oldText, new_string: edit.newText })),
             },
-            names: ["MultiEdit", "Edit", tool],
+            names: ["MultiEdit", "Edit"],
           };
     }
     case "write":
       return {
         name: "Write",
         input: { file_path: filePath, content: input.content },
-        names: ["Write", tool],
+        names: ["Write"],
       };
     case "grep":
       return {
@@ -165,53 +152,177 @@ function claudeView(tool: string, input: Record<string, unknown>): ToolView {
           glob: input.glob,
           "-i": input.ignoreCase,
         }),
-        names: ["Grep", tool],
+        names: ["Grep"],
       };
     case "find":
       return {
         name: "Glob",
         input: compact({ pattern: input.pattern, path: input.path }),
-        names: ["Glob", tool],
+        names: ["Glob"],
       };
     case "ls":
-      return { name: "LS", input: compact({ path: input.path }), names: ["LS", tool] };
+      return { name: "LS", input: compact({ path: input.path }), names: ["LS"] };
     default:
       return { name: tool, input, names: [tool] };
   }
 }
 
-function withPathAlias(input: Record<string, unknown>): Record<string, unknown> {
-  return typeof input.path === "string" ? { ...input, file_path: input.path } : input;
+const GROK_CLAUDE_NAMES: Record<string, string[]> = {
+  run_terminal_command: ["Bash"],
+  read_file: ["Read"],
+  search_replace: ["Write", "Edit", "MultiEdit"],
+  grep: ["Grep"],
+  list_dir: ["Glob"],
+};
+
+function grokTool(name: string, input: Record<string, unknown>, part?: number): ToolView {
+  return { name, input, names: [name, ...(GROK_CLAUDE_NAMES[name] ?? [])], part };
 }
 
-export function toolView(
+function grokViews(tool: string, input: Record<string, unknown>): ToolView[] {
+  switch (tool) {
+    case "bash":
+      return [
+        grokTool(
+          "run_terminal_command",
+          compact({
+            command: input.command,
+            timeout: typeof input.timeout === "number" ? input.timeout * 1000 : undefined,
+          }),
+        ),
+      ];
+    case "read":
+      return [
+        grokTool(
+          "read_file",
+          compact({ target_file: input.path, offset: input.offset, limit: input.limit }),
+        ),
+      ];
+    case "write":
+      return [
+        grokTool("search_replace", {
+          file_path: input.path,
+          old_string: "",
+          new_string: input.content,
+        }),
+      ];
+    case "edit": {
+      const edits = textEdits(input);
+      return edits.map((edit, index) =>
+        grokTool(
+          "search_replace",
+          { file_path: input.path, old_string: edit.oldText, new_string: edit.newText },
+          edits.length > 1 ? index : undefined,
+        ),
+      );
+    }
+    case "grep":
+      return [
+        grokTool(
+          "grep",
+          compact({
+            pattern: input.pattern,
+            path: input.path,
+            glob: input.glob,
+            "-i": input.ignoreCase,
+          }),
+        ),
+      ];
+    case "ls":
+      return [grokTool("list_dir", compact({ target_directory: input.path }))];
+    default:
+      return [{ name: tool, input, names: [tool] }];
+  }
+}
+
+function antigravityView(tool: string, input: Record<string, unknown>): ToolView {
+  const view = (name: string, args: Record<string, unknown>): ToolView => ({
+    name,
+    input: compact(args),
+    names: [name],
+  });
+  switch (tool) {
+    case "bash":
+      return view("run_command", { CommandLine: input.command });
+    case "read": {
+      const offset = asNumber(input.offset);
+      const limit = asNumber(input.limit);
+      const start = offset ?? (limit !== undefined ? 1 : undefined);
+      return view("read_file", {
+        Path: input.path,
+        StartLine: start,
+        EndLine: start !== undefined && limit !== undefined ? start + limit - 1 : undefined,
+      });
+    }
+    case "write":
+      return view("write_file", { Path: input.path, Content: input.content, Overwrite: true });
+    case "edit": {
+      const edits = textEdits(input);
+      const single = edits.length === 1 ? edits[0] : undefined;
+      return single
+        ? view("edit_file", {
+            Path: input.path,
+            Target: single.oldText,
+            Replacement: single.newText,
+          })
+        : view("edit_file", {
+            Path: input.path,
+            Edits: edits.map((edit) => ({ Target: edit.oldText, Replacement: edit.newText })),
+          });
+    }
+    default:
+      return { name: tool, input, names: [tool] };
+  }
+}
+
+export function toolViews(
   format: HookFormat,
   tool: string,
   input: Record<string, unknown>,
-): ToolView {
+): ToolView[] {
   switch (format) {
     case "claude":
-      return claudeView(tool, input);
+      return [claudeView(tool, input)];
     case "codex":
       if (tool === "bash")
-        return { name: "Bash", input: { command: input.command }, names: ["Bash", tool] };
+        return [{ name: "Bash", input: { command: input.command }, names: ["Bash"] }];
       if (tool === "edit" || tool === "write")
-        return {
-          name: "apply_patch",
-          input: { command: patchText(tool, input) },
-          names: ["apply_patch", "Edit", "Write", tool],
-        };
-      return { name: tool, input, names: [tool] };
-    case "grok": {
-      const name = GROK_TOOLS[tool] ?? tool;
-      const claude = claudeView(tool, input);
-      return { name, input: withPathAlias(input), names: [name, ...claude.names] };
-    }
-    case "antigravity": {
-      const name = ANTIGRAVITY_TOOLS[tool] ?? tool;
-      return { name, input: withPathAlias(input), names: [name, tool] };
-    }
+        return [
+          {
+            name: "apply_patch",
+            input: { command: patchText(tool, input) },
+            names: ["apply_patch", "Edit", "Write"],
+          },
+        ];
+      return [{ name: tool, input, names: [tool] }];
+    case "grok":
+      return grokViews(tool, input);
+    case "antigravity":
+      return [antigravityView(tool, input)];
   }
+}
+
+function pickString(record: Record<string, unknown>, ...keys: string[]): string | undefined {
+  for (const key of keys) {
+    const value = asString(record[key]);
+    if (value !== undefined) return value;
+  }
+  return undefined;
+}
+
+function editsFrom(next: Record<string, unknown>): TextEdit[] {
+  const raw = Array.isArray(next.Edits)
+    ? next.Edits
+    : Array.isArray(next.edits)
+      ? next.edits
+      : [next];
+  return raw.flatMap((item) => {
+    const edit = asRecord(item);
+    if (!edit) return [];
+    const oldText = pickString(edit, "oldText", "old_string", "Target");
+    const newText = pickString(edit, "newText", "new_string", "Replacement");
+    return oldText !== undefined && newText !== undefined ? [{ oldText, newText }] : [];
+  });
 }
 
 export function applyUpdatedInput(
@@ -227,7 +338,7 @@ export function applyUpdatedInput(
   if (view.name === "apply_patch") return "Pi cannot apply a rewritten apply_patch input";
   switch (tool) {
     case "bash": {
-      const command = asString(next.command);
+      const command = pickString(next, "command", "CommandLine");
       if (command === undefined) return "its updated input has no command";
       input.command = command;
       return undefined;
@@ -238,18 +349,35 @@ export function applyUpdatedInput(
     case "grep":
     case "find":
     case "ls": {
-      const path = asString(next.file_path) ?? asString(next.path);
+      const path = pickString(next, "file_path", "target_file", "target_directory", "Path", "path");
       if (path !== undefined) input.path = path;
-      if (tool === "write" && typeof next.content === "string") input.content = next.content;
+      if (tool === "write") {
+        const content = pickString(next, "content", "Content", "new_string");
+        if (content !== undefined) input.content = content;
+      }
       if (tool === "read") {
+        const start = asNumber(next.StartLine);
+        const end = asNumber(next.EndLine);
+        if (start !== undefined || end !== undefined) {
+          const first = start ?? 1;
+          input.offset = first;
+          if (end !== undefined) input.limit = end - first + 1;
+          else delete input.limit;
+        }
         for (const key of ["offset", "limit"] as const) {
           const value = asNumber(next[key]);
           if (value !== undefined) input[key] = value;
         }
       }
       if (tool === "edit") {
-        const edits = Array.isArray(next.edits) ? textEdits(next) : textEdits({ edits: [next] });
-        if (edits.length) input.edits = edits;
+        const edits = editsFrom(next);
+        if (view.part !== undefined) {
+          const current = textEdits(input);
+          if (edits[0] && current[view.part]) {
+            current[view.part] = edits[0];
+            input.edits = current;
+          }
+        } else if (edits.length) input.edits = edits;
       }
       if ((tool === "grep" || tool === "find") && typeof next.pattern === "string")
         input.pattern = next.pattern;
@@ -319,6 +447,49 @@ function claudePayload(
   });
 }
 
+function grokResult(view: ToolView, data: EventData): unknown {
+  const output = data.tool?.output ?? "";
+  const path = asString(view.input.file_path) ?? asString(view.input.target_file);
+  const absolute = path === undefined ? undefined : resolve(data.cwd, path);
+  switch (view.name) {
+    case "run_terminal_command":
+      return { type: "Bash", command: view.input.command, output_for_prompt: output };
+    case "read_file":
+      return { type: "ReadFile", FileContent: { content: output, absolute_path: absolute } };
+    case "list_dir": {
+      const root = asString(view.input.target_directory) ?? ".";
+      return {
+        type: "ListDir",
+        Content: { content: output, absolute_root_path: resolve(data.cwd, root) },
+      };
+    }
+    case "search_replace":
+      return {
+        type: "SearchReplace",
+        EditsApplied: {
+          old_string: view.input.old_string,
+          new_string: view.input.new_string,
+          tool_output_for_prompt: output,
+          absolute_path: absolute,
+        },
+      };
+    default:
+      return output;
+  }
+}
+
+const GROK_ALIASES: Array<[string, string]> = [
+  ["sessionId", "session_id"],
+  ["transcriptPath", "transcript_path"],
+  ["permissionMode", "permission_mode"],
+  ["toolName", "tool_name"],
+  ["toolInput", "tool_input"],
+  ["toolResult", "tool_response"],
+  ["toolUseId", "tool_use_id"],
+  ["durationMs", "duration_ms"],
+  ["isInterrupt", "is_interrupt"],
+];
+
 function grokPayload(
   handler: HookHandler,
   data: EventData,
@@ -327,44 +498,72 @@ function grokPayload(
   const turnScoped = !["SessionStart", "SessionEnd"].includes(data.event);
   const payload: Record<string, unknown> = {
     hookEventName: snake(handler.nativeEvent),
-    hook_event_name: handler.nativeEvent,
     sessionId: data.sessionId,
     cwd: data.cwd,
     workspaceRoot: data.root,
     timestamp: new Date().toISOString(),
-    permissionMode: "default",
+    transcriptPath: data.transcriptPath,
     promptId: turnScoped ? data.turnId : undefined,
+    permissionMode: "default",
   };
   if (view && data.tool) {
     payload.toolName = view.name;
-    payload.toolInput = view.input;
     payload.toolUseId = data.tool.id;
+    payload.toolInput = view.input;
     payload.toolInputTruncated = false;
     if (data.tool.output !== undefined) {
-      payload.toolResult = data.tool.output;
-      payload.tool_response = data.tool.output;
-      payload.toolResultTruncated = false;
+      if (handler.nativeEvent === "PostToolUseFailure") {
+        payload.error = data.tool.output;
+        payload.isInterrupt = false;
+      } else {
+        payload.toolResult = grokResult(view, data);
+        payload.toolResultTruncated = false;
+        payload.isBackgrounded = false;
+      }
     }
   }
-  if (data.event === "Stop") {
-    payload.reason = "end_turn";
-    payload.backgroundTasks = [];
-    payload.sessionCrons = [];
+  switch (data.event) {
+    case "SessionStart":
+      payload.source = data.source;
+      payload.modelId = data.model;
+      break;
+    case "SessionEnd":
+      payload.reason = data.reason;
+      break;
+    case "UserPromptSubmit":
+      payload.prompt = data.prompt;
+      break;
+    case "Stop":
+      payload.reason = "end_turn";
+      payload.stopHookActive = data.stopActive ?? false;
+      payload.lastAssistantMessage = data.lastAssistantMessage || undefined;
+      break;
+    case "StopFailure":
+      payload.error = "unknown";
+      payload.lastAssistantMessage = data.lastAssistantMessage || undefined;
+      break;
+    case "Interrupt":
+      payload.reason = "user_interrupt";
+      payload.cancelledBy = "user";
+      break;
+    case "PreCompact":
+    case "PostCompact":
+      payload.source = data.trigger ?? "auto";
+      break;
   }
-  if (data.event === "Interrupt") {
-    payload.reason = "user_interrupt";
-    payload.cancelledBy = "user";
-  }
-  if (data.event === "StopFailure") payload.error = "unknown";
-  return compact({
-    reason: data.reason,
-    ...payload,
-    prompt: data.prompt,
-    source: data.source,
-    trigger: data.trigger,
-    stopHookActive: data.stopActive,
-    lastAssistantMessage: data.lastAssistantMessage,
-  });
+  const result = compact(payload);
+  for (const [camel, snakeKey] of GROK_ALIASES)
+    if (camel in result && !(snakeKey in result)) result[snakeKey] = result[camel];
+  result.hook_event_name = handler.nativeEvent;
+  return result;
+}
+
+function protoCompact(record: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(record).filter(
+      ([, value]) => value !== undefined && value !== "" && value !== 0 && value !== false,
+    ),
+  );
 }
 
 function antigravityPayload(
@@ -376,9 +575,8 @@ function antigravityPayload(
     conversationId: data.sessionId,
     rootConversationId: data.sessionId,
     workspacePaths: [data.root],
-    transcriptPath: data.transcriptPath ?? "",
-    artifactDirectoryPath: "",
-    modelName: data.model ?? "",
+    transcriptPath: data.transcriptPath,
+    modelName: data.model,
     lastUserInput: data.lastUserInput,
     hookEventName: handler.nativeEvent,
     cwd: data.cwd,
@@ -386,23 +584,19 @@ function antigravityPayload(
   if (view && data.tool) {
     payload.toolCall = { id: data.tool.id, name: view.name, args: view.input };
     payload.stepIdx = data.turnIndex;
-    if (data.tool.output !== undefined) {
-      payload.result = data.tool.isError ? "" : data.tool.output;
-      payload.error = data.tool.isError ? data.tool.output : "";
-    }
+    if (data.tool.isError) payload.error = data.tool.output;
   }
-  if (data.event === "PreModel" || data.event === "PostModel") {
+  if (data.event === "PreModel" || data.event === "PostModel")
     payload.invocationNum = data.turnIndex;
-    payload.initialNumSteps = 0;
-  }
+  if (data.event === "PostModel") payload.modelOutput = data.lastAssistantMessage;
   if (data.event === "Stop") {
-    payload.executionNum = data.turnIndex;
+    payload.executionNum = data.stopCount;
     payload.terminationReason = "NO_TOOL_CALL";
-    payload.error = "";
     payload.fullyIdle = true;
     payload.continuationActive = data.stopActive ?? false;
+    payload.finalModelOutput = data.lastAssistantMessage;
   }
-  return payload;
+  return protoCompact(payload);
 }
 
 export function buildPayload(
@@ -440,22 +634,33 @@ function eventValue(handler: HookHandler, data: EventData): string[] | undefined
   }
 }
 
-export function matcherMatches(matcher: string | undefined, candidates: string[]): boolean {
+function regexMatches(source: string, candidates: string[]): boolean {
+  try {
+    const pattern = new RegExp(source);
+    return candidates.some((candidate) => pattern.test(candidate));
+  } catch {
+    return false;
+  }
+}
+
+export function matcherMatches(
+  format: HookFormat,
+  matcher: string | undefined,
+  candidates: string[],
+): boolean {
   const trimmed = matcher?.trim();
   if (!trimmed || trimmed === "*") return true;
-  if (/^[\w\s,|-]+$/.test(trimmed)) {
+  if (format === "antigravity")
+    return regexMatches(`^(?:${trimmed.replace(/\\\|/g, "|")})$`, candidates);
+  const simple = format === "grok" ? /^[A-Za-z0-9_|]+$/ : /^[\w\s,|-]+$/;
+  if (simple.test(trimmed)) {
     const names = trimmed
       .split(/[|,]/)
       .map((name) => name.trim())
       .filter(Boolean);
     return candidates.some((candidate) => names.includes(candidate));
   }
-  try {
-    const pattern = new RegExp(trimmed);
-    return candidates.some((candidate) => pattern.test(candidate));
-  } catch {
-    return false;
-  }
+  return regexMatches(trimmed, candidates);
 }
 
 export function handlerMatches(
@@ -463,9 +668,9 @@ export function handlerMatches(
   data: EventData,
   view: ToolView | undefined,
 ): boolean {
-  if (view) return matcherMatches(handler.matcher, view.names);
+  if (view) return matcherMatches(handler.format, handler.matcher, view.names);
   const value = eventValue(handler, data);
-  return value === undefined || matcherMatches(handler.matcher, value);
+  return value === undefined || matcherMatches(handler.format, handler.matcher, value);
 }
 
 function wildcard(pattern: string): RegExp {
@@ -481,8 +686,16 @@ export function conditionMatches(condition: string, view: ToolView): boolean {
   if (!match?.[1] || !view.names.includes(match[1])) return false;
   const pattern = match[2];
   if (pattern === undefined || pattern === "*") return true;
-  const subject =
-    asString(view.input.command) ?? asString(view.input.file_path) ?? asString(view.input.path);
+  const subject = pickString(
+    view.input,
+    "command",
+    "CommandLine",
+    "file_path",
+    "target_file",
+    "target_directory",
+    "Path",
+    "path",
+  );
   if (subject === undefined) return false;
   const regex = wildcard(pattern);
   if (regex.test(subject)) return true;
@@ -505,22 +718,22 @@ function parseJson(text: string): Record<string, unknown> | undefined {
   }
 }
 
-function injectedText(steps: unknown): string[] {
-  if (!Array.isArray(steps)) return [];
-  return steps.flatMap((raw) => {
+function injectedText(steps: unknown): { context: string[]; errors: string[] } {
+  const context: string[] = [];
+  const errors: string[] = [];
+  if (!Array.isArray(steps)) return { context, errors };
+  for (const raw of steps) {
     const step = asRecord(raw);
-    if (!step) return [];
-    const system = asRecord(step.systemMessage);
-    const ephemeral = asRecord(step.ephemeralMessage);
-    const error = asRecord(step.errorMessage);
+    if (!step) continue;
     const text =
-      asString(system?.systemMessage) ??
-      asString(step.systemMessage) ??
+      asString(asRecord(step.systemMessage)?.systemMessage) ??
       asString(step.userMessage) ??
-      asString(ephemeral?.systemMessage) ??
-      asString(error?.userMessage);
-    return text ? [text] : [];
-  });
+      asString(step.ephemeralMessage);
+    if (text) context.push(text);
+    const error = asString(asRecord(step.errorMessage)?.userMessage);
+    if (error) errors.push(error);
+  }
+  return { context, errors };
 }
 
 function parseAntigravity(
@@ -542,8 +755,11 @@ function parseAntigravity(
   const decision = asString(json.decision);
   const reason = asString(json.reason);
   if (event === "PreToolUse") {
-    if (decision === "deny" || decision === "deny_unless_prior_grant")
-      outcome.block = reason || "Blocked by a hook.";
+    const legacyDeny =
+      decision === undefined &&
+      (json.allowTool === false || (json.denyReason !== undefined && json.allowTool !== true));
+    if (decision === "deny" || decision === "deny_unless_prior_grant" || legacyDeny)
+      outcome.block = reason || asString(json.denyReason) || "Blocked by a hook.";
     else if (decision === "ask" || decision === "force_ask")
       outcome.ask = reason || "A hook asked for confirmation.";
     const overwrite = asRecord(json.overwrite);
@@ -556,7 +772,9 @@ function parseAntigravity(
   } else if (event === "Stop") {
     if (decision === "continue") outcome.block = reason || "Continue working.";
   } else if (event === "SessionStart") {
-    outcome.context.push(...injectedText(json.injectSteps));
+    const injected = injectedText(json.injectSteps);
+    outcome.context.push(...injected.context);
+    if (injected.errors.length) outcome.message = injected.errors.join("\n");
   }
   return outcome;
 }

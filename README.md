@@ -77,17 +77,34 @@ files load once the project is trusted.
 | Codex `PreModelRequest`/`PostModelRequest`, Antigravity `PreInvocation`/`PostInvocation` | `turn_start`, `turn_end` | Runs the command |
 
 - Each hook receives the JSON input its harness sends, with tool names and arguments in that
-  harness's vocabulary: Pi's `bash` is `Bash` for Claude Code and Codex, `run_terminal_command` for
-  Grok Build, and `run_command` for Antigravity, and Codex sees `edit` and `write` as `apply_patch`.
-  Matchers are compared against those names and against Pi's own.
+  harness's vocabulary:
+
+  | Pi tool | Claude Code      | Codex         | Grok Build                    | Antigravity |
+  | ------- | ---------------- | ------------- | ----------------------------- | ----------- |
+  | `bash`  | `Bash`           | `Bash`        | `run_terminal_command`        | `run_command` (`CommandLine`) |
+  | `read`  | `Read`           | `read`        | `read_file` (`target_file`)   | `read_file` (`Path`, `StartLine`, `EndLine`) |
+  | `write` | `Write`          | `apply_patch` | `search_replace` with an empty `old_string` | `write_file` (`Path`, `Content`) |
+  | `edit`  | `Edit`, `MultiEdit` | `apply_patch` | `search_replace`, once per edit | `edit_file` (`Path`, `Target`, `Replacement`, or `Edits`) |
+  | `grep`  | `Grep`           | `grep`        | `grep`                        | `grep`      |
+  | `find`  | `Glob`           | `find`        | `find`                        | `find`      |
+  | `ls`    | `LS`             | `ls`          | `list_dir` (`target_directory`) | `ls`      |
+
+  Other tools keep Pi's name and input. Arguments Pi has no value for, such as Grok Build's
+  `description` or Antigravity's `WaitMsBeforeAsync`, are left out.
+- Matchers follow each harness. Claude Code and Codex treat a plain name list as exact names and
+  anything else as a regular expression. Grok Build does the same for names made of letters, digits,
+  `_`, and `|`, and also accepts the Claude Code names it aliases, so `Edit` matches
+  `search_replace`. Antigravity matches the whole tool name against a regular expression.
 - Exit codes and output follow each harness: exit 2 blocks for Claude Code, Codex, and Grok Build,
   and Antigravity hooks answer with a JSON `decision`.
 - Claude Code `if` conditions are honored. `http`, `prompt`, `agent`, and `mcp_tool` handlers, and
   events Pi has no counterpart for, are listed by `/rosetta` and not run.
-- Grok Build commands that start with a relative path resolve it against the hook file's directory.
-- Hooks run in the working directory with `CLAUDE_PROJECT_DIR` set to the repository root, plus the
-  `GROK_*` variables for Grok Build hooks. A failing hook does not block anything, and its first
-  failure in a session is reported.
+- A Grok Build command with no spaces or shell characters is a path relative to the hook file's
+  directory.
+- Claude Code and Codex hooks run in the working directory, Grok Build hooks in the repository root,
+  and Antigravity hooks in the directory that holds their `hooks.json`. `CLAUDE_PROJECT_DIR` is set
+  to the repository root, and Grok Build hooks also get the `GROK_*` variables. A failing hook does
+  not block anything, and its first failure in a session is reported.
 - An identical command registered for the same event in more than one place, in one harness or
   across harnesses, runs once, in the format of the first source in the table above.
 

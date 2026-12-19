@@ -1,6 +1,6 @@
 import { type ChildProcess, spawn } from "node:child_process";
-import { resolve } from "node:path";
-import { errorMessage, isFile } from "../shared.js";
+import { isAbsolute, resolve } from "node:path";
+import { errorMessage } from "../shared.js";
 import type { HookHandler } from "./config.js";
 import { type EventData, type ExecResult, grokEventName } from "./protocol.js";
 
@@ -18,11 +18,19 @@ function expandPlaceholders(text: string, env: NodeJS.ProcessEnv): string {
 export function resolvedCommand(handler: HookHandler): string {
   const command = handler.command ?? "";
   if (handler.format !== "grok" || handler.args) return command;
-  const match = command.match(/^(\S+)([\s\S]*)$/);
-  const first = match?.[1];
-  if (!first?.includes("/") || /^[/~$]/.test(first)) return command;
-  const candidate = resolve(handler.baseDir, first);
-  return isFile(candidate) ? `${shellQuote(candidate)}${match?.[2] ?? ""}` : command;
+  if (/[ |&;<>$]/.test(command) || command.startsWith("~") || isAbsolute(command)) return command;
+  return shellQuote(resolve(handler.baseDir, command));
+}
+
+export function hookCwd(handler: HookHandler, data: EventData): string {
+  switch (handler.format) {
+    case "grok":
+      return data.root;
+    case "antigravity":
+      return handler.baseDir;
+    default:
+      return data.cwd;
+  }
 }
 
 export function hookEnv(handler: HookHandler, data: EventData): NodeJS.ProcessEnv {

@@ -24,7 +24,7 @@ export interface HookScriptOptions {
 export interface HookScript {
   name: string;
   path: string;
-  /** The script path, shell-quoted, for a `command` field. */
+  /** The script path for a `command` field, shell-quoted only when it needs quoting. */
   command: string;
   runs(): HookRun[];
 }
@@ -75,7 +75,8 @@ export class Recorder {
       "",
     );
     writeFileSync(path, lines.join("\n"), { mode: 0o755 });
-    return { name, path, command: shellQuote(path), runs: () => readRuns(runs) };
+    const command = /^[\w./-]+$/.test(path) ? path : shellQuote(path);
+    return { name, path, command, runs: () => readRuns(runs) };
   }
 
   /** Names of scripts in the order their runs completed. */

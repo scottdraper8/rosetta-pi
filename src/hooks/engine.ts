@@ -9,6 +9,7 @@ import type {
 import type {
   BindingRole,
   CombinationPolicy,
+  ContinuationCap,
   Diagnostic,
   EventBinding,
   EventData,
@@ -425,8 +426,8 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
     data: EventData,
     entries: Entry[],
     views: Array<ToolView | undefined>,
+    policy: CombinationPolicy,
   ): Promise<GroupResult> => {
-    const policy = harness.hooks.policy(binding);
     const runs: Run[] = [];
     let completed = 0;
     const controller = policy.budgetMs !== undefined ? new AbortController() : undefined;
@@ -578,9 +579,11 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
         const tool = extra.tool && call ? { ...extra.tool, call } : extra.tool;
         const data = eventData(ctx, harness, moment, { ...extra, ...(tool ? { tool } : {}) });
         let views: Array<ToolView | undefined>;
+        let policy: CombinationPolicy;
         const entries: Entry[] = [];
         try {
           if (binding.when && !binding.when(data)) continue;
+          policy = harness.hooks.policy(binding);
           views = [...viewsFor(ctx, harness, call)];
           const seenKeys = new Set<string>();
           for (const handler of handlers) {
@@ -615,12 +618,12 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
         }
         if (entries.length === 0) continue;
         if (GATE_ROLES.has(binding.role) && onGate) {
-          const result = await runGroup(ctx, harness, binding, data, entries, views);
+          const result = await runGroup(ctx, harness, binding, data, entries, views, policy);
           results.push(result);
           if (!(await onGate(result, state))) stopped = true;
         } else {
           pending.push(
-            runGroup(ctx, harness, binding, data, entries, views).then((result) => {
+            runGroup(ctx, harness, binding, data, entries, views, policy).then((result) => {
               results.push(result);
             }),
           );
@@ -662,9 +665,18 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
     await dispatch(ctx, "interrupt", { interrupt: { cause } });
   };
 
+  const continuation = (harness: Harness): ContinuationCap => {
+    try {
+      return harness.hooks.continuation(process.env);
+    } catch (error) {
+      runtime.push(diagnostic(harness, `continuation cap unavailable: ${errorMessage(error)}`));
+      return { max: undefined, reset: "prompt" };
+    }
+  };
+
   const resetStops = (reset: "prompt" | "tool-call") => {
     for (const harness of harnesses) {
-      if (reset === "prompt" || harness.hooks.continuation(process.env).reset === "tool-call")
+      if (reset === "prompt" || continuation(harness).reset === "tool-call")
         stopCounts.set(harness.id, 0);
     }
   };
@@ -940,7 +952,7 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
           ...(result.block !== undefined ? [result.block] : []),
         ];
         if (wants.length === 0) continue;
-        const cap = harness.hooks.continuation(process.env).max ?? SAFETY_CONTINUATION_CAP;
+        const cap = continuation(harness).max ?? SAFETY_CONTINUATION_CAP;
         const count = stopCounts.get(harness.id) ?? 0;
         if (count >= cap) {
           notify(

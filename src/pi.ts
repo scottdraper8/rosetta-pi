@@ -3,12 +3,25 @@ import { isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import * as piModule from "@earendil-works/pi-coding-agent";
+import type { DiscoveryContext } from "./harnesses/types.js";
+import { parsers } from "./parse.js";
 import { asRecord, readJson } from "./shared.js";
 
 const UNICODE_SPACES = /[\u00A0\u2000-\u200A\u202F\u205F\u3000]/g;
 
 export function agentDir(): string {
   return piModule.getAgentDir();
+}
+
+export function discoveryContext(cwd: string, includeProject: boolean): DiscoveryContext {
+  return {
+    cwd,
+    homeDir: homedir(),
+    env: { ...process.env },
+    platform: process.platform,
+    includeProject,
+    parse: parsers,
+  };
 }
 
 interface TrustStore {

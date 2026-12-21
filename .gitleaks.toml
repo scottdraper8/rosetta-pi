@@ -1,0 +1,9 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Git blob and sha256 identities of upstream artifacts in the evidence ledger"
+condition = "AND"
+paths = ['''^evidence/[a-z]+\.json$''']
+regexTarget = "secret"
+regexes = ['''^(?:[0-9a-f]{40}|[0-9a-f]{64})$''']

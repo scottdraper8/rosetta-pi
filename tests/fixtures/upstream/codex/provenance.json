@@ -1,0 +1,900 @@
+{
+  "repository": "https://github.com/openai/codex",
+  "revision": "def35dcf1e9d26e96d542cbe87d9db15d088cb6b",
+  "tag": "rust-v0.179.0",
+  "license": "Apache-2.0",
+  "copied": [
+    {
+      "fixture": "schemas/session-start.command.input.schema.json",
+      "source": "codex-rs/hooks/schema/generated/session-start.command.input.schema.json",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/hooks/schema/generated/session-start.command.input.schema.json",
+      "gitBlobSha1": "70eb76ec923c321b95d225812e16d4e7f52a9cc2",
+      "sha256": "54168cf0bb3641bbc55dcdc58aa3803651d4f24499339061f3e9bb0ef9095633",
+      "storedSha256": "f7299ffcc96c8ad0ab51df77743632f8374390329b14bef87c4e0d00b2caa4a2",
+      "normalization": "trailing newline added"
+    },
+    {
+      "fixture": "schemas/user-prompt-submit.command.input.schema.json",
+      "source": "codex-rs/hooks/schema/generated/user-prompt-submit.command.input.schema.json",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/hooks/schema/generated/user-prompt-submit.command.input.schema.json",
+      "gitBlobSha1": "6a10a9f75c19720b0863d11d7d7d80f190e8eacd",
+      "sha256": "e6b923bc519896197c44c4fc267a9d115cef24ac418dde9c27db699f4e3b65fd",
+      "storedSha256": "31d3d5e094ae9baa9478bc8e3d09f689de5a74228a404d2dffe60fc8fa89e3a0",
+      "normalization": "trailing newline added"
+    },
+    {
+      "fixture": "schemas/pre-tool-use.command.input.schema.json",
+      "source": "codex-rs/hooks/schema/generated/pre-tool-use.command.input.schema.json",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/hooks/schema/generated/pre-tool-use.command.input.schema.json",
+      "gitBlobSha1": "e4300c3ed623da8b786e7aa5f925d70f974df31a",
+      "sha256": "1777f6c209a7db3bc5c292c6d0ba54b68d1aee1031faa0160816f8851ccfe829",
+      "storedSha256": "cbfebccdeca8a15d82d00f245e790cb676473dc3dff668dbf934048c238c486d",
+      "normalization": "trailing newline added"
+    },
+    {
+      "fixture": "schemas/post-tool-use.command.input.schema.json",
+      "source": "codex-rs/hooks/schema/generated/post-tool-use.command.input.schema.json",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/hooks/schema/generated/post-tool-use.command.input.schema.json",
+      "gitBlobSha1": "dbafd32aa55ceb3fde82a07a9654dd0cef3ef037",
+      "sha256": "4479bbb7b2a3867bc35e317700ced9442a656205ae121837aa2387a6dc7b2ede",
+      "storedSha256": "fe82683471954057fb7aa2669696a3260c6f49a9087d4b24840c16a41c6032a3",
+      "normalization": "trailing newline added"
+    },
+    {
+      "fixture": "schemas/stop.command.input.schema.json",
+      "source": "codex-rs/hooks/schema/generated/stop.command.input.schema.json",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/hooks/schema/generated/stop.command.input.schema.json",
+      "gitBlobSha1": "9633c86efef546de206a4bcb8b7f92e4a97ead99",
+      "sha256": "0c46bafc9351458c190390b09af8f52c73b58571e335f01c8083e8072022578c",
+      "storedSha256": "0917905bcd49fbc03cf5d78dc36f33548261c3453edd22a8863b1f26ddb1883c",
+      "normalization": "trailing newline added"
+    },
+    {
+      "fixture": "schemas/pre-compact.command.input.schema.json",
+      "source": "codex-rs/hooks/schema/generated/pre-compact.command.input.schema.json",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/hooks/schema/generated/pre-compact.command.input.schema.json",
+      "gitBlobSha1": "54e9a8b7f4f7b3ac642444264e6451c215431a67",
+      "sha256": "065f0ae3cd628ac9af8c0cf9bd1d5a673bcbd5ea1d7dcdc0c6437f34dd0189d9",
+      "storedSha256": "5728b5da4c63e1e07f2d53ac8b2adc18306cd3dc8b01b556fc422e75b32a8734",
+      "normalization": "trailing newline added"
+    },
+    {
+      "fixture": "schemas/post-compact.command.input.schema.json",
+      "source": "codex-rs/hooks/schema/generated/post-compact.command.input.schema.json",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/hooks/schema/generated/post-compact.command.input.schema.json",
+      "gitBlobSha1": "3131f3a776bea3b307eefb499f7809dc8f092efe",
+      "sha256": "4a4b3f3022c939a15ab12e95f5c5c17b18bb20f74fe962ae0a51b2a3e76e63f9",
+      "storedSha256": "d5cecd14bd2ca18605ba8209108f76291f886ffe3cb4762d70e712c148836f31",
+      "normalization": "trailing newline added"
+    },
+    {
+      "fixture": "schemas/session-end.command.input.schema.json",
+      "source": "codex-rs/hooks/schema/generated/session-end.command.input.schema.json",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/hooks/schema/generated/session-end.command.input.schema.json",
+      "gitBlobSha1": "de87f368726375e8a0732466f6ea6a431ff5b324",
+      "sha256": "23b1b69f92fa8ac29f8319478984b5aa5aaf09e5ca355ce90aa010452937e41c",
+      "storedSha256": "99bf6e75091525b96926dd85a0adf6589dea93fe0d181394027fabda8139402e",
+      "normalization": "trailing newline added"
+    },
+    {
+      "fixture": "schemas/interrupt.command.input.schema.json",
+      "source": "codex-rs/hooks/schema/generated/interrupt.command.input.schema.json",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/hooks/schema/generated/interrupt.command.input.schema.json",
+      "gitBlobSha1": "e0ac2a96bb719511d157dd787796e2466524a1fd",
+      "sha256": "be37402db3524543efe1e4058e6b9a3a53f7dd8f7791a9b75bb2accf7842196e",
+      "storedSha256": "218132198bb3b2a92d4943a57863edf07f44a19821aefe3d5ed847dcd40eacd2",
+      "normalization": "trailing newline added"
+    },
+    {
+      "fixture": "schemas/model-request.command.input.schema.json",
+      "source": "codex-rs/hooks/schema/generated/model-request.command.input.schema.json",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/hooks/schema/generated/model-request.command.input.schema.json",
+      "gitBlobSha1": "a78e125a11793bcb83fcf3c5d9bac0269f1d1118",
+      "sha256": "5182c45dad9a6f6ece6ded590052323ccd80aaa9ae3649e04a107936fc7a13b0",
+      "storedSha256": "00be4e9ece70d7c81bddf4bcd136a2e5167dc60988088f35a2e41a316a1f4ed9",
+      "normalization": "trailing newline added"
+    },
+    {
+      "fixture": "schemas/session-start.command.output.schema.json",
+      "source": "codex-rs/hooks/schema/generated/session-start.command.output.schema.json",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/hooks/schema/generated/session-start.command.output.schema.json",
+      "gitBlobSha1": "1dd51e001030cb6b260114da3461cbe9d77ba944",
+      "sha256": "f375e6de1c59ecbabd8c1aff05a67976d0f3aa2ef061808838de4c7c20be1c71",
+      "storedSha256": "72c8cded2efc7024abfd62692b84934b1b1999cb595665f4a520dc8ebb5eb690",
+      "normalization": "trailing newline added"
+    },
+    {
+      "fixture": "schemas/user-prompt-submit.command.output.schema.json",
+      "source": "codex-rs/hooks/schema/generated/user-prompt-submit.command.output.schema.json",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/hooks/schema/generated/user-prompt-submit.command.output.schema.json",
+      "gitBlobSha1": "97875c108b9345bbe5518bb1968ce12c67db7484",
+      "sha256": "5e290303db710f3ccc12f4a2744e8586e7749b3ca2b6bf9f57781ed75bf17b2b",
+      "storedSha256": "12a741340d3a5acaf139721ad086d79d6dc0d961f752c6d82bd7a315f374e641",
+      "normalization": "trailing newline added"
+    },
+    {
+      "fixture": "schemas/pre-tool-use.command.output.schema.json",
+      "source": "codex-rs/hooks/schema/generated/pre-tool-use.command.output.schema.json",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/hooks/schema/generated/pre-tool-use.command.output.schema.json",
+      "gitBlobSha1": "6730b27fd4fc80f8075d64346a554a1cfc94470a",
+      "sha256": "e684f81c63fbb5972892f6a848b49fec68c8ce137931651093d2dd1da56a1dd6",
+      "storedSha256": "1ba5f66f888f5a8362ff8c46883b4cb1297de53d3d802b92d25535460cfdd0fc",
+      "normalization": "trailing newline added"
+    },
+    {
+      "fixture": "schemas/post-tool-use.command.output.schema.json",
+      "source": "codex-rs/hooks/schema/generated/post-tool-use.command.output.schema.json",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/hooks/schema/generated/post-tool-use.command.output.schema.json",
+      "gitBlobSha1": "011f887265f21b549d029e96932b75b23dde8107",
+      "sha256": "a823d0e2c941e98d7d3af825dfdb0b1dfa6a935696ff8b8529e8e83232a1b0c8",
+      "storedSha256": "fe7271d436266554150b2be783ca10da08dded8784eb8af2ffd00fb81668988a",
+      "normalization": "trailing newline added"
+    },
+    {
+      "fixture": "schemas/stop.command.output.schema.json",
+      "source": "codex-rs/hooks/schema/generated/stop.command.output.schema.json",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/hooks/schema/generated/stop.command.output.schema.json",
+      "gitBlobSha1": "a2bac59cd12a7a02de5ce5b259e68263cba74b2f",
+      "sha256": "dc2b30e84c97beca5825aa64ca46e1337e402781dc5a9142b67111d10523f15c",
+      "storedSha256": "37679d1a933fdc3dc8cea5ff12d7d0e2dacfc036208d134aefc09247e1222d88",
+      "normalization": "trailing newline added"
+    },
+    {
+      "fixture": "schemas/pre-compact.command.output.schema.json",
+      "source": "codex-rs/hooks/schema/generated/pre-compact.command.output.schema.json",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/hooks/schema/generated/pre-compact.command.output.schema.json",
+      "gitBlobSha1": "644cd1a8b4a9443b25b995ad5ea4204a63959c52",
+      "sha256": "c392f3054ae6750f427d4dec07380fd67e8c58a7939a35d5c69bfa070c7ca032",
+      "storedSha256": "98ba0dbf0848d8283cfe48a85122f4d9122baae1b457f50e239504864900247e",
+      "normalization": "trailing newline added"
+    },
+    {
+      "fixture": "schemas/post-compact.command.output.schema.json",
+      "source": "codex-rs/hooks/schema/generated/post-compact.command.output.schema.json",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/hooks/schema/generated/post-compact.command.output.schema.json",
+      "gitBlobSha1": "0221ac29b445d8f5e493ca8420ad168fff03559c",
+      "sha256": "48355bfcb568259cf396beb6ade2ac32827f50bf6a3c20b395c337dce184cbed",
+      "storedSha256": "811b7ae2a4b277cd51c9df989f347e494fa981d01e346bc2a757506e97734882",
+      "normalization": "trailing newline added"
+    },
+    {
+      "fixture": "schemas/interrupt.command.output.schema.json",
+      "source": "codex-rs/hooks/schema/generated/interrupt.command.output.schema.json",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/hooks/schema/generated/interrupt.command.output.schema.json",
+      "gitBlobSha1": "4d039577456e36d226675a58e1f4ac2182b7ced0",
+      "sha256": "d9a3fe9ed8ffd9e920d8bf1e49d2c1af49cf63b0c3cf526e568511dc998f824a",
+      "storedSha256": "458db5eea8945f5885a655931fa6515c5652965b2b64463a96fcbb9e7c9fbf9f",
+      "normalization": "trailing newline added"
+    },
+    {
+      "fixture": "apply-patch/002_multiple_operations/expected/modify.txt",
+      "source": "codex-rs/apply-patch/tests/fixtures/scenarios/002_multiple_operations/expected/modify.txt",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/apply-patch/tests/fixtures/scenarios/002_multiple_operations/expected/modify.txt",
+      "gitBlobSha1": "1b2ee3e56691c2207698ae92e6d33129e40cbbfe",
+      "sha256": "7c3bb4651da2a3024085602195a360e4e084aee735e236bb455f3b2687edf876"
+    },
+    {
+      "fixture": "apply-patch/002_multiple_operations/expected/nested/new.txt",
+      "source": "codex-rs/apply-patch/tests/fixtures/scenarios/002_multiple_operations/expected/nested/new.txt",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/apply-patch/tests/fixtures/scenarios/002_multiple_operations/expected/nested/new.txt",
+      "gitBlobSha1": "3151666398e7951f81d58893dc687970599625ab",
+      "sha256": "59134a4054b27a3fc30e1ac81d9b9168dc0561f65982151324a021fe8ce88d06"
+    },
+    {
+      "fixture": "apply-patch/002_multiple_operations/input/delete.txt",
+      "source": "codex-rs/apply-patch/tests/fixtures/scenarios/002_multiple_operations/input/delete.txt",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/apply-patch/tests/fixtures/scenarios/002_multiple_operations/input/delete.txt",
+      "gitBlobSha1": "6e263abce10f69a67055f355ff61e4d51f66962d",
+      "sha256": "abdcccf4a6a5fae3da2c8232d6fbf33b61d5db886742c35218e724b8e5c6b0e0"
+    },
+    {
+      "fixture": "apply-patch/002_multiple_operations/input/modify.txt",
+      "source": "codex-rs/apply-patch/tests/fixtures/scenarios/002_multiple_operations/input/modify.txt",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/apply-patch/tests/fixtures/scenarios/002_multiple_operations/input/modify.txt",
+      "gitBlobSha1": "c0d0fb45c382919737f8d0c20aaf57cf89b74af8",
+      "sha256": "2751a3a2f303ad21752038085e2b8c5f98ecff61a2e4ebbd43506a941725be80"
+    },
+    {
+      "fixture": "apply-patch/002_multiple_operations/patch.txt",
+      "source": "codex-rs/apply-patch/tests/fixtures/scenarios/002_multiple_operations/patch.txt",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/apply-patch/tests/fixtures/scenarios/002_multiple_operations/patch.txt",
+      "gitBlobSha1": "673dec2f78dd6ba4d1dd73824d72aa1ba8294aef",
+      "sha256": "d3477a702074b84a8aa62fed091b40c5f8f5b4a86bb6f49894d3f9bdd12f1084"
+    },
+    {
+      "fixture": "apply-patch/003_multiple_chunks/expected/multi.txt",
+      "source": "codex-rs/apply-patch/tests/fixtures/scenarios/003_multiple_chunks/expected/multi.txt",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/apply-patch/tests/fixtures/scenarios/003_multiple_chunks/expected/multi.txt",
+      "gitBlobSha1": "9054a72916ae61725d3cdb02d8eab81e14cb6e4f",
+      "sha256": "e32d16d64119533b3fd1521cb84c1850b15ed961381fc0dfe1d7cd9f3475e5b8"
+    },
+    {
+      "fixture": "apply-patch/003_multiple_chunks/input/multi.txt",
+      "source": "codex-rs/apply-patch/tests/fixtures/scenarios/003_multiple_chunks/input/multi.txt",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/apply-patch/tests/fixtures/scenarios/003_multiple_chunks/input/multi.txt",
+      "gitBlobSha1": "84275f9939456e87efd6932bdf7fe01d52a53116",
+      "sha256": "9a1fd5560147da610cde03a9e0cf1db3d4f93b53f46ac67e754cb42fb7fb911a"
+    },
+    {
+      "fixture": "apply-patch/003_multiple_chunks/patch.txt",
+      "source": "codex-rs/apply-patch/tests/fixtures/scenarios/003_multiple_chunks/patch.txt",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/apply-patch/tests/fixtures/scenarios/003_multiple_chunks/patch.txt",
+      "gitBlobSha1": "45733c714bb6bbbc3d455798cf1f16ceba947d5f",
+      "sha256": "b8fb2de70747f6316cec64bb3e13d5799c4ec5c4db760ff9016a28ec1acd5e97"
+    },
+    {
+      "fixture": "apply-patch/004_move_to_new_directory/expected/old/other.txt",
+      "source": "codex-rs/apply-patch/tests/fixtures/scenarios/004_move_to_new_directory/expected/old/other.txt",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/apply-patch/tests/fixtures/scenarios/004_move_to_new_directory/expected/old/other.txt",
+      "gitBlobSha1": "b61039d3df8a5590e91871eb6f131eaa5b0e1dae",
+      "sha256": "6b48d86f459d6cab2a77f0cfccce4232d80d4047f3b5f11139a6b37fb9873a6e"
+    },
+    {
+      "fixture": "apply-patch/004_move_to_new_directory/expected/renamed/dir/name.txt",
+      "source": "codex-rs/apply-patch/tests/fixtures/scenarios/004_move_to_new_directory/expected/renamed/dir/name.txt",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/apply-patch/tests/fixtures/scenarios/004_move_to_new_directory/expected/renamed/dir/name.txt",
+      "gitBlobSha1": "b66ba06d315d46280bb09d54614cc52d1677809f",
+      "sha256": "1c3ef9a7c817b4642bcb3cb1456fbce92a6f992df2e1d6ad9d8a2dfb4fdf42f6"
+    },
+    {
+      "fixture": "apply-patch/004_move_to_new_directory/input/old/name.txt",
+      "source": "codex-rs/apply-patch/tests/fixtures/scenarios/004_move_to_new_directory/input/old/name.txt",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/apply-patch/tests/fixtures/scenarios/004_move_to_new_directory/input/old/name.txt",
+      "gitBlobSha1": "33194a0a6f3f99e366d606c24d9b1ab0e0086e69",
+      "sha256": "40eda80edfc38b36bdcdc408aa6ff2cc40b708e46ece9dfd2b2801a05a18a5fc"
+    },
+    {
+      "fixture": "apply-patch/004_move_to_new_directory/input/old/other.txt",
+      "source": "codex-rs/apply-patch/tests/fixtures/scenarios/004_move_to_new_directory/input/old/other.txt",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/apply-patch/tests/fixtures/scenarios/004_move_to_new_directory/input/old/other.txt",
+      "gitBlobSha1": "b61039d3df8a5590e91871eb6f131eaa5b0e1dae",
+      "sha256": "6b48d86f459d6cab2a77f0cfccce4232d80d4047f3b5f11139a6b37fb9873a6e"
+    },
+    {
+      "fixture": "apply-patch/004_move_to_new_directory/patch.txt",
+      "source": "codex-rs/apply-patch/tests/fixtures/scenarios/004_move_to_new_directory/patch.txt",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/apply-patch/tests/fixtures/scenarios/004_move_to_new_directory/patch.txt",
+      "gitBlobSha1": "5e2d723a2b429040b300283402bff3491e97dc88",
+      "sha256": "3a3982b7bed7fe95be34c697a5b1b9d99bab69bf0387b8b5adfb10953494d730"
+    },
+    {
+      "fixture": "apply-patch/019_unicode_simple/expected/foo.txt",
+      "source": "codex-rs/apply-patch/tests/fixtures/scenarios/019_unicode_simple/expected/foo.txt",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/apply-patch/tests/fixtures/scenarios/019_unicode_simple/expected/foo.txt",
+      "gitBlobSha1": "99d5a6e9c2f45d932e02f40796d655bf13fd513b",
+      "sha256": "e9014b085eebfaaf1ff77d8e6017f9ca544e21667e2a8516563eaab2fdb1262f"
+    },
+    {
+      "fixture": "apply-patch/019_unicode_simple/input/foo.txt",
+      "source": "codex-rs/apply-patch/tests/fixtures/scenarios/019_unicode_simple/input/foo.txt",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/apply-patch/tests/fixtures/scenarios/019_unicode_simple/input/foo.txt",
+      "gitBlobSha1": "b17094871378284e284c29384e0384a7f96268fe",
+      "sha256": "6bc89526aeb4d8014b8e8afac4e7f1814bbab23e45ae6f8e37ef626da9f285ec"
+    },
+    {
+      "fixture": "apply-patch/019_unicode_simple/patch.txt",
+      "source": "codex-rs/apply-patch/tests/fixtures/scenarios/019_unicode_simple/patch.txt",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/apply-patch/tests/fixtures/scenarios/019_unicode_simple/patch.txt",
+      "gitBlobSha1": "9514207fdeacc7fad3b12192ecedb521a5458128",
+      "sha256": "950630eb84c42a5c347636fcc49678e34667dd7976e19d70a7c0ed03d61fa8b4"
+    },
+    {
+      "fixture": "apply-patch/020_delete_file_success/expected/keep.txt",
+      "source": "codex-rs/apply-patch/tests/fixtures/scenarios/020_delete_file_success/expected/keep.txt",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/apply-patch/tests/fixtures/scenarios/020_delete_file_success/expected/keep.txt",
+      "gitBlobSha1": "2fa992c0b8b5c6acd2bdd4fa31de29d29799bdd5",
+      "sha256": "f660a7996deacfbc7560e4240054a8ad82eb02fe25a95064257e07084bcacb85"
+    },
+    {
+      "fixture": "apply-patch/020_delete_file_success/input/keep.txt",
+      "source": "codex-rs/apply-patch/tests/fixtures/scenarios/020_delete_file_success/input/keep.txt",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/apply-patch/tests/fixtures/scenarios/020_delete_file_success/input/keep.txt",
+      "gitBlobSha1": "2fa992c0b8b5c6acd2bdd4fa31de29d29799bdd5",
+      "sha256": "f660a7996deacfbc7560e4240054a8ad82eb02fe25a95064257e07084bcacb85"
+    },
+    {
+      "fixture": "apply-patch/020_delete_file_success/input/obsolete.txt",
+      "source": "codex-rs/apply-patch/tests/fixtures/scenarios/020_delete_file_success/input/obsolete.txt",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/apply-patch/tests/fixtures/scenarios/020_delete_file_success/input/obsolete.txt",
+      "gitBlobSha1": "6e263abce10f69a67055f355ff61e4d51f66962d",
+      "sha256": "abdcccf4a6a5fae3da2c8232d6fbf33b61d5db886742c35218e724b8e5c6b0e0"
+    },
+    {
+      "fixture": "apply-patch/020_delete_file_success/patch.txt",
+      "source": "codex-rs/apply-patch/tests/fixtures/scenarios/020_delete_file_success/patch.txt",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/apply-patch/tests/fixtures/scenarios/020_delete_file_success/patch.txt",
+      "gitBlobSha1": "5978f73889453c2659941c191713c4c440633c6b",
+      "sha256": "b80ae683dfd6e0cebe67997c81561a3d9ef9f55ef74673e327928677e7628b4f"
+    },
+    {
+      "fixture": "apply-patch/021_update_file_deletion_only/expected/lines.txt",
+      "source": "codex-rs/apply-patch/tests/fixtures/scenarios/021_update_file_deletion_only/expected/lines.txt",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/apply-patch/tests/fixtures/scenarios/021_update_file_deletion_only/expected/lines.txt",
+      "gitBlobSha1": "8129d305c8e06efd4a0e742b2aab8d0958a2bc0f",
+      "sha256": "28387b210ad33ee091c9bc2b099fe33db9be20ef6c8de8427cec615cd87f775c"
+    },
+    {
+      "fixture": "apply-patch/021_update_file_deletion_only/input/lines.txt",
+      "source": "codex-rs/apply-patch/tests/fixtures/scenarios/021_update_file_deletion_only/input/lines.txt",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/apply-patch/tests/fixtures/scenarios/021_update_file_deletion_only/input/lines.txt",
+      "gitBlobSha1": "83db48f84ec878fbfb30b46d16630e944e34f205",
+      "sha256": "66663af9c7aa341431a8ee2ff27b72abd06c9218f517bb6fef948e4803c19e03"
+    },
+    {
+      "fixture": "apply-patch/021_update_file_deletion_only/patch.txt",
+      "source": "codex-rs/apply-patch/tests/fixtures/scenarios/021_update_file_deletion_only/patch.txt",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/apply-patch/tests/fixtures/scenarios/021_update_file_deletion_only/patch.txt",
+      "gitBlobSha1": "860c6c9a9902885b5ab3c5a4a403a0827b0e793a",
+      "sha256": "19bec424380bc552ab1149500047502e9e6dd06952c6615553600df01e50d4b3"
+    },
+    {
+      "fixture": "apply-patch/022_update_file_end_of_file_marker/expected/tail.txt",
+      "source": "codex-rs/apply-patch/tests/fixtures/scenarios/022_update_file_end_of_file_marker/expected/tail.txt",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/apply-patch/tests/fixtures/scenarios/022_update_file_end_of_file_marker/expected/tail.txt",
+      "gitBlobSha1": "87463f92d717a4901543a4058f9c930203e51997",
+      "sha256": "b8074f984c9d414b623d1ea91f01912de5972a208a962cd66bf7ae0b467f6cd5"
+    },
+    {
+      "fixture": "apply-patch/022_update_file_end_of_file_marker/input/tail.txt",
+      "source": "codex-rs/apply-patch/tests/fixtures/scenarios/022_update_file_end_of_file_marker/input/tail.txt",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/apply-patch/tests/fixtures/scenarios/022_update_file_end_of_file_marker/input/tail.txt",
+      "gitBlobSha1": "66a52ee7a1d803dc57859c3e95ac9dcdc87c0164",
+      "sha256": "dbea9325179efe46ea2add94f7b6b745ca983fabb208dc6d34aa064623d7ee23"
+    },
+    {
+      "fixture": "apply-patch/022_update_file_end_of_file_marker/patch.txt",
+      "source": "codex-rs/apply-patch/tests/fixtures/scenarios/022_update_file_end_of_file_marker/patch.txt",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/apply-patch/tests/fixtures/scenarios/022_update_file_end_of_file_marker/patch.txt",
+      "gitBlobSha1": "8b16b5bd9ee31912d1e91dec35b38678f508c87e",
+      "sha256": "350b3b8a57211b8bf0d2a09a573b4bb69e3765979c94cb4fca00307ed7192f3c"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0001_threads.sql",
+      "source": "codex-rs/state/migrations/0001_threads.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0001_threads.sql",
+      "gitBlobSha1": "7063ce11a45be508749bfe70de23bc64ac2a03d0",
+      "sha256": "7a89ab37ba540b92781868aec12e7dc0a49eeb9a4b81125236e500534b012758"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0002_logs.sql",
+      "source": "codex-rs/state/migrations/0002_logs.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0002_logs.sql",
+      "gitBlobSha1": "b9a2c681d439968e7fd1bd2b2e30d4e714df6bfb",
+      "sha256": "975fa08795fd985091d67af98f6c7832763c0ad04f875be758fe2171d294015d"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0003_logs_thread_id.sql",
+      "source": "codex-rs/state/migrations/0003_logs_thread_id.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0003_logs_thread_id.sql",
+      "gitBlobSha1": "c4badb6885592eeefe8b2630ff22aa3c2dba2d1c",
+      "sha256": "c905b4affdc8cc99c21f7eceaed93e62b913c9aef789e862ad1cc0faab64a387"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0004_thread_dynamic_tools.sql",
+      "source": "codex-rs/state/migrations/0004_thread_dynamic_tools.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0004_thread_dynamic_tools.sql",
+      "gitBlobSha1": "0f40b5f800599fde7d470f966a980e33f3462429",
+      "sha256": "89a39b8c371624551eafee412f683fab77459c503c48ec6cea8231d1e8c995fe"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0005_threads_cli_version.sql",
+      "source": "codex-rs/state/migrations/0005_threads_cli_version.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0005_threads_cli_version.sql",
+      "gitBlobSha1": "8891562d90075f58db69219bfd843415ef9c5780",
+      "sha256": "faf7b05b3f20ef2e5bf2cc30367fc9c8aaa8031a259173e500d065677d08c606"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0006_memories.sql",
+      "source": "codex-rs/state/migrations/0006_memories.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0006_memories.sql",
+      "gitBlobSha1": "e5e34307fc8737478ad1b8443f16711b69a4befe",
+      "sha256": "1dc4424b5bd647a9c6195d8f7fc4c6a2da3f2ea35e6c105c1c8486cfbd9f98e2"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0007_threads_first_user_message.sql",
+      "source": "codex-rs/state/migrations/0007_threads_first_user_message.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0007_threads_first_user_message.sql",
+      "gitBlobSha1": "5e9a7649bb7743f85645b08d9878569292e4acb7",
+      "sha256": "352f5f47318c3b60ed3f130f6416a9a8c5ea3e0441b6b636ba73f7d57d8c9074"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0008_backfill_state.sql",
+      "source": "codex-rs/state/migrations/0008_backfill_state.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0008_backfill_state.sql",
+      "gitBlobSha1": "c9fc1fdeb7118b2cf9e1d2400ff72ddca3989c02",
+      "sha256": "357c26e13979956dae3bdbb4f516834175a9b24ed751907b9132b921e6e3b02b"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0009_stage1_outputs_rollout_slug.sql",
+      "source": "codex-rs/state/migrations/0009_stage1_outputs_rollout_slug.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0009_stage1_outputs_rollout_slug.sql",
+      "gitBlobSha1": "9b3a1e077da022e5a94f27bfa1abde2e2a9bea1c",
+      "sha256": "3554841d39c7f791aeccad770894c96b2161c3c87d38aed7ce3c9c753ab818f5"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0010_logs_process_id.sql",
+      "source": "codex-rs/state/migrations/0010_logs_process_id.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0010_logs_process_id.sql",
+      "gitBlobSha1": "fdefcd53a8220f04dcdf128907b8bce63a664acc",
+      "sha256": "68bc6771638f826f1cc8e136d8004d787ea8c519935578eddd76348657d4013d"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0011_logs_partition_prune_indexes.sql",
+      "source": "codex-rs/state/migrations/0011_logs_partition_prune_indexes.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0011_logs_partition_prune_indexes.sql",
+      "gitBlobSha1": "06a4cde563a21b4f1d346939a259fb5f0525eaab",
+      "sha256": "de8f56961cf06c292aa42c35aaa5508409431148726b972c11c5e6211aaa0e08"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0012_logs_estimated_bytes.sql",
+      "source": "codex-rs/state/migrations/0012_logs_estimated_bytes.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0012_logs_estimated_bytes.sql",
+      "gitBlobSha1": "a3fb3495b016f1f7a9441d2c1222370add5b23b6",
+      "sha256": "483c20e16126ca938beee39ae0901e0aaa8770b756f1c872ec5b81eea5793933"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0013_threads_agent_nickname.sql",
+      "source": "codex-rs/state/migrations/0013_threads_agent_nickname.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0013_threads_agent_nickname.sql",
+      "gitBlobSha1": "80394c88b564ee42241c53923911a31fe1800bcc",
+      "sha256": "45a2e3e68297fc2dad5061890cca16059e7fd2692c3da733fe2eb845e5ca98bb"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0014_agent_jobs.sql",
+      "source": "codex-rs/state/migrations/0014_agent_jobs.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0014_agent_jobs.sql",
+      "gitBlobSha1": "d8968c405ec2a08be7d9909a8e3dcfbee04779de",
+      "sha256": "a0bcc52368ee5f212771874eaafcbca23708755e62e931e57cec5431780e71b2"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0015_agent_jobs_max_runtime_seconds.sql",
+      "source": "codex-rs/state/migrations/0015_agent_jobs_max_runtime_seconds.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0015_agent_jobs_max_runtime_seconds.sql",
+      "gitBlobSha1": "ab1006d45278c1aa42e6a7b1c79c9b02765dd152",
+      "sha256": "bdf15aca46cd30556a8fa2f4afbf0d223be9eade4816cc98209b8093852ea4e8"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0016_memory_usage.sql",
+      "source": "codex-rs/state/migrations/0016_memory_usage.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0016_memory_usage.sql",
+      "gitBlobSha1": "1067ab2e756245ad21f9833c64c5806fe7b22cf5",
+      "sha256": "2e85813f2688af759d474f9d2ad6eb85f5790042c515ce0caaec52b76b3beb7d"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0017_phase2_selection_flag.sql",
+      "source": "codex-rs/state/migrations/0017_phase2_selection_flag.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0017_phase2_selection_flag.sql",
+      "gitBlobSha1": "1d95d9a40e0b411dd270c0d9c0e0c0567a748967",
+      "sha256": "8da522646dc0813d802fc7ffb651a45ceea30454c2858004350dec17afc5f162"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0018_phase2_selection_snapshot.sql",
+      "source": "codex-rs/state/migrations/0018_phase2_selection_snapshot.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0018_phase2_selection_snapshot.sql",
+      "gitBlobSha1": "f175980fc7617ab9c04307534d4b796a6d8e75b1",
+      "sha256": "88a523608a3d02e27ada7df2f118868d9ca4e0514565dd1139a9673a7d0dbbcd"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0019_thread_dynamic_tools_defer_loading.sql",
+      "source": "codex-rs/state/migrations/0019_thread_dynamic_tools_defer_loading.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0019_thread_dynamic_tools_defer_loading.sql",
+      "gitBlobSha1": "4ab59463ab4c662c4737bd7a12751843883dd2b1",
+      "sha256": "7315465158900ae372f9a0fee30927e0af15e54efc536e70e78a667fd16d91af"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0020_threads_model_reasoning_effort.sql",
+      "source": "codex-rs/state/migrations/0020_threads_model_reasoning_effort.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0020_threads_model_reasoning_effort.sql",
+      "gitBlobSha1": "b15f4be37f5a8d4fedbfeb916f5031c38f99984c",
+      "sha256": "7ab7820e54c4a882e96bcdbf878c366cc49ec7b643e2bfdf527786a790516dd0"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0021_thread_spawn_edges.sql",
+      "source": "codex-rs/state/migrations/0021_thread_spawn_edges.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0021_thread_spawn_edges.sql",
+      "gitBlobSha1": "d6514c46e3ad6d7ca2ae4c5827005d62804f6b83",
+      "sha256": "5c03fe4571b35f8d9181834327608bb4c2c7239cb9eeda2e4ee6dc0b57599f12"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0022_threads_agent_path.sql",
+      "source": "codex-rs/state/migrations/0022_threads_agent_path.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0022_threads_agent_path.sql",
+      "gitBlobSha1": "9340945703ce4ea51842c2ca88dcf33cf7dc4f03",
+      "sha256": "06d5e30aa7650525c48a440fb4d173717ba70c03a23b024b2f94153991c7c4c8"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0023_drop_logs.sql",
+      "source": "codex-rs/state/migrations/0023_drop_logs.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0023_drop_logs.sql",
+      "gitBlobSha1": "dce1ffc20d5e3f913c45e2cbd7c83868ac621e80",
+      "sha256": "fd2c70f31ea21bd49ca6638e04e87fc31951fb2c50c8baa4e662d6700f8ea402"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0024_remote_control_enrollments.sql",
+      "source": "codex-rs/state/migrations/0024_remote_control_enrollments.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0024_remote_control_enrollments.sql",
+      "gitBlobSha1": "970db9ef201072387e87e063ff7e7731342f83e8",
+      "sha256": "26fa628fb73b652e9604bf0fc16f699e15bc2d052e4f27991125a56c32d1a0dc"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0025_thread_timestamps_millis.sql",
+      "source": "codex-rs/state/migrations/0025_thread_timestamps_millis.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0025_thread_timestamps_millis.sql",
+      "gitBlobSha1": "d29847438d1212b9e1215502aed3bb65e666b7fd",
+      "sha256": "d95ecd7f4ae8161013c9baf2a4f9759bc67254c4cd7fcdb318b322ccbc588357"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0026_thread_dynamic_tools_namespace.sql",
+      "source": "codex-rs/state/migrations/0026_thread_dynamic_tools_namespace.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0026_thread_dynamic_tools_namespace.sql",
+      "gitBlobSha1": "56518d559714e7c4853337b98b4a7af117c09b96",
+      "sha256": "abb44aa8d6faba71b86b2be748de1216231e91d8edb9c99e2d9ad2279d9c9814"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0027_threads_cwd_sort_indexes.sql",
+      "source": "codex-rs/state/migrations/0027_threads_cwd_sort_indexes.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0027_threads_cwd_sort_indexes.sql",
+      "gitBlobSha1": "8b1e5c58ffb854798ec355b171804c0ff8f06a83",
+      "sha256": "243539752730a106717ea571be8dbe723dbf6c10dd942c8a0e6f0a15f0a8a1ea"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0028_device_key_bindings.sql",
+      "source": "codex-rs/state/migrations/0028_device_key_bindings.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0028_device_key_bindings.sql",
+      "gitBlobSha1": "d7b660bf68191602c31d47e8fe0e1ad6be74fcb8",
+      "sha256": "889fc55bbb5f6526c22fa7fa0c5c55867bd506036836a852821ffd584bb47053"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0029_thread_goals.sql",
+      "source": "codex-rs/state/migrations/0029_thread_goals.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0029_thread_goals.sql",
+      "gitBlobSha1": "6c6e86a19921213b27e8155469accc2482852c2f",
+      "sha256": "80b081ba8f8970e8e8db5929c493038e151569d356aed5d594288fb6327f563a"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0030_threads_thread_source.sql",
+      "source": "codex-rs/state/migrations/0030_threads_thread_source.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0030_threads_thread_source.sql",
+      "gitBlobSha1": "4f11c9a3f86fe687b323bde7bf208da4c4acc15c",
+      "sha256": "e87de1eac897ae43489bf1d6f00845591594e564df01d1f8c78ca4a51399c95e"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0031_drop_device_key_bindings.sql",
+      "source": "codex-rs/state/migrations/0031_drop_device_key_bindings.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0031_drop_device_key_bindings.sql",
+      "gitBlobSha1": "7b40b11edfbb459ef4a01dc6df3b1c3bbf7c62bc",
+      "sha256": "9467a2e1791c53de41dc6920b685273c9cafda4ca2458c7207ba777431298e51"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0032_threads_preview.sql",
+      "source": "codex-rs/state/migrations/0032_threads_preview.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0032_threads_preview.sql",
+      "gitBlobSha1": "0c51af57e59245272f8247647ba6d193c3c4fc1d",
+      "sha256": "2c9daccb0fad1df0440908e7f0a4b4204d86c4a0a8448501eed97321fb03ae60"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0033_thread_goal_stopped_statuses.sql",
+      "source": "codex-rs/state/migrations/0033_thread_goal_stopped_statuses.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0033_thread_goal_stopped_statuses.sql",
+      "gitBlobSha1": "4e89f7469be37ee3365600e96af786e7abe5cf8a",
+      "sha256": "3db0d7782887aa5a92434b54cb6df2feae7e4495464bd7bfedcd8b20dccd24ba"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0034_drop_thread_goals.sql",
+      "source": "codex-rs/state/migrations/0034_drop_thread_goals.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0034_drop_thread_goals.sql",
+      "gitBlobSha1": "8954bd6d5bebabbf35535cbaa0a322d0784c7645",
+      "sha256": "295da9f93c079981f3179ddadfc39c306c58c03f5d9237e01eb85c94c5068456"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0035_drop_memory_tables.sql",
+      "source": "codex-rs/state/migrations/0035_drop_memory_tables.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0035_drop_memory_tables.sql",
+      "gitBlobSha1": "49721e3e54fc4c175baf8604544977c6b6a8da20",
+      "sha256": "17bd1881ee569b4359367bec4340d7a5c7c79abd453a0de5feb813f7f60b6910"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0036_threads_visible_sort_indexes.sql",
+      "source": "codex-rs/state/migrations/0036_threads_visible_sort_indexes.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0036_threads_visible_sort_indexes.sql",
+      "gitBlobSha1": "33a83a9d7b8ace6d27c923adc141a1f9e2e37872",
+      "sha256": "f5bb4040625918f75a03008c1ef077d864b97e839ebc2728a0045aac8c5c676a"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0037_remote_control_enrollments_enabled.sql",
+      "source": "codex-rs/state/migrations/0037_remote_control_enrollments_enabled.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0037_remote_control_enrollments_enabled.sql",
+      "gitBlobSha1": "abb422384ea578892ff9875c356f43f787b752d1",
+      "sha256": "cbc61642c572386a2763c3c3cc7b8be64bf57f016200289b405ab90d0c21efc0"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0038_external_agent_config_imports.sql",
+      "source": "codex-rs/state/migrations/0038_external_agent_config_imports.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0038_external_agent_config_imports.sql",
+      "gitBlobSha1": "74ae0435f83536a17abf24b663d3be9264aebd2c",
+      "sha256": "737105af23231e0d02cc39da6a04477ff459828cdbc40722100fb45ad272fc1f"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0039_threads_recency_at.sql",
+      "source": "codex-rs/state/migrations/0039_threads_recency_at.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0039_threads_recency_at.sql",
+      "gitBlobSha1": "ccbf79f05fab905ed655f35c215f55a66f3c0f2a",
+      "sha256": "8fda8be15f6a30782b6646b46105e43f634236cae208d26b827dbe0d4c465b20"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0040_threads_history_mode.sql",
+      "source": "codex-rs/state/migrations/0040_threads_history_mode.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0040_threads_history_mode.sql",
+      "gitBlobSha1": "53729c2ec63c7408b9a2151ac17fb11b38ba1596",
+      "sha256": "d4d91b7dbc175232773980b1cc5e88ff0668f674d6aa03b47e3d383a540a2e7d"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0041_threads_name.sql",
+      "source": "codex-rs/state/migrations/0041_threads_name.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0041_threads_name.sql",
+      "gitBlobSha1": "72ba802e8d38474d75fe4fa1899f3042af68ede3",
+      "sha256": "1ff6f52ccbcbf5546a9d2bd6c27980e371ef340504fbbde33fc63a1d803d897f"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0042_drop_agent_jobs.sql",
+      "source": "codex-rs/state/migrations/0042_drop_agent_jobs.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0042_drop_agent_jobs.sql",
+      "gitBlobSha1": "921006b1a65b82cce31c73a21e0886d0d20d7088",
+      "sha256": "4a2e852b3a990cd0729e185a84547209fccb1e6eddba7161946060252ee42481"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0043_threads_is_pinned.sql",
+      "source": "codex-rs/state/migrations/0043_threads_is_pinned.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0043_threads_is_pinned.sql",
+      "gitBlobSha1": "7902696e041b131c6b45ce6089df77c1c4fb6ac4",
+      "sha256": "6e906667df2d3e2417a93e4de81d3b5c363cc8dd5db5cbd9902d5604451f0ddf"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0044_external_agent_config_imports_provider_id.sql",
+      "source": "codex-rs/state/migrations/0044_external_agent_config_imports_provider_id.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0044_external_agent_config_imports_provider_id.sql",
+      "gitBlobSha1": "2fc16008a9dcd4d806173d91aaf1fdde24bb9c73",
+      "sha256": "47637b79aa95349402898f6ac01b1a60e00cbeb4acf3a941bee2a7d177592e06"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0045_threads_section.sql",
+      "source": "codex-rs/state/migrations/0045_threads_section.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0045_threads_section.sql",
+      "gitBlobSha1": "84fb1c8f51daa39130ddfacb0a57bcecc0f77432",
+      "sha256": "50a7269c0b0b82d773431dccd22302b9c448fda42cd4a92b67ad050198b9526c"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0046_threads_section_order.sql",
+      "source": "codex-rs/state/migrations/0046_threads_section_order.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0046_threads_section_order.sql",
+      "gitBlobSha1": "ad16a06272fb1e7cd893e729afead9c5c27b6735",
+      "sha256": "71db2dc709d5aab0d62c1320bcb4ad7a77d0fb0a66a2a467d2de4bb5a3ed38ad"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0047_rollout_migration_state.sql",
+      "source": "codex-rs/state/migrations/0047_rollout_migration_state.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0047_rollout_migration_state.sql",
+      "gitBlobSha1": "db92256c0efd81874faebd7f6a27cf2e1de24c64",
+      "sha256": "7232f33df9e3dad03d4cab0c794d76c50dba8192c954823d59216764f25ec5eb"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0048_thread_section_appearance.sql",
+      "source": "codex-rs/state/migrations/0048_thread_section_appearance.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0048_thread_section_appearance.sql",
+      "gitBlobSha1": "691cf480161cc099df5f8577b02153bf29e025d5",
+      "sha256": "8e2046dffa8a46f5042baec983300af1dc19b01ac7d740a1cedc5d1f91ce99fd"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0049_projects.sql",
+      "source": "codex-rs/state/migrations/0049_projects.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0049_projects.sql",
+      "gitBlobSha1": "15a3fcc28209762205f0bbfa5e1333f67c562965",
+      "sha256": "f07d68d3feeefd599c80ee2f1206a69a34ce882777de5f82a03c6ac997c1dcad"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0050_threads_section_empty_preview_indexes.sql",
+      "source": "codex-rs/state/migrations/0050_threads_section_empty_preview_indexes.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0050_threads_section_empty_preview_indexes.sql",
+      "gitBlobSha1": "5ca988f779addb12463e83af25a2bf417d02406d",
+      "sha256": "be51e1e22cb7b9f4039cdf23baa95c734f0b7993c0e452e285db10b669402889"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0051_thread_artifacts.sql",
+      "source": "codex-rs/state/migrations/0051_thread_artifacts.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0051_thread_artifacts.sql",
+      "gitBlobSha1": "8114a7db35361a7e6e042f67bb5433cc48927eeb",
+      "sha256": "efe186d7676d199609260993e577ed59500c96b3c26a181762e1dbc15453bf9e"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0052_projects_recency.sql",
+      "source": "codex-rs/state/migrations/0052_projects_recency.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0052_projects_recency.sql",
+      "gitBlobSha1": "94f2d84f565f3fae26329b3934ed154a8d4e75f5",
+      "sha256": "f0355ab2e1ee4eef8ebd521f252bb0755339bf45c47aae2fd692f763d94cf6da"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0053_threads_originator.sql",
+      "source": "codex-rs/state/migrations/0053_threads_originator.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0053_threads_originator.sql",
+      "gitBlobSha1": "ed52a0d8424f4ba6b43767520d8bf9c2f909b676",
+      "sha256": "1ef0518a4c03844b0b610e37ee0cadc5729050ed0b45f5bc57d6ed6941d111c7"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0054_threads_daybreak_enabled.sql",
+      "source": "codex-rs/state/migrations/0054_threads_daybreak_enabled.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0054_threads_daybreak_enabled.sql",
+      "gitBlobSha1": "085e9bb0b94d36fe5db78e30c6d84949d8c7ea53",
+      "sha256": "9e3f00da9b2e27fb286ed5ba1ab17e44a11d1b0e69a01c0e053fecdeb0df5c11"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0055_thread_attachments.sql",
+      "source": "codex-rs/state/migrations/0055_thread_attachments.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0055_thread_attachments.sql",
+      "gitBlobSha1": "7a31d9c7bba4a1162c2fcc3e9bffea20fe3789bf",
+      "sha256": "f8066b833560b527a546d3d34a746e66a4432e6f3ad940e3d006b141646667f6"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0056_threads_creator_identity.sql",
+      "source": "codex-rs/state/migrations/0056_threads_creator_identity.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0056_threads_creator_identity.sql",
+      "gitBlobSha1": "2cda174974e15f1b52a0ced9cfd6134f52167740",
+      "sha256": "f0b94efc6f66e03839ba1a66b52a6b51c5256d37292f14f75c46923e63e115ad"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0057_cleanup_guardian_thread_metadata.sql",
+      "source": "codex-rs/state/migrations/0057_cleanup_guardian_thread_metadata.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0057_cleanup_guardian_thread_metadata.sql",
+      "gitBlobSha1": "a627356dc5fd296402bbd1d70ff8033b17601027",
+      "sha256": "f481ba2e7ba5694f6600452dbd1495c167e28a4336816106918ea3ad4c9672bf"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0058_threads_archive_sort_indexes.sql",
+      "source": "codex-rs/state/migrations/0058_threads_archive_sort_indexes.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0058_threads_archive_sort_indexes.sql",
+      "gitBlobSha1": "2d04515064b055ca65f4c4f09d7bf9983d043589",
+      "sha256": "729a405d0cf4efdf0e64154bf3957eee7a629f8e5c0525655726feb3e070d1f5"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0059_thread_attachment_reverse_lookup.sql",
+      "source": "codex-rs/state/migrations/0059_thread_attachment_reverse_lookup.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0059_thread_attachment_reverse_lookup.sql",
+      "gitBlobSha1": "c31bfd598ce1ce2c61aa6c69506f8ad612c72d8a",
+      "sha256": "6c9aec6568d4fc2b7d1e6e9eb9ff416a64b6abdda7a468baa8993ccac935c7f9"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0060_guardian_review_feedback.sql",
+      "source": "codex-rs/state/migrations/0060_guardian_review_feedback.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0060_guardian_review_feedback.sql",
+      "gitBlobSha1": "745b71c9fd199a7d17a30b8b63c319b3df8eed2e",
+      "sha256": "1c0c6b83f5d0a4732e897e622293ca801d9a9c1f9ed141f721b2646503132245"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0061_thread_read_state.sql",
+      "source": "codex-rs/state/migrations/0061_thread_read_state.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0061_thread_read_state.sql",
+      "gitBlobSha1": "9d80bcd76e659120ac3554d76a6d432b8349787c",
+      "sha256": "dd036445db2c6ed9093794e38825cae146da12ebc994148874c96695acb65a37"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0062_threads_attached_parent.sql",
+      "source": "codex-rs/state/migrations/0062_threads_attached_parent.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0062_threads_attached_parent.sql",
+      "gitBlobSha1": "8cb4fe4c56332ed56d9bf7e1f002a98c9dd28a59",
+      "sha256": "d0ea9bbff023692fb2076bd9b3ba9f750f6382161a01a4b51a19bd84b65358bd"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0063_session_model_ids.sql",
+      "source": "codex-rs/state/migrations/0063_session_model_ids.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0063_session_model_ids.sql",
+      "gitBlobSha1": "d7b17b6d57273daa1a774262c8ed91d4d91d02a8",
+      "sha256": "2b484e06e6f181b58eef43e68fe64c322a769a1c0f3cb7fb6f9bf58b1734507b"
+    },
+    {
+      "fixture": "sqlite/state_migrations/0064_thread_listing_indexes.sql",
+      "source": "codex-rs/state/migrations/0064_thread_listing_indexes.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/migrations/0064_thread_listing_indexes.sql",
+      "gitBlobSha1": "75b3181beb85b74946d67047aeba53d443343800",
+      "sha256": "d57c3f6ed2ef01a54c17987bdd315e6563b94ae135baade2594001bd8b8a6cf2"
+    },
+    {
+      "fixture": "sqlite/goals_migrations/0001_thread_goals.sql",
+      "source": "codex-rs/state/goals_migrations/0001_thread_goals.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/goals_migrations/0001_thread_goals.sql",
+      "gitBlobSha1": "943226ee8a19ff4341e1b22f1892e3a13cb19dcc",
+      "sha256": "b3aac485fec27eaefbdd3e68651bdf6d640908fb10226f3562cc5ffe92ca3d1f"
+    },
+    {
+      "fixture": "sqlite/goals_migrations/0002_thread_goal_continuation_deferrals.sql",
+      "source": "codex-rs/state/goals_migrations/0002_thread_goal_continuation_deferrals.sql",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/goals_migrations/0002_thread_goal_continuation_deferrals.sql",
+      "gitBlobSha1": "bb3fe7ce87acb571b9cfe28c8da98e4f3fe0a66f",
+      "sha256": "c16a57f895f7b2731ba24a9c618a435a84cb815f25d60be974c7e0d3e5afa351"
+    },
+    {
+      "fixture": "apply-patch/011_add_overwrites_existing_file/patch.txt",
+      "source": "codex-rs/apply-patch/tests/fixtures/scenarios/011_add_overwrites_existing_file/patch.txt",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/apply-patch/tests/fixtures/scenarios/011_add_overwrites_existing_file/patch.txt",
+      "gitBlobSha1": "bad9cf3fded135bc7e758b5f15bbd018af114efd",
+      "sha256": "6d6e6470a4368781be27f651176d9d7aefddadba6fbe62faa793e662cd7ac310"
+    },
+    {
+      "fixture": "apply-patch/011_add_overwrites_existing_file/input/duplicate.txt",
+      "source": "codex-rs/apply-patch/tests/fixtures/scenarios/011_add_overwrites_existing_file/input/duplicate.txt",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/apply-patch/tests/fixtures/scenarios/011_add_overwrites_existing_file/input/duplicate.txt",
+      "gitBlobSha1": "33194a0a6f3f99e366d606c24d9b1ab0e0086e69",
+      "sha256": "40eda80edfc38b36bdcdc408aa6ff2cc40b708e46ece9dfd2b2801a05a18a5fc"
+    },
+    {
+      "fixture": "apply-patch/011_add_overwrites_existing_file/expected/duplicate.txt",
+      "source": "codex-rs/apply-patch/tests/fixtures/scenarios/011_add_overwrites_existing_file/expected/duplicate.txt",
+      "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/apply-patch/tests/fixtures/scenarios/011_add_overwrites_existing_file/expected/duplicate.txt",
+      "gitBlobSha1": "b66ba06d315d46280bb09d54614cc52d1677809f",
+      "sha256": "1c3ef9a7c817b4642bcb3cb1456fbce92a6f992df2e1d6ad9d8a2dfb4fdf42f6"
+    }
+  ],
+  "transcribed": [
+    {
+      "fixture": "matcher-vectors.json",
+      "from": [
+        {
+          "source": "codex-rs/hooks/src/events/common.rs",
+          "lines": "207-334",
+          "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/hooks/src/events/common.rs#L207-L334",
+          "gitBlobSha1": "ea48ec719a63ed9ea1a214b1033455d2c46f9683",
+          "sha256": "a81796a27f72dc1f99e4f2b23e97fd49dea210215374776170f572387b1c6a4c",
+          "note": "matcher tests"
+        },
+        {
+          "source": "codex-rs/hooks/src/engine/matcher.rs",
+          "lines": "13-22",
+          "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/hooks/src/engine/matcher.rs#L13-L22",
+          "gitBlobSha1": "3cd95aacd1e1697738f637a53acc2e4d5996dea3",
+          "sha256": "a4b97468515eeb3d20793805a176af97008c26ca39781002d66a044d00e28693",
+          "note": "HookMatcher::new classification (derived vectors)"
+        },
+        {
+          "source": "codex-rs/hooks/src/events/session_end.rs",
+          "lines": "24",
+          "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/hooks/src/events/session_end.rs#L24",
+          "gitBlobSha1": "294eea20b24e50f5c8c02f5e1e20cfb54900deb2",
+          "sha256": "7085e3d62b419d9413c4d4f87c300e76c02869fea9c5ef6d08e4e3be2fd515da",
+          "note": "SESSION_END_REASON"
+        }
+      ]
+    },
+    {
+      "fixture": "tests/oracle/codex-trust-hash.test.ts (inline vector)",
+      "from": [
+        {
+          "source": "codex-rs/config/src/fingerprint_tests.rs",
+          "lines": "6-26",
+          "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/config/src/fingerprint_tests.rs#L6-L26",
+          "gitBlobSha1": "967531283dd08fd94f82d384baf2430f40921098",
+          "sha256": "9482852c393e50aa1b5eee5b1652d6a20f56f78475196940840e574ec1b2e47e",
+          "note": "fingerprint_preserves_nested_key_order_independence_and_existing_hash"
+        },
+        {
+          "source": "codex-rs/hooks/src/engine/discovery.rs",
+          "lines": "1531-1621",
+          "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/hooks/src/engine/discovery.rs#L1531-L1621",
+          "gitBlobSha1": "8585cc6403ffa267683be9ef55555c9966f41359",
+          "sha256": "bff51782f3d6c0330ce64166885907cb3649d65d6a12b2261c45855584550e78",
+          "note": "failure_policy_is_preserved_in_discovery_and_trust_hashes, workspace_roots_opt_in_is_normalized_and_hashed"
+        }
+      ]
+    },
+    {
+      "fixture": "tests/oracle/codex-goals.test.ts (database file names)",
+      "from": [
+        {
+          "source": "codex-rs/state/src/sqlite.rs",
+          "lines": "51-54",
+          "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/state/src/sqlite.rs#L51-L54",
+          "gitBlobSha1": "d568cb0b4e2a50b6e253a07f42afec0369cf5a34",
+          "sha256": "af1886ab3c743938f77153fc4166fb4e7a9186d7d8dc83a6f30a11ec2a59b1e3",
+          "note": "GOALS_DB_FILENAME goals_1.sqlite, STATE_DB_FILENAME state_5.sqlite"
+        }
+      ]
+    }
+  ]
+}

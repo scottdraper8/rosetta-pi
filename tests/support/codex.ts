@@ -23,6 +23,8 @@ export const CODEX_EVENT_LABELS: Record<string, string> = {
   SubagentStop: "subagent_stop",
   Stop: "stop",
   Interrupt: "interrupt",
+  PreModelRequest: "pre_model_request",
+  PostModelRequest: "post_model_request",
 };
 
 const MATCHER_EVENTS = new Set([

@@ -480,7 +480,7 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
               const next = { ...call, input };
               currentData = { ...currentData, tool: { ...currentData.tool, call: next } };
               currentViews = viewsFor(ctx, harness, next);
-            } else if (entry.handler.failClosed) {
+            } else {
               run.outcome = { ...outcome, block: `${label(entry.handler)}: ${mapped.failure}` };
             }
           }
@@ -834,7 +834,7 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
       for (const { viewIndex, run } of result.rewrites) {
         const mapped = mapRewrite(ctx, result.views[viewIndex], run, next ?? { ...input });
         if ("input" in mapped) next = mapped.input;
-        else if (run.entry.handler.failClosed) {
+        else {
           blocked = `${label(run.entry.handler)}: ${mapped.failure}`;
           return false;
         }

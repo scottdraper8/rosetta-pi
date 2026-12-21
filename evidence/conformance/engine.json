@@ -135,7 +135,7 @@
   },
   "PI-13": {
     "disposition": "conforms",
-    "note": "Mapped-back input is normalized and checked with typebox Value.Check against pi.getAllTools() parameters before event.input is replaced in place; a failing rewrite blocks the call with the reason, because the upstream tool would reject the invalid input too. A rewrite a view cannot express (mapBack fails) follows the handler's failure rule: it blocks when failClosed, otherwise the call proceeds without that rewrite and the failure is reported.",
+    "note": "Mapped-back input is normalized and checked with typebox Value.Check against pi.getAllTools() parameters before event.input is replaced in place; a failing rewrite blocks the call with the reason, because the upstream tool would reject the invalid input too. A rewrite a view cannot express in Pi (mapBack fails) blocks the call and is reported, because running the original input would bypass what the hook asked for; upstream would have applied the rewrite, so this is a recorded divergence.",
     "sites": [
       {
         "file": "src/hooks/apply.ts",

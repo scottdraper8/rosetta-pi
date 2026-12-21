@@ -66,6 +66,17 @@ export function realOrResolved(path: string): string {
   }
 }
 
+/** Nearest ancestor of the real path of `cwd` (inclusive) that contains a `.git` entry. */
+export function gitRoot(cwd: string): string | undefined {
+  let directory = realOrResolved(cwd);
+  for (;;) {
+    if (existsSync(join(directory, ".git"))) return directory;
+    const parent = dirname(directory);
+    if (parent === directory) return undefined;
+    directory = parent;
+  }
+}
+
 export function findRepoRoot(cwd: string): string | undefined {
   let directory = realOrResolved(cwd);
   for (;;) {

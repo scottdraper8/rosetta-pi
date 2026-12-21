@@ -1,10 +1,12 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { agentDir, asNumber, asRecord, asString } from "../shared.js";
+import type { HarnessId } from "../harnesses/types.js";
+import { agentDir } from "../pi.js";
+import { asNumber, asRecord, asString } from "../shared.js";
 
 export type GoalStatus = "active" | "paused" | "complete" | "cancelled";
-export type GoalProvider = "pi" | "codex" | "claude" | "antigravity" | "grok";
+export type GoalProvider = "pi" | HarnessId;
 
 export interface GoalSource {
   provider: GoalProvider;
@@ -36,37 +38,61 @@ export function goalDir(): string {
   return join(agentDir(), "rosetta", "goals");
 }
 
-function goalPath(sessionId: string): string {
-  if (!/^[A-Za-z0-9._-]+$/.test(sessionId)) throw new Error(`Invalid session id: ${sessionId}`);
-  return join(goalDir(), `${sessionId}.json`);
+/** Session ids loaded from a session file header are not validated by Pi, so odd ids get a hashed file name. */
+export function goalPath(sessionId: string): string {
+  const safe = /^[A-Za-z0-9._-]+$/.test(sessionId) && sessionId !== "." && sessionId !== "..";
+  const name = safe
+    ? sessionId
+    : `id-${createHash("sha256").update(sessionId).digest("hex").slice(0, 32)}`;
+  return join(goalDir(), `${name}.json`);
+}
+
+function optionalString(value: unknown): value is string | undefined {
+  return value === undefined || typeof value === "string";
 }
 
 function parseGoal(value: unknown, sessionId: string): Goal | null {
   const record = asRecord(value);
-  const objective = asString(record?.objective);
-  const status = asString(record?.status) as GoalStatus | undefined;
-  if (!record || !objective || !status || !STATUSES.has(status)) return null;
-  const source = asRecord(record.source);
-  const provider = asString(source?.provider) as GoalProvider | undefined;
-  const now = new Date().toISOString();
+  const source = asRecord(record?.source);
+  if (!record || !source || record.version !== 1 || record.sessionId !== sessionId) return null;
+  const status = asString(record.status) as GoalStatus | undefined;
+  const provider = asString(source.provider) as GoalProvider | undefined;
+  const usedSeconds = asNumber(record.usedSeconds);
+  const fields = [record.id, record.objective, record.cwd, record.createdAt, record.updatedAt];
+  if (
+    !fields.every((field) => typeof field === "string") ||
+    !status ||
+    !STATUSES.has(status) ||
+    !provider ||
+    !PROVIDERS.has(provider) ||
+    usedSeconds === undefined ||
+    usedSeconds < 0 ||
+    typeof record.lastSeenAt !== "string" ||
+    !(record.activeSince === null || typeof record.activeSince === "string") ||
+    !optionalString(record.reason) ||
+    !optionalString(source.threadId) ||
+    !optionalString(source.goalId) ||
+    !optionalString(source.transcriptPath)
+  )
+    return null;
   return {
     version: 1,
-    id: asString(record.id) ?? randomUUID(),
+    id: record.id as string,
     sessionId,
-    objective,
+    objective: record.objective as string,
     status,
-    cwd: asString(record.cwd) ?? "",
-    createdAt: asString(record.createdAt) ?? now,
-    updatedAt: asString(record.updatedAt) ?? now,
-    usedSeconds: Math.max(0, asNumber(record.usedSeconds) ?? 0),
-    activeSince: asString(record.activeSince) ?? null,
-    lastSeenAt: asString(record.lastSeenAt) ?? asString(record.updatedAt) ?? now,
-    reason: asString(record.reason),
+    cwd: record.cwd as string,
+    createdAt: record.createdAt as string,
+    updatedAt: record.updatedAt as string,
+    usedSeconds,
+    activeSince: record.activeSince as string | null,
+    lastSeenAt: record.lastSeenAt,
+    reason: record.reason as string | undefined,
     source: {
-      provider: provider && PROVIDERS.has(provider) ? provider : "pi",
-      threadId: asString(source?.threadId),
-      goalId: asString(source?.goalId),
-      transcriptPath: asString(source?.transcriptPath),
+      provider,
+      threadId: source.threadId as string | undefined,
+      goalId: source.goalId as string | undefined,
+      transcriptPath: source.transcriptPath as string | undefined,
     },
   };
 }
@@ -196,14 +222,4 @@ export function transition(goal: Goal, next: GoalStatus, reason?: string, now = 
 
 export function label(status: GoalStatus): string {
   return status === "complete" ? "completed" : status;
-}
-
-export function importedStatus(status: string): GoalStatus {
-  const normalized = status.toLowerCase();
-  if (normalized === "active") return "active";
-  if (normalized === "complete" || normalized === "completed" || normalized === "achieved")
-    return "complete";
-  if (normalized === "cancelled" || normalized === "canceled" || normalized === "cleared")
-    return "cancelled";
-  return "paused";
 }

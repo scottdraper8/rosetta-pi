@@ -38,10 +38,17 @@
   },
   "scripts": {
     "check:policy": "node scripts/check-policy.ts",
+    "check:evidence": "node scripts/check-evidence.ts",
+    "watch:upstream": "node scripts/watch-upstream.ts",
+    "test": "node --test \"tests/**/*.test.ts\" \"scripts/**/*.test.ts\"",
     "lint": "biome check . && markdownlint-cli2 \"**/*.md\" \"#node_modules\"",
     "format": "biome check --write .",
     "typecheck": "tsc -p tsconfig.json",
     "check": "pnpm run check:policy && pnpm run lint && pnpm run typecheck"
+  },
+  "dependencies": {
+    "smol-toml": "1.9.1",
+    "yaml": "2.9.1"
   },
   "peerDependencies": {
     "@earendil-works/pi-coding-agent": "*",
@@ -50,9 +57,11 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
-    "@earendil-works/pi-coding-agent": "1.7.0",
-    "@earendil-works/pi-tui": "1.7.0",
+    "@earendil-works/pi-ai": "1.10.0",
+    "@earendil-works/pi-coding-agent": "1.10.0",
+    "@earendil-works/pi-tui": "1.10.0",
     "@types/node": "24.19.4",
+    "ajv": "8.20.0",
     "markdownlint-cli2": "0.24.2",
     "typebox": "1.3.27",
     "typescript": "7.0.2"

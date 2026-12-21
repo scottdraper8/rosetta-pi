@@ -863,7 +863,7 @@
       ]
     },
     {
-      "fixture": "tests/oracle/codex-trust-hash.test.ts (inline vector)",
+      "fixture": "tests/support/codex.ts (trust hash port) and tests/oracle/codex-trust-hash.test.ts (vector and relations)",
       "from": [
         {
           "source": "codex-rs/config/src/fingerprint_tests.rs",
@@ -875,11 +875,27 @@
         },
         {
           "source": "codex-rs/hooks/src/engine/discovery.rs",
-          "lines": "1531-1621",
-          "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/hooks/src/engine/discovery.rs#L1531-L1621",
+          "lines": "747-777, 1073-1148, 1531-1670",
+          "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/hooks/src/engine/discovery.rs#L747-L777",
           "gitBlobSha1": "8585cc6403ffa267683be9ef55555c9966f41359",
           "sha256": "bff51782f3d6c0330ce64166885907cb3649d65d6a12b2261c45855584550e78",
-          "note": "failure_policy_is_preserved_in_discovery_and_trust_hashes, workspace_roots_opt_in_is_normalized_and_hashed"
+          "note": "normalized handler config, normalize_command_hook, hook_hash, hook_trust_status; relations from failure_policy_is_preserved_in_discovery_and_trust_hashes, workspace_roots_opt_in_is_normalized_and_hashed, supported_events_retain_per_handler_additional_context_limit_and_hash_it"
+        },
+        {
+          "source": "codex-rs/config/src/fingerprint.rs",
+          "lines": "56-68",
+          "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/config/src/fingerprint.rs#L56-L68",
+          "gitBlobSha1": "cf73f8d48bd1a65ad017eb081d230749a71ade0f",
+          "sha256": "68cf2cd556e290a76036dc460af9d150a70da1df02df7df73d5bea3294e6b283",
+          "note": "version_for_toml"
+        },
+        {
+          "source": "codex-rs/protocol/src/hooks.rs",
+          "lines": "140-187",
+          "url": "https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/protocol/src/hooks.rs#L140-L187",
+          "gitBlobSha1": "fc285db871401c4636a0130d6baaad18f2ac5cb5",
+          "sha256": "06b27ea13024f9fc9734956c31b6db3fa132001822f3079e83cf228c468c01df",
+          "note": "MatcherGroup and HookHandlerConfig::Command serialization"
         }
       ]
     },

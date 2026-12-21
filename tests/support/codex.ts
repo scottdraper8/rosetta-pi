@@ -6,7 +6,10 @@ import { json } from "./env.ts";
 /**
  * Codex hook trust, ported for the tests from openai/codex@def35dcf (codex-rs/hooks/src/lib.rs
  * hook_key and hook_event_key_label; hooks/src/engine/discovery.rs hook_hash and
- * normalize_command_hook; config/src/fingerprint.rs version_for_toml). The port is checked against
+ * normalize_command_hook and the handler config it rebuilds at lines 747-777;
+ * protocol/src/hooks.rs HookHandlerConfig serialization; config/src/fingerprint.rs version_for_toml).
+ * additionalContextLimit is ported only for the events that keep it (PreToolUse, PostToolUse,
+ * SessionStart, UserPromptSubmit, SubagentStart). The port is checked against
  * the upstream fingerprint vector in tests/oracle/codex-trust-hash.test.ts.
  */
 
@@ -45,6 +48,8 @@ export interface CodexCommandHook {
   async?: boolean;
   statusMessage?: string;
   onFailure?: "continue" | "block";
+  includeWorkspaceRoots?: boolean;
+  additionalContextLimit?: number;
 }
 
 const sortKeys = (value: unknown): unknown => {
@@ -86,6 +91,10 @@ export function codexHookHash(
   };
   if (hook.statusMessage !== undefined) handler.statusMessage = hook.statusMessage;
   if (hook.onFailure !== undefined) handler.onFailure = hook.onFailure;
+  if (hook.includeWorkspaceRoots) handler.includeWorkspaceRoots = true;
+  if (hook.additionalContextLimit !== undefined && hook.additionalContextLimit !== 2500) {
+    handler.additionalContextLimit = hook.additionalContextLimit;
+  }
   const identity: Record<string, unknown> = {
     event_name: CODEX_EVENT_LABELS[event],
     hooks: [handler],

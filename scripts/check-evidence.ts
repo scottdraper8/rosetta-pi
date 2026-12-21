@@ -231,7 +231,7 @@ export interface BinaryArtifact {
 export interface LocalArtifact {
   kind: "local";
   package: string;
-  pin: string[];
+  pin: readonly string[];
   artifact: string;
   reviewedAt: string;
   reviewNote: string;

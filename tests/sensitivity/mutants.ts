@@ -94,6 +94,17 @@ export const mutants: readonly Mutant[] = [
     mustFail: [{ file: "tests/e2e/pi-tool-paths.test.ts", title: "PI-22 CC-22 CC-30:" }],
   },
   {
+    name: "model-window-dropped",
+    claims: ["CC-28"],
+    change: {
+      kind: "needle",
+      file: "hooks/engine.ts",
+      find: "contextWindow: ctx.model?.contextWindow,",
+      replace: "contextWindow: undefined,",
+    },
+    mustFail: [{ file: "tests/e2e/claude-model-input.test.ts", title: "CC-28:" }],
+  },
+  {
     name: "codex-exit2-empty-blocks",
     claims: ["CX-33"],
     change: { kind: "wrap", harnesses: ["codex"] },

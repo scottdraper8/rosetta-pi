@@ -53,8 +53,8 @@
     ]
   },
   "CC-4": {
-    "disposition": "conforms",
-    "note": "CLAUDE.md files in subdirectories, which Claude Code loads lazily, are not loaded at session start.",
+    "disposition": "diverges",
+    "note": "CLAUDE.md files from the working directory and its ancestors load at session start. CLAUDE.md files in subdirectories, which Claude Code loads when it reads files there, are never loaded.",
     "sites": [
       {
         "file": "src/harnesses/claude/memory.ts",
@@ -216,8 +216,8 @@
     ]
   },
   "CC-15": {
-    "disposition": "conforms",
-    "note": "asyncRewake runs as a plain async hook and is reported unsupported; statusMessage is ignored.",
+    "disposition": "diverges",
+    "note": "asyncRewake runs as a plain async hook and is reported unsupported: exit 2 neither wakes Pi nor shows the hook's stderr to the model, and its timeout is not enforced. statusMessage is ignored.",
     "sites": [
       {
         "file": "src/harnesses/claude/hooks.ts",
@@ -993,8 +993,8 @@
     ]
   },
   "X-20@claude": {
-    "disposition": "conforms",
-    "note": "The Windows-without-Git-Bash rule that makes some failing PreToolUse hooks block is not reproduced.",
+    "disposition": "diverges",
+    "note": "Default fail-open and onFailure block (ignored on Stop) match. On Windows without Git Bash, Claude Code blocks a failing shell-form PreToolUse hook with onFailure unset; rosetta lets the call through.",
     "sites": [
       {
         "file": "src/harnesses/claude/hooks.ts",
@@ -1043,8 +1043,8 @@
     ]
   },
   "X-24@claude": {
-    "disposition": "conforms",
-    "note": "Only command hooks run; http, mcp_tool, prompt and agent handlers are reported unsupported.",
+    "disposition": "diverges",
+    "note": "Only command hooks run. http, mcp_tool, prompt and agent handlers are reported unsupported and never run, so a gate written as one of them gates nothing in Pi, even with onFailure block on an http or mcp_tool hook.",
     "sites": [
       {
         "file": "src/harnesses/claude/hooks.ts",

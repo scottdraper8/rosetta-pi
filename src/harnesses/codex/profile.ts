@@ -247,10 +247,14 @@ export const HANDLER = {
   claims: ["CX-9", "X-12@codex", "X-13@codex", "X-20@codex", "X-21@codex", "X-24@codex"],
   fileKeys: ["description", "hooks"],
   runnableType: "command",
-  otherTypes: ["mcp_tool", "prompt", "agent"],
+  mcpToolType: "mcp_tool",
+  /** Types Codex parses and then skips as "not supported yet". */
+  skippedTypes: ["prompt", "agent"],
   failurePolicies: ["continue", "block"],
   blockPolicy: "block",
   defaultContextLimit: 2500,
+  /** An mcp_tool limit outside 1..10000 becomes 10000. */
+  mcpContextLimitMax: 10000,
   /** Async SessionEnd hooks run synchronously. */
   syncOnlyEvents: ["SessionEnd"],
   /** Handler keys other harnesses define that Codex ignores. */

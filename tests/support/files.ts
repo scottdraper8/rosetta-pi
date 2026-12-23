@@ -3,9 +3,10 @@ import { ProjectTrustStore } from "@earendil-works/pi-coding-agent";
 import type { TestEnv } from "./env.ts";
 import { json } from "./env.ts";
 
+/** A hook handler; `type` defaults to `command`. */
 export interface CommandHook {
   type?: string;
-  command: string;
+  command?: string;
   [field: string]: unknown;
 }
 

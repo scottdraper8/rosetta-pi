@@ -1044,7 +1044,7 @@
   },
   "X-24@claude": {
     "disposition": "diverges",
-    "note": "Only command hooks run. http, mcp_tool, prompt and agent handlers are reported unsupported and never run, so a gate written as one of them gates nothing in Pi, even with onFailure block on an http or mcp_tool hook.",
+    "note": "Only command hooks run. http, mcp_tool, prompt and agent handlers are reported unsupported and never run. An http or mcp_tool hook with onFailure block, on an event that honors it, counts as a failed run each time it is selected, so it blocks every call it selects; without onFailure block it gates nothing in Pi, where Claude Code would run it.",
     "sites": [
       {
         "file": "src/harnesses/claude/hooks.ts",

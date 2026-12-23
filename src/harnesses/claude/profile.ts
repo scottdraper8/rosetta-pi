@@ -120,6 +120,8 @@ export const HANDLER = {
   },
   runnableType: "command",
   otherTypes: ["http", "mcp_tool", "prompt", "agent"],
+  /** Other types that accept `onFailure`; rosetta cannot run them, so with `block` they always fail. */
+  failClosedTypes: ["http", "mcp_tool"],
   shells: ["bash", "powershell"],
   failClosedValue: "block",
   /** Events where `onFailure` has no effect. */

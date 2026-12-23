@@ -305,6 +305,12 @@ export interface HookHandler {
   folderTrust: "required" | "not-required";
   /** Higher wins when the combination policy selects a rewrite by precedence. */
   precedence: number;
+  /**
+   * Why rosetta cannot run this handler, for a handler type the harness runs and rosetta does not. The
+   * engine never spawns it and counts every selected run as a failure with this reason, so only
+   * `failClosed` changes the outcome. A harness returns such a handler only when it fails closed.
+   */
+  unsupported: string | undefined;
 }
 
 /**

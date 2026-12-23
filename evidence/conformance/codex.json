@@ -845,11 +845,15 @@
   },
   "X-24@codex": {
     "disposition": "diverges",
-    "note": "prompt and agent handlers are skipped with an unsupported diagnostic as Codex does; mcp_tool handlers are not run by rosetta and get an unsupported diagnostic. Empty commands are skipped with a diagnostic.",
+    "note": "prompt and agent handlers are skipped with an unsupported diagnostic as Codex does. mcp_tool handlers get the same trust, enable and SessionEnd checks as in Codex but are not run by rosetta: with onFailure block on an event that can block, each selected run counts as a failure and blocks; otherwise they gate nothing in Pi. Empty commands are skipped with a diagnostic.",
     "sites": [
       {
         "file": "src/harnesses/codex/hooks.ts",
         "symbol": "discover"
+      },
+      {
+        "file": "src/harnesses/codex/trust.ts",
+        "symbol": "hookHash"
       }
     ]
   },

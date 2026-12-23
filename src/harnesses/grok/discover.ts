@@ -283,8 +283,54 @@ class Collector {
     const type = spec.type;
     if (typeof type !== "string" || !type)
       return this.note("invalid", path, name, "type is required");
-    if ((HANDLER.unsupportedTypes as readonly string[]).includes(type))
-      return this.note("unsupported", path, name, `${type} hooks are not run by rosetta`);
+    const wantsFailClosed =
+      HANDLER.failClosedKeys.some((key) => spec[key] === true) ||
+      spec[HANDLER.onFailureKey] === HANDLER.onFailureBlock;
+    if ((HANDLER.unsupportedTypes as readonly string[]).includes(type)) {
+      const gates =
+        wantsFailClosed &&
+        EVENTS[event].failClosed &&
+        !(asksFor(spec[HANDLER.skipKey]) && !source.enforced);
+      this.note(
+        "unsupported",
+        path,
+        name,
+        gates
+          ? `${type} hooks are not run by rosetta, and with failClosed every ${event} it selects is blocked`
+          : `${type} hooks are not run by rosetta`,
+      );
+      if (!gates) return false;
+      const handler: HookHandler = {
+        harness: "grok",
+        name,
+        source: path,
+        scope: source.scope,
+        nativeEvent: event,
+        matcher,
+        type,
+        command: `${type} hook`,
+        identity: JSON.stringify(spec),
+        timeoutMs: undefined,
+        execution: "sync",
+        failClosed: true,
+        folderTrust: "not-required",
+        precedence: precedence(event, source.tier),
+        unsupported: `rosetta does not run ${type} hooks`,
+      };
+      const own: GrokHandler = {
+        event,
+        args: undefined,
+        env: {},
+        file: undefined,
+        command: "",
+        root: this.root,
+        runName: "",
+        key: JSON.stringify([event, spec]),
+      };
+      handlerData.set(handler, own);
+      this.loaded.push({ handler, own, source, tier: source.tier, order: this.loaded.length });
+      return true;
+    }
     if (type !== HANDLER.runType)
       return this.note(
         "invalid",
@@ -322,9 +368,6 @@ class Collector {
         return this.note("invalid", path, name, "timeout is not a non-negative number of seconds");
       seconds = spec.timeout;
     }
-    const wantsFailClosed =
-      HANDLER.failClosedKeys.some((key) => spec[key] === true) ||
-      spec[HANDLER.onFailureKey] === HANDLER.onFailureBlock;
     if (wantsFailClosed && !EVENTS[event].failClosed)
       this.note("skipped", path, name, `failClosed is ignored on ${event}`);
     const ignored = HANDLER.ignoredKeys.filter((key) => asksFor(spec[key]));
@@ -352,6 +395,7 @@ class Collector {
       failClosed: wantsFailClosed && EVENTS[event].failClosed,
       folderTrust: "not-required",
       precedence: precedence(event, source.tier),
+      unsupported: undefined,
     };
     handlerData.set(handler, own);
     this.loaded.push({ handler, own, source, tier: source.tier, order: this.loaded.length });

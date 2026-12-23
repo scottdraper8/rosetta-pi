@@ -175,7 +175,11 @@ reviewed it stays off until you review it again in Codex. Managed hooks (`/etc/c
 
 Only command hooks run. Claude `http`, `mcp_tool`, `prompt` and `agent` handlers, Codex `mcp_tool`,
 `prompt` and `agent` handlers, Grok `http` and `prompt` handlers, Antigravity `prompt` handlers, and
-hooks for events with no Pi counterpart are listed by `/rosetta` and not run.
+hooks for events with no Pi counterpart are listed by `/rosetta` and not run. A handler Rosetta does
+not run but that would block when it fails counts as failed every time it is selected, so it blocks
+every tool call or prompt it selects. That covers a Claude Code `http` or `mcp_tool` handler with
+`onFailure: "block"`, a trusted Codex `mcp_tool` handler with `onFailure: "block"`, and a Grok
+`http` or `prompt` handler with `failClosed` on `PreToolUse` or `UserPromptSubmit`.
 
 ### Events
 

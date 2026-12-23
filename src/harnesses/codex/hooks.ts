@@ -42,8 +42,10 @@ import {
 } from "./profile.js";
 import {
   type CommandDeclaration,
+  type Declaration,
   hookHash,
   hookKey,
+  type McpToolDeclaration,
   timeoutSeconds,
   usesMatcher,
 } from "./trust.js";
@@ -72,7 +74,8 @@ type Entry =
       commandWindows: string | undefined;
       ignored: string[];
     }
-  | { type: "mcp_tool" | "prompt" | "agent"; onFailure: string | undefined };
+  | { type: "mcp_tool"; declaration: McpToolDeclaration }
+  | { type: "prompt" | "agent" };
 
 interface Group {
   matcher: string | undefined;
@@ -113,46 +116,58 @@ function readEntry(raw: unknown, where: string): Entry {
     (value) => (HANDLER.failurePolicies as readonly unknown[]).includes(value),
     `${where}.onFailure`,
   );
-  if (type === HANDLER.runnableType) {
-    if (typeof handler.command !== "string")
-      throw new ShapeError(`${where}.command is not a string`);
-    const timeout = optional<number | bigint>(handler.timeout, isCount, `${where}.timeout`);
-    const limit = optional<number | bigint>(
-      handler.additionalContextLimit,
-      isCount,
-      `${where}.additionalContextLimit`,
-    );
-    return {
-      type: "command",
-      ignored: (HANDLER.ignoredKeys as readonly string[]).filter(
-        (key) => handler[key] !== undefined,
-      ),
-      commandWindows: optional<string>(
-        handler.commandWindows ?? handler.command_windows,
-        isString,
-        `${where}.commandWindows`,
-      ),
-      declaration: {
-        command: handler.command,
-        timeout: timeout === undefined ? undefined : Number(timeout),
-        async: flag(handler.async, `${where}.async`),
-        statusMessage: optional<string>(handler.statusMessage, isString, `${where}.statusMessage`),
-        onFailure,
-        includeWorkspaceRoots: flag(
-          handler.includeWorkspaceRoots,
-          `${where}.includeWorkspaceRoots`,
-        ),
-        additionalContextLimit: limit === undefined ? undefined : Number(limit),
-      },
-    };
+  if (type !== HANDLER.runnableType && type !== HANDLER.mcpToolType) {
+    if (type === "prompt" || type === "agent") return { type };
+    throw new ShapeError(`${where} has unknown type ${JSON.stringify(type)}`);
   }
-  if (type === "mcp_tool") {
+  const timeout = optional<number | bigint>(handler.timeout, isCount, `${where}.timeout`);
+  const limit = optional<number | bigint>(
+    handler.additionalContextLimit,
+    isCount,
+    `${where}.additionalContextLimit`,
+  );
+  const shared = {
+    timeout: timeout === undefined ? undefined : Number(timeout),
+    statusMessage: optional<string>(handler.statusMessage, isString, `${where}.statusMessage`),
+    onFailure,
+    includeWorkspaceRoots: flag(handler.includeWorkspaceRoots, `${where}.includeWorkspaceRoots`),
+    additionalContextLimit: limit === undefined ? undefined : Number(limit),
+  };
+  if (type === HANDLER.mcpToolType) {
     if (typeof handler.server !== "string" || typeof handler.tool !== "string")
       throw new ShapeError(`${where} needs string server and tool`);
-    return { type, onFailure };
+    const input = handler.input === undefined ? {} : asRecord(handler.input);
+    if (!input || !Object.values(input).every(tomlRepresentable))
+      throw new ShapeError(`${where}.input must be an object representable as TOML`);
+    return {
+      type,
+      declaration: { type, server: handler.server, tool: handler.tool, input, ...shared },
+    };
   }
-  if (type === "prompt" || type === "agent") return { type, onFailure: undefined };
-  throw new ShapeError(`${where} has unknown type ${JSON.stringify(type)}`);
+  if (typeof handler.command !== "string") throw new ShapeError(`${where}.command is not a string`);
+  return {
+    type: "command",
+    ignored: (HANDLER.ignoredKeys as readonly string[]).filter((key) => handler[key] !== undefined),
+    commandWindows: optional<string>(
+      handler.commandWindows ?? handler.command_windows,
+      isString,
+      `${where}.commandWindows`,
+    ),
+    declaration: {
+      type,
+      command: handler.command,
+      async: flag(handler.async, `${where}.async`),
+      ...shared,
+    },
+  };
+}
+
+/** Values Codex accepts in an mcp_tool input: anything TOML can hold, so no null. */
+function tomlRepresentable(value: unknown): boolean {
+  if (value === null || value === undefined) return false;
+  if (Array.isArray(value)) return value.every(tomlRepresentable);
+  if (typeof value === "object") return Object.values(value).every(tomlRepresentable);
+  return true;
 }
 
 /** The events of a hooks table as Codex's serde types read it; any type error rejects the whole table. */
@@ -381,11 +396,21 @@ function discover(ctx: HookDiscoveryContext): HookDiscovery {
           const key = subjectOf(handlerIndex);
           const problem = (kind: Diagnostic["kind"], message: string) =>
             diagnostics.push(diagnostic(kind, source.path, key, message));
-          const async = entry.type === "command" && entry.declaration.async;
-          const onFailure =
-            entry.type === "command" ? entry.declaration.onFailure : entry.onFailure;
+          if (entry.type !== "command" && entry.type !== HANDLER.mcpToolType) {
+            problem(
+              "unsupported",
+              `${entry.type} hooks are not supported yet by Codex, which skips them`,
+            );
+            return;
+          }
+          const declaration: Declaration =
+            entry.type === "command" && ctx.platform === "win32"
+              ? { ...entry.declaration, command: entry.commandWindows ?? entry.declaration.command }
+              : entry.declaration;
+          const async = declaration.type === "command" && declaration.async;
+          const blocks = declaration.onFailure === HANDLER.blockPolicy;
           if (
-            onFailure === HANDLER.blockPolicy &&
+            blocks &&
             (event === "SessionEnd" ||
               event === "PreModelRequest" ||
               event === "PostModelRequest" ||
@@ -397,37 +422,37 @@ function discover(ctx: HookDiscoveryContext): HookDiscovery {
             );
             return;
           }
-          if (entry.type !== "command") {
-            problem(
-              "unsupported",
-              entry.type === "mcp_tool"
-                ? "mcp_tool hooks are not run by rosetta"
-                : `${entry.type} hooks are not supported yet by Codex, which skips them`,
-            );
-            return;
-          }
-          const declaration = entry.declaration;
-          const command =
-            ctx.platform === "win32"
-              ? (entry.commandWindows ?? declaration.command)
-              : declaration.command;
-          if (!command.trim()) {
+          const what =
+            declaration.type === "command"
+              ? declaration.command
+              : `${declaration.type} ${declaration.server}/${declaration.tool}`;
+          if (declaration.type === "command" && !declaration.command.trim()) {
             problem("skipped", "empty hook command; Codex skips it");
             return;
           }
+          if (declaration.type === HANDLER.mcpToolType) {
+            if (event === "SessionEnd") {
+              problem("skipped", "Codex does not run mcp_tool hooks on SessionEnd");
+              return;
+            }
+            if (!declaration.server.trim() || !declaration.tool.trim()) {
+              problem("skipped", "empty mcp_tool server or tool; Codex skips it");
+              return;
+            }
+          }
           const state = states.get(key);
           if (!source.managed && state?.enabled === false) {
-            problem("disabled", `${command}: disabled by [hooks.state] enabled = false`);
+            problem("disabled", `${what}: disabled by [hooks.state] enabled = false`);
             return;
           }
           if (!source.managed) {
-            const current = hookHash(event, matcher, { ...declaration, command });
+            const current = hookHash(event, matcher, declaration);
             if (state?.trustedHash !== current) {
               problem(
                 "untrusted",
                 state?.trustedHash === undefined
-                  ? `${command}: not trusted in Codex; review it in Codex so [hooks.state] records its trusted_hash`
-                  : `${command}: changed since it was trusted in Codex; review it again`,
+                  ? `${what}: not trusted in Codex; review it in Codex so [hooks.state] records its trusted_hash`
+                  : `${what}: changed since it was trusted in Codex; review it again`,
               );
               return;
             }
@@ -440,14 +465,25 @@ function discover(ctx: HookDiscoveryContext): HookDiscovery {
             problem("unsupported", `${event} has no Pi equivalent; its hooks do not run`);
             return;
           }
-          for (const ignored of entry.ignored)
-            problem("skipped", `Codex ignores the ${ignored} key; the command runs as written`);
+          const runsAsync = async && !(HANDLER.syncOnlyEvents as readonly string[]).includes(event);
+          const failClosed = blocks && EVENTS[event].failClosed && !runsAsync;
+          if (declaration.type === HANDLER.mcpToolType) {
+            problem(
+              "unsupported",
+              failClosed
+                ? `mcp_tool hooks are not run by rosetta, and with onFailure: block every ${event} it selects is blocked`
+                : "mcp_tool hooks are not run by rosetta",
+            );
+            if (!failClosed) return;
+          } else
+            for (const ignored of entry.type === "command" ? entry.ignored : [])
+              problem("skipped", `Codex ignores the ${ignored} key; the command runs as written`);
           if (declaration.includeWorkspaceRoots)
             problem(
               "unsupported",
               "includeWorkspaceRoots is ignored; payloads carry no workspace_roots",
             );
-          const runsAsync = async && !(HANDLER.syncOnlyEvents as readonly string[]).includes(event);
+          const command = declaration.type === "command" ? declaration.command : "";
           const handler: HookHandler = {
             harness: "codex",
             name: key,
@@ -455,14 +491,18 @@ function discover(ctx: HookDiscoveryContext): HookDiscovery {
             scope: source.scope,
             nativeEvent: event,
             matcher: group.matcher,
-            type: HANDLER.runnableType,
-            command,
-            identity: command,
+            type: declaration.type,
+            command: command || what,
+            identity: declaration.type === "command" ? command : JSON.stringify(declaration),
             timeoutMs: timeoutSeconds(event, declaration.timeout) * 1000,
             execution: runsAsync ? "async" : "sync",
-            failClosed: onFailure === HANDLER.blockPolicy && EVENTS[event].failClosed && !runsAsync,
+            failClosed,
             folderTrust: "not-required",
             precedence: PRECEDENCE[source.scope],
+            unsupported:
+              declaration.type === HANDLER.mcpToolType
+                ? "rosetta does not run mcp_tool hooks"
+                : undefined,
           };
           handlerData.set(handler, { event, command });
           handlers.push(handler);

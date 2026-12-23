@@ -337,6 +337,10 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
     view: ToolView | undefined,
     signal: AbortSignal | undefined,
   ): Promise<HookOutcome> => {
+    if (handler.unsupported !== undefined) {
+      record(ctx, handler, handler.unsupported);
+      return { failure: handler.unsupported, context: [], messages: [] };
+    }
     try {
       const protocol = harness.hooks;
       const stdin = protocol.stdin(protocol.payload(handler, binding, data, view));

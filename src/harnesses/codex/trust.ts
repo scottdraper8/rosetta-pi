@@ -1,16 +1,30 @@
 import { createHash } from "node:crypto";
 import { EVENTS, HANDLER, TIMEOUTS, UNBOUND_EVENTS } from "./profile.js";
 
-/** A command handler as Codex normalizes it before hashing. */
-export interface CommandDeclaration {
-  command: string;
+interface SharedDeclaration {
   timeout: number | undefined;
-  async: boolean;
   statusMessage: string | undefined;
   onFailure: string | undefined;
   includeWorkspaceRoots: boolean;
   additionalContextLimit: number | undefined;
 }
+
+/** A command handler as Codex normalizes it before hashing. */
+export interface CommandDeclaration extends SharedDeclaration {
+  type: "command";
+  command: string;
+  async: boolean;
+}
+
+/** An mcp_tool handler as Codex normalizes it before hashing. */
+export interface McpToolDeclaration extends SharedDeclaration {
+  type: "mcp_tool";
+  server: string;
+  tool: string;
+  input: Readonly<Record<string, unknown>>;
+}
+
+export type Declaration = CommandDeclaration | McpToolDeclaration;
 
 export function eventLabel(event: string): string {
   return (
@@ -55,26 +69,39 @@ export function versionForToml(value: unknown): string {
     .digest("hex")}`;
 }
 
-/** The `trusted_hash` Codex expects for one command handler of a matcher group. */
+/** Codex's `additionalContextLimit` after normalization, or undefined when it is not kept. */
+function contextLimit(event: string, declaration: Declaration): number | undefined {
+  const keeps = EVENTS[event as keyof typeof EVENTS]?.contextLimit ?? event === "SubagentStart";
+  const limit = declaration.additionalContextLimit;
+  if (limit === undefined || !keeps) return undefined;
+  const clamped =
+    declaration.type === "mcp_tool" && !(limit >= 1 && limit <= HANDLER.mcpContextLimitMax)
+      ? HANDLER.mcpContextLimitMax
+      : limit;
+  return clamped === HANDLER.defaultContextLimit ? undefined : clamped;
+}
+
+/** The `trusted_hash` Codex expects for one handler of a matcher group. */
 export function hookHash(
   event: string,
   matcher: string | undefined,
-  declaration: CommandDeclaration,
+  declaration: Declaration,
 ): string {
-  const handler: Record<string, unknown> = {
-    type: HANDLER.runnableType,
-    command: declaration.command,
-    timeout: timeoutSeconds(event, declaration.timeout),
-    async: declaration.async,
-  };
+  const handler: Record<string, unknown> =
+    declaration.type === "command"
+      ? { type: declaration.type, command: declaration.command, async: declaration.async }
+      : {
+          type: declaration.type,
+          server: declaration.server,
+          tool: declaration.tool,
+          input: declaration.input,
+        };
+  handler.timeout = timeoutSeconds(event, declaration.timeout);
   if (declaration.statusMessage !== undefined) handler.statusMessage = declaration.statusMessage;
   if (declaration.onFailure !== undefined) handler.onFailure = declaration.onFailure;
   if (declaration.includeWorkspaceRoots) handler.includeWorkspaceRoots = true;
-  const limit = declaration.additionalContextLimit;
-  const keepsLimit =
-    EVENTS[event as keyof typeof EVENTS]?.contextLimit ?? event === "SubagentStart";
-  if (limit !== undefined && keepsLimit && limit !== HANDLER.defaultContextLimit)
-    handler.additionalContextLimit = limit;
+  const limit = contextLimit(event, declaration);
+  if (limit !== undefined) handler.additionalContextLimit = limit;
   const identity: Record<string, unknown> = { event_name: eventLabel(event), hooks: [handler] };
   if (matcher !== undefined && usesMatcher(event)) identity.matcher = matcher;
   return versionForToml(identity);

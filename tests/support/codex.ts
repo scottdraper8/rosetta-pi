@@ -7,7 +7,7 @@ import { json } from "./env.ts";
  * Codex hook trust, ported for the tests from openai/codex@def35dcf (codex-rs/hooks/src/lib.rs
  * hook_key and hook_event_key_label; hooks/src/engine/discovery.rs hook_hash and
  * normalize_command_hook, normalize_additional_context_limit (lines 1039-1071) and the handler
- * config it rebuilds at lines 747-777;
+ * config it rebuilds at lines 747-777 for command hooks and 794-858 for mcp_tool hooks;
  * protocol/src/hooks.rs HookHandlerConfig serialization; config/src/fingerprint.rs version_for_toml).
  * additionalContextLimit is ported only for the events that keep it (PreToolUse, PostToolUse,
  * SessionStart, UserPromptSubmit, SubagentStart). The port is checked against
@@ -86,22 +86,28 @@ function normalizedTimeout(event: string, timeout: number | undefined): number {
   return Math.max(timeout ?? 600, 1);
 }
 
-/** The trusted_hash Codex computes for one command handler of a matcher group. */
-export function codexHookHash(
-  event: string,
-  matcher: string | undefined,
-  hook: CodexCommandHook,
-): string {
-  const handler: Record<string, unknown> = {
-    type: "command",
-    command: hook.command,
-    timeout: normalizedTimeout(event, hook.timeout),
-    async: hook.async ?? false,
-  };
+/** The trusted_hash Codex computes for one handler of a matcher group. */
+export function codexHookHash(event: string, matcher: string | undefined, hook: CodexHook): string {
+  const handler: Record<string, unknown> =
+    "server" in hook
+      ? {
+          type: "mcp_tool",
+          server: hook.server,
+          tool: hook.tool,
+          input: hook.input ?? {},
+          timeout: normalizedTimeout(event, hook.timeout),
+        }
+      : {
+          type: "command",
+          command: hook.command,
+          timeout: normalizedTimeout(event, hook.timeout),
+          async: hook.async ?? false,
+        };
   if (hook.statusMessage !== undefined) handler.statusMessage = hook.statusMessage;
   if (hook.onFailure !== undefined) handler.onFailure = hook.onFailure;
   if (hook.includeWorkspaceRoots) handler.includeWorkspaceRoots = true;
-  const limit = CONTEXT_LIMIT_EVENTS.has(event) ? hook.additionalContextLimit : undefined;
+  let limit = CONTEXT_LIMIT_EVENTS.has(event) ? hook.additionalContextLimit : undefined;
+  if (limit !== undefined && "server" in hook && !(limit >= 1 && limit <= 10_000)) limit = 10_000;
   if (limit !== undefined && limit !== 2500) handler.additionalContextLimit = limit;
   const identity: Record<string, unknown> = {
     event_name: CODEX_EVENT_LABELS[event],
@@ -115,9 +121,22 @@ export function codexHookHash(
 export const codexHookKey = (source: string, event: string, group: number, handler: number) =>
   `${source}:${CODEX_EVENT_LABELS[event]}:${group}:${handler}`;
 
+export interface CodexMcpToolHook {
+  server: string;
+  tool: string;
+  input?: Record<string, unknown>;
+  timeout?: number;
+  statusMessage?: string;
+  onFailure?: "continue" | "block";
+  includeWorkspaceRoots?: boolean;
+  additionalContextLimit?: number;
+}
+
+export type CodexHook = CodexCommandHook | CodexMcpToolHook;
+
 export interface CodexGroup {
   matcher?: string;
-  hooks: CodexCommandHook[];
+  hooks: CodexHook[];
 }
 
 export interface CodexHookState {
@@ -162,7 +181,10 @@ export function writeCodexHooksFile(
       });
       return {
         ...(group.matcher !== undefined ? { matcher: group.matcher } : {}),
-        hooks: group.hooks.map((hook) => ({ type: "command", ...hook })),
+        hooks: group.hooks.map((hook) => ({
+          type: "server" in hook ? "mcp_tool" : "command",
+          ...hook,
+        })),
       };
     });
   }

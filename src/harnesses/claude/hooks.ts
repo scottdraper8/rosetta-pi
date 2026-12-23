@@ -216,10 +216,56 @@ function discover(ctx: HookDiscoveryContext): HookDiscovery {
             problem("type is required");
             continue;
           }
+          const failClosed =
+            handler[keys.onFailure] === HANDLER.failClosedValue &&
+            !(HANDLER.onFailureIgnored as readonly string[]).includes(event) &&
+            !(REPLY.ignored as readonly string[]).includes(event);
           if (type !== HANDLER.runnableType) {
-            if ((HANDLER.otherTypes as readonly unknown[]).includes(type))
-              problem(`${String(type)} hooks are not run`, "unsupported");
-            else problem(`unknown handler type ${JSON.stringify(type)}`);
+            if (!(HANDLER.otherTypes as readonly unknown[]).includes(type)) {
+              problem(`unknown handler type ${JSON.stringify(type)}`);
+              continue;
+            }
+            const condition = handler[keys.if];
+            const gates =
+              failClosed &&
+              (HANDLER.failClosedTypes as readonly unknown[]).includes(type) &&
+              !disabled.has(file.layer) &&
+              (condition === undefined || typeof condition === "string");
+            problem(
+              gates
+                ? `${String(type)} hooks are not run, and with onFailure: block every ${event} it selects is blocked`
+                : `${String(type)} hooks are not run`,
+              "unsupported",
+            );
+            if (!gates) continue;
+            const reason = `rosetta does not run ${String(type)} hooks`;
+            const entry: HookHandler = {
+              harness: "claude",
+              name: `${file.layer}:${subject}#${++count}`,
+              source: file.path,
+              scope: LAYER_SCOPE[file.layer],
+              nativeEvent: event,
+              matcher,
+              type: String(type),
+              command: `${String(type)} hook`,
+              identity: JSON.stringify(rawHandler),
+              timeoutMs: undefined,
+              execution: "sync",
+              failClosed,
+              folderTrust: ctx.interactive ? "required" : "not-required",
+              precedence: LAYER_PRECEDENCE[file.layer],
+              unsupported: reason,
+            };
+            handlerData.set(entry, {
+              event,
+              command: "",
+              homeDir: ctx.homeDir,
+              condition: condition as string | undefined,
+              args: undefined,
+              shell: undefined,
+              settingsAnchor: file.layer === "user" ? home : launchCwd,
+            });
+            handlers.push(entry);
             continue;
           }
           const command = handler[keys.command];
@@ -267,10 +313,6 @@ function discover(ctx: HookDiscoveryContext): HookDiscovery {
               "asyncRewake runs as a plain async hook; Pi is not woken on exit 2",
               "unsupported",
             );
-          const failClosed =
-            handler[keys.onFailure] === HANDLER.failClosedValue &&
-            !(HANDLER.onFailureIgnored as readonly string[]).includes(event) &&
-            !(REPLY.ignored as readonly string[]).includes(event);
           const args = rawArgs as string[] | undefined;
           const identity = args
             ? JSON.stringify([
@@ -293,6 +335,7 @@ function discover(ctx: HookDiscoveryContext): HookDiscovery {
             failClosed,
             folderTrust: ctx.interactive ? "required" : "not-required",
             precedence: LAYER_PRECEDENCE[file.layer],
+            unsupported: undefined,
           };
           handlerData.set(entry, {
             event,

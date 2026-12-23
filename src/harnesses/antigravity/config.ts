@@ -293,6 +293,7 @@ export function discoverAntigravityHooks(ctx: HookDiscoveryContext): HookDiscove
             failClosed: false,
             folderTrust: "not-required",
             precedence: file.scope === "project" ? 2 : 1,
+            unsupported: undefined,
           };
           pending.push({
             name: spec.name,

@@ -958,7 +958,7 @@
   },
   "X-24@grok": {
     "disposition": "diverges",
-    "note": "command hooks run; http and prompt hooks are reported as unsupported diagnostics (D6); any other type is reported as a hook type this build doesn't know.",
+    "note": "command hooks run; http and prompt hooks are reported as unsupported diagnostics (D6). With failClosed on PreToolUse or UserPromptSubmit, each selected run of one counts as a failure and blocks, as a failed run does in Grok; rosetta answers no prompt hook, and the guide does not say whether an unanswered one fails, so blocking is the fail-safe reading. Any other type is reported as a hook type this build doesn't know.",
     "sites": [
       {
         "file": "src/harnesses/grok/discover.ts",

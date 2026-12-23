@@ -130,7 +130,13 @@ describe("Antigravity hook output parsing", () => {
     });
   }
 
-  for (const decision of ["block", "approve", "DENY", ""]) {
+  test('AG-28: PreToolUse decision "" counts as no decision and the call proceeds (oracle: agy 1.6.1 embedded changelog, empty decision strings handled safely)', () => {
+    const outcome = parse("PreToolUse", { decision: "", reason: "x" });
+    assert.equal(outcome.failure, undefined);
+    assert.equal(outcome.block, undefined);
+  });
+
+  for (const decision of ["block", "approve", "DENY"]) {
     test(`AG-28: PreToolUse decision ${JSON.stringify(decision)} is unrecognized and is a failure, not a block (oracle: Antigravity hooks docs, Timeouts and failure behavior)`, () => {
       const outcome = parse("PreToolUse", { decision, reason: "x" });
       assert.ok(outcome.failure !== undefined);

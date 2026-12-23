@@ -892,7 +892,7 @@
     },
     {
       "id": "AG-28",
-      "claim": "PreToolUse `decision` values are allow, deny, deny_unless_prior_grant, ask, force_ask and auto_approve, with `reason`. An unrecognized decision string is an execution failure (logged, fail open).",
+      "claim": "PreToolUse `decision` values are allow, deny, deny_unless_prior_grant, ask, force_ask and auto_approve, with `reason`. An empty decision string is treated as no decision (the call proceeds); any other unrecognized decision string is an execution failure (logged, fail open).",
       "status": "supported",
       "evidence": [
         {
@@ -915,6 +915,11 @@
           "view": "descriptor",
           "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x5524373), message PreToolHookResult, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
           "quote": "decision = 4 type=9  json=decision opts=a0a0f09801f015"
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "locator": "embedded changelog (binary strings), 1.6.x entry",
+          "quote": "Fixed a permission manager hook error by safely handling empty decision strings returned by pre-tool hooks instead of failing with an \"unknown pre-tool hook decision\" error."
         }
       ],
       "limits": "The full decision enum was not re-derived from code; it rests on the docs plus the decision proto field.",

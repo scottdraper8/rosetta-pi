@@ -10,6 +10,7 @@ import type {
   CommandFile,
   Diagnostic,
   Discovery,
+  FileAccess,
   Harness,
   McpListing,
   RuleSource,
@@ -343,6 +344,8 @@ export function registerSources(
   let rules: RuleSource[] = [];
   let contextFiles: ContextFile[] = [];
   let attached = new Set<string>();
+  let accessRules: RuleSource[] = [];
+  let accessDiagnostics: Diagnostic[] = [];
   let resources: Resources | undefined;
   let lateSkipped: Array<{ path: string; duplicateOf: string }> = [];
   let launchCwd = "";
@@ -412,6 +415,8 @@ export function registerSources(
 
   pi.on("session_start", (_event, ctx) => {
     attached = new Set();
+    accessRules = [];
+    accessDiagnostics = [];
     lateSkipped = [];
     launchCwd = realOrResolved(ctx.cwd);
     loadRules(ctx);
@@ -456,28 +461,60 @@ export function registerSources(
   });
 
   pi.on("tool_result", (event, ctx) => {
-    if (!GLOB_TOOLS.has(event.toolName) || event.isError) return undefined;
-    const raw = (event.input as Record<string, unknown>).path;
-    if (typeof raw !== "string" || !raw) return undefined;
-    const absolute = resolvePiPath(raw, ctx.cwd);
-    const matching = rules.filter((rule) => {
-      if (rule.trigger.kind !== "glob" || attached.has(rule.path)) return false;
-      try {
-        return rule.trigger.matches(absolute);
-      } catch {
-        return false;
+    if (event.isError) return undefined;
+    const input = event.input as Record<string, unknown>;
+    const texts: string[] = [];
+    const first = (rule: RuleSource) => {
+      const key = realOrResolved(rule.path);
+      if (attached.has(key)) return false;
+      attached.add(key);
+      return true;
+    };
+    if (GLOB_TOOLS.has(event.toolName) && typeof input.path === "string" && input.path) {
+      const absolute = resolvePiPath(input.path, ctx.cwd);
+      for (const rule of rules) {
+        if (rule.trigger.kind !== "glob") continue;
+        let matches = false;
+        try {
+          matches = rule.trigger.matches(absolute);
+        } catch {}
+        if (matches && first(rule))
+          texts.push(
+            `[rosetta] ${harnessLabel(harnesses, rule)} rule ${rule.name} applies to ${displayPath(absolute)}:\n${rule.body}`,
+          );
       }
-    });
-    if (matching.length === 0) return undefined;
-    for (const rule of matching) attached.add(rule.path);
-    const text = matching
-      .map(
-        (rule) =>
-          `[rosetta] ${harnessLabel(harnesses, rule)} rule ${rule.name} applies to ${displayPath(absolute)}:\n${rule.body}`,
-      )
-      .join("\n\n");
+    }
+    const access: FileAccess = {
+      toolName: event.toolName,
+      input,
+      output: event.content.map((part) => (part.type === "text" ? part.text : "")).join("\n"),
+      resolvePath: (raw) => resolvePiPath(raw, ctx.cwd),
+      contextWindow: ctx.model?.contextWindow,
+    };
+    const loaded = new Set(contextFiles.map((file) => normalizeText(file.content)));
+    for (const harness of harnesses) {
+      const found = collect(harness, "on-access rule", () =>
+        harness.rulesOnAccess(discoveryContext(ctx.cwd), access),
+      );
+      for (const problem of found.diagnostics)
+        if (
+          !accessDiagnostics.some(
+            (known) => diagnosticLine(known, harnesses) === diagnosticLine(problem, harnesses),
+          )
+        )
+          accessDiagnostics.push(problem);
+      for (const rule of found.items) {
+        if (!normalizeText(rule.body) || loaded.has(normalizeText(rule.body)) || !first(rule))
+          continue;
+        accessRules.push(rule);
+        texts.push(
+          `[rosetta] ${harnessLabel(harnesses, rule)} instructions from ${displayPath(rule.path)}:\n${rule.body}`,
+        );
+      }
+    }
+    if (texts.length === 0) return undefined;
     return {
-      content: [...event.content, { type: "text" as const, text }],
+      content: [...event.content, { type: "text" as const, text: texts.join("\n\n") }],
       ...(event.structuredContent === undefined
         ? {}
         : { structuredContent: event.structuredContent }),
@@ -523,6 +560,14 @@ export function registerSources(
         `- ${trigger.kind}${detail}: ${rule.name} (${harnessLabel(harnesses, rule)}, ${displayPath(rule.path)})`,
       );
     }
+    if (accessRules.length)
+      lines.push(
+        "",
+        "Loaded on file access this session:",
+        ...accessRules.map(
+          (rule) => `- ${rule.name} (${harnessLabel(harnesses, rule)}, ${displayPath(rule.path)})`,
+        ),
+      );
     if (ruleSet.skipped.length)
       lines.push(
         "",
@@ -587,7 +632,12 @@ export function registerSources(
         "",
         "Add missing servers with `pi mcp add` or by copying entries into Pi's mcp.json.",
       );
-    const problems = [...ruleSet.diagnostics, ...fresh.diagnostics, ...mcp.diagnostics];
+    const problems = [
+      ...ruleSet.diagnostics,
+      ...accessDiagnostics,
+      ...fresh.diagnostics,
+      ...mcp.diagnostics,
+    ];
     if (problems.length)
       lines.push(
         "",

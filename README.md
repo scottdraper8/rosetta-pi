@@ -92,6 +92,17 @@ absolute path and the file name.
 | Glob (Claude `paths`, Antigravity `glob`) | Listed with its patterns, and its text is appended to the first successful `read`, `edit` or `write` result in the session whose path matches. An Antigravity glob rule without patterns never matches. |
 | `manual` (Antigravity) | Registered as `/rule-<name>`, which places the rule's text in the editor, followed by any arguments |
 
+Claude Code also loads instructions below the working directory on demand. When a `read`, `write`
+or `edit` succeeds on a file in a subdirectory, or a `bash` command views one file the way Claude
+Code counts as a read (`cat`, `nl`, `bat`, `batcat`, `head`, `tail`, `sed -n 'X,Yp'`, `grep`,
+`egrep`, `fgrep` or `rg` on one file, with no pipes or redirects, printing some output), each
+directory from the working directory's child down to the file's own contributes its `CLAUDE.md`,
+`CLAUDE.local.md` and the `.claude/rules` files that apply to the file. A `read` also brings that
+directory's `AGENTS.md` when `AGENTS.md` is in use and the directory has no `CLAUDE` file. A `bash`
+view also brings the matching `paths` rules. The text is appended to that tool result once per file
+per session, cut to its first 40,000 characters (150,000 with a context window of 1M tokens or more)
+with a note to read the rest, and `/rosetta` lists what loaded.
+
 ## Skills and commands
 
 Rosetta hands Pi the skill files it finds; Pi then lists them like its own. Each harness's folders
@@ -382,8 +393,9 @@ All harnesses:
 
 Claude Code: managed `CLAUDE.md` files, managed-folder skills, and plugin skills, commands, hooks
 and MCP servers are not imported. `@` imports from project files that point outside the working
-directory are never loaded, because Pi has no approval dialog, and `CLAUDE.md` files in
-subdirectories are not loaded later. `if` conditions do not support gitignore negation, tool-name
+directory are never loaded, because Pi has no approval dialog. A subdirectory's `.claude/CLAUDE.md`
+does not load on demand, and `paths` rules attached through `read`, `edit` or `write` are not cut to
+the on-demand size limit. `if` conditions do not support gitignore negation, tool-name
 wildcards or Windows drive normalization. `permissionDecision: "defer"` blocks the call.
 `PreCompact` plain output is dropped, because Pi cannot add instructions to a compaction.
 `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP=0` gives Rosetta's cap of 8 instead of no cap. What a

@@ -54,15 +54,27 @@
   },
   "CC-4": {
     "disposition": "diverges",
-    "note": "CLAUDE.md files from the working directory and its ancestors load at session start. CLAUDE.md files in subdirectories, which Claude Code loads when it reads files there, are never loaded.",
+    "note": "Launch loading matches. Subdirectory CLAUDE.md and CLAUDE.local.md, their imports, and the subdirectories' .claude/rules files that apply load on a successful read, write or edit, or a qualifying Bash view, appended to that tool result once per file per session; a read also brings a subdirectory AGENTS.md where AGENTS.md is in use. Every directory from the working directory's child to the file's own contributes, top first. A subdirectory's .claude/CLAUDE.md is not loaded on demand. A Bash view counts when it prints any output, not only the file's text. On-demand text is cut at 40,000 characters, or 150,000 with a window of 1M tokens or more (the 200,000 of Claude Opus 4.6 and Sonnet 4.6 at 1M is not applied), and paths rules the engine attaches on read, edit or write are not cut.",
     "sites": [
       {
         "file": "src/harnesses/claude/memory.ts",
         "symbol": "claudeRules"
       },
       {
+        "file": "src/harnesses/claude/nested.ts",
+        "symbol": "claudeRulesOnAccess"
+      },
+      {
+        "file": "src/harnesses/claude/profile.ts",
+        "symbol": "NESTED_MEMORY"
+      },
+      {
         "file": "src/harnesses/claude/profile.ts",
         "symbol": "MEMORY"
+      },
+      {
+        "file": "src/sources.ts",
+        "symbol": "registerSources"
       }
     ]
   },

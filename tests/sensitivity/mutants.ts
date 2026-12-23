@@ -41,6 +41,22 @@ const ALL_HARNESSES: readonly HarnessId[] = ["claude", "codex", "grok", "antigra
 
 export const mutants: readonly Mutant[] = [
   {
+    name: "nested-agents-on-write",
+    claims: ["CC-4"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/nested.ts",
+      find: "if (file.read && readsAgents",
+      replace: "if (readsAgents",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/nested-memory.test.ts",
+        title: "CC-4: with no CLAUDE.md in the working directory or above",
+      },
+    ],
+  },
+  {
     name: "unsupported-gate-open",
     claims: ["X-20@claude", "X-20@codex", "GK-36"],
     change: {

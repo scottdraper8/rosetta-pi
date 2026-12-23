@@ -80,7 +80,7 @@ function resolveImport(raw: string, from: string, homeDir: string): string {
   return isAbsolute(raw) ? resolve(raw) : resolve(dirname(from), raw);
 }
 
-interface MemoryContext {
+export interface MemoryContext {
   ctx: DiscoveryContext;
   realCwd: string;
   excluded: (path: string) => boolean;
@@ -134,7 +134,7 @@ function withImports(
   return items;
 }
 
-function contextSources(memory: MemoryContext, path: string, scope: Scope): RuleSource[] {
+export function contextSources(memory: MemoryContext, path: string, scope: Scope): RuleSource[] {
   const real = realOrResolved(path);
   if (memory.seen.has(real) || memory.excluded(path)) return [];
   const text = readFile(path);
@@ -182,7 +182,7 @@ function markdownFiles(dir: string, visited = new Set<string>()): string[] {
   return files;
 }
 
-function ruleSources(
+export function ruleSources(
   memory: MemoryContext,
   rulesDir: string,
   scope: Scope,
@@ -284,8 +284,19 @@ function instructionMode(files: readonly SettingsFile[]): string {
   return mode;
 }
 
-/** CLAUDE.md files, rules and AGENTS.md as Claude Code loads them at launch. */
-export function claudeRules(ctx: DiscoveryContext): Discovery<RuleSource> {
+export interface MemorySetup {
+  memory: MemoryContext;
+  mode: string;
+  userClaude: string;
+  userRules: string;
+  /** Whether a project path is the user's own CLAUDE.md, which loads once, as user memory. */
+  isUserCopy(path: string): boolean;
+  /** Whether a project rules folder is the user's own rules folder. */
+  isUserRules(dir: string): boolean;
+}
+
+/** Settings, excludes and instruction mode shared by launch and on-demand loading. */
+export function memorySetup(ctx: DiscoveryContext): MemorySetup {
   const home = claudeHome(ctx).path;
   const files = settingsFiles(ctx);
   const diagnostics: Diagnostic[] = [];
@@ -299,36 +310,50 @@ export function claudeRules(ctx: DiscoveryContext): Discovery<RuleSource> {
     brackets: true,
     basename: false,
   });
-  const realCwd = realOrResolved(ctx.cwd);
   const memory: MemoryContext = {
     ctx,
-    realCwd,
+    realCwd: realOrResolved(ctx.cwd),
     excluded: (path) => excludes(resolve(path)) || excludes(realOrResolved(path)),
     seen: new Set(),
     diagnostics,
   };
-  const mode = instructionMode(files);
-  diagnostics.push(diagnostic("unsupported", undefined, DECLINED.managedMemory));
-  if (mode === "managed-only") return { items: [], diagnostics };
   const userClaude = join(home, MEMORY.userFile);
   const userRules = join(home, RULES.userDir);
   const homeClaude = realOrResolved(join(ctx.homeDir, ".claude"));
+  return {
+    memory,
+    mode: instructionMode(files),
+    userClaude,
+    userRules,
+    isUserCopy: (path) => {
+      const real = realOrResolved(path);
+      return real === realOrResolved(userClaude) || real === join(homeClaude, MEMORY.userFile);
+    },
+    isUserRules: (dir) => {
+      const real = realOrResolved(dir);
+      return real === realOrResolved(userRules) || real === join(homeClaude, RULES.userDir);
+    },
+  };
+}
+
+/** CLAUDE.md files, rules and AGENTS.md as Claude Code loads them at launch. */
+export function claudeRules(ctx: DiscoveryContext): Discovery<RuleSource> {
+  const { memory, mode, userClaude, userRules, isUserCopy, isUserRules } = memorySetup(ctx);
+  const { realCwd, diagnostics } = memory;
+  diagnostics.push(diagnostic("unsupported", undefined, DECLINED.managedMemory));
+  if (mode === "managed-only") return { items: [], diagnostics };
   const items: RuleSource[] = [
     ...contextSources(memory, userClaude, "user"),
     ...ruleSources(memory, userRules, "user", realCwd),
   ];
   const dirs = ancestorDirs({ from: realCwd, to: undefined, filesystemRoot: false }).reverse();
-  const isUserCopy = (path: string) => {
-    const real = realOrResolved(path);
-    return real === realOrResolved(userClaude) || real === join(homeClaude, MEMORY.userFile);
-  };
   const memoryFiles = dirs.flatMap((dir) =>
     MEMORY.projectFiles
       .map((name) => join(dir, name))
       .filter((path) => isFile(path) && !isUserCopy(path)),
   );
   const readAgents =
-    mode === "claude-md-and-agents-md" ||
+    mode === MEMORY.andAgentsMode ||
     (mode === "claude-md-or-agents-md" && memoryFiles.length === 0);
   for (const dir of dirs) {
     for (const name of MEMORY.projectFiles) {
@@ -341,9 +366,7 @@ export function claudeRules(ctx: DiscoveryContext): Discovery<RuleSource> {
         if (isFile(path)) items.push(...contextSources(memory, path, "project"));
       }
     const rulesDir = join(dir, RULES.projectDir);
-    const real = realOrResolved(rulesDir);
-    if (real === realOrResolved(userRules) || real === join(homeClaude, RULES.userDir)) continue;
-    items.push(...ruleSources(memory, rulesDir, "project", dir));
+    if (!isUserRules(rulesDir)) items.push(...ruleSources(memory, rulesDir, "project", dir));
   }
   return { items, diagnostics };
 }

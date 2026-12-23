@@ -34,6 +34,38 @@ export const MEMORY = {
     "managed-only",
   ],
   defaultMode: "claude-md-or-agents-md",
+  andAgentsMode: "claude-md-and-agents-md",
+} as const;
+
+/**
+ * CLAUDE.md files below the working directory, which Claude Code loads once Claude reads, writes or
+ * edits another file in their directory, and the Bash commands that count as reading one file.
+ */
+export const NESTED_MEMORY = {
+  claims: ["CC-4"],
+  files: ["CLAUDE.md", "CLAUDE.local.md"],
+  /** Loaded only through a read, and only where the directory has none of `MEMORY.projectFiles`. */
+  agentsFile: "AGENTS.md",
+  /** Pi tools whose `path` is read or changed; `read` alone also loads a subdirectory AGENTS.md. */
+  pathTools: ["read", "write", "edit"],
+  readTool: "read",
+  shellTool: "bash",
+  /** Characters of an on-demand file Claude receives: 40,000 up to a 200K window, 150,000 at 1M. */
+  sizeLimit: { largeWindowTokens: 1_000_000, small: 40_000, large: 150_000 },
+  bashViews: {
+    /** Every operand is a file. */
+    files: ["cat", "nl", "bat", "batcat", "head", "tail"],
+    /** The first operand is the pattern unless `-e` or `-f` supplies it. */
+    search: ["grep", "egrep", "fgrep", "rg"],
+    /** `sed -n 'X,Yp' file` only. */
+    sed: "sed",
+    sedScript: /^\d+(,\d+)?p$/,
+    /** Options that take the next word as their value. */
+    valueOptions: ["-n", "-c", "-e", "-f", "-m", "-A", "-B", "-C", "-g", "-t"],
+    patternOptions: ["-e", "-f"],
+    /** Pipes, redirects, command lists and substitutions disqualify a command. */
+    disqualified: /[|<>;&`\n]|\$\(/,
+  },
 } as const;
 
 export const RULES = {

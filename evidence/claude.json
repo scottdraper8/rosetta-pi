@@ -245,7 +245,7 @@
     },
     {
       "id": "CC-4",
-      "claim": "Claude loads CLAUDE.md and CLAUDE.local.md (and .claude/CLAUDE.md) from the working directory and every directory above it, skipping the filesystem root. It does not stop at the repo root. Order runs from the highest dir down, with CLAUDE.local.md after CLAUDE.md in each dir. CLAUDE.md files in subdirectories load lazily. AGENTS.md is read instead when no CLAUDE.md, .claude/CLAUDE.md or CLAUDE.local.md exists (v2.1.277+).",
+      "claim": "Claude loads CLAUDE.md and CLAUDE.local.md (and .claude/CLAUDE.md) from the working directory and every directory above it, skipping the filesystem root. It does not stop at the repo root. Order runs from the highest dir down, with CLAUDE.local.md after CLAUDE.md in each dir. AGENTS.md is read instead when no CLAUDE.md, .claude/CLAUDE.md or CLAUDE.local.md exists (v2.1.277+). CLAUDE.md and CLAUDE.local.md in subdirectories load once Claude reads, writes or edits another file in that subdirectory, including a Bash view of one file with cat, nl, bat, batcat, head, tail, sed -n 'X,Yp', grep, egrep, fgrep or rg and no pipes or redirects. A subdirectory's AGENTS.md loads through the Read tool when AGENTS.md is in use and that subdirectory has none of the three CLAUDE.md files. An on-demand file over 40,000 characters (200K window; 150,000 at 1M on later models) reaches Claude cut to its start with a note to read the rest.",
       "status": "supported",
       "evidence": [
         {
@@ -262,11 +262,36 @@
           "artifact": "claude-docs-memory",
           "locator": "When Claude Code reads AGENTS.md",
           "quote": "a `CLAUDE.md`, `.claude/CLAUDE.md`, or `CLAUDE.local.md` in your working directory or a directory above it"
+        },
+        {
+          "artifact": "claude-docs-memory",
+          "locator": "How CLAUDE.md files load",
+          "quote": "Instead of loading them at launch, Claude Code loads each one once Claude reads, writes, or edits another file in that subdirectory."
+        },
+        {
+          "artifact": "claude-docs-memory",
+          "locator": "When Claude Code reads AGENTS.md",
+          "quote": "a subdirectory's `AGENTS.md`, when Claude opens a file there with the Read tool and that subdirectory has none of the three `CLAUDE.md` files of its own"
+        },
+        {
+          "artifact": "claude-docs-memory",
+          "locator": "Claude ignores the end of my subdirectory CLAUDE.md",
+          "quote": "**200K context window**: 40,000 characters"
+        },
+        {
+          "artifact": "claude-docs-tools-reference",
+          "locator": "Edit tool behavior",
+          "quote": "Those commands are `cat`, `nl`, `bat`, `batcat`, `head`, `tail`, `sed -n 'X,Yp'`, `grep`, `egrep`, `fgrep`, and `rg`, each run on one file with no pipes or redirects."
+        },
+        {
+          "artifact": "claude-docs-tools-reference",
+          "locator": "Edit tool behavior",
+          "quote": "When Claude views a file this way, Claude Code also loads any"
         }
       ],
-      "limits": "The docs do not fix where .claude/CLAUDE.md sits relative to CLAUDE.local.md within one directory. Lazy loading from subdirectories cannot be emulated at session start.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "limits": "The docs do not fix where .claude/CLAUDE.md sits relative to CLAUDE.local.md within one directory, whether a subdirectory's .claude/CLAUDE.md loads on demand, whether a file deep in a subdirectory loads the CLAUDE.md of every directory above it (read here as yes, top directory first), the wording of the size note, or how the note's limit applies to models other than those named. The Claude Code binary is compiled bytecode, so the nested-memory code could not be read.",
+      "verification": "test",
+      "reviewedAt": "2026-12-23T12:00:00Z"
     },
     {
       "id": "CC-5",
@@ -371,7 +396,7 @@
         {
           "artifact": "claude-docs-skills",
           "locator": "How a skill gets its command name",
-          "quote": "| File in a subdirectory of `.claude/commands/` | Subdirectory path relative to `commands/` with each `/` replaced by `:`, then the file name without extension | `.claude/commands/frontend/component.md` → `/frontend:component` |"
+          "quote": "| File in a subdirectory of `.claude/commands/` | Subdirectory path relative to `commands/` with each `/` replaced by `:`, then the file name without extension | `.claude/commands/frontend/component.md` \u2192 `/frontend:component` |"
         },
         {
           "artifact": "claude-docs-skills",
@@ -486,7 +511,7 @@
     },
     {
       "id": "CC-15",
-      "claim": "The hooks.{Event}[] → {matcher, hooks[]} schema matches. Handler `type` is required. Command handlers also accept args, shell, statusMessage, once (skill frontmatter only), onFailure and asyncRewake.",
+      "claim": "The hooks.{Event}[] \u2192 {matcher, hooks[]} schema matches. Handler `type` is required. Command handlers also accept args, shell, statusMessage, once (skill frontmatter only), onFailure and asyncRewake.",
       "status": "supported",
       "evidence": [
         {
@@ -750,7 +775,7 @@
     },
     {
       "id": "CC-26",
-      "claim": "find→Glob {pattern, path} matches the current Glob tool (absent by default on Unix native builds). There is no LS tool: Claude lists directories with Bash `ls`, and Read does not read directories.",
+      "claim": "find\u2192Glob {pattern, path} matches the current Glob tool (absent by default on Unix native builds). There is no LS tool: Claude lists directories with Bash `ls`, and Read does not read directories.",
       "status": "supported",
       "evidence": [
         {
@@ -974,7 +999,7 @@
     },
     {
       "id": "CC-35",
-      "claim": "PreToolUse decisions live in hookSpecificOutput.permissionDecision: allow, deny, ask, or defer (-p only). Precedence is deny > defer > ask > allow. The deprecated top-level `decision` accepts only \"approve\" (→ allow) and \"block\" (→ deny), not deny or ask. hookSpecificOutput requires hookEventName, and the binary has explicit missing-field and event-mismatch errors.",
+      "claim": "PreToolUse decisions live in hookSpecificOutput.permissionDecision: allow, deny, ask, or defer (-p only). Precedence is deny > defer > ask > allow. The deprecated top-level `decision` accepts only \"approve\" (\u2192 allow) and \"block\" (\u2192 deny), not deny or ask. hookSpecificOutput requires hookEventName, and the binary has explicit missing-field and event-mismatch errors.",
       "status": "partial",
       "evidence": [
         {
@@ -1275,7 +1300,7 @@
     },
     {
       "id": "CC-48",
-      "claim": "Strings in the binary show slash commands serialised in user message content as <command-name>/name</command-name> with <command-args>…</command-args>. The /goal docs say an achieved (Met) or failed (Impossible) goal records a separate entry in the transcript.",
+      "claim": "Strings in the binary show slash commands serialised in user message content as <command-name>/name</command-name> with <command-args>\u2026</command-args>. The /goal docs say an achieved (Met) or failed (Impossible) goal records a separate entry in the transcript.",
       "status": "partial",
       "evidence": [
         {
@@ -1515,7 +1540,7 @@
     },
     {
       "id": "X-2@claude",
-      "claim": "Claude uses no single root→cwd rule. CLAUDE.md/CLAUDE.local.md/.claude/CLAUDE.md come from cwd and every ancestor (minus the filesystem root). .claude/settings.json comes only from the primary working directory. settings.local.json sits at the repo root. Skills come from cwd up to the repo root. .mcp.json sits at the project root.",
+      "claim": "Claude uses no single root\u2192cwd rule. CLAUDE.md/CLAUDE.local.md/.claude/CLAUDE.md come from cwd and every ancestor (minus the filesystem root). .claude/settings.json comes only from the primary working directory. settings.local.json sits at the repo root. Skills come from cwd up to the repo root. .mcp.json sits at the project root.",
       "status": "supported",
       "evidence": [
         {
@@ -1675,7 +1700,7 @@
     },
     {
       "id": "X-12@claude",
-      "claim": "Claude settings use hooks.{Event}[] → {matcher?, hooks:[handler]}. A plugin hooks/hooks.json uses the same shape plus an optional top-level description. The docs show no flat handler-in-place-of-group form.",
+      "claim": "Claude settings use hooks.{Event}[] \u2192 {matcher?, hooks:[handler]}. A plugin hooks/hooks.json uses the same shape plus an optional top-level description. The docs show no flat handler-in-place-of-group form.",
       "status": "supported",
       "evidence": [
         {
@@ -1935,7 +1960,7 @@
           "quote": "| `source` | How the session started: `\"startup\"` for new sessions, `\"resume\"` for resumed sessions, `\"clear\"` after `/clear`, `\"compact\"` after compaction, or `\"fork\"` for a new session forked from an existing one |"
         }
       ],
-      "limits": "Pi reload→resume is a judgement call.",
+      "limits": "Pi reload\u2192resume is a judgement call.",
       "verification": "ledger",
       "reviewedAt": "2026-12-21T12:00:00Z"
     },
@@ -1986,7 +2011,7 @@
     },
     {
       "id": "X-30@claude",
-      "claim": "Matcher fields per event: SessionStart→source, SessionEnd→reason, Pre/PostCompact→trigger, Interrupt→source (user/session/system), StopFailure→error type. Events without matcher support silently ignore a matcher.",
+      "claim": "Matcher fields per event: SessionStart\u2192source, SessionEnd\u2192reason, Pre/PostCompact\u2192trigger, Interrupt\u2192source (user/session/system), StopFailure\u2192error type. Events without matcher support silently ignore a matcher.",
       "status": "supported",
       "evidence": [
         {
@@ -2036,7 +2061,7 @@
     },
     {
       "id": "X-33@claude",
-      "claim": "Claude treats stdout as JSON only when it is one object that starts with `{` and ends with `}` (whitespace aside). JSON-lines with a field-setting object are a parse failure, and non-JSON {…} is a parse failure, not plain text.",
+      "claim": "Claude treats stdout as JSON only when it is one object that starts with `{` and ends with `}` (whitespace aside). JSON-lines with a field-setting object are a parse failure, and non-JSON {\u2026} is a parse failure, not plain text.",
       "status": "supported",
       "evidence": [
         {

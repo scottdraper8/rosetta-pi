@@ -443,12 +443,30 @@ export interface HarnessTarget {
   route?: string;
 }
 
+/** A Pi tool call that completed without error, as the engine reports it for on-demand instructions. */
+export interface FileAccess {
+  /** The Pi tool's name. */
+  toolName: string;
+  input: Readonly<Record<string, unknown>>;
+  /** The text the tool returned. */
+  output: string;
+  /** Resolves a path argument the way Pi's built-in tools do. */
+  resolvePath(raw: string): string;
+  /** The session model's context window in tokens, when Pi reports one. */
+  contextWindow: number | undefined;
+}
+
 export interface Harness {
   id: HarnessId;
   label: string;
   target: HarnessTarget;
   home(ctx: DiscoveryContext): HomeResolution;
   rules(ctx: DiscoveryContext): Discovery<RuleSource>;
+  /**
+   * Instructions the harness loads when a tool call reads, writes or edits a file, beyond the glob
+   * rules it returned from `rules`. The engine attaches each path once per session.
+   */
+  rulesOnAccess(ctx: DiscoveryContext, access: FileAccess): Discovery<RuleSource>;
   skills(ctx: DiscoveryContext): Discovery<SkillRoot>;
   commands(ctx: DiscoveryContext): Discovery<CommandFile>;
   mcp(ctx: DiscoveryContext): Discovery<McpListing>;

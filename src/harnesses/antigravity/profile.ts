@@ -204,8 +204,8 @@ export const PAYLOAD = {
     fullyIdle: "fullyIdle",
     continuationActive: "continuationActive",
   },
-  /** Per-session folder standing in for <app_data_dir>/brain/<conversationId>. */
-  artifactRoot: "rosetta-antigravity",
+  /** Name prefix of the per-session temporary folder standing in for <app_data_dir>/brain/<conversationId>. */
+  artifactPrefix: "rosetta-antigravity",
 } as const;
 
 /** Reply fields per event (hooks.proto JSON names). */

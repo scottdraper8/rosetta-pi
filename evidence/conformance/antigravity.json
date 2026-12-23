@@ -369,7 +369,7 @@
   },
   "AG-22": {
     "disposition": "diverges",
-    "note": "Every common field is sent. conversationId and rootConversationId are the Pi session id; workspacePaths is [the real launch directory]; cwd is Pi's cwd. transcriptPath is Pi's session file (a Pi JSONL session, not an Antigravity transcript; \"\" for in-memory sessions). artifactDirectoryPath is a per-session folder rosetta creates under the system temp directory (rosetta-antigravity/<session id>). Internal fields are never sent.",
+    "note": "Every common field is sent. conversationId and rootConversationId are the Pi session id; workspacePaths is [the real launch directory]; cwd is Pi's cwd. transcriptPath is Pi's session file (a Pi JSONL session, not an Antigravity transcript; \"\" for in-memory sessions). artifactDirectoryPath is a private per-session folder rosetta creates with mkdtemp under the system temp directory (rosetta-antigravity-XXXXXX), removed when Pi exits, so it does not persist across processes as brain/<conversationId> does; \"\" when it cannot be created. Internal fields are never sent.",
     "sites": [
       {
         "file": "src/harnesses/antigravity/hooks.ts",
@@ -767,7 +767,7 @@
   },
   "AG-50": {
     "disposition": "diverges",
-    "note": "artifactDirectoryPath is a per-session rosetta folder under the system temp directory, not <app_data_dir>/brain/<conversationId>; transcriptPath is Pi's session file (see AG-22).",
+    "note": "artifactDirectoryPath is a private per-session rosetta folder under the system temp directory, removed when Pi exits, not <app_data_dir>/brain/<conversationId>; transcriptPath is Pi's session file (see AG-22).",
     "sites": [
       {
         "file": "src/harnesses/antigravity/hooks.ts",

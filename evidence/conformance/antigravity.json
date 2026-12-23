@@ -1037,8 +1037,8 @@
     ]
   },
   "X-29@antigravity": {
-    "disposition": "conforms",
-    "note": "The cap is fixed at 10 consecutive continuations, counted per prompt; upstream's configuration key and reset rule are not established.",
+    "disposition": "diverges",
+    "note": "The cap is fixed at the default of 10 consecutive continuations, counted per prompt. Upstream reads the limit from max_stop_hook_continuations in its internal executor configuration, which no evidenced user setting reaches, so rosetta offers no way to change it; the reset rule is not established.",
     "sites": [
       {
         "file": "src/harnesses/antigravity/hooks.ts",

@@ -20,7 +20,7 @@ adapter follows a specific upstream release, recorded as its `target` and shown 
 
 | Harness | Label in Rosetta | Target | Vendor docs read |
 | --- | --- | --- | --- |
-| Claude Code | Claude Code | Claude Code 2.1.353 | 2026-12-21 |
+| Claude Code | Claude Code | Claude Code 2.1.357 | 2026-12-23 |
 | Codex | Codex | Codex CLI `rust-v0.180.0` (commit `cc8ab2ea5654c15673ca3095fee461c88429a0c3`) | 2026-12-21 |
 | Grok Build | Grok Build | Grok CLI 1.0.116, shell route (Grok's own agent) | 2026-12-21 |
 | Antigravity | Antigravity | Antigravity CLI (agy) 1.6.1 | 2026-12-21 |
@@ -350,7 +350,7 @@ goal records where its source conversation is stored, and the `goal` tool report
 
 | Harness | Source |
 | --- | --- |
-| Claude Code | The last `/goal <condition>` in each of the 60 most recently modified transcripts under `projects` in `$CLAUDE_CONFIG_DIR` or `~/.claude` for the repository and its subdirectories. A later `/goal clear` (or `stop`, `off`, `reset`, `none`, `cancel`), `/clear`, or a "Goal failed" record marks it cancelled, and "Goal achieved" marks it complete. Elapsed time is estimated from timestamps. |
+| Claude Code | The last `/goal <condition>` in each of the 60 most recently modified transcripts under `projects` in `$CLAUDE_CONFIG_DIR` or `~/.claude` for the repository and its subdirectories. A later `/goal clear` (or `stop`, `off`, `reset`, `none`, `cancel`), `/clear`, or a "Goal failed" or "Goal ended by its own stop rule" record marks it cancelled, and "Goal achieved" marks it complete. Elapsed time is estimated from timestamps. |
 | Codex | `thread_goals` in `goals_1.sqlite`, joined to the thread's directory and rollout in `state_5.sqlite`, in Codex's SQLite home (`sqlite_home`, else `CODEX_SQLITE_HOME`, else `CODEX_HOME`). A `complete` goal imports as complete, and `budget_limited`, also terminal in Codex, as cancelled. |
 | Grok Build | `goal/state.json` in each session under `$GROK_HOME/sessions` whose `summary.json` records a working directory in scope |
 | Antigravity | A conversation folder in `~/.gemini/<app>/brain` (`antigravity`, `antigravity-cli` or `antigravity-ide`) whose `implementation_plan.md`, `task.md` or metadata mention a path in the repository. The first heading is the objective, `task.md` checkboxes give progress, and a list with every box checked marks it complete. Elapsed time is estimated. |
@@ -401,9 +401,9 @@ wildcards or Windows drive normalization. `permissionDecision: "defer"` blocks t
 `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP=0` gives Rosetta's cap of 8 instead of no cap. What a
 `SessionStart` hook writes to `CLAUDE_ENV_FILE` is not applied to later commands. `asyncRewake`
 runs as a plain `async` hook. Hook text over 10,000 characters is cut with a marker instead of being
-saved to a file. `tool_response` objects lack patches and original files, and Bash `stderr` is
-empty because Pi merges it into the output. Without a UI, project hooks still need Rosetta's trust
-decision, where Claude Code treats the folder as trusted.
+saved to a file. Hook input has no `context_window`. `tool_response` objects lack patches and
+original files, and Bash `stderr` is empty because Pi merges it into the output. Without a UI,
+project hooks still need Rosetta's trust decision, where Claude Code treats the folder as trusted.
 
 Codex: project `AGENTS.md` files are left to Pi, so Codex's project-root bound, fallback file names,
 size limit and project-trust gate do not apply to them. `~/.agents/skills` and `.agents/skills` are

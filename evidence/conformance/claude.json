@@ -398,11 +398,16 @@
     ]
   },
   "CC-28": {
-    "disposition": "conforms",
+    "disposition": "diverges",
+    "note": "model is sent on SessionStart, PreToolUse, PostToolUse and Stop, the documented events rosetta binds, and is left out where Pi has no model. context_window is never sent, because the harness contract gives the adapter no context window.",
     "sites": [
       {
         "file": "src/harnesses/claude/hooks.ts",
         "symbol": "payload"
+      },
+      {
+        "file": "src/harnesses/claude/profile.ts",
+        "symbol": "EVENTS"
       }
     ]
   },
@@ -652,11 +657,15 @@
   },
   "CC-48": {
     "disposition": "diverges",
-    "note": "The shape of goal achieved/failed entries is unconfirmed; a non-assistant record containing \"Goal achieved\" or \"Goal failed\" after the goal was set marks it complete or cancelled, and the status is otherwise unknown.",
+    "note": "The shape of the goal outcome entries is unconfirmed. After the goal was set, a non-assistant record containing \"Goal ended by its own stop rule\" or \"Goal failed\" marks it cancelled and one containing \"Goal achieved\" marks it complete; the status is otherwise unknown.",
     "sites": [
       {
         "file": "src/harnesses/claude/goals.ts",
         "symbol": "readClaudeGoal"
+      },
+      {
+        "file": "src/harnesses/claude/profile.ts",
+        "symbol": "GOALS"
       }
     ]
   },

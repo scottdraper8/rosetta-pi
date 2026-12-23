@@ -7,11 +7,11 @@
         {
           "ledger": "evidence/claude.json#artifacts/claude-code-npm",
           "package": "@anthropic-ai/claude-code",
-          "version": "2.1.353",
-          "url": "https://registry.npmjs.org/@anthropic-ai/claude-code/-/claude-code-2.1.353.tgz",
-          "integrity": "sha512-bBT0iIYSrKzLLmCLj/dDVHGgTuofL7E5jlVm3agjgkTiMK+BXxnlWgHzt17rBNyaGyivaQWBLTGEStTWiYEEtw==",
+          "version": "2.1.357",
+          "url": "https://registry.npmjs.org/@anthropic-ai/claude-code/-/claude-code-2.1.357.tgz",
+          "integrity": "sha512-FURqRAJvE7gh6YCTYqwDacKOzvd16MTTddCtRtzD0tkE6zg4Bnpm/NIFAE5XWtiNKXE34LTcsfNLmVXkqTSlhw==",
           "file": "package/sdk-tools.d.ts",
-          "sha256": "2d58a10b308e944335483ba8201c93d2bb8fa59d9628327c6d8de7577a1e53da",
+          "sha256": "3039a492acc7e9dbe37b4a6234d6a84b316cbaa8ce61107838032ee56b56fc73",
           "lines": {
             "ToolInputSchemas": "11-54",
             "BashInput": "827-836",
@@ -28,9 +28,9 @@
           "locator": "Read tool behavior",
           "note": "no LS tool; directories are listed with Bash ls (CC-26)",
           "url": "https://code.claude.com/docs/en/tools-reference.md",
-          "retrieved": "2026-12-21",
+          "retrieved": "2026-12-23",
           "normalization": "markdown-v1",
-          "sha256": "da2991496fa8b4eeaa904bedfb0b7a2953d51ea1fdd40e20a80c9c83793a7f9a"
+          "sha256": "de1a6433e061ed1cd7fb0e5ae48c2083b087713e3082aa753c5a3d8d498f8d08"
         }
       ]
     }

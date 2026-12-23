@@ -106,7 +106,10 @@ export async function readClaudeGoal(
       return undefined;
     }
     if (!objective || status !== "unknown" || type === "assistant") return undefined;
-    if (line.includes(GOALS.achievedText)) {
+    if (line.includes(GOALS.stopRuleText)) {
+      status = "cancelled";
+      providerStatus = "ended by its own stop rule";
+    } else if (line.includes(GOALS.achievedText)) {
       status = "complete";
       providerStatus = "achieved";
     } else if (line.includes(GOALS.failedText)) {

@@ -9,3 +9,5 @@
   `SKIP`.
 - Keep contribution metadata attribution-neutral: branch names, commit messages, trailers, and pull
   requests must not credit or name a generative assistant.
+- Follow `docs/testing.md` when adding or changing tests: every test title starts with the claim
+  ids it supports and names an oracle independent of rosetta's code.

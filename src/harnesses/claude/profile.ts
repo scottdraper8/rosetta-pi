@@ -157,6 +157,8 @@ export interface EventFacts {
   matcher: MatcherValue;
   /** The event's input carries `permission_mode`. */
   permissionMode: boolean;
+  /** The event's input carries `model`. */
+  model: boolean;
   claims: readonly string[];
 }
 
@@ -167,6 +169,7 @@ export const EVENTS = {
     role: "session-context",
     matcher: "source",
     permissionMode: false,
+    model: true,
     claims: ["X-26@claude", "CC-28"],
   },
   UserPromptSubmit: {
@@ -174,6 +177,7 @@ export const EVENTS = {
     role: "prompt-gate",
     matcher: "none",
     permissionMode: true,
+    model: false,
     claims: ["CC-41"],
   },
   PreToolUse: {
@@ -181,20 +185,23 @@ export const EVENTS = {
     role: "tool-gate",
     matcher: "tool",
     permissionMode: true,
-    claims: ["CC-35", "CC-37"],
+    model: true,
+    claims: ["CC-35", "CC-37", "CC-28"],
   },
   PostToolUse: {
     moment: "tool_result",
     role: "tool-result",
     matcher: "tool",
     permissionMode: true,
-    claims: ["CC-29", "CC-30", "CC-38"],
+    model: true,
+    claims: ["CC-29", "CC-30", "CC-38", "CC-28"],
   },
   PostToolUseFailure: {
     moment: "tool_result",
     role: "tool-result",
     matcher: "tool",
     permissionMode: true,
+    model: false,
     claims: ["CC-31"],
   },
   Stop: {
@@ -202,13 +209,15 @@ export const EVENTS = {
     role: "stop-gate",
     matcher: "none",
     permissionMode: true,
-    claims: ["CC-40", "CC-51"],
+    model: true,
+    claims: ["CC-40", "CC-51", "CC-28"],
   },
   StopFailure: {
     moment: "settle",
     role: "observe",
     matcher: "error",
     permissionMode: false,
+    model: false,
     claims: ["CC-54", "X-30@claude"],
   },
   Interrupt: {
@@ -216,6 +225,7 @@ export const EVENTS = {
     role: "observe",
     matcher: "source",
     permissionMode: true,
+    model: false,
     claims: ["CC-55", "X-25@claude"],
   },
   PreCompact: {
@@ -223,6 +233,7 @@ export const EVENTS = {
     role: "compact-gate",
     matcher: "trigger",
     permissionMode: false,
+    model: false,
     claims: ["CC-42", "CC-56"],
   },
   PostCompact: {
@@ -230,6 +241,7 @@ export const EVENTS = {
     role: "observe",
     matcher: "trigger",
     permissionMode: false,
+    model: false,
     claims: ["CC-56"],
   },
   SessionEnd: {
@@ -237,6 +249,7 @@ export const EVENTS = {
     role: "observe",
     matcher: "reason",
     permissionMode: false,
+    model: false,
     claims: ["CC-43", "X-27@claude"],
   },
 } as const satisfies Record<string, EventFacts>;

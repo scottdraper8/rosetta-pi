@@ -476,6 +476,7 @@ function payload(
   if (data.session.file) out.transcript_path = data.session.file;
   out.cwd = data.session.cwd;
   if (EVENTS[event].permissionMode) out.permission_mode = PAYLOAD.permissionMode;
+  if (EVENTS[event].model && data.model) out.model = data.model;
   out.hook_event_name = event;
   const call = data.tool?.call;
   const result = data.tool?.result;
@@ -489,7 +490,6 @@ function payload(
   switch (event) {
     case "SessionStart":
       out.source = startSource(binding, data);
-      if (data.model) out.model = data.model;
       break;
     case "UserPromptSubmit":
       out.prompt = data.prompt?.text ?? "";

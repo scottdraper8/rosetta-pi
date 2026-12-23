@@ -827,7 +827,7 @@
         }
       ],
       "limits": "The docs name examples ('events such as'), not the full list: whether PostToolUseFailure, UserPromptSubmit, StopFailure, Interrupt, PreCompact, PostCompact or SessionEnd input carries model or context_window is unknown. The JSON examples in the event sections omit both fields. SessionStart may also carry agent_type, session_title and resume-cost fields, which are optional.",
-      "verification": "ledger",
+      "verification": "test",
       "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {

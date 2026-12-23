@@ -1,0 +1,113 @@
+# Upstream evidence maintenance
+
+Rosetta emulates other harnesses inside Pi. What each harness does upstream is recorded as claims
+in the evidence ledger, `evidence/<system>.json` for `claude`, `codex`, `grok`, `antigravity` and
+`pi`. Each claim quotes the upstream artifacts that establish it, and each artifact records the
+identity it was reviewed at. The upstream watch reports when an identity no longer matches, and a
+person reviews the change.
+
+## Ledger
+
+`evidence/ledger.schema.json` defines the files. A claim has:
+
+- `id`: `CC-n` (Claude Code), `CX-n` (Codex), `GK-n` (Grok), `AG-n` (Antigravity), `PI-n` (Pi), or
+  `X-n@<system>` for a cross-harness topic as it applies to one system. Ids are never reused.
+- `claim`: the upstream behavior, in one or a few sentences.
+- `status`: how strongly the cited evidence establishes the claim. `supported`: a primary source
+  states or implements it at the cited identity. `partial`: part of it rests on inference (for
+  example a field name recovered from binary strings). `unknown`: the evidence cannot settle it.
+- `evidence`: the artifact, the file inside it for `git` and `npm` artifacts, a locator, and a
+  verbatim quote of at most 300 characters. For binaries, `view` marks quotes taken from a
+  disassembly or a decoded protobuf descriptor of the binary's bytes instead of its raw bytes.
+- `limits`: what the evidence does not establish.
+- `verification`: `test` when a test whose title starts with the id checks rosetta against the
+  claim, `ledger` when the claim is kept current only by review.
+
+Rosetta's own disposition for each claim (`conforms`, `diverges`, `unsupported`, `not-applicable`)
+and the code that implements it live in `evidence/conformance/<unit>.json`, validated by
+`evidence/conformance.schema.json`. Pi claims belong to `engine.json`, harness claims to the
+harness's file.
+
+Artifact kinds and the identity the watch compares:
+
+| Kind | Identity | Watch observes |
+| --- | --- | --- |
+| `git` | `repo`, `revision`, `tag`, and the git blob sha of each cited file at `revision` | the commit of the latest release whose tag matches `tagPattern`, or of `branch`; when it is not `revision`, the blob sha of each cited file there |
+| `npm` | `package`, `version`, registry `integrity`, sha256 of each cited file in the tarball | `latest`; when it is not `version`, the sha256 of each cited file in the latest tarball |
+| `docs` | `url`, `retrieved`, `normalization`, sha256 of the normalized body | the same normalization of the current body |
+| `binary` | `name`, `version`, `platform`, `url`, `member`, sha256 of the reviewed file | the version named by the vendor's pointer (`watch.versionUrl`, first capture group of `watch.pattern`); binaries are not downloaded |
+| `local` | a `package.json` key path and the npm artifact it must equal | the pinned version in `package.json` |
+
+`markdown-v1` normalization: decode UTF-8, drop a byte-order mark, convert CRLF and CR to LF, strip
+trailing spaces and tabs from every line, drop trailing blank lines, end with one LF.
+
+## Checks
+
+```sh
+node scripts/check-evidence.ts --ledger-only
+node scripts/check-evidence.ts
+```
+
+`--ledger-only` validates the ledger files against the schema and checks that ids are well formed,
+unique and filed under their system, that every cited artifact and file exists, and that every
+artifact and file is cited. The full check also validates the conformance files, requires exactly
+one conformance entry per claim, checks that every site's file declares its symbol, that test
+titles and sensitivity mutants name only known ids, and that every `verification: "test"` claim
+has a test.
+
+## Watch
+
+```sh
+node scripts/watch-upstream.ts
+node --test scripts/watch-upstream.test.ts
+```
+
+The `Upstream watch` workflow runs both weekly and on manual dispatch with `contents: read`, under
+StepSecurity egress blocking. It writes a step summary and creates no issues or pull requests.
+`GITHUB_TOKEN` is optional locally; without it GitHub allows 60 API requests an hour, enough for a
+run in which the tracked refs have not moved.
+
+Requests are GET only, to `api.github.com`, `registry.npmjs.org`, `code.claude.com`,
+`learn.chatgpt.com`, `antigravity.google`, `docs.grok.com`, `x.ai` and
+`antigravity-cli-auto-updater-974169037036.us-central1.run.app` (the release manifest Antigravity's
+installer reads). Redirects are errors and nothing is retried. Each request has 10 seconds and the
+run 120 seconds; responses are capped at 512 KiB and npm tarballs at 32 MiB; at most three
+artifacts are observed at once. An empty, malformed, truncated, oversized or unfamiliar response is
+never `unchanged`.
+
+| Outcome | Exit code | Meaning |
+| --- | --- | --- |
+| `unchanged` | 0, only if every artifact is unchanged | The observed identity matches the reviewed one. This says nothing about files or behavior the ledger does not cite. |
+| `review-required` | 1 | An identity or a local pin differs. The report lists the claims citing the artifact and links to the change. |
+| `check-unavailable` | 2 | Network error, timeout or non-success status. |
+| `unknown` | 2 | Unfamiliar or malformed response, a host outside the allowlist, or an invalid ledger. |
+
+Exit code 2 takes precedence over 1. The watch has no acceptance or write mode.
+
+## Review
+
+For each `review-required` artifact:
+
+1. Read the upstream change through the report's links: the compare view for a repository, the
+   package's code tab for npm, the page itself for documentation, the vendor's release notes for a
+   binary.
+2. Re-check every claim the report lists. Each quote must still appear verbatim in the new
+   content, and the claim, its status and its limits must still describe what the new content
+   shows. For a binary, obtain the new build, check its integrity against the vendor's published
+   checksum or signature where one exists, and re-derive the quotes from its bytes without running
+   it.
+3. In one reviewed commit, update the artifact's identity, `reviewedAt` and `reviewNote`, and every
+   affected claim (new quote, locator, status, limits, `reviewedAt`). Compute identities from the
+   content you read: `git rev-parse <commit>:<path>` for blob shas, the registry's `dist.integrity`
+   and `shasum -a 256` of each cited tarball file, the `markdown-v1` sha256 of the page body. The
+   watch report shows the identities it observed; use them only after confirming they match what
+   you reviewed.
+4. If rosetta's behavior must change, change the code, its conformance entry and its tests in the
+   same commit.
+5. Run `node scripts/check-evidence.ts` and the watch again.
+
+A local pin that differs from its npm artifact means the Pi dev pin moved: review the Pi claims
+against the new version and move the Pi npm artifacts to it in the same commit as the pin.
+
+For `check-unavailable` or `unknown`, restore access or fix the ledger and run the watch again. A
+failed observation is never a baseline.

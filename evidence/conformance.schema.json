@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/scottdraper8/rosetta-pi/evidence/conformance.schema.json",
+  "title": "Rosetta's disposition for each upstream claim one unit owns",
+  "type": "object",
+  "propertyNames": {
+    "pattern": "^(CC|CX|GK|AG|PI)-[1-9]\\d*$|^X-[1-9]\\d*@(claude|codex|grok|antigravity|pi)$"
+  },
+  "additionalProperties": { "$ref": "#/$defs/entry" },
+  "$defs": {
+    "note": { "type": "string", "minLength": 1 },
+    "sites": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["file", "symbol"],
+        "properties": {
+          "file": { "type": "string", "pattern": "^(src|scripts)/[A-Za-z0-9_./-]+\\.ts$" },
+          "symbol": { "type": "string", "pattern": "^[A-Za-z_$][A-Za-z0-9_$]*$" }
+        }
+      }
+    },
+    "entry": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["disposition", "sites"],
+          "properties": {
+            "disposition": { "const": "conforms" },
+            "note": { "$ref": "#/$defs/note" },
+            "sites": { "$ref": "#/$defs/sites" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["disposition", "note", "sites"],
+          "properties": {
+            "disposition": { "const": "diverges" },
+            "note": { "$ref": "#/$defs/note" },
+            "sites": { "$ref": "#/$defs/sites" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["disposition", "note"],
+          "properties": {
+            "disposition": { "enum": ["unsupported", "not-applicable"] },
+            "note": { "$ref": "#/$defs/note" },
+            "sites": { "$ref": "#/$defs/sites" }
+          }
+        }
+      ]
+    }
+  }
+}

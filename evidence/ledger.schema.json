@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/scottdraper8/rosetta-pi/evidence/ledger.schema.json",
+  "title": "Upstream evidence ledger for one system",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["system", "artifacts", "claims"],
+  "properties": {
+    "system": { "enum": ["claude", "codex", "grok", "antigravity", "pi"] },
+    "artifacts": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^[a-z0-9][a-z0-9-]*$" },
+      "additionalProperties": { "$ref": "#/$defs/artifact" }
+    },
+    "claims": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/claim" }
+    }
+  },
+  "$defs": {
+    "timestamp": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "sha1": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "text": { "type": "string", "minLength": 1 },
+    "https": { "type": "string", "pattern": "^https://[A-Za-z0-9.-]+/\\S*$" },
+    "reviewNote": { "type": "string", "minLength": 20, "maxLength": 1000 },
+    "artifact": {
+      "oneOf": [
+        { "$ref": "#/$defs/git" },
+        { "$ref": "#/$defs/npm" },
+        { "$ref": "#/$defs/docs" },
+        { "$ref": "#/$defs/binary" },
+        { "$ref": "#/$defs/local" }
+      ]
+    },
+    "git": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "repo", "revision", "files", "watch", "reviewedAt", "reviewNote"],
+      "properties": {
+        "kind": { "const": "git" },
+        "repo": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$" },
+        "revision": { "$ref": "#/$defs/sha1" },
+        "tag": { "$ref": "#/$defs/text" },
+        "files": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "pattern": "^[^/\\s][^\\s]*[^/\\s]$" },
+          "additionalProperties": { "$ref": "#/$defs/sha1" }
+        },
+        "watch": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["track", "tagPattern"],
+              "properties": {
+                "track": { "const": "latest-release" },
+                "tagPattern": { "type": "string", "pattern": "^\\^.*\\$$" }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["track", "branch"],
+              "properties": {
+                "track": { "const": "branch" },
+                "branch": { "type": "string", "pattern": "^[A-Za-z0-9._/-]+$" }
+              }
+            }
+          ]
+        },
+        "reviewedAt": { "$ref": "#/$defs/timestamp" },
+        "reviewNote": { "$ref": "#/$defs/reviewNote" }
+      }
+    },
+    "npm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "package", "version", "integrity", "files", "reviewedAt", "reviewNote"],
+      "properties": {
+        "kind": { "const": "npm" },
+        "package": { "type": "string", "pattern": "^(@[a-z0-9._-]+/)?[a-z0-9._-]+$" },
+        "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "integrity": { "type": "string", "pattern": "^sha512-[A-Za-z0-9+/]{86}==$" },
+        "files": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "pattern": "^[^/\\s][^\\s]*[^/\\s]$" },
+          "additionalProperties": { "$ref": "#/$defs/sha256" }
+        },
+        "reviewedAt": { "$ref": "#/$defs/timestamp" },
+        "reviewNote": { "$ref": "#/$defs/reviewNote" }
+      }
+    },
+    "docs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "url", "retrieved", "normalization", "sha256", "reviewedAt", "reviewNote"],
+      "properties": {
+        "kind": { "const": "docs" },
+        "url": { "$ref": "#/$defs/https" },
+        "retrieved": { "$ref": "#/$defs/date" },
+        "normalization": { "enum": ["markdown-v1"] },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "reviewedAt": { "$ref": "#/$defs/timestamp" },
+        "reviewNote": { "$ref": "#/$defs/reviewNote" }
+      }
+    },
+    "binary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "name",
+        "version",
+        "platform",
+        "url",
+        "sha256",
+        "watch",
+        "reviewedAt",
+        "reviewNote"
+      ],
+      "properties": {
+        "kind": { "const": "binary" },
+        "name": { "$ref": "#/$defs/text" },
+        "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "platform": { "type": "string", "pattern": "^[a-z0-9_-]+$" },
+        "url": { "$ref": "#/$defs/https" },
+        "member": { "$ref": "#/$defs/text" },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "signer": { "$ref": "#/$defs/text" },
+        "watch": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["versionUrl", "pattern"],
+          "properties": {
+            "versionUrl": { "$ref": "#/$defs/https" },
+            "pattern": { "type": "string", "pattern": "\\(" }
+          }
+        },
+        "reviewedAt": { "$ref": "#/$defs/timestamp" },
+        "reviewNote": { "$ref": "#/$defs/reviewNote" }
+      }
+    },
+    "local": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "package", "pin", "artifact", "reviewedAt", "reviewNote"],
+      "properties": {
+        "kind": { "const": "local" },
+        "package": { "type": "string", "pattern": "^(@[a-z0-9._-]+/)?[a-z0-9._-]+$" },
+        "pin": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/text" }
+        },
+        "artifact": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+        "reviewedAt": { "$ref": "#/$defs/timestamp" },
+        "reviewNote": { "$ref": "#/$defs/reviewNote" }
+      }
+    },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "claim", "status", "evidence", "limits", "verification", "reviewedAt"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^(CC|CX|GK|AG|PI)-[1-9]\\d*$|^X-[1-9]\\d*@(claude|codex|grok|antigravity|pi)$"
+        },
+        "claim": { "$ref": "#/$defs/text" },
+        "status": { "enum": ["supported", "partial", "unknown"] },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["artifact", "locator", "quote"],
+            "properties": {
+              "artifact": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+              "file": { "$ref": "#/$defs/text" },
+              "view": { "enum": ["disassembly", "descriptor"] },
+              "locator": { "$ref": "#/$defs/text" },
+              "quote": { "type": "string", "minLength": 1, "maxLength": 300 }
+            }
+          }
+        },
+        "limits": { "type": "string" },
+        "verification": { "enum": ["test", "ledger"] },
+        "reviewedAt": { "$ref": "#/$defs/timestamp" }
+      }
+    }
+  }
+}

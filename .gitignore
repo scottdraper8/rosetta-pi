@@ -4,6 +4,7 @@ dist/
 .DS_Store
 
 /.agent-docs/tmp/
+/.big-build/
 /.agents/
 /.claude/
 /.codex/

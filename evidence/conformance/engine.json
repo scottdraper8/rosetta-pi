@@ -1,0 +1,450 @@
+{
+  "PI-1": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/index.ts",
+        "symbol": "rosetta"
+      }
+    ]
+  },
+  "PI-2": {
+    "disposition": "conforms",
+    "note": "Peers stay \"*\". CI typechecks src against Pi 1.2.0 (job pi-floor) and the dev pin; a session start warns when the host Pi does not export ProjectTrustStore.",
+    "sites": [
+      {
+        "file": "src/rosetta.ts",
+        "symbol": "registerRosetta"
+      },
+      {
+        "file": "src/trust.ts",
+        "symbol": "hostHasTrustStore"
+      }
+    ]
+  },
+  "PI-3": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/pi.ts",
+        "symbol": "agentDir"
+      }
+    ]
+  },
+  "PI-4": {
+    "disposition": "conforms",
+    "note": "Rules are deduplicated against systemPromptOptions.contextFiles (real path, whole text, frontmatter-stripped body).",
+    "sites": [
+      {
+        "file": "src/sources.ts",
+        "symbol": "collectRules"
+      }
+    ]
+  },
+  "PI-5": {
+    "disposition": "conforms",
+    "note": "Skill dedupe is seeded from pi.getCommands() skill files at resources_discover; at before_agent_start a rosetta skill that duplicates a skill in systemPromptOptions.skills is removed from that list. Pi's roots are not re-derived.",
+    "sites": [
+      {
+        "file": "src/sources.ts",
+        "symbol": "discoverResources"
+      },
+      {
+        "file": "src/sources.ts",
+        "symbol": "registerSources"
+      },
+      {
+        "file": "src/pi.ts",
+        "symbol": "piCommandFiles"
+      }
+    ]
+  },
+  "PI-6": {
+    "disposition": "conforms",
+    "note": "Command dedupe is seeded from the prompt templates pi.getCommands() reports.",
+    "sites": [
+      {
+        "file": "src/sources.ts",
+        "symbol": "discoverResources"
+      },
+      {
+        "file": "src/pi.ts",
+        "symbol": "piCommandFiles"
+      }
+    ]
+  },
+  "PI-7": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/pi.ts",
+        "symbol": "piMcpServers"
+      }
+    ]
+  },
+  "PI-8": {
+    "disposition": "conforms",
+    "note": "Skill paths are returned in harness precedence order, so Pi's first-wins name collision keeps the harness's own winner and native skills win over rosetta's.",
+    "sites": [
+      {
+        "file": "src/sources.ts",
+        "symbol": "discoverResources"
+      }
+    ]
+  },
+  "PI-9": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/sources.ts",
+        "symbol": "registerSources"
+      }
+    ]
+  },
+  "PI-10": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/hooks/engine.ts",
+        "symbol": "registerHooks"
+      }
+    ]
+  },
+  "PI-11": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/hooks/engine.ts",
+        "symbol": "registerHooks"
+      },
+      {
+        "file": "src/sources.ts",
+        "symbol": "registerSources"
+      }
+    ]
+  },
+  "PI-12": {
+    "disposition": "conforms",
+    "note": "The prompt moment fires for every input whose source is not extension, including steer and follow-up input; each gets a new PromptInfo id and the unexpanded text. Context for streaming input is delivered as a hidden message after the current turn.",
+    "sites": [
+      {
+        "file": "src/hooks/engine.ts",
+        "symbol": "registerHooks"
+      }
+    ]
+  },
+  "PI-13": {
+    "disposition": "conforms",
+    "note": "Mapped-back input is normalized and checked with typebox Value.Check against pi.getAllTools() parameters before event.input is replaced in place; a failing rewrite blocks the call with the reason, because the upstream tool would reject the invalid input too. A rewrite a view cannot express in Pi (mapBack fails) blocks the call and is reported, because running the original input would bypass what the hook asked for; upstream would have applied the rewrite, so this is a recorded divergence.",
+    "sites": [
+      {
+        "file": "src/hooks/apply.ts",
+        "symbol": "checkToolInput"
+      },
+      {
+        "file": "src/hooks/apply.ts",
+        "symbol": "normalizeRewrite"
+      },
+      {
+        "file": "src/hooks/apply.ts",
+        "symbol": "replaceInput"
+      },
+      {
+        "file": "src/hooks/engine.ts",
+        "symbol": "registerHooks"
+      }
+    ]
+  },
+  "PI-14": {
+    "disposition": "conforms",
+    "note": "The hooks tool_result handler is registered before the sources handler, so hook output never sees or erases rosetta's glob-rule text.",
+    "sites": [
+      {
+        "file": "src/rosetta.ts",
+        "symbol": "registerRosetta"
+      }
+    ]
+  },
+  "PI-15": {
+    "disposition": "diverges",
+    "note": "tool_execution_end fires after tool_result, so hook payload durations are measured by rosetta from the end of its tool_call gate to the tool_result event instead of read from tool_execution_end.",
+    "sites": [
+      {
+        "file": "src/hooks/engine.ts",
+        "symbol": "registerHooks"
+      }
+    ]
+  },
+  "PI-16": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/hooks/engine.ts",
+        "symbol": "registerHooks"
+      }
+    ]
+  },
+  "PI-17": {
+    "disposition": "conforms",
+    "note": "Stop continuation spreads event.entries, appends one custom_message draft and returns continue:true only for the completed outcome.",
+    "sites": [
+      {
+        "file": "src/hooks/engine.ts",
+        "symbol": "registerHooks"
+      }
+    ]
+  },
+  "PI-18": {
+    "disposition": "conforms",
+    "note": "An aborted agent_settled fires the interrupt moment on the next tick; when session_shutdown arrives first the cause is shutdown, and session_end waits for that interrupt dispatch.",
+    "sites": [
+      {
+        "file": "src/hooks/engine.ts",
+        "symbol": "registerHooks"
+      }
+    ]
+  },
+  "PI-19": {
+    "disposition": "diverges",
+    "note": "Hook compactInstructions are not passed to Pi's compaction: session_before_compact accepts only cancel or a complete compaction result.",
+    "sites": [
+      {
+        "file": "src/hooks/engine.ts",
+        "symbol": "registerHooks"
+      }
+    ]
+  },
+  "PI-20": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/hooks/engine.ts",
+        "symbol": "registerHooks"
+      }
+    ]
+  },
+  "PI-21": {
+    "disposition": "conforms",
+    "note": "Rewritten edit input is normalized to edits[{oldText,newText}] the way Pi's prepareArguments does; harness views read only current fields.",
+    "sites": [
+      {
+        "file": "src/hooks/apply.ts",
+        "symbol": "normalizeRewrite"
+      }
+    ]
+  },
+  "PI-22": {
+    "disposition": "conforms",
+    "note": "ToolViewContext.resolvePath and glob-rule attachment use resolvePiPath (strip one @, Unicode spaces, ~, file://, resolve against cwd). The read tool's macOS fallbacks (NFD, curly quote, AM/PM) are not applied.",
+    "sites": [
+      {
+        "file": "src/pi.ts",
+        "symbol": "resolvePiPath"
+      },
+      {
+        "file": "src/hooks/engine.ts",
+        "symbol": "registerHooks"
+      },
+      {
+        "file": "src/sources.ts",
+        "symbol": "registerSources"
+      }
+    ]
+  },
+  "PI-23": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/hooks/engine.ts",
+        "symbol": "registerHooks"
+      }
+    ]
+  },
+  "PI-24": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/panel.ts",
+        "symbol": "showPanel"
+      }
+    ]
+  },
+  "PI-25": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/sources.ts",
+        "symbol": "registerSources"
+      },
+      {
+        "file": "src/goals/index.ts",
+        "symbol": "registerGoals"
+      }
+    ]
+  },
+  "PI-26": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/commands.ts",
+        "symbol": "registerParityCommands"
+      }
+    ]
+  },
+  "PI-27": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/panel.ts",
+        "symbol": "Panel"
+      }
+    ]
+  },
+  "PI-28": {
+    "disposition": "conforms",
+    "note": "Session ids outside [A-Za-z0-9._-] map to a hash-named goal file, and goal read/write failures at session_start are reported, not thrown.",
+    "sites": [
+      {
+        "file": "src/goals/store.ts",
+        "symbol": "goalPath"
+      },
+      {
+        "file": "src/goals/index.ts",
+        "symbol": "registerGoals"
+      }
+    ]
+  },
+  "PI-29": {
+    "disposition": "conforms",
+    "note": "Harness commands are registered at resources_discover and manual rules at session_start; registrations persist and their handlers look up the current file.",
+    "sites": [
+      {
+        "file": "src/sources.ts",
+        "symbol": "registerSources"
+      }
+    ]
+  },
+  "PI-30": {
+    "disposition": "unsupported",
+    "note": "pi.getMcpServers() is used to mark servers as in Pi. Importing harness MCP servers through pi.registerMcpServer is not implemented (D6).",
+    "sites": [
+      {
+        "file": "src/pi.ts",
+        "symbol": "piMcpServers"
+      }
+    ]
+  },
+  "PI-31": {
+    "disposition": "conforms",
+    "note": "package.json dev-pins pi-coding-agent, pi-tui and pi-ai 1.10.0.",
+    "sites": [
+      {
+        "file": "src/index.ts",
+        "symbol": "rosetta"
+      }
+    ]
+  },
+  "PI-32": {
+    "disposition": "conforms",
+    "note": "Project hooks, project skill roots and project command files need rosetta's trust decision; Pi's auto-trust is not consulted.",
+    "sites": [
+      {
+        "file": "src/trust.ts",
+        "symbol": "readTrust"
+      },
+      {
+        "file": "src/hooks/engine.ts",
+        "symbol": "needsTrust"
+      },
+      {
+        "file": "src/sources.ts",
+        "symbol": "discoverResources"
+      }
+    ]
+  },
+  "X-11@pi": {
+    "disposition": "conforms",
+    "note": "Trust comes from Pi's saved ProjectTrustStore decision, then rosetta's <agentDir>/rosetta/trust.json keyed by the git root (or real cwd); ctx.isProjectTrusted() is never consulted for hooks, skills or commands. Undecided with a UI asks once at session_start; without a UI project content stays off.",
+    "sites": [
+      {
+        "file": "src/trust.ts",
+        "symbol": "readTrust"
+      },
+      {
+        "file": "src/trust.ts",
+        "symbol": "saveTrust"
+      },
+      {
+        "file": "src/trust.ts",
+        "symbol": "trustKey"
+      },
+      {
+        "file": "src/rosetta.ts",
+        "symbol": "registerRosetta"
+      }
+    ]
+  },
+  "X-25@pi": {
+    "disposition": "conforms",
+    "note": "Tool moments fire for nested calls and the outer call; PiToolCall.parentCallId carries parentToolCallId.",
+    "sites": [
+      {
+        "file": "src/hooks/engine.ts",
+        "symbol": "registerHooks"
+      }
+    ]
+  },
+  "X-26@pi": {
+    "disposition": "conforms",
+    "note": "A compact session source is synthesized only at the compact_after moment (session_compact).",
+    "sites": [
+      {
+        "file": "src/hooks/engine.ts",
+        "symbol": "registerHooks"
+      }
+    ]
+  },
+  "X-27@pi": {
+    "disposition": "conforms",
+    "note": "session_end handlers are awaited; any time budget comes from the harness policy.",
+    "sites": [
+      {
+        "file": "src/hooks/engine.ts",
+        "symbol": "registerHooks"
+      }
+    ]
+  },
+  "X-28@pi": {
+    "disposition": "diverges",
+    "note": "Pi would honor a cancel for overflow compaction, but rosetta never cancels overflow recovery compaction, so the turn that overflowed can still be retried.",
+    "sites": [
+      {
+        "file": "src/hooks/engine.ts",
+        "symbol": "registerHooks"
+      }
+    ]
+  },
+  "X-31@pi": {
+    "disposition": "conforms",
+    "note": "PiToolCall.mcp comes from the tool's MCP namespace in pi.getAllTools(), else the longest known server (Pi mcp.json and pi.getMcpServers()) whose sanitized name prefixes the tool name, else the first `__` split.",
+    "sites": [
+      {
+        "file": "src/pi.ts",
+        "symbol": "mcpToolOf"
+      }
+    ]
+  },
+  "X-32@pi": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/hooks/apply.ts",
+        "symbol": "checkToolInput"
+      },
+      {
+        "file": "src/hooks/apply.ts",
+        "symbol": "normalizeRewrite"
+      }
+    ]
+  }
+}

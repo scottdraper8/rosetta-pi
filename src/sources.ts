@@ -1,322 +1,193 @@
-import { readdirSync, readFileSync } from "node:fs";
-import { homedir } from "node:os";
-import { basename, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { readFileSync } from "node:fs";
+import { basename, extname } from "node:path";
 import type {
   ExtensionAPI,
   ExtensionCommandContext,
   ExtensionContext,
 } from "@earendil-works/pi-coding-agent";
-import { hookReport } from "./hooks/index.js";
+import type {
+  CommandFile,
+  Diagnostic,
+  Discovery,
+  Harness,
+  McpListing,
+  RuleSource,
+  Scope,
+  SkillRoot,
+} from "./harnesses/types.js";
+import { discoverHooks, type HookEngine } from "./hooks/engine.js";
+import { diagnosticLine, hookReport, trustLines } from "./hooks/report.js";
 import { showPanel } from "./panel.js";
+import { parsers } from "./parse.js";
 import {
-  agentDir,
-  asRecord,
-  codexHome,
-  contentKey,
-  displayPath,
-  findRepoRoot,
-  geminiHome,
-  grokHome,
-  isDirectory,
-  isFile,
-  matchesGlob,
-  metaList,
-  metaString,
-  normalizeText,
-  parseFrontmatter,
-  projectDirs,
-  readText,
-  realOrResolved,
-} from "./shared.js";
+  discoveryContext,
+  piCommandFiles,
+  piMcpServers,
+  piProjectTrusted,
+  resolvePiPath,
+} from "./pi.js";
+import { scanSkills } from "./scan.js";
+import { contentKey, displayPath, errorMessage, normalizeText, realOrResolved } from "./shared.js";
+import { readTrust, saveTrust } from "./trust.js";
 
-export type RuleOrigin = "claude" | "codex" | "antigravity" | "grok";
-export type RuleTrigger = "always_on" | "model_decision" | "glob" | "manual";
-
-export interface Rule {
-  name: string;
-  origin: RuleOrigin;
-  scope: "project" | "global";
-  path: string;
-  trigger: RuleTrigger;
-  globs: string[];
-  description?: string | undefined;
-  body: string;
-}
+const SECTION = "rosetta-rules";
+const GLOB_TOOLS = new Set(["read", "edit", "write"]);
+const SCOPE_RANK: Record<Scope, number> = { managed: 0, user: 1, project: 2 };
 
 export interface ContextFile {
   path: string;
   content: string;
 }
 
-const SECTION = "rosetta-rules";
-const GLOB_TOOLS = new Set(["read", "edit", "write"]);
-const TRIGGERS = new Set<RuleTrigger>(["always_on", "model_decision", "glob", "manual"]);
-
-function markdownFiles(dir: string): string[] {
-  if (!isDirectory(dir)) return [];
+function collect<T>(
+  harness: Harness,
+  what: string,
+  read: () => Discovery<T>,
+): { items: T[]; diagnostics: Diagnostic[] } {
   try {
-    return readdirSync(dir)
-      .filter((name) => name.endsWith(".md"))
-      .sort()
-      .map((name) => join(dir, name))
-      .filter(isFile);
-  } catch {
-    return [];
+    const found = read();
+    return { items: [...found.items], diagnostics: [...found.diagnostics] };
+  } catch (error) {
+    return {
+      items: [],
+      diagnostics: [
+        {
+          harness: harness.id,
+          kind: "invalid",
+          path: undefined,
+          subject: undefined,
+          message: `${what} discovery failed: ${errorMessage(error)}`,
+        },
+      ],
+    };
   }
 }
 
-function plainRule(
-  path: string,
-  origin: RuleOrigin,
-  scope: Rule["scope"],
-  name: string,
-): Rule | undefined {
-  const text = readText(path);
-  if (!text) return undefined;
-  const { body } = parseFrontmatter(text);
-  return { name, origin, scope, path, trigger: "always_on", globs: [], body: body.trim() || text };
-}
-
-function claudeRule(path: string, scope: Rule["scope"]): Rule | undefined {
-  const text = readText(path);
-  if (!text) return undefined;
-  const { meta, body } = parseFrontmatter(text);
-  const globs = metaList(meta, "paths");
-  return {
-    name: basename(path, ".md"),
-    origin: "claude",
-    scope,
-    path,
-    trigger: globs.length ? "glob" : "always_on",
-    globs,
-    description: metaString(meta, "description"),
-    body: body.trim(),
-  };
-}
-
-function parseTrigger(value: string | undefined): RuleTrigger | undefined {
-  const normalized = (value ?? "")
-    .trim()
-    .toLowerCase()
-    .replace(/[\s-]+/g, "_") as RuleTrigger;
-  return TRIGGERS.has(normalized) ? normalized : undefined;
-}
-
-function antigravityRule(path: string, scope: Rule["scope"]): Rule | undefined {
-  const text = readText(path);
-  if (!text) return undefined;
-  const { meta, body } = parseFrontmatter(text);
-  let trigger = parseTrigger(metaString(meta, "trigger"));
-  if (!trigger) return undefined;
-  const globs = [...metaList(meta, "globs"), ...metaList(meta, "glob")];
-  if (trigger === "glob" && globs.length === 0) trigger = "manual";
-  return {
-    name: basename(path, ".md"),
-    origin: "antigravity",
-    scope,
-    path,
-    trigger,
-    globs,
-    description: metaString(meta, "description") ?? metaString(meta, "summary"),
-    body: body.trim(),
-  };
-}
-
-export function discoverRules(cwd: string, includeProject: boolean): Rule[] {
-  const found: Rule[] = [];
-  const add = (rule: Rule | undefined) => {
-    if (rule?.body) found.push(rule);
-  };
-
-  const claudeGlobal = join(homedir(), ".claude");
-  add(plainRule(join(claudeGlobal, "CLAUDE.md"), "claude", "global", "~/.claude/CLAUDE.md"));
-  for (const file of markdownFiles(join(claudeGlobal, "rules"))) add(claudeRule(file, "global"));
-
-  const codex = codexHome();
-  const codexOverride = join(codex, "AGENTS.override.md");
-  const codexFile = isFile(codexOverride) ? codexOverride : join(codex, "AGENTS.md");
-  add(plainRule(codexFile, "codex", "global", displayPath(codexFile)));
-
-  const gemini = geminiHome();
-  for (const file of ["GEMINI.md", "AGENTS.md", "config/GEMINI.md", "config/AGENTS.md"]) {
-    add(plainRule(join(gemini, file), "antigravity", "global", `~/.gemini/${file}`));
-  }
-  for (const file of markdownFiles(join(gemini, "config", "rules")))
-    add(antigravityRule(file, "global"));
-
-  for (const file of markdownFiles(join(grokHome(), "rules")))
-    add(plainRule(file, "grok", "global", basename(file, ".md")));
-
-  if (includeProject) {
-    for (const dir of projectDirs(cwd)) {
-      const plain = (path: string, origin: RuleOrigin) =>
-        add(plainRule(path, origin, "project", relativeLabel(cwd, path)));
-      for (const file of ["CLAUDE.md", "CLAUDE.local.md", ".claude/CLAUDE.md"])
-        plain(join(dir, file), "claude");
-      for (const file of markdownFiles(join(dir, ".claude", "rules")))
-        add(claudeRule(file, "project"));
-      for (const file of ["GEMINI.md", ".agents/AGENTS.md", ".agents/GEMINI.md"])
-        plain(join(dir, file), "antigravity");
-      for (const file of markdownFiles(join(dir, ".agents", "rules")))
-        add(antigravityRule(file, "project"));
-      for (const file of markdownFiles(join(dir, ".agent", "rules")))
-        add(antigravityRule(file, "project"));
-      plain(join(dir, "AGENT.md"), "grok");
-      for (const file of markdownFiles(join(dir, ".grok", "rules")))
-        add(plainRule(file, "grok", "project", basename(file, ".md")));
-    }
-  }
-
-  const seen = new Set<string>();
-  const seenBodies = new Set<string>();
-  return found.filter((rule) => {
-    const key = realOrResolved(rule.path);
-    const body = normalizeText(rule.body);
-    if (seen.has(key) || seenBodies.has(body)) return false;
-    seen.add(key);
-    seenBodies.add(body);
-    return true;
-  });
-}
-
-export function partitionLoaded(
-  rules: Rule[],
-  loaded: ContextFile[],
-): { kept: Rule[]; skipped: Rule[] } {
-  const paths = new Set(loaded.map((file) => realOrResolved(file.path)));
-  const bodies = new Set(
-    loaded.flatMap((file) => {
-      const whole = normalizeText(file.content);
-      return [whole, normalizeText(parseFrontmatter(whole).body)];
-    }),
+function targetText(harness: Harness): string | undefined {
+  const target = (harness as { target?: unknown }).target;
+  if (typeof target === "string") return target;
+  if (!target || typeof target !== "object") return undefined;
+  const values = Object.values(target as Record<string, unknown>).filter(
+    (value) => typeof value === "string" || typeof value === "number",
   );
-  const kept: Rule[] = [];
-  const skipped: Rule[] = [];
-  for (const rule of rules) {
-    const duplicate = paths.has(realOrResolved(rule.path)) || bodies.has(normalizeText(rule.body));
-    (duplicate ? skipped : kept).push(rule);
+  return values.length ? values.join(" ") : undefined;
+}
+
+function readFile(path: string): string | undefined {
+  try {
+    return readFileSync(path, "utf8");
+  } catch {
+    return undefined;
   }
-  return { kept, skipped };
 }
 
-function relativeLabel(cwd: string, path: string): string {
-  const rel = relative(realOrResolved(cwd), path);
-  return rel && !rel.startsWith("..") && !isAbsolute(rel) ? rel : path;
+export interface RuleSet {
+  kept: RuleSource[];
+  skipped: Array<{ rule: RuleSource; reason: string }>;
+  diagnostics: Diagnostic[];
 }
 
-export function rulesSection(rules: Rule[]): string | undefined {
-  const always = rules.filter((rule) => rule.trigger === "always_on");
-  const onDemand = rules.filter((rule) => rule.trigger === "model_decision");
-  const globbed = rules.filter((rule) => rule.trigger === "glob");
+/**
+ * Every harness's rules in scope order (managed, user, project), then registry order, then the
+ * harness's own order; a rule Pi already loads as a context file, or an earlier rule with the same
+ * file or text, is dropped.
+ */
+export function collectRules(
+  harnesses: readonly Harness[],
+  cwd: string,
+  contextFiles: readonly ContextFile[],
+): RuleSet {
+  const all: Array<{ rule: RuleSource; registry: number; order: number }> = [];
+  const diagnostics: Diagnostic[] = [];
+  for (const [registry, harness] of harnesses.entries()) {
+    const found = collect(harness, "rule", () => harness.rules(discoveryContext(cwd, true)));
+    diagnostics.push(...found.diagnostics);
+    for (const [order, rule] of found.items.entries()) all.push({ rule, registry, order });
+  }
+  all.sort(
+    (a, b) =>
+      SCOPE_RANK[a.rule.scope] - SCOPE_RANK[b.rule.scope] ||
+      a.registry - b.registry ||
+      a.order - b.order,
+  );
+  const loadedPaths = new Set(contextFiles.map((file) => realOrResolved(file.path)));
+  const loadedBodies = new Set(
+    contextFiles.flatMap((file) => [
+      normalizeText(file.content),
+      normalizeText(parsers.frontmatter(file.content).body),
+    ]),
+  );
+  const seenPaths = new Map<string, RuleSource>();
+  const seenBodies = new Map<string, RuleSource>();
+  const kept: RuleSource[] = [];
+  const skipped: RuleSet["skipped"] = [];
+  for (const { rule } of all) {
+    const path = realOrResolved(rule.path);
+    const body = normalizeText(rule.body);
+    if (!body) continue;
+    if (loadedPaths.has(path) || loadedBodies.has(body)) {
+      skipped.push({ rule, reason: "Pi already loads the same file or text" });
+      continue;
+    }
+    const earlier = seenPaths.get(path) ?? seenBodies.get(body);
+    if (earlier) {
+      skipped.push({ rule, reason: `same as ${displayPath(earlier.path)}` });
+      continue;
+    }
+    seenPaths.set(path, rule);
+    seenBodies.set(body, rule);
+    kept.push(rule);
+  }
+  return { kept, skipped, diagnostics };
+}
+
+function harnessLabel(harnesses: readonly Harness[], rule: RuleSource): string {
+  return harnesses.find((harness) => harness.id === rule.harness)?.label ?? rule.harness;
+}
+
+export function ruleCommand(rule: RuleSource): string {
+  return `rule-${rule.name.toLowerCase().replace(/[^a-z0-9._-]+/g, "-")}`;
+}
+
+export function rulesSection(
+  harnesses: readonly Harness[],
+  rules: readonly RuleSource[],
+): string | undefined {
+  const always = rules.filter((rule) => rule.trigger.kind === "always");
+  const onDemand = rules.filter((rule) => rule.trigger.kind === "model_decision");
+  const globbed = rules.filter((rule) => rule.trigger.kind === "glob");
   if (always.length + onDemand.length + globbed.length === 0) return undefined;
-
+  const names = harnesses.map((harness) => harness.label).join(", ");
   const parts: string[] = [
-    "Instructions from other agent harnesses (Claude Code, Codex, Antigravity, Grok Build) that apply to this session.",
+    `Instructions from other agent harnesses (${names}) that apply to this session.`,
   ];
   for (const rule of always)
-    parts.push(`## ${rule.name} (${rule.origin}, ${displayPath(rule.path)})\n${rule.body}`);
-  if (onDemand.length) {
+    parts.push(
+      `## ${rule.name} (${harnessLabel(harnesses, rule)}, ${displayPath(rule.path)})\n${rule.body}`,
+    );
+  if (onDemand.length)
     parts.push(
       "## Rules to read when relevant",
       ...onDemand.map(
         (rule) => `- ${rule.name}: ${rule.description || "no description"} (read ${rule.path})`,
       ),
     );
-  }
-  if (globbed.length) {
+  if (globbed.length)
     parts.push(
       "## Rules for matching files",
       "These are attached automatically when a matching file is read or edited.",
-      ...globbed.map((rule) => `- ${rule.name}: ${rule.globs.join(", ")} (${rule.path})`),
+      ...globbed.map((rule) => {
+        const globs = rule.trigger.kind === "glob" ? rule.trigger.globs.join(", ") : "";
+        return `- ${rule.name}: ${globs} (${rule.path})`;
+      }),
     );
-  }
   return parts.join("\n\n");
 }
 
-export interface SkippedResource {
-  path: string;
-  duplicateOf: string;
-}
-
-export interface Resources {
-  skillPaths: string[];
-  promptPaths: string[];
-  skillRoots: string[];
-  promptRoots: string[];
-  skipped: SkippedResource[];
-}
-
-function skillFiles(root: string, depth = 0): string[] {
-  if (depth > 4 || !isDirectory(root)) return [];
-  const own = join(root, "SKILL.md");
-  if (isFile(own)) return [own];
-  let names: string[];
-  try {
-    names = readdirSync(root).sort();
-  } catch {
-    return [];
-  }
-  return names
-    .filter((name) => !name.startsWith(".") && name !== "node_modules")
-    .flatMap((name) => skillFiles(join(root, name), depth + 1));
-}
-
-function nativeSkillRoots(cwd: string, includeProject: boolean): string[] {
-  const roots = [join(agentDir(), "skills"), join(homedir(), ".agents", "skills")];
-  if (includeProject) {
-    roots.push(join(realOrResolved(cwd), ".pi", "skills"));
-    for (const dir of projectDirs(cwd)) roots.push(join(dir, ".agents", "skills"));
-  }
-  return roots;
-}
-
-function nativePromptRoots(cwd: string, includeProject: boolean): string[] {
-  const roots = [join(agentDir(), "prompts")];
-  if (includeProject) roots.push(join(realOrResolved(cwd), ".pi", "prompts"));
-  return roots;
-}
-
-function harnessSkillRoots(cwd: string, includeProject: boolean): string[] {
-  const roots: string[] = [];
-  if (includeProject) {
-    for (const dir of projectDirs(cwd).reverse()) {
-      roots.push(join(dir, ".claude", "skills"), join(dir, ".grok", "skills"));
-      roots.push(join(dir, ".agent", "skills"));
-    }
-  }
-  const gemini = geminiHome();
-  roots.push(
-    join(homedir(), ".claude", "skills"),
-    join(codexHome(), "skills"),
-    "/etc/codex/skills",
-    join(grokHome(), "skills"),
-    join(gemini, "config", "skills"),
-    join(gemini, "antigravity-cli", "skills"),
-    join(gemini, "skills"),
-    join(gemini, "antigravity", "skills"),
-  );
-  return roots;
-}
-
-function harnessPromptRoots(cwd: string, includeProject: boolean): string[] {
-  const roots: string[] = [];
-  if (includeProject) {
-    for (const dir of projectDirs(cwd).reverse()) {
-      roots.push(join(dir, ".claude", "commands"), join(dir, ".grok", "commands"));
-    }
-  }
-  roots.push(
-    join(homedir(), ".claude", "commands"),
-    join(codexHome(), "prompts"),
-    join(grokHome(), "commands"),
-  );
-  return roots;
-}
-
 class Deduper {
-  readonly paths = new Map<string, string>();
-  readonly contents = new Map<string, string>();
-  readonly skipped: SkippedResource[] = [];
+  private readonly paths = new Map<string, string>();
+  private readonly contents = new Map<string, string>();
+  readonly skipped: Array<{ path: string; duplicateOf: string }> = [];
 
   seed(file: string): void {
     this.admit(file, false);
@@ -324,13 +195,10 @@ class Deduper {
 
   admit(file: string, record = true): boolean {
     const real = realOrResolved(file);
-    if (this.paths.has(real)) return false;
-    let text: string;
-    try {
-      text = readFileSync(file, "utf8");
-    } catch {
-      return false;
-    }
+    const earlierPath = this.paths.get(real);
+    if (earlierPath !== undefined) return false;
+    const text = readFile(file);
+    if (text === undefined) return false;
     const key = contentKey(text);
     const earlier = this.contents.get(key);
     if (earlier !== undefined) {
@@ -344,196 +212,251 @@ class Deduper {
   }
 }
 
-function uniqueDirs(paths: string[]): string[] {
-  return [...new Set(paths.filter(isDirectory).map(realOrResolved))];
+export interface Resources {
+  skillPaths: string[];
+  promptPaths: string[];
+  commands: CommandFile[];
+  roots: Array<{ root: SkillRoot; count: number }>;
+  withheldRoots: SkillRoot[];
+  withheldCommands: CommandFile[];
+  skipped: Array<{ path: string; duplicateOf: string }>;
+  diagnostics: Diagnostic[];
 }
 
-export function discoverResources(cwd: string, includeProject: boolean): Resources {
+/**
+ * Harness skills and commands for Pi, after the files Pi itself loaded. Project-scope ones are
+ * withheld until the project is trusted.
+ */
+export function discoverResources(
+  harnesses: readonly Harness[],
+  cwd: string,
+  trusted: boolean,
+  piSkills: readonly string[],
+  piPrompts: readonly string[],
+): Resources {
   const skills = new Deduper();
-  for (const root of uniqueDirs(nativeSkillRoots(cwd, includeProject)))
-    for (const file of skillFiles(root)) skills.seed(file);
-  const skillRoots = uniqueDirs(harnessSkillRoots(cwd, includeProject));
-  const skillPaths = skillRoots.flatMap((root) =>
-    skillFiles(root).filter((file) => skills.admit(file)),
-  );
-
+  for (const file of piSkills) skills.seed(file);
   const prompts = new Deduper();
-  for (const root of uniqueDirs(nativePromptRoots(cwd, includeProject)))
-    for (const file of markdownFiles(root)) prompts.seed(file);
-  const promptRoots = uniqueDirs(harnessPromptRoots(cwd, includeProject));
-  const promptPaths = promptRoots.flatMap((root) =>
-    markdownFiles(root).filter((file) => prompts.admit(file)),
-  );
-
-  return {
-    skillPaths,
-    promptPaths,
-    skillRoots,
-    promptRoots,
-    skipped: [...skills.skipped, ...prompts.skipped],
+  for (const file of piPrompts) prompts.seed(file);
+  const resources: Resources = {
+    skillPaths: [],
+    promptPaths: [],
+    commands: [],
+    roots: [],
+    withheldRoots: [],
+    withheldCommands: [],
+    skipped: [],
+    diagnostics: [],
   };
-}
-
-interface McpListing {
-  source: string;
-  names: string[];
-}
-
-function jsonServers(path: string, keys = ["mcpServers", "servers"]): string[] {
-  if (!isFile(path)) return [];
-  try {
-    const parsed = asRecord(JSON.parse(readFileSync(path, "utf8")));
-    for (const key of keys) {
-      const servers = asRecord(parsed?.[key]);
-      if (servers) return Object.keys(servers);
+  const ctx = discoveryContext(cwd, true);
+  for (const harness of harnesses) {
+    const roots = collect(harness, "skill", () => harness.skills(ctx));
+    resources.diagnostics.push(...roots.diagnostics);
+    for (const root of roots.items) {
+      const files = scanSkills(root.path, root.scan);
+      if (root.scope === "project" && !trusted) {
+        if (files.length) resources.withheldRoots.push(root);
+        continue;
+      }
+      const admitted = files.filter((file) => skills.admit(file));
+      resources.skillPaths.push(...admitted);
+      resources.roots.push({ root, count: admitted.length });
     }
-  } catch {
-    return [];
+    const commands = collect(harness, "command", () => harness.commands(ctx));
+    resources.diagnostics.push(...commands.diagnostics);
+    for (const command of commands.items) {
+      if (command.scope === "project" && !trusted) {
+        resources.withheldCommands.push(command);
+        continue;
+      }
+      if (!prompts.admit(command.path)) continue;
+      const fileName = basename(command.path, extname(command.path));
+      if (!command.render && command.name === fileName) resources.promptPaths.push(command.path);
+      else resources.commands.push(command);
+    }
   }
-  return [];
+  resources.skipped.push(...skills.skipped, ...prompts.skipped);
+  return resources;
 }
 
-function tomlServers(path: string): string[] {
-  const text = readText(path);
-  if (!text) return [];
-  const names = new Set<string>();
-  for (const match of text.matchAll(/^\s*\[mcp_servers\.("?)([^"\].]+)\1\]/gm)) {
-    const name = match[2];
-    if (name !== undefined) names.add(name);
+export interface McpReport {
+  listings: Array<{ harness: Harness; listing: McpListing }>;
+  inPi: Map<string, boolean>;
+  diagnostics: Diagnostic[];
+}
+
+function mcpReport(
+  pi: ExtensionAPI,
+  harnesses: readonly Harness[],
+  ctx: ExtensionContext,
+): McpReport {
+  const listings: McpReport["listings"] = [];
+  const diagnostics: Diagnostic[] = [];
+  for (const harness of harnesses) {
+    const found = collect(harness, "MCP", () => harness.mcp(discoveryContext(ctx.cwd, true)));
+    diagnostics.push(...found.diagnostics);
+    for (const listing of found.items)
+      if (listing.servers.length) listings.push({ harness, listing });
   }
-  return [...names];
+  const inPi = new Map(
+    piMcpServers(pi, ctx.cwd, piProjectTrusted(ctx)).map((server) => [server.name, server.enabled]),
+  );
+  return { listings, inPi, diagnostics };
 }
 
-function claudeUserServers(repo: string | undefined): string[] {
-  const path = join(homedir(), ".claude.json");
-  if (!isFile(path)) return [];
-  try {
-    const parsed = asRecord(JSON.parse(readFileSync(path, "utf8")));
-    const names = new Set(Object.keys(asRecord(parsed?.mcpServers) ?? {}));
-    const projects = asRecord(parsed?.projects);
-    const project = repo ? asRecord(asRecord(projects?.[repo])?.mcpServers) : undefined;
-    for (const name of Object.keys(project ?? {})) names.add(name);
-    return [...names];
-  } catch {
-    return [];
-  }
+export interface SourcesState {
+  /** Project skills and commands withheld for trust, described for the trust prompt. */
+  withheld(ctx: ExtensionContext): string[];
 }
 
-export function mcpReport(cwd: string): { pi: Set<string>; others: McpListing[] } {
-  const repo = findRepoRoot(cwd);
-  const root = repo ?? realOrResolved(cwd);
-  const pi = new Set([
-    ...jsonServers(join(agentDir(), "mcp.json")),
-    ...jsonServers(join(root, ".pi", "mcp.json")),
-  ]);
-  const gemini = geminiHome();
-  const others: McpListing[] = [
-    { source: "Claude Code project .mcp.json", names: jsonServers(join(root, ".mcp.json")) },
-    { source: "Claude Code ~/.claude.json", names: claudeUserServers(repo) },
-    { source: "Codex config.toml", names: tomlServers(join(codexHome(), "config.toml")) },
-    {
-      source: "Grok Build config.toml",
-      names: [
-        ...new Set(
-          [grokHome(), ...projectDirs(cwd).map((dir) => join(dir, ".grok"))].flatMap((dir) =>
-            tomlServers(join(dir, "config.toml")),
-          ),
-        ),
-      ],
-    },
-    {
-      source: "Antigravity mcp_config.json",
-      names: [
-        ...new Set([
-          ...jsonServers(join(gemini, "config", "mcp_config.json")),
-          ...jsonServers(join(gemini, "antigravity", "mcp_config.json")),
-          ...jsonServers(join(gemini, "antigravity-cli", "mcp_config.json")),
-        ]),
-      ],
-    },
-  ];
-  return { pi, others: others.filter((listing) => listing.names.length > 0) };
-}
-
-function toolPath(input: Record<string, unknown>): string | undefined {
-  const raw = input.path ?? input.file_path;
-  if (typeof raw !== "string" || !raw) return undefined;
-  return raw.startsWith("@") ? raw.slice(1) : raw;
-}
-
-export function trusted(ctx: ExtensionContext): boolean {
-  try {
-    return ctx.isProjectTrusted();
-  } catch {
-    return false;
-  }
-}
-
-export function registerSources(pi: ExtensionAPI): void {
-  let rules: Rule[] = [];
+export function registerSources(
+  pi: ExtensionAPI,
+  harnesses: readonly Harness[],
+  hooks: HookEngine,
+): SourcesState {
+  let rules: RuleSource[] = [];
   let contextFiles: ContextFile[] = [];
   let attached = new Set<string>();
-  const registeredManual = new Set<string>();
-  let lastResources: Resources | undefined;
+  let resources: Resources | undefined;
+  let lateSkipped: Array<{ path: string; duplicateOf: string }> = [];
+  let launchCwd = "";
+  const registered = new Set<string>();
+  const commandFiles = new Map<string, CommandFile>();
+  const manualRules = new Map<string, RuleSource>();
+
+  const trusted = (ctx: ExtensionContext) => readTrust(ctx.cwd).state === "trusted";
 
   const loadRules = (ctx: ExtensionContext) => {
-    rules = partitionLoaded(discoverRules(ctx.cwd, trusted(ctx)), contextFiles).kept;
-  };
-
-  const registerManualRules = () => {
-    for (const rule of rules.filter((candidate) => candidate.trigger === "manual")) {
-      const command = `rule-${rule.name.toLowerCase().replace(/[^a-z0-9._-]+/g, "-")}`;
-      if (registeredManual.has(command)) continue;
-      registeredManual.add(command);
+    rules = collectRules(harnesses, ctx.cwd, contextFiles).kept;
+    manualRules.clear();
+    for (const rule of rules.filter((candidate) => candidate.trigger.kind === "manual"))
+      if (!manualRules.has(ruleCommand(rule))) manualRules.set(ruleCommand(rule), rule);
+    for (const [command, rule] of manualRules) {
+      if (registered.has(command)) continue;
+      registered.add(command);
       pi.registerCommand(command, {
-        description: rule.description || `Insert the ${rule.origin} rule ${rule.name}`,
-        handler: async (args, ctx) => {
-          const current = rules.find((candidate) => candidate.path === rule.path) ?? rule;
-          ctx.ui.setEditorText(args.trim() ? `${current.body}\n\n${args.trim()}` : current.body);
+        description:
+          rule.description || `Insert the ${harnessLabel(harnesses, rule)} rule ${rule.name}`,
+        handler: async (args, commandCtx) => {
+          const current = manualRules.get(command);
+          if (!current) {
+            commandCtx.ui.notify(`The rule behind /${command} is no longer present.`, "warning");
+            return;
+          }
+          commandCtx.ui.setEditorText(
+            args.trim() ? `${current.body}\n\n${args.trim()}` : current.body,
+          );
         },
       });
     }
   };
 
-  pi.on("resources_discover", (event, ctx) => {
-    lastResources = discoverResources(event.cwd, trusted(ctx));
-    return { skillPaths: lastResources.skillPaths, promptPaths: lastResources.promptPaths };
-  });
+  const registerCommands = (commands: readonly CommandFile[]) => {
+    commandFiles.clear();
+    const taken = new Set<string>();
+    try {
+      for (const command of pi.getCommands())
+        if (!registered.has(command.name)) taken.add(command.name);
+    } catch {}
+    for (const command of commands) {
+      if (taken.has(command.name) || commandFiles.has(command.name)) continue;
+      commandFiles.set(command.name, command);
+      if (registered.has(command.name)) continue;
+      registered.add(command.name);
+      pi.registerCommand(command.name, {
+        description: command.description ?? `${command.name} (${command.harness})`,
+        handler: async (args, commandCtx) => {
+          const current = commandFiles.get(command.name);
+          if (!current) {
+            commandCtx.ui.notify(`/${command.name} is no longer available here.`, "warning");
+            return;
+          }
+          let text: string;
+          try {
+            text = current.render
+              ? current.render(args, {
+                  sessionId: commandCtx.sessionManager.getSessionId(),
+                  cwd: commandCtx.cwd,
+                  launchCwd,
+                })
+              : `${readFile(current.path) ?? ""}${args.trim() ? `\n\n${args.trim()}` : ""}`;
+          } catch (error) {
+            commandCtx.ui.notify(
+              `/${command.name} could not be rendered: ${errorMessage(error)}`,
+              "error",
+            );
+            return;
+          }
+          if (commandCtx.isIdle()) pi.sendUserMessage(text);
+          else pi.sendUserMessage(text, { deliverAs: "followUp" });
+        },
+      });
+    }
+  };
 
   pi.on("session_start", (_event, ctx) => {
     attached = new Set();
+    lateSkipped = [];
+    launchCwd = realOrResolved(ctx.cwd);
     loadRules(ctx);
-    registerManualRules();
+  });
+
+  pi.on("resources_discover", (event, ctx) => {
+    const native = piCommandFiles(pi);
+    resources = discoverResources(
+      harnesses,
+      event.cwd,
+      trusted(ctx),
+      native.skills,
+      native.prompts,
+    );
+    registerCommands(resources.commands);
+    return { skillPaths: resources.skillPaths, promptPaths: resources.promptPaths };
   });
 
   pi.on("before_agent_start", (event, ctx) => {
     contextFiles = event.systemPromptOptions.contextFiles ?? [];
     loadRules(ctx);
-    const sections = event.systemPromptOptions.sections ?? {};
-    event.systemPromptOptions.sections = sections;
-    const text = rulesSection(rules);
+    const sections = event.systemPromptOptions.sections;
+    const text = rulesSection(harnesses, rules);
     if (text) sections[SECTION] = text;
     else delete sections[SECTION];
+    const ours = new Set((resources?.skillPaths ?? []).map(realOrResolved));
+    const skills = event.systemPromptOptions.skills;
+    if (!skills || ours.size === 0) return;
+    const native = new Deduper();
+    for (const skill of skills)
+      if (!ours.has(realOrResolved(skill.filePath))) native.seed(skill.filePath);
+    const keep = skills.filter((skill) => {
+      if (!ours.has(realOrResolved(skill.filePath))) return true;
+      return native.admit(skill.filePath);
+    });
+    if (keep.length !== skills.length) {
+      lateSkipped = native.skipped;
+      event.systemPromptOptions.skills = keep;
+    }
   });
 
   pi.on("tool_result", (event, ctx) => {
-    if (!GLOB_TOOLS.has(event.toolName) || event.isError) return;
-    const raw = toolPath(event.input);
-    if (!raw) return;
-    const absolute = realOrResolved(isAbsolute(raw) ? raw : resolve(ctx.cwd, raw));
-    const root = findRepoRoot(ctx.cwd) ?? realOrResolved(ctx.cwd);
-    const rel = relative(root, absolute);
-    if (!rel || rel.startsWith("..") || isAbsolute(rel)) return;
-    const matching = rules.filter(
-      (rule) =>
-        rule.trigger === "glob" &&
-        !attached.has(rule.path) &&
-        rule.globs.some((glob) => matchesGlob(rel, glob)),
-    );
-    if (matching.length === 0) return;
+    if (!GLOB_TOOLS.has(event.toolName) || event.isError) return undefined;
+    const raw = (event.input as Record<string, unknown>).path;
+    if (typeof raw !== "string" || !raw) return undefined;
+    const absolute = resolvePiPath(raw, ctx.cwd);
+    const matching = rules.filter((rule) => {
+      if (rule.trigger.kind !== "glob" || attached.has(rule.path)) return false;
+      try {
+        return rule.trigger.matches(absolute);
+      } catch {
+        return false;
+      }
+    });
+    if (matching.length === 0) return undefined;
     for (const rule of matching) attached.add(rule.path);
     const text = matching
-      .map((rule) => `[rosetta] ${rule.origin} rule ${rule.name} applies to ${rel}:\n${rule.body}`)
+      .map(
+        (rule) =>
+          `[rosetta] ${harnessLabel(harnesses, rule)} rule ${rule.name} applies to ${displayPath(absolute)}:\n${rule.body}`,
+      )
       .join("\n\n");
     return {
       content: [...event.content, { type: "text" as const, text }],
@@ -543,90 +466,168 @@ export function registerSources(pi: ExtensionAPI): void {
     };
   });
 
-  pi.registerCommand("rosetta", {
-    description: "Show what Rosetta loaded from Claude Code, Codex, Antigravity, and Grok Build",
-    handler: async (_args, ctx: ExtensionCommandContext) => {
-      const isTrusted = trusted(ctx);
-      let loaded = contextFiles;
+  const panel = async (ctx: ExtensionCommandContext) => {
+    let loaded = contextFiles;
+    try {
+      loaded = ctx.getSystemPromptOptions().contextFiles ?? contextFiles;
+    } catch {}
+    const isTrusted = trusted(ctx);
+    const ruleSet = collectRules(harnesses, ctx.cwd, loaded);
+    const native = piCommandFiles(pi);
+    const fresh = discoverResources(harnesses, ctx.cwd, isTrusted, native.skills, native.prompts);
+    const hookState = discoverHooks(harnesses, ctx.cwd, ctx.hasUI);
+    const mcp = mcpReport(pi, harnesses, ctx);
+    const lines = ["**Rosetta**", "", ...trustLines(hookState.trust), ""];
+    lines.push("**Harnesses**");
+    if (harnesses.length === 0) lines.push("- none");
+    for (const harness of harnesses) {
+      const target = targetText(harness);
+      let home = "";
       try {
-        loaded = ctx.getSystemPromptOptions().contextFiles ?? contextFiles;
-      } catch {}
-      const { kept, skipped } = partitionLoaded(discoverRules(ctx.cwd, isTrusted), loaded);
-      const resources = discoverResources(ctx.cwd, isTrusted);
-      const mcp = mcpReport(ctx.cwd);
-      const lines = ["**Rosetta**", ""];
+        const resolved = harness.home(discoveryContext(ctx.cwd, true));
+        home = ` · ${displayPath(resolved.path)}${resolved.usable ? "" : ` (unusable: ${resolved.problem ?? "unknown"})`}`;
+      } catch (error) {
+        home = ` · home unknown: ${errorMessage(error)}`;
+      }
+      lines.push(`- ${harness.label}${target ? ` (targets ${target})` : ""}${home}`);
+    }
+    lines.push("", "**Rules**");
+    if (ruleSet.kept.length === 0) lines.push("- none");
+    for (const rule of ruleSet.kept) {
+      const trigger = rule.trigger;
+      const detail =
+        trigger.kind === "glob"
+          ? ` ${trigger.globs.join(", ")}`
+          : trigger.kind === "manual"
+            ? ` (/${ruleCommand(rule)})`
+            : "";
       lines.push(
-        `Project sources: ${isTrusted ? "loaded" : "skipped until the project is trusted"}`,
-        "",
+        `- ${trigger.kind}${detail}: ${rule.name} (${harnessLabel(harnesses, rule)}, ${displayPath(rule.path)})`,
       );
-      lines.push("**Rules**");
-      if (kept.length === 0) lines.push("- none");
-      for (const rule of kept) {
-        const detail =
-          rule.trigger === "glob"
-            ? ` ${rule.globs.join(", ")}`
-            : rule.trigger === "manual"
-              ? " (/rule-…)"
-              : "";
-        lines.push(
-          `- ${rule.trigger}${detail}: ${rule.name} (${rule.origin}, ${displayPath(rule.path)})`,
-        );
-      }
-      if (skipped.length) {
-        lines.push(
-          "",
-          "Skipped because Pi already loads the same file or text:",
-          ...skipped.map((rule) => `- ${displayPath(rule.path)}`),
-        );
-      }
-      const counts = (paths: string[], roots: string[]) =>
-        roots.map((root) => {
-          const count = paths.filter((path) => path.startsWith(`${root}${sep}`)).length;
-          return `- ${displayPath(root)}: ${count}`;
-        });
+    }
+    if (ruleSet.skipped.length)
       lines.push(
         "",
-        "**Skill directories**",
-        ...(resources.skillRoots.length
-          ? counts(resources.skillPaths, resources.skillRoots)
-          : ["- none"]),
-        "",
-        "**Prompt directories**",
-        ...(resources.promptRoots.length
-          ? counts(resources.promptPaths, resources.promptRoots)
-          : ["- none"]),
+        "Rules skipped:",
+        ...ruleSet.skipped.map(({ rule, reason }) => `- ${displayPath(rule.path)}: ${reason}`),
       );
-      if (resources.skipped.length) {
-        lines.push(
-          "",
-          "Skipped duplicates:",
-          ...resources.skipped.map(
-            (item) => `- ${displayPath(item.path)} (same as ${displayPath(item.duplicateOf)})`,
-          ),
-        );
-      }
-      if (
-        lastResources &&
-        (JSON.stringify(resources.skillPaths) !== JSON.stringify(lastResources.skillPaths) ||
-          JSON.stringify(resources.promptPaths) !== JSON.stringify(lastResources.promptPaths))
+    lines.push("", "**Skill directories**");
+    if (fresh.roots.length === 0) lines.push("- none");
+    for (const { root, count } of fresh.roots)
+      lines.push(`- ${root.harness} ${root.scope}: ${displayPath(root.path)}: ${count}`);
+    for (const root of fresh.withheldRoots)
+      lines.push(
+        `- ${root.harness} ${root.scope}: ${displayPath(root.path)} (not loaded until the project is trusted)`,
+      );
+    lines.push("", "**Commands**");
+    const commandLines = [
+      ...fresh.promptPaths.map(
+        (path) => `- /${basename(path, extname(path))} (${displayPath(path)})`,
+      ),
+      ...fresh.commands.map(
+        (command) => `- /${command.name} (${command.harness}, ${displayPath(command.path)})`,
+      ),
+      ...fresh.withheldCommands.map(
+        (command) =>
+          `- /${command.name} (${command.harness}, ${displayPath(command.path)}) (not loaded until the project is trusted)`,
+      ),
+    ];
+    lines.push(...(commandLines.length ? commandLines : ["- none"]));
+    const skipped = [...fresh.skipped, ...lateSkipped];
+    if (skipped.length)
+      lines.push(
+        "",
+        "Skipped duplicates:",
+        ...skipped.map(
+          (item) => `- ${displayPath(item.path)} (same as ${displayPath(item.duplicateOf)})`,
+        ),
+      );
+    if (
+      resources &&
+      (JSON.stringify(fresh.skillPaths) !== JSON.stringify(resources.skillPaths) ||
+        JSON.stringify(fresh.promptPaths) !== JSON.stringify(resources.promptPaths))
+    )
+      lines.push("", "Run /reload to load skill and command changes.");
+    lines.push("", ...hookReport(hookState, hooks.runtimeDiagnostics(), harnesses));
+    lines.push("", "**MCP servers in other harnesses**");
+    if (mcp.listings.length === 0) lines.push("- none");
+    for (const { harness, listing } of mcp.listings) {
+      const names = listing.servers.map((server) => {
+        const pi = mcp.inPi.has(server.name) ? "in Pi" : "not in Pi";
+        return `${server.name} (${pi}${server.enabled ? "" : ", disabled there"})`;
+      });
+      lines.push(
+        `- ${harness.label} ${listing.label} (${displayPath(listing.path)}): ${names.join(", ")}`,
+      );
+    }
+    if (
+      mcp.listings.some(({ listing }) =>
+        listing.servers.some((server) => !mcp.inPi.has(server.name)),
       )
-        lines.push("", "Run /reload to load skill and prompt changes.");
-      lines.push("", ...hookReport(ctx.cwd, isTrusted));
-      lines.push("", "**MCP servers in other harnesses**");
-      if (mcp.others.length === 0) lines.push("- none");
-      for (const listing of mcp.others) {
-        const names = listing.names.map((name) =>
-          mcp.pi.has(name) ? `${name} (in Pi)` : `${name} (not in Pi)`,
-        );
-        lines.push(`- ${listing.source}: ${names.join(", ")}`);
+    )
+      lines.push(
+        "",
+        "Add missing servers with `pi mcp add` or by copying entries into Pi's mcp.json.",
+      );
+    const problems = [...ruleSet.diagnostics, ...fresh.diagnostics, ...mcp.diagnostics];
+    if (problems.length)
+      lines.push(
+        "",
+        "**Discovery problems**",
+        ...problems.map((item) => diagnosticLine(item, harnesses)),
+      );
+    await showPanel(ctx, lines);
+  };
+
+  pi.registerCommand("rosetta", {
+    description:
+      "Show what Rosetta loaded from other agent harnesses; /rosetta trust or untrust decides project trust",
+    getArgumentCompletions: (prefix: string) =>
+      ["trust", "untrust"]
+        .filter((item) => item.startsWith(prefix))
+        .map((value) => ({ value, label: value })),
+    handler: async (args, ctx) => {
+      const action = args.trim().toLowerCase();
+      if (action === "trust" || action === "untrust") {
+        try {
+          saveTrust(ctx.cwd, action === "trust");
+        } catch (error) {
+          ctx.ui.notify(`The trust decision could not be saved: ${errorMessage(error)}`, "error");
+          return;
+        }
+        const decision = readTrust(ctx.cwd);
+        hooks.refresh(ctx);
+        if (
+          decision.source === "pi" &&
+          decision.state !== (action === "trust" ? "trusted" : "untrusted")
+        )
+          ctx.ui.notify(
+            "Saved, but Pi's own saved trust decision for this folder takes precedence.",
+            "warning",
+          );
+        else
+          ctx.ui.notify(
+            action === "trust"
+              ? "Project trusted: project hooks run now; run /reload to load project skills and commands."
+              : "Project not trusted: project hooks, skills, and commands stay off.",
+            "info",
+          );
+        return;
       }
-      if (mcp.others.some((listing) => listing.names.some((name) => !mcp.pi.has(name)))) {
-        lines.push(
-          "",
-          "Add missing servers with `pi mcp add` or by copying entries into ~/.pi/agent/mcp.json.",
-        );
-      }
-      await showPanel(ctx, lines);
+      await panel(ctx);
     },
   });
+
+  return {
+    withheld(ctx) {
+      const native = piCommandFiles(pi);
+      const found = discoverResources(harnesses, ctx.cwd, false, native.skills, native.prompts);
+      return [
+        ...found.withheldRoots.map((root) => `${root.harness} skills: ${displayPath(root.path)}`),
+        ...found.withheldCommands.map(
+          (command) => `${command.harness} command /${command.name}: ${displayPath(command.path)}`,
+        ),
+      ];
+    },
+  };
 }

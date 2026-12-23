@@ -24,32 +24,6 @@ export function asNumber(value: unknown): number | undefined {
   return undefined;
 }
 
-export function expandHome(path: string): string {
-  if (path === "~") return homedir();
-  if (path.startsWith("~/")) return join(homedir(), path.slice(2));
-  return path;
-}
-
-export function codexHome(): string {
-  const env = process.env.CODEX_HOME?.trim();
-  return env ? resolve(expandHome(env)) : join(homedir(), ".codex");
-}
-
-export function grokHome(): string {
-  const env = process.env.GROK_HOME?.trim();
-  return env ? resolve(expandHome(env)) : join(homedir(), ".grok");
-}
-
-export function geminiHome(): string {
-  return join(homedir(), ".gemini");
-}
-
-export function agentDir(): string {
-  const envDir = process.env.PI_CODING_AGENT_DIR?.trim();
-  if (envDir) return expandHome(envDir);
-  return join(homedir(), ".pi", "agent");
-}
-
 export function realOrResolved(path: string): string {
   const absolute = resolve(path);
   const missing: string[] = [];
@@ -66,7 +40,8 @@ export function realOrResolved(path: string): string {
   }
 }
 
-export function findRepoRoot(cwd: string): string | undefined {
+/** Nearest ancestor of the real path of `cwd` (inclusive) that contains a `.git` entry. */
+export function gitRoot(cwd: string): string | undefined {
   let directory = realOrResolved(cwd);
   for (;;) {
     if (existsSync(join(directory, ".git"))) return directory;
@@ -76,33 +51,9 @@ export function findRepoRoot(cwd: string): string | undefined {
   }
 }
 
-export function projectDirs(cwd: string): string[] {
-  const start = realOrResolved(cwd);
-  const root = findRepoRoot(start);
-  if (!root) return [start];
-  const dirs: string[] = [];
-  let current = start;
-  for (;;) {
-    dirs.unshift(current);
-    if (current === root) break;
-    const parent = dirname(current);
-    if (parent === current) break;
-    current = parent;
-  }
-  return dirs;
-}
-
 export function isWithin(root: string, target: string): boolean {
   const rel = relative(root, target);
   return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel));
-}
-
-export function inSessionScope(candidateCwd: string | undefined, sessionCwd: string): boolean {
-  if (!candidateCwd) return false;
-  const candidate = realOrResolved(candidateCwd);
-  const repo = findRepoRoot(sessionCwd);
-  if (repo) return isWithin(repo, candidate) && findRepoRoot(candidate) === repo;
-  return candidate === realOrResolved(sessionCwd);
 }
 
 export function previewLine(text: string, max = 80): string {
@@ -120,120 +71,6 @@ export function formatElapsed(totalSeconds: number): string {
   if (hours > 0) return `${hours}h ${minutes}m ${secs}s`;
   if (minutes > 0) return `${minutes}m ${secs}s`;
   return `${secs}s`;
-}
-
-export interface Frontmatter {
-  meta: Record<string, string | string[]>;
-  body: string;
-}
-
-export function parseFrontmatter(content: string): Frontmatter {
-  const match = content.match(/^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)([\s\S]*)$/);
-  if (!match) return { meta: {}, body: content };
-  const meta: Record<string, string | string[]> = {};
-  const [, rawMeta = "", body = ""] = match;
-  let listKey: string | undefined;
-  for (const rawLine of rawMeta.split(/\r?\n/)) {
-    const line = rawLine.replace(/\s+#.*$/, "");
-    const item = line.match(/^\s*-\s+(.*)$/)?.[1];
-    if (item !== undefined && listKey) {
-      const current = meta[listKey];
-      const list = Array.isArray(current) ? current : [];
-      list.push(unquote(item.trim()));
-      meta[listKey] = list;
-      continue;
-    }
-    const sep = line.indexOf(":");
-    if (sep <= 0 || /^\s/.test(line)) continue;
-    const key = line.slice(0, sep).trim();
-    const value = line.slice(sep + 1).trim();
-    listKey = undefined;
-    if (!value) {
-      listKey = key;
-      meta[key] = [];
-    } else if (value.startsWith("[") && value.endsWith("]")) {
-      meta[key] = value
-        .slice(1, -1)
-        .split(",")
-        .map((part) => unquote(part.trim()))
-        .filter(Boolean);
-    } else {
-      meta[key] = unquote(value);
-    }
-  }
-  return { meta, body };
-}
-
-function unquote(value: string): string {
-  if (
-    value.length >= 2 &&
-    ((value[0] === '"' && value.endsWith('"')) || (value[0] === "'" && value.endsWith("'")))
-  ) {
-    return value.slice(1, -1);
-  }
-  return value;
-}
-
-export function metaString(
-  meta: Record<string, string | string[]>,
-  key: string,
-): string | undefined {
-  const value = meta[key];
-  if (typeof value === "string") return value;
-  if (Array.isArray(value)) return value.join(", ");
-  return undefined;
-}
-
-export function metaList(meta: Record<string, string | string[]>, key: string): string[] {
-  const value = meta[key];
-  if (Array.isArray(value)) return value;
-  if (typeof value === "string")
-    return value
-      .split(",")
-      .map((part) => part.trim())
-      .filter(Boolean);
-  return [];
-}
-
-function expandBraces(pattern: string): string[] {
-  const match = pattern.match(/\{([^{}]*)\}/);
-  const options = match?.[1];
-  if (!match || match.index === undefined || options === undefined) return [pattern];
-  const before = pattern.slice(0, match.index);
-  const after = pattern.slice(match.index + match[0].length);
-  return options.split(",").flatMap((option) => expandBraces(`${before}${option}${after}`));
-}
-
-function globSource(pattern: string): string {
-  let source = "";
-  for (let i = 0; i < pattern.length; i++) {
-    const char = pattern.charAt(i);
-    if (char === "*") {
-      if (pattern[i + 1] === "*") {
-        const slashAfter = pattern[i + 2] === "/";
-        source += slashAfter ? "(?:.*/)?" : ".*";
-        i += slashAfter ? 2 : 1;
-      } else {
-        source += "[^/]*";
-      }
-    } else if (char === "?") {
-      source += "[^/]";
-    } else {
-      source += char.replace(/[.+^${}()|[\]\\]/g, "\\$&");
-    }
-  }
-  return source;
-}
-
-export function matchesGlob(path: string, pattern: string): boolean {
-  const normalized = path.replace(/\\/g, "/").replace(/^\.\//, "");
-  let cleaned = pattern.trim().replace(/^\.\//, "");
-  if (!cleaned) return false;
-  if (cleaned.startsWith("/")) cleaned = cleaned.slice(1);
-  else if (!cleaned.includes("/")) cleaned = `**/${cleaned}`;
-  return expandBraces(cleaned).some((option) =>
-    new RegExp(`^${globSource(option)}$`).test(normalized),
-  );
 }
 
 export async function forEachLine(

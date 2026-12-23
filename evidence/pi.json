@@ -4,59 +4,60 @@
     "pi-agent-core-npm": {
       "kind": "npm",
       "package": "@earendil-works/pi-agent-core",
-      "version": "1.10.0",
-      "integrity": "sha512-dxsOeeJIWmTJyWPFvQkfCZcQCLlmqcmRRNnxjzJ6RbgedqqPqs1XfxyXgKd1zllgk7oXAk54Iw6tFb+1F6GC5g==",
+      "version": "1.11.0",
+      "integrity": "sha512-boAyTmukKuMKiLKhwI23OOiJhADYvlEW7S+hgvZwuSUTwjeBQnuYvfGS6thK02ea5aT9jG3/qX2VEZWhfGKa0A==",
       "files": {
-        "dist/agent-loop.js": "804c6b15e67f265cb1fe5f09b4e0c7a3fd502e3e5f086ae0378ca6864436b75e",
-        "dist/types.d.ts": "dbdda5a3f7d873b07c9aa0502ab165672d898c9114767a95c28e987daab0075d"
+        "dist/agent-loop.js": "34fb3d04548ac39260162abac40ff6d2f5f1be0022b28f08f9bb184281c97e0c",
+        "dist/types.d.ts": "2bcfe68a4bd7364fd47a98a734b6dfb5777fec2355b54caf32139813c36d1d51"
       },
-      "reviewedAt": "2026-12-21T12:00:00Z",
-      "reviewNote": "@earendil-works/pi-agent-core 1.10.0 from npm (integrity checked against the downloaded tarball); every quote citing it was re-read in this version's files."
+      "reviewedAt": "2026-12-23T15:45:00Z",
+      "reviewNote": "@earendil-works/pi-agent-core 1.11.0 from npm (integrity checked against the downloaded tarball), diffed against 1.10.0; every quote citing it was re-read in this version's files. 1.11.0 adds AgentLoopConfig.missingToolError and a client identity; tool preparation and execution are otherwise unchanged."
     },
     "pi-ai-npm": {
       "kind": "npm",
       "package": "@earendil-works/pi-ai",
-      "version": "1.10.0",
-      "integrity": "sha512-hLqgzg3X5kNHgNAHo38LX/er0U3nDpsoO/bWRpGu79LcHzXv95oN1kuGx3xJBBIOu4TdEWhbZ0os2Bz7DEon8g==",
+      "version": "1.11.0",
+      "integrity": "sha512-6quCF6jSNXafeD/zgE7rZR8dahTE31w+UQ4WRCzCxqi3Yuzv3dZrtDbmuwV/QfgCWxUJktvwAGWCRYfvbClyjQ==",
       "files": {
         "dist/utils/validation.js": "5d26e3a8b3621d895f96f94b917b69c3ffc0f5b882cd1a899ed490ebca284e3f"
       },
-      "reviewedAt": "2026-12-21T12:00:00Z",
-      "reviewNote": "@earendil-works/pi-ai 1.10.0 from npm (integrity checked against the downloaded tarball); every quote citing it was re-read in this version's files."
+      "reviewedAt": "2026-12-23T15:45:00Z",
+      "reviewNote": "@earendil-works/pi-ai 1.11.0 from npm (integrity checked against the downloaded tarball); the cited file is byte-identical to 1.10.0, and every quote citing it was re-read."
     },
     "pi-coding-agent-npm": {
       "kind": "npm",
       "package": "@earendil-works/pi-coding-agent",
-      "version": "1.10.0",
-      "integrity": "sha512-9300XHCA+1ZeRH8QeDhA2JVKhDhRAtyUZ5/goIzDMy0dfmNH+K4/wtLZczrSy10KyULW3c2a6E8XLmHqr6rArg==",
+      "version": "1.11.0",
+      "integrity": "sha512-fbrXgetaUwe5gn6rU4KUe5kzqZOzuupjmerbTNCa+0KPtkdJpVUkQEMC1WF93T1zT6qC+oOk961uUFKv24WbPA==",
       "files": {
-        "CHANGELOG.md": "869707e598b066f8c6d195333582b29a2e73ef224c8f12cac998ab54c30a2570",
+        "CHANGELOG.md": "a0caa839574460b791a5ebdd424c14868c02e6edeeb94a30907e2b5d020cb88e",
         "dist/config.js": "08a766271736065c0f0dc978766bc93fbcea5f44dfc58020fafb50c2084c5713",
-        "dist/core/agent-session-runtime.js": "d80e3db0cb1b9d51f49ea1a0e6409c2608082c2c1973fc5bd8834ff660732107",
-        "dist/core/agent-session.js": "a0468f1cd0ac56c235df4b88d57771c24b44f0088aca2b4c5c1ba7ec1a30496f",
-        "dist/core/extensions/loader.js": "2e70ac3372a837139221b994a99e8430e5ef36efc3dc3b8d21de1fe186bbc461",
+        "dist/core/agent-session-runtime.js": "9a1453cc830744dacb62dc241a36af227003af0ad8538cc92165bc3f625a7710",
+        "dist/core/agent-session.js": "42588b99d34df4d394907941e724936febcbd54d71eb63d3518c05bbfba545ec",
+        "dist/core/extensions/loader.js": "347bbc437415c32e82d7da4f5bdfc9ae54fb333bc602d72566b98d6b37dfb784",
         "dist/core/extensions/runner.js": "814277a2f35bb22bb950a5b73a61958936f790a2d6c2ad51cf94b6f73252649b",
-        "dist/core/extensions/types.d.ts": "958b9595c7555235c5714db02291fe18f1c415754077e240aebd55799fd79f29",
-        "dist/core/package-manager.js": "b7831225ab03ae749eb09a99bc588d85af5533546ecf13b11988c70ccc475adb",
+        "dist/core/extensions/types.d.ts": "90c17806874e2d9f8706493c52af3618c0976cf70deab7fa19a6bd5063520907",
+        "dist/core/package-manager.js": "4f9d8810175b0f2503f91b2f4181bdf2cfe176e0ccad84d94af06cc8de536253",
         "dist/core/project-trust.js": "9687c079bc0e15812668a51c9a49885ff55b3e623188bda1684c54f69ffc4334",
-        "dist/core/resource-loader.js": "f4d6f61e01e55c0878e5d0a0700c529ba59ad5c55b238efd08af13f118b38af7",
-        "dist/core/session-manager.js": "df73493eb63a0309db2bb1a080c5e8ccd6ab1196db787de058bc9bf2c575cef8",
+        "dist/core/resource-loader.js": "4c18e9dbf909c8b8cfeea4b4c9f7f8da2e9e985c9a1d7e3c2bbca37d48f291c3",
+        "dist/core/session-manager.js": "f1462173fd279b6761716fa20d9b89a4a159a864cbec389ff3c85ede1151b4cf",
         "dist/core/skills.js": "42f923888261e538f255f7205d570553054dee0d8fecba6a25b666cf4b5c1e2c",
         "dist/core/system-prompt.d.ts": "95ae85661ad3c390e4ac456b3327e5eeac92827b4c8a12cace4daf6587fbbd21",
-        "dist/core/tools/bash.js": "5ab52ebac7060b2cd239de12830f1dd882a55771846f2e397b424458762645e1",
-        "dist/core/tools/edit.js": "6e7fa99a8ac15e8a42d56158f52bd49c68a977a530a143f162858f755af572c5",
-        "dist/core/tools/grep.js": "99187a58f9aeae86c70889f7beeb0e8a516d831c87fe7068def84dc068ead922",
+        "dist/core/tools/bash.js": "08a167b0602cdce1d8b4f48bf4581ec7ca1e2fc019fb0846ad86e74f7989a54d",
+        "dist/core/tools/edit.js": "1c5e4f22c4db848ea213eaf9cd387873a7a22da40875a97b8f89867f3b6ceeed",
+        "dist/core/tools/grep.js": "0b6c32476d121e7c04a61e329578bcca1aaded7ac7ce2334fc697aaa31216925",
         "dist/core/tools/index.js": "16a517a54e2aa1386fada22cbef63205ca11463394f95fd20d74bee6fb2898a3",
-        "dist/core/tools/path-utils.js": "76acb2622a7f4f54c871a553501340829580f0f9caad627e7dafb8aee8b449af",
-        "dist/core/tools/read.js": "0fa71ef3202dbb88ad002d14cc211ab12ed1a6d2336ff07441810016027122bb",
+        "dist/core/tools/path-utils.js": "75d55797a544df10f27e18a7ec9abcc54df0f6a317b6810b2c22e224cb2c3088",
+        "dist/core/tools/read.js": "37ae69474d3a4d030a4e8ceb8aa585f6b1f558f3b069b65522d1afd80e61a777",
         "dist/core/trust-manager.js": "c06b3eeaf4f613962d2ce36d03abf952e64a0bf706de67054a0340f4477937d4",
         "dist/extensions/mcp/cli.js": "2e7121b30d2d53c47c9ecf6c0b00d00d0d1d0141d3607769b4a3cc03eae15be7",
         "dist/extensions/mcp/config.js": "ccea4f04819902f2f42488f35334b351955421411bd26f21a1d1691768b770b7",
-        "dist/main.js": "4351b7e992e1b55f41c8bfcdb155d7436b3e12db9cad4d0f5e3f8d022f220c43",
-        "dist/modes/interactive/interactive-mode.js": "68afc9835bcebaf433b56222ac8ee5f6405312140b4bf13576c56a0ba786607f",
+        "dist/main.js": "9067b0032052e36f90aeea313a8ee1051feb5cb9328bce3a149ca1fdf5fe7863",
+        "dist/modes/interactive/interactive-mode.js": "8122e534ea881666df0c9f4451fb9c5bf65c7455f5c4ec6b0fe3c937fcbd100a",
         "dist/modes/interactive/theme/theme-tokens.js": "13e1374e108358de6ce88b332a58a76c01a80d8659106cdd65fc2dc150708742",
-        "dist/utils/paths.js": "1ec599ce7dc000d4684d66dfe0a1a17159fd8fcf04261a1c8aab5c33cb856043",
-        "docs/extensions.md": "8ee9d399f56be92e53d249834e2d8f629f82f0a0291ac48d3513076d174aa9fa",
+        "dist/modes/print-mode.js": "8cb15a868520ecc391c2ff426ff10fc992949cf402db6bfd739878afe02298ad",
+        "dist/utils/paths.js": "f68e0efd3ba94781c22343b530919e0356000d850fe8b2bed23d92261e926175",
+        "docs/extensions.md": "611331e6c7f5adb5844d9962d9ba25d5e0aad7dac3208954b661a085c189cda9",
         "docs/mcp.md": "5c5c8b16c86712d7da73734e01b2c3de545ccda50424d4b860134c3f97eca748",
         "docs/packages.md": "f03ce96224985c1b0daac643cb6edc97a58701c492243c8eda16a7d1633e9dac",
         "docs/prompt-templates.md": "3ca3033678cd7f762d8bf4fff40e52e6c7fce3e5c6f24716105fa7fcbca60267",
@@ -64,31 +65,32 @@
         "docs/skills.md": "33ec6c9d030d08e738d94a5273bf0f2f0bee3f6d7cfb776b356a14c0dd04d89f",
         "docs/slash-commands.md": "8d44fc21253e7f0cdd468d0484e6a6ed50cc90f3e2b639d9e804a00f1ea93080"
       },
-      "reviewedAt": "2026-12-21T12:00:00Z",
-      "reviewNote": "@earendil-works/pi-coding-agent 1.10.0 from npm (integrity checked against the downloaded tarball); every quote citing it was re-read in this version's files."
+      "reviewedAt": "2026-12-23T15:45:00Z",
+      "reviewNote": "@earendil-works/pi-coding-agent 1.11.0 from npm (integrity checked against the downloaded tarball), diffed against 1.10.0; every quote citing it was re-read in this version's files. 1.11.0 resolves built-in tool paths as written (PI-22) and adds ToolDefinition.directCallError; runner.js and print-mode.js are unchanged."
     },
     "pi-mcp-npm": {
       "kind": "npm",
       "package": "@earendil-works/pi-mcp",
-      "version": "1.10.0",
-      "integrity": "sha512-GI0f3pUrA1i2wk3kVlMslHeRwc+euBygW2EiZTWrUxRdRxgVZUSy4Z8sq87YwDpzYnUd0y22Atmm9ZGvzQJyVA==",
+      "version": "1.11.0",
+      "integrity": "sha512-MgvbfURIOT/ZfwrlivD7a4MtB6St85vhKOkb3FsMVmmJnr7bQP0UfaLkSyzBqjHP7QUjsJxGh89Jw8K5mb0YYQ==",
       "files": {
         "dist/naming.js": "421de9d7cae782b3d872790e88e2eb3358d760093a07f33ac36f941453039129"
       },
-      "reviewedAt": "2026-12-21T12:00:00Z",
-      "reviewNote": "@earendil-works/pi-mcp 1.10.0 from npm (integrity checked against the downloaded tarball); every quote citing it was re-read in this version's files."
+      "reviewedAt": "2026-12-23T15:45:00Z",
+      "reviewNote": "@earendil-works/pi-mcp 1.11.0 from npm (integrity checked against the downloaded tarball); the cited file is byte-identical to 1.10.0, and every quote citing it was re-read."
     },
     "pi-tui-npm": {
       "kind": "npm",
       "package": "@earendil-works/pi-tui",
-      "version": "1.10.0",
-      "integrity": "sha512-EGXnXCExtIJ8Zl0VjSyeFz64rJ7Zu4Myheknr53R2AsfcPOrnoKbC1NlrNFK5H92B8S9SInXbOQVCMOWcsPIdg==",
+      "version": "1.11.0",
+      "integrity": "sha512-9o02tJbfWlCpbwZUo/6F/r51kTbqIeM5VirJo2qA7mwbJiM1E6rwsBh465t81JD8vCPdRMSQo98Y3N3Wj/rAfg==",
       "files": {
+        "dist/autocomplete.d.ts": "9cca0f889ec76fdceb8f2f136107d6eb9916962f3811964389b727ce682ad1cd",
         "dist/keybindings.d.ts": "e169d3c6fb33762beb3bea76e26b9771ad4b360a18c9d6ac682cc161701f4bf8",
-        "dist/tui.d.ts": "de555c092dfe1f713ce4f220e245c85761a7552740e79a4f5b5ccbedc30ec026"
+        "dist/tui.d.ts": "bd2eaf284acd505df7a8161c5f5feca9884bfb1ebe1f701aa874a471afb8dbdf"
       },
-      "reviewedAt": "2026-12-21T12:00:00Z",
-      "reviewNote": "@earendil-works/pi-tui 1.10.0 from npm (integrity checked against the downloaded tarball); every quote citing it was re-read in this version's files."
+      "reviewedAt": "2026-12-23T15:45:00Z",
+      "reviewNote": "@earendil-works/pi-tui 1.11.0 from npm (integrity checked against the downloaded tarball), diffed against 1.10.0; every quote citing it was re-read in this version's files. 1.11.0 adds AutocompleteItem.trigger and frame-cost scheduling; the cited TUI and keybinding types are unchanged."
     },
     "pi-coding-agent-dev-pin": {
       "kind": "local",
@@ -98,7 +100,7 @@
         "@earendil-works/pi-coding-agent"
       ],
       "artifact": "pi-coding-agent-npm",
-      "reviewedAt": "2026-12-21T12:00:00Z",
+      "reviewedAt": "2026-12-23T15:45:00Z",
       "reviewNote": "Rosetta's development pin of @earendil-works/pi-coding-agent must equal the reviewed npm artifact version, so the claims above describe the Pi that rosetta is typechecked and tested against."
     },
     "pi-tui-dev-pin": {
@@ -109,7 +111,7 @@
         "@earendil-works/pi-tui"
       ],
       "artifact": "pi-tui-npm",
-      "reviewedAt": "2026-12-21T12:00:00Z",
+      "reviewedAt": "2026-12-23T15:45:00Z",
       "reviewNote": "Rosetta's development pin of @earendil-works/pi-tui must equal the reviewed npm artifact version, so the claims above describe the Pi that rosetta is typechecked and tested against."
     }
   },
@@ -152,7 +154,7 @@
       ],
       "limits": "Docs and the loader header only.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "PI-2",
@@ -168,19 +170,19 @@
         {
           "artifact": "pi-coding-agent-npm",
           "file": "CHANGELOG.md",
-          "locator": "[1.2.0] section, line 706",
+          "locator": "[1.2.0] section, line 774",
           "quote": "`BeforeAgentStartEvent` is now a union on `messageType`: `\"user\"` events carry `prompt` and `images`, and `\"custom\"` events carry the starting `message` and no `prompt`."
         },
         {
           "artifact": "pi-coding-agent-npm",
           "file": "CHANGELOG.md",
-          "locator": "[1.1.0] section, line 774",
+          "locator": "[1.1.0] section, line 842",
           "quote": "Added `aborted` to `agent_settled` session, extension, and JSON events, so integrations can tell a cancelled run from a finished one"
         }
       ],
-      "limits": "The changelog dates the two API additions; runtime behaviour on 1.2.0 to 1.6.x was not exercised, and changelog entries between 1.2.0 and 1.10.0 may change semantics without changing types. Typecheck probes made during capture are not upstream artifacts and are not cited.",
+      "limits": "The changelog dates the two API additions; runtime behaviour on 1.2.0 to 1.6.x was not exercised, and changelog entries between 1.2.0 and 1.11.0 may change semantics without changing types. Typecheck probes made during capture are not upstream artifacts and are not cited.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "PI-3",
@@ -202,13 +204,13 @@
         {
           "artifact": "pi-coding-agent-npm",
           "file": "dist/utils/paths.js",
-          "locator": "normalizePath, lines 113-115",
+          "locator": "normalizePath, lines 106-108",
           "quote": "if (normalized === \"~\")\n            return home;\n        if (normalized.startsWith(\"~/\") || (process.platform === \"win32\" && normalized.startsWith(\"~\\\\\"))) {"
         }
       ],
       "limits": "Pi does not trim whitespace. Pi also converts `file://` URLs and Windows shell paths. A Pi distribution with a different `piConfig.name` would use a different env var name.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "PI-4",
@@ -240,9 +242,9 @@
           "quote": "Context files such as `AGENTS.override.md`, `AGENTS.md`, and `CLAUDE.md` load regardless of project trust unless you disable context loading."
         }
       ],
-      "limits": "In 1.10.0 duplicate detection uses real-path keys. In 1.7.0 it compares raw paths. Neither changes the candidate list.",
+      "limits": "From 1.10.0 duplicate detection uses real-path keys. In 1.7.0 it compares raw paths. Neither changes the candidate list.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "PI-5",
@@ -264,7 +266,7 @@
         {
           "artifact": "pi-coding-agent-npm",
           "file": "dist/core/package-manager.js",
-          "locator": "addAutoDiscoveredResources, lines 2203-2206",
+          "locator": "addAutoDiscoveredResources, lines 2200-2203",
           "quote": "const projectTrusted = this.settingsManager.isProjectTrusted();\n        const projectAgentsSkillDirs = projectTrusted\n            ? collectAncestorAgentsSkillDirs(this.cwd).filter((dir) => !pathsEqual(dir, userAgentsSkillsDir))\n            : [];"
         },
         {
@@ -276,7 +278,7 @@
       ],
       "limits": "Pi resolves skill name collisions first-wins.",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "PI-6",
@@ -286,7 +288,7 @@
         {
           "artifact": "pi-coding-agent-npm",
           "file": "dist/core/package-manager.js",
-          "locator": "addAutoDiscoveredResources, line 2230",
+          "locator": "addAutoDiscoveredResources, line 2227",
           "quote": "addResources(\"prompts\", collectAutoPromptEntries(projectDirs.prompts), projectMetadata, projectOverrides.prompts, projectBaseDir);"
         },
         {
@@ -304,11 +306,11 @@
       ],
       "limits": "Settings, package and CLI prompt sources add further templates. Name collisions are resolved by Pi.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "PI-7",
-      "claim": "Pi 1.10.0 has built-in MCP (a built-in extension; `--no-mcp` or `-builtin:mcp` disables it). It reads `<agentDir>/mcp.json` and, only when the project is trusted, `<cwd>/.pi/mcp.json`. That is cwd, not the repo root. It reads only the `mcpServers` key, never `servers`. A project entry without command/url/type is an override of a global server, not a new server. `pi mcp add|remove|list|login|logout` exist; `add` writes the user file by default, and `-l/--local` writes the project file.",
+      "claim": "Pi 1.11.0 has built-in MCP (a built-in extension; `--no-mcp` or `-builtin:mcp` disables it). It reads `<agentDir>/mcp.json` and, only when the project is trusted, `<cwd>/.pi/mcp.json`. That is cwd, not the repo root. It reads only the `mcpServers` key, never `servers`. A project entry without command/url/type is an override of a global server, not a new server. `pi mcp add|remove|list|login|logout` exist; `add` writes the user file by default, and `-l/--local` writes the project file.",
       "status": "supported",
       "evidence": [
         {
@@ -338,7 +340,7 @@
       ],
       "limits": "The review did not check which session cwd Pi passes for a subdirectory launch beyond `ctx.cwd` in defaultLoadConfig (index.js:1200). Servers registered by extensions via `pi.registerMcpServer` also count as \"in Pi\", but they are not in any file.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "PI-8",
@@ -372,7 +374,7 @@
       ],
       "limits": "Discovery order inside Pi's native set (project before user) was read from package-manager.js. The review did not run it against real files.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "PI-9",
@@ -382,13 +384,13 @@
         {
           "artifact": "pi-coding-agent-npm",
           "file": "dist/core/extensions/types.d.ts",
-          "locator": "ResourcesDiscoverEvent, lines 592-596",
+          "locator": "ResourcesDiscoverEvent, lines 600-604",
           "quote": "export interface ResourcesDiscoverEvent {\n    type: \"resources_discover\";\n    cwd: string;\n    reason: \"startup\" | \"reload\";\n}"
         },
         {
           "artifact": "pi-coding-agent-npm",
           "file": "dist/core/agent-session.js",
-          "locator": "bindExtensions, lines 2837-2839",
+          "locator": "bindExtensions, lines 2871-2873",
           "quote": "await this._extensionRunner.emit(this._sessionStartEvent);\n        this._extensionRunner.reportUnhandledMcpServers();\n        await this.extendResourcesFromExtensions(this._sessionStartEvent.reason === \"reload\" ? \"reload\" : \"startup\");"
         },
         {
@@ -400,7 +402,7 @@
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "PI-10",
@@ -410,13 +412,13 @@
         {
           "artifact": "pi-coding-agent-npm",
           "file": "dist/core/extensions/types.d.ts",
-          "locator": "SessionStartEvent, lines 618-620",
+          "locator": "SessionStartEvent, lines 626-628",
           "quote": "reason: \"startup\" | \"reload\" | \"new\" | \"resume\" | \"fork\";\n    /** Previously active session file. Present for \"new\", \"resume\", and \"fork\". */\n    previousSessionFile?: string;"
         }
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "PI-11",
@@ -426,7 +428,7 @@
         {
           "artifact": "pi-coding-agent-npm",
           "file": "dist/core/extensions/types.d.ts",
-          "locator": "BeforeAgentStartEventBase, lines 767-768",
+          "locator": "BeforeAgentStartEventBase, lines 775-776",
           "quote": "/** Mutable prompt sections. Later handlers observe mutations made by earlier handlers. */\n    systemPromptOptions: NormalizedBuildSystemPromptOptions;"
         },
         {
@@ -450,7 +452,7 @@
       ],
       "limits": "`messageType` exists only from Pi 1.2.0. Sections are rebuilt from base options each run (system-prompt.js:19 copies them), so a section is not sticky across runs.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "PI-12",
@@ -460,13 +462,13 @@
         {
           "artifact": "pi-coding-agent-npm",
           "file": "dist/core/extensions/types.d.ts",
-          "locator": "InputSource/InputEvent, line 951",
+          "locator": "InputSource/InputEvent, line 959",
           "quote": "export type InputSource = \"interactive\" | \"rpc\" | \"extension\";"
         },
         {
           "artifact": "pi-coding-agent-npm",
           "file": "dist/core/agent-session.js",
-          "locator": "_runInputHandlers, lines 1701-1704",
+          "locator": "_runInputHandlers, lines 1735-1738",
           "quote": "const inputResult = await this._extensionRunner.emitInput(text, images, source, streamingBehavior);\n        if (inputResult.action === \"handled\") {\n            return undefined;\n        }"
         },
         {
@@ -484,7 +486,7 @@
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "PI-13",
@@ -494,7 +496,7 @@
         {
           "artifact": "pi-coding-agent-npm",
           "file": "dist/core/agent-session.js",
-          "locator": "_beforeToolCall, lines 404-410",
+          "locator": "_beforeToolCall, lines 434-440",
           "quote": "return await runner.emitToolCall({\n                type: \"tool_call\",\n                toolName: toolCall.name,\n                toolCallId: toolCall.id,\n                ...(parentToolCallId ? { parentToolCallId } : {}),\n                input: args,\n            });"
         },
         {
@@ -522,9 +524,9 @@
           "quote": "- Mutations to `event.input` affect the actual tool execution\n- Later `tool_call` handlers see mutations made by earlier handlers\n- No re-validation is performed after your mutation"
         }
       ],
-      "limits": "This is static reading of 1.7.0 and 1.10.0 dist; the relevant code is identical in both. tool_call fires only after preparation and validation succeed: unknown tools and invalid args skip it.",
+      "limits": "This is static reading of 1.7.0, 1.10.0 and 1.11.0 dist; the relevant code is identical in all three. tool_call fires only after preparation and validation succeed: unknown tools and invalid args skip it.",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "PI-14",
@@ -552,7 +554,7 @@
       ],
       "limits": "Pi's chaining semantics are confirmed.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "PI-15",
@@ -562,7 +564,7 @@
         {
           "artifact": "pi-coding-agent-npm",
           "file": "dist/core/extensions/types.d.ts",
-          "locator": "ToolExecutionEndEvent, lines 916-920",
+          "locator": "ToolExecutionEndEvent, lines 924-928",
           "quote": "type: \"tool_execution_end\";\n    toolCallId: string;\n    toolName: string;\n    result: any;\n    isError: boolean;"
         },
         {
@@ -574,7 +576,7 @@
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "PI-16",
@@ -584,13 +586,13 @@
         {
           "artifact": "pi-coding-agent-npm",
           "file": "dist/core/extensions/types.d.ts",
-          "locator": "TurnStartEvent/TurnEndEvent, lines 871-875",
+          "locator": "TurnStartEvent/TurnEndEvent, lines 879-883",
           "quote": "export interface TurnEndEvent extends BoundaryState {\n    type: \"turn_end\";\n    turnIndex: number;\n    message: AgentMessage;\n    toolResults: ToolResultMessage[];"
         }
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "PI-17",
@@ -606,19 +608,19 @@
         {
           "artifact": "pi-coding-agent-npm",
           "file": "dist/core/agent-session.js",
-          "locator": "_runBeforeSettleBoundary, lines 1685-1686",
+          "locator": "_runBeforeSettleBoundary, lines 1719-1720",
           "quote": "const shouldContinue = result.continue || this.agent.hasQueuedMessages();\n            if (shouldContinue && !finalContext.canContinue) {"
         },
         {
           "artifact": "pi-coding-agent-npm",
           "file": "dist/core/agent-session.js",
-          "locator": "_buildBoundaryContext, line 693",
+          "locator": "_buildBoundaryContext, line 723",
           "quote": "const contextCanContinue = hasNonSystemContext && finalRole !== \"assistant\";"
         },
         {
           "artifact": "pi-coding-agent-npm",
           "file": "dist/core/agent-session.js",
-          "locator": "run loop, line 1564",
+          "locator": "run loop, line 1598",
           "quote": "if (this._agentRunAbortRequested || !(await this._runBeforeSettleBoundary()))"
         },
         {
@@ -630,7 +632,7 @@
       ],
       "limits": "An 'aborted' outcome can reach agent_before_settle only if a message has stopReason 'aborted' without an abort request. The review did not determine whether that happens.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "PI-18",
@@ -640,19 +642,19 @@
         {
           "artifact": "pi-coding-agent-npm",
           "file": "dist/core/extensions/types.d.ts",
-          "locator": "AgentSettledEvent, lines 844-848",
+          "locator": "AgentSettledEvent, lines 852-856",
           "quote": "export interface AgentSettledEvent {\n    type: \"agent_settled\";\n    /** Whether the run ended because it was aborted, for example with Escape. */\n    aborted: boolean;\n}"
         },
         {
           "artifact": "pi-coding-agent-npm",
           "file": "dist/core/agent-session-runtime.js",
-          "locator": "teardownCurrent, lines 124-125",
+          "locator": "teardownCurrent, lines 126-127",
           "quote": "await this.session.abort();\n        await emitSessionShutdownEvent(this.session.extensionRunner, {"
         }
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "PI-19",
@@ -662,7 +664,7 @@
         {
           "artifact": "pi-coding-agent-npm",
           "file": "dist/core/extensions/types.d.ts",
-          "locator": "SessionBeforeCompactEvent, lines 645-647",
+          "locator": "SessionBeforeCompactEvent, lines 653-655",
           "quote": "customInstructions?: string;\n    /** What triggered the compaction: manual /compact, the context threshold, or context overflow recovery */\n    reason: \"manual\" | \"threshold\" | \"overflow\";"
         },
         {
@@ -674,7 +676,7 @@
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "PI-20",
@@ -684,23 +686,23 @@
         {
           "artifact": "pi-coding-agent-npm",
           "file": "dist/core/extensions/types.d.ts",
-          "locator": "SessionShutdownEvent, line 679",
+          "locator": "SessionShutdownEvent, line 687",
           "quote": "reason: \"quit\" | \"reload\" | \"new\" | \"resume\" | \"fork\";"
         },
         {
           "artifact": "pi-coding-agent-npm",
           "file": "dist/core/extensions/types.d.ts",
-          "locator": "SessionCompactEvent, line 647",
+          "locator": "SessionCompactEvent, line 655",
           "quote": "reason: \"manual\" | \"threshold\" | \"overflow\";"
         }
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "PI-21",
-      "claim": "Built-in schemas in 1.10.0: bash {command, timeout? (seconds)}; read {path, offset? (1-indexed), limit?}; edit {path, edits:[{oldText,newText}]}; write {path, content}; grep {pattern, path?, glob?, ignoreCase?, literal?, context?, limit?}; find {pattern, path?, limit?}; ls {path?, limit?}. There is also a `powershell` built-in (Windows, opt-in). edit.prepareArguments folds legacy top-level oldText/newText and string or single-object `edits` into edits[] before validation and tool_call.",
+      "claim": "Built-in schemas in 1.11.0: bash {command, timeout? (seconds)}; read {path, offset? (1-indexed), limit?}; edit {path, edits:[{oldText,newText}]}; write {path, content}; grep {pattern, path?, glob?, ignoreCase?, literal?, context?, limit?}; find {pattern, path?, limit?}; ls {path?, limit?}. There is also a `powershell` built-in (Windows, opt-in). edit.prepareArguments folds legacy top-level oldText/newText and string or single-object `edits` into edits[] before validation and tool_call.",
       "status": "supported",
       "evidence": [
         {
@@ -736,24 +738,36 @@
       ],
       "limits": "The `old_string`/`new_string` spelling never reaches tool_call for Pi built-ins, because edits are normalized to oldText/newText before tool_call.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "PI-22",
-      "claim": "Pi built-in tools take only `path`; `file_path` never appears in their input. Pi strips one leading `@` when resolving (stripAtPrefix). It also expands `~` and `~/`, converts `file://` URLs and normalizes Unicode spaces, and the read tool tries macOS NFD, curly-quote and AM/PM variants. tool_result.input holds the raw validated args, not the resolved path.",
+      "claim": "Pi built-in tools take only `path`; `file_path` never appears in their input. Pi 1.11.0 resolves the path as written: it expands `~` and `~/` and converts `file://` URLs, and keeps a leading `@` and Unicode spaces. `write` uses that path. `read`, `edit`, `ls`, `grep` and `find` use the first spelling that names an entry: the path as written, its macOS variants (U+202F before AM/PM, NFD, a curly apostrophe), then the path with plain spaces and its variants. tool_result.input holds the raw validated args, not the resolved path.",
       "status": "supported",
       "evidence": [
         {
           "artifact": "pi-coding-agent-npm",
           "file": "dist/core/tools/path-utils.js",
-          "locator": "resolveToCwd, lines 42-44",
-          "quote": "export function resolveToCwd(filePath, cwd) {\n    return resolvePath(filePath, cwd, { normalizeUnicodeSpaces: true, stripAtPrefix: true });\n}"
+          "locator": "resolveToCwd, lines 21-23",
+          "quote": "export function resolveToCwd(filePath, cwd) {\n    return resolvePath(filePath, cwd);\n}"
         },
         {
           "artifact": "pi-coding-agent-npm",
-          "file": "dist/utils/paths.js",
-          "locator": "normalizePath, lines 105-107",
-          "quote": "if (options.stripAtPrefix && normalized.startsWith(\"@\")) {\n        normalized = normalized.slice(1);\n    }"
+          "file": "dist/core/tools/path-utils.js",
+          "locator": "forms, lines 75-76",
+          "quote": "function forms(path) {\n    return [...variants(path), ...variants(path.replace(UNICODE_SPACES, \" \"))];"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "CHANGELOG.md",
+          "locator": "[1.11.0] Fixed, line 43",
+          "quote": "Tools now use the path as given; custom tools no longer need to strip a leading `@`"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "CHANGELOG.md",
+          "locator": "[1.11.0] Fixed, line 44",
+          "quote": "`write` takes the path as written; `read`, `edit`, `ls`, `grep` and `find` try it as written first, then the macOS variants (U+202F before AM/PM, NFD, a curly apostrophe), then the path with plain spaces and its variants"
         },
         {
           "artifact": "pi-coding-agent-npm",
@@ -762,9 +776,9 @@
           "quote": "path: Type.String({ description: \"Path to the file to read (relative or absolute)\" }),"
         }
       ],
-      "limits": "Custom or extension tools may use `file_path`.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "limits": "Custom or extension tools may use `file_path`. On a Pi host before 1.11.0 the built-in tools still strip the `@` and normalize Unicode spaces.",
+      "verification": "test",
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "PI-23",
@@ -792,7 +806,7 @@
       ],
       "limits": "Checked types and wiring only. Using a ctx after session replacement throws via assertActive (stale-instance check).",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "PI-24",
@@ -808,7 +822,7 @@
       ],
       "limits": "Types only. Behavior in non-TUI modes (rpc, json, print) was not traced.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "PI-25",
@@ -818,7 +832,7 @@
         {
           "artifact": "pi-coding-agent-npm",
           "file": "dist/core/extensions/types.d.ts",
-          "locator": "ExtensionAPI, line 1296, 1311-1321, 1358, 1459",
+          "locator": "ExtensionAPI, line 1304, 1319-1329, 1366, 1467",
           "quote": "registerCommand(name: string, options: Omit<RegisteredCommand, \"name\" | \"sourceInfo\">): void;"
         },
         {
@@ -836,27 +850,27 @@
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "PI-26",
-      "claim": "ThinkingLevel is 'off'|'minimal'|'low'|'medium'|'high'|'xhigh'|'max' in pi-agent-core 1.10.0, and the same in 0.99.0.",
+      "claim": "ThinkingLevel is 'off'|'minimal'|'low'|'medium'|'high'|'xhigh'|'max' in pi-agent-core 1.11.0, and the same in 0.99.0 and 1.10.0.",
       "status": "supported",
       "evidence": [
         {
           "artifact": "pi-agent-core-npm",
           "file": "dist/types.d.ts",
-          "locator": "line 300",
+          "locator": "line 306",
           "quote": "export type ThinkingLevel = \"off\" | \"minimal\" | \"low\" | \"medium\" | \"high\" | \"xhigh\" | \"max\";"
         }
       ],
       "limits": "Pi clamps a requested level to what the current model supports (agent-session.js _clampThinkingLevel), so `/reasoning max` may land on a lower level.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "PI-27",
-      "claim": "pi-tui 1.10.0 defines keybinding ids tui.select.{cancel,confirm,up,down,pageUp,pageDown}, exports truncateToWidth and wrapTextWithAnsi, and has TUI.terminal (with `rows`) and TUI.requestRender(). Theme has bold() and fg(ThemeColor). accent, border and dim are foreground theme tokens.",
+      "claim": "pi-tui 1.11.0 defines keybinding ids tui.select.{cancel,confirm,up,down,pageUp,pageDown}, exports truncateToWidth and wrapTextWithAnsi, and has TUI.terminal (with `rows`) and TUI.requestRender(). Theme has bold() and fg(ThemeColor). accent, border and dim are foreground theme tokens.",
       "status": "supported",
       "evidence": [
         {
@@ -868,7 +882,7 @@
         {
           "artifact": "pi-tui-npm",
           "file": "dist/tui.d.ts",
-          "locator": "TUI, line 263/261",
+          "locator": "TUI, line 332/330",
           "quote": "requestRender(force?: boolean): void;"
         },
         {
@@ -880,7 +894,7 @@
       ],
       "limits": "Types only. Rendering was not exercised.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "PI-28",
@@ -896,13 +910,13 @@
         {
           "artifact": "pi-coding-agent-npm",
           "file": "dist/core/session-manager.js",
-          "locator": "_loadEntries, lines 740-743",
+          "locator": "_loadEntries, lines 742-745",
           "quote": "const header = entries.find((e) => e.type === \"session\");\n        if (header) {\n            this.fileEntries = entries;\n            this.sessionId = header.id;"
         }
       ],
       "limits": "The review did not check whether any shipped flow writes non-conforming header ids. The gap is only for hand-edited, imported or foreign session files.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "PI-29",
@@ -924,13 +938,13 @@
         {
           "artifact": "pi-coding-agent-npm",
           "file": "dist/modes/interactive/interactive-mode.js",
-          "locator": "bindCurrentSessionExtensions, line 1639",
+          "locator": "bindCurrentSessionExtensions, line 1644",
           "quote": "await this.session.bindExtensions({"
         }
       ],
       "limits": "Traced for interactive mode only; RPC command listing was not traced. Pi has no unregister for commands, so rule commands whose rule disappears stay registered until reload. Every runtime replacement re-instantiates the extension, so that is the effective scope.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "PI-30",
@@ -940,7 +954,7 @@
         {
           "artifact": "pi-coding-agent-npm",
           "file": "dist/core/extensions/types.d.ts",
-          "locator": "ExtensionAPI, line 1471",
+          "locator": "ExtensionAPI, line 1479",
           "quote": "registerMcpServer(name: string, config: McpServerConfig): void;"
         },
         {
@@ -952,29 +966,41 @@
       ],
       "limits": "Importing changes behavior (it executes servers) and raises the same trust question as X-11. Field translation (TOML to JSON, VS Code `servers`, OpenCode shapes) follows mcp.md's migration table and is not verified here.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "PI-31",
-      "claim": "Pi 1.10.0 (latest on npm, published 2026-12-11) changes no extension event or dispatch path relative to 1.7.0: runner.js differs by one line (appendUsage), types.d.ts adds appendUsage and registerPendingNamespace, context-file dedupe now uses real-path keys, and skill name strings are copied.",
+      "claim": "Pi 1.11.0 (latest on npm, published 2026-12-21) changes no extension event or dispatch path relative to 1.10.0: runner.js and print-mode.js are unchanged, agent-session.js changes only the error text of a call to a missing tool (ToolDefinition.directCallError through pi-agent-core's missingToolError, hooks still skipped), types.d.ts adds directCallError and ProviderConfig.getDefaultModelId, pi-tui adds an optional `trigger` to autocomplete items, and the built-in file tools resolve paths as written (PI-22).",
       "status": "supported",
       "evidence": [
         {
           "artifact": "pi-coding-agent-npm",
-          "file": "dist/core/extensions/runner.js",
-          "locator": "diff vs 1.7.0",
-          "quote": "this.runtime.appendUsage = actions.appendUsage;"
+          "file": "dist/core/extensions/types.d.ts",
+          "locator": "ToolDefinition, line 552",
+          "quote": "directCallError?: (toolName: string, loadout: ToolLoadout) => string | undefined;"
         },
         {
           "artifact": "pi-coding-agent-npm",
-          "file": "dist/core/resource-loader.js",
-          "locator": "loadProjectContextFiles, diff vs 1.7.0",
-          "quote": "const seenPathKeys = new Set();"
+          "file": "dist/core/agent-session.js",
+          "locator": "_installAgentToolHooks, line 396",
+          "quote": "this.agent.missingToolError = (toolCall) => this._directCallError(toolCall.name);"
+        },
+        {
+          "artifact": "pi-agent-core-npm",
+          "file": "dist/types.d.ts",
+          "locator": "AgentLoopConfig.missingToolError, lines 297-299",
+          "quote": "* The hooks do not run for the call.\n     */\n    missingToolError?: (toolCall: AgentToolCall) => string | undefined;"
+        },
+        {
+          "artifact": "pi-tui-npm",
+          "file": "dist/autocomplete.d.ts",
+          "locator": "AutocompleteItem, line 10",
+          "quote": "trigger?: string;"
         }
       ],
-      "limits": "This is a diff of dist JS and .d.ts. Behavior was not executed.",
+      "limits": "This is a diff of the 1.10.0 and 1.11.0 dist JS, .d.ts and docs. Behavior was not executed.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "PI-32",
@@ -990,7 +1016,7 @@
       ],
       "limits": "",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "PI-33",
@@ -1006,41 +1032,47 @@
         {
           "artifact": "pi-coding-agent-npm",
           "file": "dist/core/agent-session.js",
-          "locator": "_preparePrompt, line 1795",
+          "locator": "_preparePrompt, line 1829",
           "quote": "const processedInput = await this._runInputHandlers(text, options?.images, options?.source ?? \"interactive\", this.isStreaming ? options?.streamingBehavior : undefined);"
         }
       ],
       "limits": "The input event does not expose `expandPromptTemplates`, so a handler cannot tell whether Pi would expand an extension-sourced message.",
       "verification": "test",
-      "reviewedAt": "2026-12-22T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "PI-34",
-      "claim": "`isIdle` counts only an active agent run and compaction, not prompt preflight (input handlers, auth checks). `pi.sendUserMessage` starts prompt() without awaiting it, so `ctx.waitForIdle()` called right after it can return before the run starts, and print mode can read the transcript before the message is sent.",
+      "claim": "`isIdle` counts only an active agent run and compaction, not prompt preflight (input handlers, auth checks). `pi.sendUserMessage` starts prompt() without awaiting it, so `ctx.waitForIdle()` called right after it can return before the run starts. Print mode awaits each prompt() and then reads the transcript, with no wait for idle, so after an extension command it reads the transcript as soon as the handler returns, and can read it before a message the handler sent is sent.",
       "status": "supported",
       "evidence": [
         {
           "artifact": "pi-coding-agent-npm",
           "file": "dist/core/agent-session.js",
-          "locator": "isIdle, line 1149",
+          "locator": "isIdle, line 1179",
           "quote": "return !this._isAgentRunActive && !this.isCompacting;"
         },
         {
           "artifact": "pi-coding-agent-npm",
           "file": "dist/core/agent-session.js",
-          "locator": "prompt, line 1761",
+          "locator": "prompt, line 1795",
           "quote": "this._promptPreflightCount++;"
         },
         {
           "artifact": "pi-coding-agent-npm",
           "file": "dist/core/agent-session.js",
-          "locator": "extension runtime sendUserMessage, lines 2931-2932",
+          "locator": "extension runtime sendUserMessage, lines 2965-2966",
           "quote": "sendUserMessage: (content, options) => {\n                this.sendUserMessage(content, options).catch((err) => {"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/modes/print-mode.js",
+          "locator": "runPrintMode, lines 111-118",
+          "quote": "if (initialMessage) {\n            await session.prompt(initialMessage, { images: initialImages });\n        }\n        for (const message of messages) {\n            await session.prompt(message);\n        }\n        if (mode === \"text\") {\n            const state = session.state;"
         }
       ],
       "limits": "Read from source; no test reproduces the print-mode race because the test session has no print-mode host.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-22T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "PI-35",
@@ -1056,13 +1088,13 @@
         {
           "artifact": "pi-coding-agent-npm",
           "file": "dist/modes/interactive/interactive-mode.js",
-          "locator": "extension UI reset, line 2101",
+          "locator": "extension UI reset, line 2106",
           "quote": "this.autocompleteProviderWrappers = [];"
         }
       ],
       "limits": "No test drives the TUI editor; the suggestion merge is unverified beyond typechecking.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-22T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "X-11@pi",
@@ -1102,7 +1134,7 @@
       ],
       "limits": "The point is what `true` means: in Pi it does not mean the user approved this folder. Before host binding, the runner default is `() => true` (relevant for SDK hosts). The review did not trace every mode's binding.",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "X-25@pi",
@@ -1130,13 +1162,13 @@
         {
           "artifact": "pi-coding-agent-npm",
           "file": "dist/core/agent-session.js",
-          "locator": "_executeNestedToolCall, lines 476-477",
+          "locator": "_executeNestedToolCall, lines 506-507",
           "quote": "beforeToolCall: (context) => this._beforeToolCall(context, parentId),\n                    afterToolCall: (context) => this._afterToolCall(context, parentId),"
         }
       ],
       "limits": "This row only confirms Pi's side.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "X-26@pi",
@@ -1146,19 +1178,19 @@
         {
           "artifact": "pi-coding-agent-npm",
           "file": "dist/core/agent-session-runtime.js",
-          "locator": "line 160",
+          "locator": "line 169",
           "quote": "sessionStartEvent: { type: \"session_start\", reason: \"resume\", previousSessionFile },"
         },
         {
           "artifact": "pi-coding-agent-npm",
           "file": "dist/core/agent-session.js",
-          "locator": "reload, line 3192",
+          "locator": "reload, line 3226",
           "quote": "await this._extensionRunner.emit({ type: \"session_start\", reason: \"reload\" });"
         }
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "X-27@pi",
@@ -1180,7 +1212,7 @@
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "X-28@pi",
@@ -1190,7 +1222,7 @@
         {
           "artifact": "pi-coding-agent-npm",
           "file": "dist/core/extensions/types.d.ts",
-          "locator": "SessionBeforeCompactEvent, lines 648-649",
+          "locator": "SessionBeforeCompactEvent, lines 656-657",
           "quote": "/** True when the aborted turn is retried after this compaction (overflow recovery) */\n    willRetry: boolean;"
         },
         {
@@ -1202,7 +1234,7 @@
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "X-31@pi",
@@ -1230,7 +1262,7 @@
       ],
       "limits": "Claude Code's own MCP name sanitization was not checked here.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "X-32@pi",
@@ -1252,7 +1284,7 @@
       ],
       "limits": "This row only establishes the Pi-side consequence: there is no safety net.",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     }
   ]
 }

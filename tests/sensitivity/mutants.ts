@@ -67,6 +67,17 @@ export const mutants: readonly Mutant[] = [
     mustFail: [{ file: "tests/e2e/trust.test.ts", title: "X-11@pi PI-32:" }],
   },
   {
+    name: "pi-path-strips-at",
+    claims: ["PI-22"],
+    change: {
+      kind: "needle",
+      file: "pi.ts",
+      find: "let path = raw;",
+      replace: 'let path = raw.replace(/^@/, "");',
+    },
+    mustFail: [{ file: "tests/e2e/pi-tool-paths.test.ts", title: "PI-22 CC-22 CC-30:" }],
+  },
+  {
     name: "codex-exit2-empty-blocks",
     claims: ["CX-33"],
     change: { kind: "wrap", harnesses: ["codex"] },

@@ -7,8 +7,6 @@ import type { DiscoveryContext } from "./harnesses/types.js";
 import { parsers } from "./parse.js";
 import { asRecord, readJson } from "./shared.js";
 
-const UNICODE_SPACES = /[\u00A0\u2000-\u200A\u202F\u205F\u3000]/g;
-
 export function agentDir(): string {
   return piModule.getAgentDir();
 }
@@ -35,15 +33,13 @@ export function piTrustStore(): TrustStore | undefined {
   return typeof exported === "function" ? new exported(agentDir()) : undefined;
 }
 
-/** Resolves a tool path argument the way Pi's built-in tools do (`resolveToCwd`). */
+/** Resolves a tool path argument as written, the way Pi's built-in tools do (`resolveToCwd`). */
 export function resolvePiPath(raw: string, cwd: string): string {
-  let path = raw.replace(UNICODE_SPACES, " ");
-  if (path.startsWith("@")) path = path.slice(1);
-  const home = homedir();
-  if (path === "~") path = home;
-  else if (path.startsWith("~/") || (process.platform === "win32" && path.startsWith("~\\")))
-    path = join(home, path.slice(2));
-  else if (/^file:\/\//.test(path)) path = fileURLToPath(path);
+  let path = raw;
+  if (raw === "~") path = homedir();
+  else if (raw.startsWith("~/") || (process.platform === "win32" && raw.startsWith("~\\")))
+    path = join(homedir(), raw.slice(2));
+  else if (/^file:\/\//.test(raw)) path = fileURLToPath(raw);
   return isAbsolute(path) ? resolve(path) : resolve(cwd, path);
 }
 

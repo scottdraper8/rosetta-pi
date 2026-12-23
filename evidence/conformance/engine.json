@@ -235,7 +235,7 @@
   },
   "PI-22": {
     "disposition": "conforms",
-    "note": "ToolViewContext.resolvePath and glob-rule attachment use resolvePiPath (strip one @, Unicode spaces, ~, file://, resolve against cwd). The read tool's macOS fallbacks (NFD, curly quote, AM/PM) are not applied.",
+    "note": "ToolViewContext.resolvePath, the write-target existence check and glob-rule attachment use resolvePiPath, which resolves the path as written (a leading @ and Unicode spaces kept, ~ and file:// expanded, resolved against cwd), as Pi 1.11.0's write tool does and as read, edit, ls, grep and find try first. Their fallback spellings (macOS variants, Unicode spaces as plain ones) are not applied, so when only a fallback spelling exists rosetta names the path as written. On a Pi host before 1.11.0, which strips the @ and normalizes Unicode spaces, such paths name a different file than the one Pi used.",
     "sites": [
       {
         "file": "src/pi.ts",
@@ -336,7 +336,7 @@
   },
   "PI-31": {
     "disposition": "conforms",
-    "note": "package.json dev-pins pi-coding-agent, pi-tui and pi-ai 1.10.0.",
+    "note": "package.json dev-pins pi-coding-agent, pi-tui and pi-ai 1.11.0.",
     "sites": [
       {
         "file": "src/index.ts",
@@ -469,6 +469,7 @@
   },
   "PI-35": {
     "disposition": "conforms",
+    "note": "Pi's own suggestions are passed through unchanged, so their fields (the `trigger` of `@` file items included) reach the editor; applyCompletion and shouldTriggerFileCompletion delegate to the wrapped provider.",
     "sites": [
       {
         "file": "src/sources.ts",

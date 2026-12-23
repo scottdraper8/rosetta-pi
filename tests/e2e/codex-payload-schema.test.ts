@@ -59,7 +59,7 @@ before(async () => {
   );
 });
 
-test("CX-17 CX-32 X-27@codex CX-30: every Codex payload rosetta sends validates against Codex's generated input schema for its event (oracle: openai/codex@def35dcf codex-rs/hooks/schema/generated/*.command.input.schema.json)", () => {
+test("CX-17 CX-32 X-27@codex CX-30: every Codex payload rosetta sends validates against Codex's generated input schema for its event (oracle: openai/codex@cc8ab2ea codex-rs/hooks/schema/generated/*.command.input.schema.json)", () => {
   const fired = new Set(captured.map((c) => c.event));
   for (const event of [
     "SessionStart",

@@ -21,7 +21,7 @@ adapter follows a specific upstream release, recorded as its `target` and shown 
 | Harness | Label in Rosetta | Target | Vendor docs read |
 | --- | --- | --- | --- |
 | Claude Code | Claude Code | Claude Code 2.1.353 | 2026-12-21 |
-| Codex | Codex | Codex CLI `rust-v0.179.0` (commit `def35dcf1e9d26e96d542cbe87d9db15d088cb6b`) | 2026-12-21 |
+| Codex | Codex | Codex CLI `rust-v0.180.0` (commit `cc8ab2ea5654c15673ca3095fee461c88429a0c3`) | 2026-12-21 |
 | Grok Build | Grok Build | Grok CLI 1.0.116, shell route (Grok's own agent) | 2026-12-21 |
 | Antigravity | Antigravity | Antigravity CLI (agy) 1.6.1 | 2026-12-21 |
 
@@ -126,7 +126,7 @@ Commands come from Claude Code and Grok Build:
   named by a valid frontmatter `name` (spaces and underscores become hyphens), else by the file
   name, and a skill of that name in the sibling `skills` folder takes precedence.
 
-Codex `rust-v0.179.0` has no custom prompt loader, so `$CODEX_HOME/prompts` is not imported and
+Codex `rust-v0.180.0` has no custom prompt loader, so `$CODEX_HOME/prompts` is not imported and
 `/rosetta` reports the folder. Antigravity has no command files besides workflows, which are not
 imported.
 

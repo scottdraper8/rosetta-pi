@@ -31,28 +31,28 @@
     "codex-repo": {
       "kind": "git",
       "repo": "openai/codex",
-      "revision": "def35dcf1e9d26e96d542cbe87d9db15d088cb6b",
-      "tag": "rust-v0.179.0",
+      "revision": "cc8ab2ea5654c15673ca3095fee461c88429a0c3",
+      "tag": "rust-v0.180.0",
       "files": {
         "codex-rs/apply-patch/src/lib.rs": "884ca75703d38ce477053ca70747fc27e2eefa97",
         "codex-rs/apply-patch/src/parser.rs": "619532c8a58119e5d23c1cd2b1b3b0606200b0e2",
         "codex-rs/codex-home/src/instructions/mod.rs": "a16ad668af3c19f3d8bc148109b055da3594e8a6",
         "codex-rs/codex-mcp/src/rmcp_client.rs": "9dfa90bb355385020c21171481d52e6400919a89",
-        "codex-rs/config/src/config_toml.rs": "9286b12f58a22b7199a190cdaeca3bc0a09bc785",
-        "codex-rs/config/src/loader/mod.rs": "bf965b2b23a111b99093e79880e99347532b9bdb",
+        "codex-rs/config/src/config_toml.rs": "b876e30558a38220c61b82437209fca24d25f95e",
+        "codex-rs/config/src/loader/mod.rs": "2ce5530c1bcce7a3e7c5e2c62dcb7d40c94ed104",
         "codex-rs/config/src/project_root_markers.rs": "3061dacc6b793cc33265a81ed704d8369240bbfc",
-        "codex-rs/config/src/state.rs": "efc408a476f7a281dfd2a35d7d5e610b35b981ab",
+        "codex-rs/config/src/state.rs": "dfeddeaae2fbb52279a8aa47af863a903be56f14",
         "codex-rs/core/src/agents_md.rs": "35fb8bbc6b4581080a321162d7abf4258ba33623",
-        "codex-rs/core/src/compact.rs": "420bb7eaf7978f84afae840c820209ce5d1e6643",
-        "codex-rs/core/src/config/mod.rs": "befb51e8a7ebe516cbf3986b50092ad6c2f93805",
-        "codex-rs/core/src/hook_runtime.rs": "f5ab5d30afc3186c29ee9c35bf6bd401a1a9cb47",
-        "codex-rs/core/src/session/mod.rs": "d1ff1ab2a1d1a7690673def86b53394dc9a7be3e",
-        "codex-rs/core/src/session/turn.rs": "3ed8609bb6f252b2b3b6ea183e2342a00bbea763",
-        "codex-rs/core/src/tools/context.rs": "b417ebfe760d161c08d054c773e475da117c58da",
+        "codex-rs/core/src/compact.rs": "f1d9085ab49e60991e8eebeada8afd1bdac36bed",
+        "codex-rs/core/src/config/mod.rs": "0a0afddc1b595df4df78e32c62fa5c5c874a5544",
+        "codex-rs/core/src/hook_runtime.rs": "92162c9d222a55381a2013e9dd462ea55b80b6a8",
+        "codex-rs/core/src/session/mod.rs": "d5b5981de046ecb753e0976a399ab591a30748fd",
+        "codex-rs/core/src/session/turn.rs": "9c2db421ef9a4e4c62a008268366df9d4957d2cb",
+        "codex-rs/core/src/tools/context.rs": "1c815c5ffabd7fabf726ab0b440dd21a455bf6da",
         "codex-rs/core/src/tools/handlers/apply_patch.rs": "bdce06dd458cdab0231a484ec6246b5f760ffc39",
-        "codex-rs/core/src/tools/handlers/mcp.rs": "a12b5f42ccdde974719a0f72a5a50c906bf756bf",
+        "codex-rs/core/src/tools/handlers/mcp.rs": "1cb1d67477881f30a77f520844503f79d9920d68",
         "codex-rs/core/src/tools/handlers/mod.rs": "564712a1fe28d64b53037b5b0213cb1abf295e10",
-        "codex-rs/core/src/tools/handlers/unified_exec/exec_command.rs": "90fe08712389a1f57f88754036b15f17625102e7",
+        "codex-rs/core/src/tools/handlers/unified_exec/exec_command.rs": "53850b65b76c4eea04d1708e3d157a44f7b7a7b8",
         "codex-rs/core/src/tools/hook_names.rs": "92ebe8aa56de1ad7fe62be417666eb169c2c3b24",
         "codex-rs/core/src/tools/registry.rs": "38face3b3bca3bc90759a7ff1e8f671db439b88d",
         "codex-rs/ext/goal/src/api.rs": "a2bd783dc8b08c14bedec1e4c37fc2d141022e8f",
@@ -60,11 +60,12 @@
         "codex-rs/ext/skills/src/loader/discovery.rs": "2a00d4503f583f3495af438b9cf05831cc0b557e",
         "codex-rs/ext/skills/src/loader/mod.rs": "506b92488b3dcdb4e8ca7ef3da20515c3fe5263d",
         "codex-rs/features/src/legacy.rs": "3e6df58ed1852665c58c3173550d18dbe43f2d06",
-        "codex-rs/features/src/lib.rs": "a5a84761dae7f20bb06734456f44254b5c40418b",
+        "codex-rs/features/src/lib.rs": "3c4a1f44269391d2705bc3abf1f5468fb5435735",
+        "codex-rs/git-utils/src/trust.rs": "d7c91481b0317ca86aec7fc0c0cfea11609b8337",
         "codex-rs/hooks/src/config_rules.rs": "99ccfdbe9c1699f617522715038fd4fad976f681",
-        "codex-rs/hooks/src/engine/command_runner.rs": "8a9c17689eeeda35baa7cd13159bb79f4f403fb0",
+        "codex-rs/hooks/src/engine/command_runner.rs": "19550ab2e19db0cace2edda6746a3c80ca4ef303",
         "codex-rs/hooks/src/engine/discovery.rs": "8585cc6403ffa267683be9ef55555c9966f41359",
-        "codex-rs/hooks/src/engine/dispatcher.rs": "9c650a521bae995342d4fb949e5a8eb20a700bc4",
+        "codex-rs/hooks/src/engine/dispatcher.rs": "242ad1b3b182d7fa7a380e7d93a64ab928ff01ff",
         "codex-rs/hooks/src/engine/matcher.rs": "3cd95aacd1e1697738f637a53acc2e4d5996dea3",
         "codex-rs/hooks/src/engine/mod.rs": "b4252a332a7cc8678557ec7907d4eea79487236a",
         "codex-rs/hooks/src/engine/output_parser.rs": "e52b747ec33d761fe432f1d4fd522664fb355045",
@@ -79,21 +80,21 @@
         "codex-rs/hooks/src/lib.rs": "5e13e9c52789f2013cd32b287f709fe1c292fa48",
         "codex-rs/hooks/src/registry.rs": "d8a3a369a28573c1375348485140b56c1cc2d9dd",
         "codex-rs/hooks/src/schema.rs": "bacedf874ce09548b4eaa8a8618a0547542820b6",
-        "codex-rs/protocol/src/hooks.rs": "fc285db871401c4636a0130d6baaad18f2ac5cb5",
+        "codex-rs/protocol/src/hooks.rs": "fdeddfb718f6dad83366e3d30359c388f3cd6c7d",
         "codex-rs/state/goals_migrations/0001_thread_goals.sql": "943226ee8a19ff4341e1b22f1892e3a13cb19dcc",
         "codex-rs/state/migrations/0001_threads.sql": "7063ce11a45be508749bfe70de23bc64ac2a03d0",
-        "codex-rs/state/src/lib.rs": "64228da4c2ee804f3ea0f82d70619c326266205e",
+        "codex-rs/state/src/lib.rs": "67002eafa4693da00ca9dbe25730429d9d72960f",
         "codex-rs/state/src/model/thread_goal.rs": "12d2a78dac8990be14e2718d4427726c783916bc",
-        "codex-rs/state/src/sqlite.rs": "d568cb0b4e2a50b6e253a07f42afec0369cf5a34",
-        "codex-rs/tui/src/slash_command.rs": "5abfb9a99bfa409c22d72d3dd8c587c1ab24d23e",
+        "codex-rs/state/src/sqlite.rs": "9ec307a0404aec8f37d64b679749a4c2b2b0bbed",
+        "codex-rs/tui/src/slash_command.rs": "9e5a83f313f3fc95ae7c5ff4c2833ff679eb2ec9",
         "codex-rs/utils/home-dir/src/lib.rs": "caa43569c78bae9f5cc875092f378f4d935b8063"
       },
       "watch": {
         "track": "latest-release",
         "tagPattern": "^rust-v\\d+\\.\\d+\\.\\d+$"
       },
-      "reviewedAt": "2026-12-21T12:00:00Z",
-      "reviewNote": "Codex source at the rust-v0.179.0 release tag; every cited file was read at this commit. Several claims also note that main@b294c915a621 had identical files."
+      "reviewedAt": "2026-12-23T15:45:00Z",
+      "reviewNote": "Codex source at the rust-v0.180.0 release tag; every cited file was read at this commit and diffed against rust-v0.179.0 (def35dcf). The hook engine, discovery, trust hash inputs, output parser, event set, timeouts and goals schema are unchanged; the cited changes add hook timing logs, a host feature policy (every feature has the General audience), and route default-marker project-root discovery through codex_git_utils::discover_git_checkout with the same .git rule."
     }
   },
   "claims": [
@@ -121,9 +122,9 @@
           "quote": "p.push(\".codex\");"
         }
       ],
-      "limits": "Whitespace-only or ~-prefixed values make Codex fail to start. main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "Whitespace-only or ~-prefixed values make Codex fail to start.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "CX-2",
@@ -148,9 +149,9 @@
           "quote": "Codex reads `AGENTS.override.md` if it exists. Otherwise, Codex reads `AGENTS.md`. Codex uses only the first non-empty file at this level."
         }
       ],
-      "limits": "The source has no frontmatter handling, so a YAML frontmatter block is part of the text Codex sends. main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "The source has no frontmatter handling, so a YAML frontmatter block is part of the text Codex sends.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "CX-3",
@@ -166,19 +167,19 @@
         {
           "artifact": "codex-repo",
           "file": "codex-rs/core/src/agents_md.rs",
-          "locator": "codex-rs/core/src/agents_md.rs:392",
+          "locator": "codex-rs/core/src/agents_md.rs:393",
           "quote": "names.push(LOCAL_AGENTS_MD_FILENAME);\n    names.push(DEFAULT_AGENTS_MD_FILENAME);\n    for candidate in &config.project_doc_fallback_filenames {"
         },
         {
           "artifact": "codex-repo",
           "file": "codex-rs/core/src/config/mod.rs",
-          "locator": "codex-rs/core/src/config/mod.rs:287",
+          "locator": "codex-rs/core/src/config/mod.rs:291",
           "quote": "pub(crate) const AGENTS_MD_MAX_BYTES: usize = DEFAULT_PROJECT_DOC_MAX_BYTES; // 32 KiB"
         }
       ],
-      "limits": "Whether Pi's own loader matches Codex (override precedence, the byte cap, the trust gate) is a Pi question and was not checked here. main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "Whether Pi's own loader matches Codex (override precedence, the byte cap, the trust gate) is a Pi question and was not checked here.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "CX-4",
@@ -206,17 +207,17 @@
         {
           "artifact": "codex-repo",
           "file": "codex-rs/ext/skills/src/host_roots.rs",
-          "locator": "codex-rs/ext/skills/src/host_roots.rs:243",
+          "locator": "codex-rs/ext/skills/src/host_roots.rs:244",
           "quote": "for directory in cwd.ancestors() {\n        candidates.push(directory.join(AGENTS_DIR_NAME).join(SKILLS_DIR_NAME));\n        if directory == project_root {"
         }
       ],
-      "limits": "roots_from_layer_stack iterates all_layers_high_to_low, which includes disabled (untrusted) project layers. Whether .codex/skills in an untrusted project is filtered later was not traced. Whether Pi loads .agents/skills is a PI-* question. main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "roots_from_layer_stack iterates all_layers_high_to_low, which includes disabled (untrusted) project layers. Whether .codex/skills in an untrusted project is filtered later was not traced. Whether Pi loads .agents/skills is a PI-* question.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "CX-5",
-      "claim": "At rust-v0.179.0 the Codex Rust source has no loader for $CODEX_HOME/prompts: searches for a prompts-dir join, list_custom_prompts, or the prompts: slash prefix find nothing, and the TUI now offers /presets instead. The official docs still describe ~/.codex/prompts/*.md (top-level only) but mark custom prompts as deprecated in favour of skills.",
+      "claim": "At rust-v0.180.0 the Codex Rust source has no loader for $CODEX_HOME/prompts: searches for a prompts-dir join, list_custom_prompts, or the prompts: slash prefix find nothing, and the TUI now offers /presets instead. The official docs still describe ~/.codex/prompts/*.md (top-level only) but mark custom prompts as deprecated in favour of skills.",
       "status": "supported",
       "evidence": [
         {
@@ -236,9 +237,9 @@
           "quote": "SlashCommand::Presets => \"run or save reusable prompts and slash commands\","
         }
       ],
-      "limits": "This rests on finding nothing in the source (grep over codex-rs at the tag, and main also has no prompts loader). The shipped binary was not inspected, and the shallow clone cannot show when support was removed. The docs page states the intended format, not what the build does.",
+      "limits": "This rests on finding nothing in the source (grep over codex-rs at the tag). The shipped binary was not inspected, and the shallow clone cannot show when support was removed. The docs page states the intended format, not what the build does.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "CX-6",
@@ -260,19 +261,19 @@
         {
           "artifact": "codex-repo",
           "file": "codex-rs/config/src/loader/mod.rs",
-          "locator": "codex-rs/config/src/loader/mod.rs:133",
+          "locator": "codex-rs/config/src/loader/mod.rs:165",
           "quote": "const PROJECT_LOCAL_CONFIG_DENYLIST: &[&str] = &[\n    \"openai_base_url\",\n    \"chatgpt_base_url\",\n    \"apps_mcp_product_sku\","
         },
         {
           "artifact": "codex-repo",
           "file": "codex-rs/config/src/loader/mod.rs",
-          "locator": "codex-rs/config/src/loader/mod.rs:167",
+          "locator": "codex-rs/config/src/loader/mod.rs:199",
           "quote": "/// - system    `/etc/codex/config.toml` (Unix) or"
         }
       ],
-      "limits": "No later filter that drops project-layer mcp_servers was found, but the search was not exhaustive. The enabled=false semantics were not traced past the struct field. main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "No later filter that drops project-layer mcp_servers was found, but the search was not exhaustive. The enabled=false semantics were not traced past the struct field.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "CX-7",
@@ -294,7 +295,7 @@
         {
           "artifact": "codex-repo",
           "file": "codex-rs/config/src/state.rs",
-          "locator": "codex-rs/config/src/state.rs:928",
+          "locator": "codex-rs/config/src/state.rs:1105",
           "quote": "self.all_layers_low_to_high()\n            .filter(|layer| !layer.is_disabled())"
         },
         {
@@ -303,9 +304,9 @@
           "quote": "Codex checks `.codex` directories from the project root to the working directory\nand loads hooks only from trusted project layers."
         }
       ],
-      "limits": "The layer stack also contains MDM, cloud and session-flag layers, which have no hooks folder but can carry [hooks] TOML. The Windows system path is %ProgramData%\\OpenAI\\Codex. main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "The layer stack also contains MDM, cloud and session-flag layers, which have no hooks folder but can carry [hooks] TOML. The Windows system path is %ProgramData%\\OpenAI\\Codex.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "CX-8",
@@ -315,8 +316,8 @@
         {
           "artifact": "codex-repo",
           "file": "codex-rs/features/src/lib.rs",
-          "locator": "codex-rs/features/src/lib.rs:1735",
-          "quote": "id: Feature::CodexHooks,\n        key: \"hooks\",\n        stage: Stage::Stable,\n        default_enabled: true,"
+          "locator": "codex-rs/features/src/lib.rs:1834",
+          "quote": "id: Feature::CodexHooks,\n        audience: Audience::General,\n        key: \"hooks\",\n        stage: Stage::Stable,\n        default_enabled: true,"
         },
         {
           "artifact": "codex-repo",
@@ -336,9 +337,9 @@
           "quote": "Use `hooks` as the feature key. `codex_hooks` still works as a\ndeprecated alias."
         }
       ],
-      "limits": "Feature-precedence details (for example a profile overriding user config) follow the generic layer merge and were not traced specifically for features.hooks. main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "Feature-precedence details (for example a profile overriding user config) follow the generic layer merge and were not traced specifically for features.hooks.",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "CX-9",
@@ -348,13 +349,13 @@
         {
           "artifact": "codex-repo",
           "file": "codex-rs/protocol/src/hooks.rs",
-          "locator": "codex-rs/protocol/src/hooks.rs:140",
+          "locator": "codex-rs/protocol/src/hooks.rs:144",
           "quote": "pub struct MatcherGroup {\n    #[serde(default)]\n    pub matcher: Option<String>,\n    #[serde(default)]\n    pub hooks: Vec<HookHandlerConfig>,"
         },
         {
           "artifact": "codex-repo",
           "file": "codex-rs/protocol/src/hooks.rs",
-          "locator": "codex-rs/protocol/src/hooks.rs:151",
+          "locator": "codex-rs/protocol/src/hooks.rs:154",
           "quote": "#[serde(tag = \"type\")]\npub enum HookHandlerConfig {\n    #[serde(rename = \"command\")]\n    Command {\n        command: String,"
         },
         {
@@ -364,9 +365,9 @@
           "quote": "let parsed: HooksFile = match serde_json::from_str(&contents) {"
         }
       ],
-      "limits": "A missing `type` makes serde reject the whole file (\"failed to parse hooks config\"). That follows from internally tagged enums but was not tested by running the code. main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "A missing `type` makes serde reject the whole file (\"failed to parse hooks config\"). That follows from internally tagged enums but was not tested by running the code.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "CX-10",
@@ -376,13 +377,13 @@
         {
           "artifact": "codex-repo",
           "file": "codex-rs/protocol/src/hooks.rs",
-          "locator": "codex-rs/protocol/src/hooks.rs:10",
+          "locator": "codex-rs/protocol/src/hooks.rs:13",
           "quote": "#[serde(rename = \"PreModelRequest\", default)]\n    pub pre_model_request: Vec<MatcherGroup>,\n    #[serde(rename = \"PostModelRequest\", default)]"
         },
         {
           "artifact": "codex-repo",
           "file": "codex-rs/protocol/src/hooks.rs",
-          "locator": "codex-rs/protocol/src/hooks.rs:16",
+          "locator": "codex-rs/protocol/src/hooks.rs:19",
           "quote": "#[serde(rename = \"PermissionRequest\", default)]"
         },
         {
@@ -391,9 +392,9 @@
           "quote": "| For each model request attempt    | `PreModelRequest`, `PostModelRequest`"
         }
       ],
-      "limits": "PostModelRequest also fires for failed and cancelled requests (status field), while Pi turn_end fires only on completed turns. Unknown event keys are ignored silently (no deny_unknown_fields). main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "PostModelRequest also fires for failed and cancelled requests (status field), while Pi turn_end fires only on completed turns. Unknown event keys are ignored silently (no deny_unknown_fields).",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "CX-11",
@@ -409,13 +410,13 @@
         {
           "artifact": "codex-repo",
           "file": "codex-rs/core/src/tools/context.rs",
-          "locator": "codex-rs/core/src/tools/context.rs:503",
+          "locator": "codex-rs/core/src/tools/context.rs:523",
           "quote": "fn success_for_logging(&self) -> bool {\n        true"
         },
         {
           "artifact": "codex-repo",
           "file": "codex-rs/core/src/tools/context.rs",
-          "locator": "codex-rs/core/src/tools/context.rs:211",
+          "locator": "codex-rs/core/src/tools/context.rs:228",
           "quote": "fn success_for_logging(&self) -> bool {\n        self.result.success()"
         },
         {
@@ -424,9 +425,9 @@
           "quote": "For Bash, it\nalso runs after commands that exit with a non-zero status."
         }
       ],
-      "limits": "Whether a failed apply_patch returns Err (so no PostToolUse) was inferred from ApplyPatchToolOutput being the success path. The error path was not traced. Pi's isError for a non-zero bash exit is a PI-* question. main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "Whether a failed apply_patch returns Err (so no PostToolUse) was inferred from ApplyPatchToolOutput being the success path. The error path was not traced. Pi's isError for a non-zero bash exit is a PI-* question.",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "CX-12",
@@ -451,9 +452,9 @@
           "quote": "The `matcher` field is a regex string that filters when hooks fire."
         }
       ],
-      "limits": "The docs call every matcher a regex. The source's exact-match shortcut is equivalent to an anchored alternation for those characters. Regex dialect differences (Rust regex vs JS RegExp) were not enumerated. main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "The docs call every matcher a regex. The source's exact-match shortcut is equivalent to an anchored alternation for those characters. Regex dialect differences (Rust regex vs JS RegExp) were not enumerated.",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "CX-13",
@@ -473,9 +474,9 @@
           "quote": "pub(crate) fn bash() -> Self {\n        Self::new(\"Bash\")"
         }
       ],
-      "limits": "Only the exec_command path was read in full. Other shell entry points (sandboxing.rs:159, unified_exec.rs:149) also use HookToolName::bash() but their inputs were not inspected. main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "Only the exec_command path was read in full. Other shell entry points (sandboxing.rs:155, unified_exec.rs:149) also use HookToolName::bash() but their inputs were not inspected.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "CX-14",
@@ -491,13 +492,13 @@
         {
           "artifact": "codex-repo",
           "file": "codex-rs/core/src/tools/handlers/apply_patch.rs",
-          "locator": "codex-rs/core/src/tools/handlers/apply_patch.rs:373",
+          "locator": "codex-rs/core/src/tools/handlers/apply_patch.rs:374",
           "quote": "apply_patch_payload_command(&invocation.payload).map(|command| PreToolUsePayload {\n            tool_name: HookToolName::apply_patch(),\n            tool_input: serde_json::json!({ \"command\": command }),"
         },
         {
           "artifact": "codex-repo",
           "file": "codex-rs/apply-patch/src/parser.rs",
-          "locator": "codex-rs/apply-patch/src/parser.rs:11",
+          "locator": "codex-rs/apply-patch/src/parser.rs:12",
           "quote": "//! add_hunk: \"*** Add File: \" filename LF add_line+"
         },
         {
@@ -507,9 +508,9 @@
           "quote": "Hunk::AddFile { contents, .. } => {"
         }
       ],
-      "limits": "Real Codex patches usually carry context (' ') lines and paths relative to the session cwd. main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "Real Codex patches usually carry context (' ') lines and paths relative to the session cwd.",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "CX-15",
@@ -528,9 +529,9 @@
           "quote": "| Shell commands                    | Yes          | Yes           | Match as `Bash`."
         }
       ],
-      "limits": "The tool inventory comes from a grep of ToolName::plain in core/src/tools/handlers. Dynamic, plugin and MCP tools could carry any name. main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "The tool inventory comes from a grep of ToolName::plain in core/src/tools/handlers. Dynamic, plugin and MCP tools could carry any name.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "CX-16",
@@ -549,9 +550,9 @@
           "quote": "For Bash commands and `apply_patch`, `updatedInput` must include a string\n`command` field."
         }
       ],
-      "limits": "main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "CX-17",
@@ -573,13 +574,13 @@
         {
           "artifact": "codex-repo",
           "file": "codex-rs/hooks/src/events/model_request.rs",
-          "locator": "codex-rs/hooks/src/events/model_request.rs:121",
+          "locator": "codex-rs/hooks/src/events/model_request.rs:120",
           "quote": "pub struct ModelRequestHookInput {"
         },
         {
           "artifact": "codex-repo",
           "file": "codex-rs/core/src/hook_runtime.rs",
-          "locator": "codex-rs/core/src/hook_runtime.rs:1185",
+          "locator": "codex-rs/core/src/hook_runtime.rs:1128",
           "quote": "fn hook_permission_mode(approval_policy: AskForApproval) -> String {\n    match approval_policy {\n        AskForApproval::Never => \"bypassPermissions\","
         },
         {
@@ -589,9 +590,9 @@
           "quote": "pub(crate) struct SessionStartCommandInput {\n    pub session_id: String,\n    pub transcript_path: NullableString,\n    pub cwd: String,"
         }
       ],
-      "limits": "Codex's turn_id is the turn's sub_id (an opaque id), not turn-N. Input structs use deny_unknown_fields only for schema generation, so this does not show that hooks reject extra fields. Extra fields are probably harmless, but missing Codex-only fields (request_id, attempt_number, status) are not. main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "Codex's turn_id is the turn's sub_id (an opaque id), not turn-N. Input structs use deny_unknown_fields only for schema generation, so this does not show that hooks reject extra fields. Extra fields are probably harmless, but missing Codex-only fields (request_id, attempt_number, status) are not.",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "CX-18",
@@ -601,13 +602,13 @@
         {
           "artifact": "codex-repo",
           "file": "codex-rs/core/src/tools/context.rs",
-          "locator": "codex-rs/core/src/tools/context.rs:536",
+          "locator": "codex-rs/core/src/tools/context.rs:556",
           "quote": "fn post_tool_use_response(&self, _call_id: &str, _payload: &ToolPayload) -> Option<JsonValue> {\n        if self.process_id.is_some() || self.hook_command.is_none() {"
         },
         {
           "artifact": "codex-repo",
           "file": "codex-rs/core/src/tools/context.rs",
-          "locator": "codex-rs/core/src/tools/context.rs:255",
+          "locator": "codex-rs/core/src/tools/context.rs:273",
           "quote": "fn post_tool_use_response(&self, _call_id: &str, _payload: &ToolPayload) -> Option<JsonValue> {\n        serde_json::to_value(&self.result).ok()"
         },
         {
@@ -616,9 +617,9 @@
           "quote": "| `tool_response` | `JSON value` | Tool-specific output. MCP tools send the MCP call result. Other local function tools normally send their model-facing output."
         }
       ],
-      "limits": "Codex also skips PostToolUse for a still-running exec session (process_id set) until a later write_stdin poll delivers it. main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "Codex also skips PostToolUse for a still-running exec session (process_id set) until a later write_stdin poll delivers it.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "CX-19",
@@ -656,9 +657,9 @@
           "quote": "Some(code) => {\n                status = HookRunStatus::Failed;"
         }
       ],
-      "limits": "Behaviour of PermissionRequest/Subagent outputs was not compared. A Codex PreToolUse deny with an empty permissionDecisionReason is invalid (failure), not a block. main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "Behaviour of PermissionRequest/Subagent outputs was not compared. A Codex PreToolUse deny with an empty permissionDecisionReason is invalid (failure), not a block.",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "CX-20",
@@ -668,7 +669,7 @@
         {
           "artifact": "codex-repo",
           "file": "codex-rs/hooks/src/engine/discovery.rs",
-          "locator": "codex-rs/hooks/src/engine/discovery.rs:1081",
+          "locator": "codex-rs/hooks/src/engine/discovery.rs:1082",
           "quote": "HookEventName::SessionEnd | HookEventName::Interrupt => {\n            let max_timeout_sec = SESSION_END_MAX_TIMEOUT_SEC;"
         },
         {
@@ -684,9 +685,9 @@
           "quote": "pub(crate) const SESSION_END_DEFAULT_TIMEOUT_SEC: u64 = 1;"
         }
       ],
-      "limits": "main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "CX-21",
@@ -696,7 +697,7 @@
         {
           "artifact": "codex-repo",
           "file": "codex-rs/hooks/src/engine/command_runner.rs",
-          "locator": "codex-rs/hooks/src/engine/command_runner.rs:290",
+          "locator": "codex-rs/hooks/src/engine/command_runner.rs:293",
           "quote": "let mut command = build_command(&runtime.shell, command_line, &runtime.environment, env);\n    command.current_dir(cwd);"
         },
         {
@@ -717,9 +718,9 @@
           "quote": "- Commands run with the session `cwd` as their working directory."
         }
       ],
-      "limits": "A grep for CLAUDE_PROJECT_DIR across codex-rs finds no occurrence. main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "A grep for CLAUDE_PROJECT_DIR across codex-rs finds no occurrence.",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "CX-22",
@@ -735,25 +736,25 @@
         {
           "artifact": "codex-repo",
           "file": "codex-rs/state/goals_migrations/0001_thread_goals.sql",
-          "locator": "codex-rs/state/goals_migrations/0001_thread_goals.sql:14",
+          "locator": "codex-rs/state/goals_migrations/0001_thread_goals.sql:15",
           "quote": "time_used_seconds INTEGER NOT NULL DEFAULT 0,\n    created_at_ms INTEGER NOT NULL,\n    updated_at_ms INTEGER NOT NULL"
         },
         {
           "artifact": "codex-repo",
           "file": "codex-rs/state/src/sqlite.rs",
-          "locator": "codex-rs/state/src/sqlite.rs:51",
+          "locator": "codex-rs/state/src/sqlite.rs:55",
           "quote": "const GOALS_DB_FILENAME: &str = \"goals_1.sqlite\";"
         },
         {
           "artifact": "codex-repo",
           "file": "codex-rs/core/src/config/mod.rs",
-          "locator": "codex-rs/core/src/config/mod.rs:4702",
+          "locator": "codex-rs/core/src/config/mod.rs:4707",
           "quote": "let sqlite_home = cfg\n            .sqlite_home\n            .as_ref()\n            .cloned()\n            .or(sqlite_home_env)\n            .unwrap_or_else(|| codex_home.clone());"
         }
       ],
-      "limits": "Only goals migration 0002 (deferrals table) exists after 0001 at the tag and on main. A future goals_2.sqlite would change the filename. main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "Only goals migration 0002 (deferrals table) exists after 0001 at the tag. A future goals_2.sqlite would change the filename.",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "CX-23",
@@ -775,13 +776,13 @@
         {
           "artifact": "codex-repo",
           "file": "codex-rs/state/src/sqlite.rs",
-          "locator": "codex-rs/state/src/sqlite.rs:54",
+          "locator": "codex-rs/state/src/sqlite.rs:58",
           "quote": "const STATE_DB_FILENAME: &str = \"state_5.sqlite\";"
         }
       ],
-      "limits": "The format of the stored cwd (normalised or raw) was not checked, and neither was whether rollout files move (migration 0047 rollout_migration_state). main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "The format of the stored cwd (normalised or raw) was not checked, and neither was whether rollout files move (migration 0047 rollout_migration_state).",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "CX-24",
@@ -795,9 +796,9 @@
           "quote": "//! New databases use DELETE on NFS and WAL elsewhere."
         }
       ],
-      "limits": "Out of scope for Codex upstream evidence; it needs Node/SQLite documentation or a test. A read-only WAL reader typically needs the -shm file to exist or be creatable. main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "Codex sources cannot settle this; it needs Node/SQLite documentation or a test. A read-only WAL reader typically needs the -shm file to exist or be creatable.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "CX-25",
@@ -823,9 +824,9 @@
           "quote": "let cleared_goal = state_db\n            .thread_goals()\n            .delete_thread_goal(thread_id)"
         }
       ],
-      "limits": "Only Codex's vocabulary is covered here (other importers' vocabularies are in other agents' scope). main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "Only Codex's vocabulary is covered here (other importers' vocabularies are in other agents' scope).",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "CX-26",
@@ -858,7 +859,7 @@
       ],
       "limits": "Recomputing trusted_hash would mean porting version_for_toml over the normalized hook identity; that was not attempted.",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "CX-27",
@@ -879,7 +880,7 @@
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "CX-28",
@@ -889,7 +890,7 @@
         {
           "artifact": "codex-repo",
           "file": "codex-rs/config/src/loader/mod.rs",
-          "locator": "codex-rs/config/src/loader/mod.rs:1169",
+          "locator": "codex-rs/config/src/loader/mod.rs:1235",
           "quote": "fn decision_for_dir(&self, dir: &AbsolutePathBuf) -> ProjectTrustDecision {"
         },
         {
@@ -900,7 +901,7 @@
       ],
       "limits": "The project-trust key normalisation (normalized_project_trust_keys) was not traced.",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "CX-29",
@@ -922,13 +923,13 @@
         {
           "artifact": "codex-repo",
           "file": "codex-rs/config/src/state.rs",
-          "locator": "codex-rs/config/src/state.rs:241",
+          "locator": "codex-rs/config/src/state.rs:261",
           "quote": "/// Returns the `.codex/` folder that should be used for hook declarations."
         }
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "CX-30",
@@ -956,7 +957,7 @@
       ],
       "limits": "Overlaps CX-19 and CC-42.",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "CX-31",
@@ -966,19 +967,19 @@
         {
           "artifact": "codex-repo",
           "file": "codex-rs/core/src/config/mod.rs",
-          "locator": "codex-rs/core/src/config/mod.rs:304",
+          "locator": "codex-rs/core/src/config/mod.rs:308",
           "quote": "fn resolve_sqlite_home_env(resolved_cwd: &Path) -> Option<AbsolutePathBuf> {\n    let raw = std::env::var(codex_state::SQLITE_HOME_ENV).ok()?;"
         },
         {
           "artifact": "codex-repo",
           "file": "codex-rs/state/src/lib.rs",
-          "locator": "codex-rs/state/src/lib.rs:151",
+          "locator": "codex-rs/state/src/lib.rs:154",
           "quote": "pub const SQLITE_HOME_ENV: &str = \"CODEX_SQLITE_HOME\";"
         }
       ],
       "limits": "A managed requirements.toml sqlite_home can also apply; its precedence was not traced.",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "CX-32",
@@ -994,13 +995,13 @@
         {
           "artifact": "codex-repo",
           "file": "codex-rs/hooks/src/events/model_request.rs",
-          "locator": "codex-rs/hooks/src/events/model_request.rs:281",
+          "locator": "codex-rs/hooks/src/events/model_request.rs:284",
           "quote": "// Observer stdout is diagnostic, including any JSON that looks like a control directive."
         }
       ],
       "limits": "",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "CX-33",
@@ -1022,7 +1023,7 @@
       ],
       "limits": "Overlaps CX-19.",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "CX-34",
@@ -1038,7 +1039,7 @@
       ],
       "limits": "Trust filtering for untrusted layers is unverified (see CX-4).",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "X-1@codex",
@@ -1054,13 +1055,25 @@
         {
           "artifact": "codex-repo",
           "file": "codex-rs/config/src/loader/mod.rs",
-          "locator": "codex-rs/config/src/loader/mod.rs:1806 (discover_project_root)",
+          "locator": "codex-rs/config/src/loader/mod.rs:1898 (discover_project_root)",
           "quote": "if marker == \".git\"\n                && metadata.is_directory"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/config/src/loader/mod.rs",
+          "locator": "codex-rs/config/src/loader/mod.rs:1643",
+          "quote": "let discovered_root = if project_root_markers == [\".git\"] && cwd_is_dir {\n        checkout_root.clone()"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/git-utils/src/trust.rs",
+          "locator": "codex-rs/git-utils/src/trust.rs:138",
+          "quote": "if !metadata.is_directory\n            || fs\n                .get_metadata(\n                    &dot_git.join(\"HEAD\")?.uri(),"
         }
       ],
-      "limits": "Applies to Codex project layers, AGENTS.md and .agents/skills. main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "Applies to Codex project layers, AGENTS.md and .agents/skills. With the default markers and a directory cwd, the root comes from codex_git_utils::discover_git_checkout (a .git file, or a .git directory holding HEAD); custom markers go through discover_project_root, which applies the same .git rule.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "X-2@codex",
@@ -1070,19 +1083,19 @@
         {
           "artifact": "codex-repo",
           "file": "codex-rs/config/src/loader/mod.rs",
-          "locator": "codex-rs/config/src/loader/mod.rs:1946",
+          "locator": "codex-rs/config/src/loader/mod.rs:2011",
           "quote": "let mut dirs = cwd\n        .ancestors()\n        .scan(false, |done, a| {"
         },
         {
           "artifact": "codex-repo",
           "file": "codex-rs/config/src/loader/mod.rs",
-          "locator": "codex-rs/config/src/loader/mod.rs:1980",
+          "locator": "codex-rs/config/src/loader/mod.rs:2046",
           "quote": "if dot_codex_abs == codex_home_abs || dot_codex_normalized == codex_home_normalized {"
         }
       ],
-      "limits": "Project root detection differs per X-1. main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "Project root detection differs per X-1.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "X-8@codex",
@@ -1108,13 +1121,13 @@
           "quote": "if entry.path.basename().as_deref() == Some(SKILLS_FILENAME)"
         }
       ],
-      "limits": "Exact depth counting (root at 0 vs 1) was not reconciled. main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "Exact depth counting (root at 0 vs 1) was not reconciled.",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "X-9@codex",
-      "claim": "The Codex docs describe prompts as top-level *.md files in ~/.codex/prompts (non-recursive), but the rust-v0.179.0 source contains no custom-prompt loader (see CX-5).",
+      "claim": "The Codex docs describe prompts as top-level *.md files in ~/.codex/prompts (non-recursive), but the rust-v0.180.0 source contains no custom-prompt loader (see CX-5).",
       "status": "supported",
       "evidence": [
         {
@@ -1125,7 +1138,7 @@
       ],
       "limits": "Shows only the documented format, and that is for a deprecated feature.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "X-10@codex",
@@ -1155,7 +1168,7 @@
         {
           "artifact": "codex-repo",
           "file": "codex-rs/config/src/loader/mod.rs",
-          "locator": "codex-rs/config/src/loader/mod.rs:1976",
+          "locator": "codex-rs/config/src/loader/mod.rs:2042",
           "quote": "let disabled_reason = trust_context.disabled_reason_for_decision(&decision);"
         },
         {
@@ -1170,9 +1183,9 @@
           "quote": "Codex records trust against the hook's current hash, so new or\nchanged hooks are marked for review and skipped until trusted."
         }
       ],
-      "limits": "Recomputing Codex's trust hash means porting version_for_toml over the normalized hook identity. main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "Recomputing Codex's trust hash means porting version_for_toml over the normalized hook identity.",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "X-12@codex",
@@ -1182,7 +1195,7 @@
         {
           "artifact": "codex-repo",
           "file": "codex-rs/protocol/src/hooks.rs",
-          "locator": "codex-rs/protocol/src/hooks.rs:144",
+          "locator": "codex-rs/protocol/src/hooks.rs:147",
           "quote": "#[serde(default)]\n    pub hooks: Vec<HookHandlerConfig>,"
         },
         {
@@ -1191,9 +1204,9 @@
           "quote": "In each directory,\nyou can also declare hooks inline under `[hooks]` in `config.toml`."
         }
       ],
-      "limits": "main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "X-13@codex",
@@ -1203,25 +1216,25 @@
         {
           "artifact": "codex-repo",
           "file": "codex-rs/protocol/src/hooks.rs",
-          "locator": "codex-rs/protocol/src/hooks.rs:153",
+          "locator": "codex-rs/protocol/src/hooks.rs:156",
           "quote": "#[serde(rename = \"command\")]\n    Command {\n        command: String,\n        #[serde(default, rename = \"commandWindows\", alias = \"command_windows\")]"
         },
         {
           "artifact": "codex-repo",
           "file": "codex-rs/protocol/src/hooks.rs",
-          "locator": "codex-rs/protocol/src/hooks.rs:166",
+          "locator": "codex-rs/protocol/src/hooks.rs:169",
           "quote": "#[serde(default, rename = \"onFailure\", skip_serializing_if = \"Option::is_none\")]"
         },
         {
           "artifact": "codex-repo",
           "file": "codex-rs/protocol/src/hooks.rs",
-          "locator": "codex-rs/protocol/src/hooks.rs:188",
+          "locator": "codex-rs/protocol/src/hooks.rs:191",
           "quote": "#[serde(rename = \"mcp_tool\")]\n    McpTool {"
         }
       ],
-      "limits": "This confirms commandWindows and command_windows as upstream Codex spellings (camelCase primary, snake_case alias). main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "This confirms commandWindows and command_windows as upstream Codex spellings (camelCase primary, snake_case alias).",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "X-14@codex",
@@ -1231,25 +1244,25 @@
         {
           "artifact": "codex-repo",
           "file": "codex-rs/hooks/src/engine/command_runner.rs",
-          "locator": "codex-rs/hooks/src/engine/command_runner.rs:467",
+          "locator": "codex-rs/hooks/src/engine/command_runner.rs:470",
           "quote": "if shell.program.is_empty() {\n        #[cfg(windows)]\n        command.arg(\"/C\");\n        #[cfg(not(windows))]\n        command.arg(\"-lc\");"
         },
         {
           "artifact": "codex-repo",
           "file": "codex-rs/hooks/src/engine/command_runner.rs",
-          "locator": "codex-rs/hooks/src/engine/command_runner.rs:553",
+          "locator": "codex-rs/hooks/src/engine/command_runner.rs:556",
           "quote": "let (environment_variable, fallback_program) = (\"SHELL\", \"/bin/sh\");"
         },
         {
           "artifact": "codex-repo",
           "file": "codex-rs/hooks/src/engine/command_runner.rs",
-          "locator": "codex-rs/hooks/src/engine/command_runner.rs:522",
+          "locator": "codex-rs/hooks/src/engine/command_runner.rs:525",
           "quote": "command.process_mode(codex_utils_pty::ProcessMode::NewSession);"
         }
       ],
-      "limits": "Which path applies (default -lc versus the session shell's args) depends on whether the environment carries a shell. core/src/session/mod.rs:7052 derives the args with use_login_shell=false. main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "Which path applies (default -lc versus the session shell's args) depends on whether the environment carries a shell. core/src/session/mod.rs:7091 derives the args with use_login_shell=false.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "X-15@codex",
@@ -1259,19 +1272,19 @@
         {
           "artifact": "codex-repo",
           "file": "codex-rs/hooks/src/engine/command_runner.rs",
-          "locator": "codex-rs/hooks/src/engine/command_runner.rs:343",
+          "locator": "codex-rs/hooks/src/engine/command_runner.rs:346",
           "quote": "match timeout(\n        duration.saturating_sub(timeout_started.elapsed()),\n        try_join(write_stdin, wait_with_output),"
         },
         {
           "artifact": "codex-repo",
           "file": "codex-rs/hooks/src/engine/command_runner.rs",
-          "locator": "codex-rs/hooks/src/engine/command_runner.rs:408",
+          "locator": "codex-rs/hooks/src/engine/command_runner.rs:411",
           "quote": "let _ = codex_utils_pty::process_group::kill_process_group(process_id);"
         }
       ],
-      "limits": "Spill semantics were not traced in detail. main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "Spill semantics were not traced in detail.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "X-16@codex",
@@ -1287,13 +1300,13 @@
         {
           "artifact": "codex-repo",
           "file": "codex-rs/hooks/src/engine/command_runner.rs",
-          "locator": "codex-rs/hooks/src/engine/command_runner.rs:535",
+          "locator": "codex-rs/hooks/src/engine/command_runner.rs:538",
           "quote": "command.envs(\n        environment\n            .iter()"
         }
       ],
-      "limits": "Setting an extra variable is unlikely to break hooks. This is an addition, not a conflict. main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "Setting an extra variable is unlikely to break hooks. This is an addition, not a conflict.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "X-17@codex",
@@ -1308,13 +1321,13 @@
         {
           "artifact": "codex-repo",
           "file": "codex-rs/hooks/src/engine/dispatcher.rs",
-          "locator": "codex-rs/hooks/src/engine/dispatcher.rs:56",
+          "locator": "codex-rs/hooks/src/engine/dispatcher.rs:60",
           "quote": "// Check each configured handler once, even when several compatibility names\n    // match the same regex."
         }
       ],
-      "limits": "Codex does dedupe one handler across its matcher aliases (apply_patch|Write|Edit). main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "Codex does dedupe one handler across its matcher aliases (apply_patch|Write|Edit).",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "X-18@codex",
@@ -1324,7 +1337,7 @@
         {
           "artifact": "codex-repo",
           "file": "codex-rs/hooks/src/engine/dispatcher.rs",
-          "locator": "codex-rs/hooks/src/engine/dispatcher.rs:194",
+          "locator": "codex-rs/hooks/src/engine/dispatcher.rs:198",
           "quote": "pending.push(async move {\n            let result =\n                execute_handler(engine, &handler, &event_input, cwd, /*metadata*/ None).await;"
         },
         {
@@ -1334,9 +1347,9 @@
           "quote": "const MAX_CONCURRENT_ASYNC_HOOKS: usize = 8;"
         }
       ],
-      "limits": "main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "X-19@codex",
@@ -1361,9 +1374,9 @@
           "quote": "`permissionDecision: \"ask\"`, legacy `decision: \"approve\"`, `continue: false`,"
         }
       ],
-      "limits": "main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "X-20@codex",
@@ -1383,9 +1396,9 @@
           "quote": "if on_failure == Some(codex_config::HookFailurePolicy::Block)"
         }
       ],
-      "limits": "main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "X-21@codex",
@@ -1404,9 +1417,9 @@
           "quote": "let runs_async = r#async && event_name != HookEventName::SessionEnd;"
         }
       ],
-      "limits": "main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "X-22@codex",
@@ -1422,7 +1435,7 @@
       ],
       "limits": "The cap matches; the default differs (1 s, not 3 s).",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "X-23@codex",
@@ -1438,7 +1451,7 @@
       ],
       "limits": "A core test named hooks_plugin_policy_refresh suggests some refresh path exists, but it was not traced.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "X-24@codex",
@@ -1458,9 +1471,9 @@
           "quote": "if command.trim().is_empty() {"
         }
       ],
-      "limits": "main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "X-25@codex",
@@ -1470,7 +1483,7 @@
         {
           "artifact": "codex-repo",
           "file": "codex-rs/hooks/src/events/model_request.rs",
-          "locator": "codex-rs/hooks/src/events/model_request.rs:111",
+          "locator": "codex-rs/hooks/src/events/model_request.rs:112",
           "quote": "pub enum SamplingKind {\n    Sampling,\n    ForegroundCompaction,\n    BackgroundCompaction,"
         },
         {
@@ -1485,9 +1498,9 @@
           "quote": "| When you interrupt an active turn | `Interrupt` (doesn't run for subagents)"
         }
       ],
-      "limits": "Whether Pi turn_start/turn_end align one-to-one with Codex model request attempts (retries, compaction) is a PI-* question. main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "Whether Pi turn_start/turn_end align one-to-one with Codex model request attempts (retries, compaction) is a PI-* question.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "X-26@codex",
@@ -1503,13 +1516,13 @@
         {
           "artifact": "codex-repo",
           "file": "codex-rs/core/src/session/mod.rs",
-          "locator": "codex-rs/core/src/session/mod.rs:5706",
+          "locator": "codex-rs/core/src/session/mod.rs:5741",
           "quote": "state.queue_pending_session_start_source(codex_hooks::SessionStartSource::Compact);"
         }
       ],
-      "limits": "The exact timing of the post-compaction SessionStart (next turn) was not traced. main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "The exact timing of the post-compaction SessionStart (next turn) was not traced.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "X-27@codex",
@@ -1528,9 +1541,9 @@
           "quote": "`matcher` filters `reason` for this event. For now, `reason` is always `other`."
         }
       ],
-      "limits": "main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "X-28@codex",
@@ -1544,9 +1557,9 @@
           "quote": "fn compaction_trigger_schema(_gen: &mut SchemaGenerator) -> Schema {\n    string_enum_schema(&[\"manual\", \"auto\"])"
         }
       ],
-      "limits": "Whether Codex can stop an overflow-driven compaction is not addressed. Codex continue:false aborts any compaction that runs run_pre_compact_hooks. main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "Whether Codex can stop an overflow-driven compaction is not addressed. Codex continue:false aborts any compaction that runs run_pre_compact_hooks.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "X-29@codex",
@@ -1556,13 +1569,13 @@
         {
           "artifact": "codex-repo",
           "file": "codex-rs/core/src/session/turn.rs",
-          "locator": "codex-rs/core/src/session/turn.rs:965",
+          "locator": "codex-rs/core/src/session/turn.rs:995",
           "quote": "stop_hook_active = true;\n                            continue;"
         }
       ],
-      "limits": "A grep found no MAX_STOP constant or limit in core/hooks. main's turn.rs has a large diff; only the tag was traced. main@b294c915a621 checked: turn.rs differs heavily; not re-verified on main.",
+      "limits": "A grep found no MAX_STOP constant or limit in core/hooks.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "X-30@codex",
@@ -1572,7 +1585,7 @@
         {
           "artifact": "codex-repo",
           "file": "codex-rs/hooks/src/engine/dispatcher.rs",
-          "locator": "codex-rs/hooks/src/engine/dispatcher.rs:62",
+          "locator": "codex-rs/hooks/src/engine/dispatcher.rs:67",
           "quote": "HookEventName::PreToolUse\n            | HookEventName::PermissionRequest\n            | HookEventName::PostToolUse\n            | HookEventName::SessionStart\n            | HookEventName::SessionEnd"
         },
         {
@@ -1582,9 +1595,9 @@
           "quote": "Some(SESSION_END_REASON),"
         }
       ],
-      "limits": "main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "X-31@codex",
@@ -1594,7 +1607,7 @@
         {
           "artifact": "codex-repo",
           "file": "codex-rs/core/src/tools/handlers/mcp.rs",
-          "locator": "codex-rs/core/src/tools/handlers/mcp.rs:162",
+          "locator": "codex-rs/core/src/tools/handlers/mcp.rs:163",
           "quote": "pub(crate) fn hook_tool_name_for(tool_info: &ToolInfo) -> HookToolName {\n        let name = tool_info.canonical_tool_name();\n        HookToolName::new(ensure_mcp_prefix(&join_tool_name(&name)))"
         },
         {
@@ -1603,9 +1616,9 @@
           "quote": "| `tool_name`   | `string`     | Canonical hook tool name, such as `Bash`, `apply_patch`, or an MCP name like `mcp__fs__read`"
         }
       ],
-      "limits": "main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "X-32@codex",
@@ -1624,9 +1637,9 @@
           "quote": "For MCP and other local function tools, `updatedInput` is the\nreplacement arguments object."
         }
       ],
-      "limits": "main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "X-33@codex",
@@ -1646,9 +1659,9 @@
           "quote": "} else if output_parser::looks_like_json(&run_result.stdout) {"
         }
       ],
-      "limits": "main@b294c915a621 checked: file identical or only non-semantic changes.",
+      "limits": "",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:45:00Z"
     }
   ]
 }

@@ -1,0 +1,19 @@
+import type { Harness } from "../types.js";
+import { codexHome } from "./config.js";
+import { codexGoals } from "./goals.js";
+import { codexHooks } from "./hooks.js";
+import { target } from "./profile.js";
+import { codexCommands, codexMcp, codexRules, codexSkills } from "./resources.js";
+
+export const codex: Harness & { target: typeof target } = {
+  id: "codex",
+  label: "Codex",
+  target,
+  home: codexHome,
+  rules: codexRules,
+  skills: codexSkills,
+  commands: codexCommands,
+  mcp: codexMcp,
+  hooks: codexHooks,
+  goals: codexGoals,
+};

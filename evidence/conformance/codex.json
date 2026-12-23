@@ -289,7 +289,7 @@
   },
   "CX-17": {
     "disposition": "diverges",
-    "note": "Fields and presence follow the 0.179 input schemas. Values Pi cannot supply: turn_id is the Pi prompt or turn id, transcript_path is Pi's session file (null when in memory), permission_mode is always bypassPermissions (Pi has no approvals), Pre/PostModelRequest kind is sampling with attempt_number 1, and PostModelRequest error, token_usage and response_id are null.",
+    "note": "Fields and presence follow the 0.180 input schemas. Values Pi cannot supply: turn_id is the Pi prompt or turn id, transcript_path is Pi's session file (null when in memory), permission_mode is always bypassPermissions (Pi has no approvals), Pre/PostModelRequest kind is sampling with attempt_number 1, and PostModelRequest error, token_usage and response_id are null.",
     "sites": [
       {
         "file": "src/harnesses/codex/hooks.ts",

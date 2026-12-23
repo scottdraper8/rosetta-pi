@@ -104,7 +104,7 @@ export function codexSkills(ctx: DiscoveryContext): Discovery<SkillRoot> {
   };
 }
 
-/** Codex rust-v0.179.0 loads no custom prompts, so there are no commands to import. */
+/** Codex rust-v0.180.0 loads no custom prompts, so there are no commands to import. */
 export function codexCommands(ctx: DiscoveryContext): Discovery<CommandFile> {
   const home = codexHome(ctx);
   const prompts = join(home.path, PROMPTS.dir);

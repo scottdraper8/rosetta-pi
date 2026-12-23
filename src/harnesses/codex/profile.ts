@@ -4,7 +4,7 @@ import type { BindingRole, ImportedGoalStatus, Moment } from "../types.js";
 /** The upstream this module follows; the ledger artifacts carry the same identity. */
 export const target = {
   product: "Codex CLI",
-  version: "rust-v0.179.0, def35dcf1e9d26e96d542cbe87d9db15d088cb6b",
+  version: "rust-v0.180.0, cc8ab2ea5654c15673ca3095fee461c88429a0c3",
   docsRetrieved: "2026-12-21",
 } as const;
 
@@ -59,7 +59,7 @@ export const RULES = {
 
 export const PROMPTS = {
   claims: ["CX-5", "X-9@codex"],
-  /** Documented under CODEX_HOME, but rust-v0.179.0 has no loader for it. */
+  /** Documented under CODEX_HOME, but rust-v0.180.0 has no loader for it. */
   dir: "prompts",
 } as const;
 
@@ -351,5 +351,5 @@ export const DECLINED = {
   managedSources:
     "MDM, cloud-managed and legacy managed_config.toml layers are not read; only /etc/codex/requirements.toml managed hooks are",
   prompts:
-    "Codex rust-v0.179.0 has no custom prompt loader, so $CODEX_HOME/prompts is not imported",
+    "Codex rust-v0.180.0 has no custom prompt loader, so $CODEX_HOME/prompts is not imported",
 } as const;

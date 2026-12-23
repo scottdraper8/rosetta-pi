@@ -63,14 +63,9 @@ function collect<T>(
   }
 }
 
-function targetText(harness: Harness): string | undefined {
-  const target = (harness as { target?: unknown }).target;
-  if (typeof target === "string") return target;
-  if (!target || typeof target !== "object") return undefined;
-  const values = Object.values(target as Record<string, unknown>).filter(
-    (value) => typeof value === "string" || typeof value === "number",
-  );
-  return values.length ? values.join(" ") : undefined;
+function targetText(harness: Harness): string {
+  const { product, version, route } = harness.target;
+  return [product, version, route].filter(Boolean).join(" ");
 }
 
 function readFile(path: string): string | undefined {

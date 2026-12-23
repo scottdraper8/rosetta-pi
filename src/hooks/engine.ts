@@ -583,7 +583,10 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
         const entries: Entry[] = [];
         try {
           if (binding.when && !binding.when(data)) continue;
-          policy = harness.hooks.policy(binding);
+          policy = harness.hooks.policy(binding, {
+            handlers: handlers.filter((handler) => handler.nativeEvent === binding.nativeEvent),
+            env: process.env,
+          });
           views = [...viewsFor(ctx, harness, call)];
           const seenKeys = new Set<string>();
           for (const handler of handlers) {

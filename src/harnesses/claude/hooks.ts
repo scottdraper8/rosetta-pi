@@ -16,6 +16,7 @@ import type {
   HookHandler,
   HookOutcome,
   HookProtocol,
+  PolicyContext,
   Scope,
   SpawnPlan,
   ToolView,
@@ -63,9 +64,6 @@ interface ClaudeHandler {
 }
 
 const handlerData = new WeakMap<HookHandler, ClaudeHandler>();
-
-/** The shared SessionEnd deadline of the latest discovery. */
-let sessionEndBudgetMs: number = TIMEOUTS.sessionEndBudgetMs;
 
 const LAYER_SCOPE: Readonly<Record<SettingsLayer, Scope>> = {
   managed: "managed",
@@ -148,7 +146,6 @@ function discover(ctx: HookDiscoveryContext): HookDiscovery {
   const { layers: disabled, reason: disabledReason } = disabledLayers(files);
   const launchCwd = realOrResolved(ctx.cwd);
   const home = claudeHome(ctx).path;
-  const sessionEndTimeouts: number[] = [];
   let count = 0;
   for (const file of files) {
     if (file.error) {
@@ -280,8 +277,6 @@ function discover(ctx: HookDiscoveryContext): HookDiscovery {
                 ...args.map((arg) => placeholders(arg, launchCwd)),
               ])
             : command;
-          if (event === "SessionEnd" && typeof timeout === "number")
-            sessionEndTimeouts.push(timeout * 1000);
           const entry: HookHandler = {
             harness: "claude",
             name: `${file.layer}:${subject}#${++count}`,
@@ -312,14 +307,6 @@ function discover(ctx: HookDiscoveryContext): HookDiscovery {
       }
     }
   }
-  const override = envNumber(ctx.env, TIMEOUTS.sessionEndEnv);
-  sessionEndBudgetMs =
-    override !== undefined && override > 0
-      ? override
-      : Math.min(
-          Math.max(TIMEOUTS.sessionEndBudgetMs, ...sessionEndTimeouts),
-          TIMEOUTS.sessionEndMaxMs,
-        );
   if (handlers.some((handler) => handler.nativeEvent === "SessionStart"))
     diagnostics.push(
       diagnostic(
@@ -411,7 +398,16 @@ function selects(
   return matcherSelects(grammar, handler.matcher, candidates);
 }
 
-function policy(binding: EventBinding): CombinationPolicy {
+function sessionEndBudget(context: PolicyContext): number {
+  const override = envNumber(context.env, TIMEOUTS.sessionEndEnv);
+  if (override !== undefined && override > 0) return override;
+  const timeouts = context.handlers.flatMap((handler) =>
+    handler.timeoutMs === undefined ? [] : [handler.timeoutMs],
+  );
+  return Math.min(Math.max(TIMEOUTS.sessionEndBudgetMs, ...timeouts), TIMEOUTS.sessionEndMaxMs);
+}
+
+function policy(binding: EventBinding, context: PolicyContext): CombinationPolicy {
   return {
     execution: "parallel",
     stopOn: [],
@@ -420,7 +416,7 @@ function policy(binding: EventBinding): CombinationPolicy {
     chainInput: false,
     chainOutput: false,
     blockDropsContext: false,
-    budgetMs: binding.nativeEvent === "SessionEnd" ? sessionEndBudgetMs : undefined,
+    budgetMs: binding.nativeEvent === "SessionEnd" ? sessionEndBudget(context) : undefined,
   };
 }
 

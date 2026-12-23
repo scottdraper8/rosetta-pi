@@ -146,11 +146,18 @@ const WRAPPERS: Record<string, Wrapper> = {
     }),
   "grok-parallel": (h) =>
     hooks(h, {
-      policy: (binding) => ({ ...h.hooks.policy(binding), execution: "parallel", stopOn: [] }),
+      policy: (binding, context) => ({
+        ...h.hooks.policy(binding, context),
+        execution: "parallel",
+        stopOn: [],
+      }),
     }),
   "codex-rewrite-in-order": (h) =>
     hooks(h, {
-      policy: (binding) => ({ ...h.hooks.policy(binding), rewrite: "last-in-order" }),
+      policy: (binding, context) => ({
+        ...h.hooks.policy(binding, context),
+        rewrite: "last-in-order",
+      }),
     }),
   "env-leak": (h) =>
     hooks(h, {

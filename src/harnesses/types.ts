@@ -374,6 +374,12 @@ export interface CombinationPolicy {
   budgetMs: number | undefined;
 }
 
+/** The handlers bound at one binding, and the environment, for policies that depend on them. */
+export interface PolicyContext {
+  handlers: readonly HookHandler[];
+  env: Readonly<Record<string, string | undefined>>;
+}
+
 export interface ContinuationCap {
   /** Undefined when the harness sets no cap. */
   max: number | undefined;
@@ -393,7 +399,7 @@ export interface HookProtocol {
   ): boolean;
   /** Undefined when the harness runs every copy of an identical handler. */
   dedupeKey(handler: HookHandler, view: ToolView | undefined): string | undefined;
-  policy(binding: EventBinding): CombinationPolicy;
+  policy(binding: EventBinding, context: PolicyContext): CombinationPolicy;
   payload(
     handler: HookHandler,
     binding: EventBinding,
@@ -422,9 +428,20 @@ export interface HookProtocol {
   endReason(reason: SessionShutdownEvent["reason"]): string;
 }
 
+/** The upstream release a harness module emulates; it matches the evidence ledger's artifacts. */
+export interface HarnessTarget {
+  product: string;
+  version: string;
+  /** Date the vendor documentation was read, when docs are part of the evidence. */
+  docsRetrieved?: string;
+  /** Which of the upstream's execution routes is emulated, when it has more than one. */
+  route?: string;
+}
+
 export interface Harness {
   id: HarnessId;
   label: string;
+  target: HarnessTarget;
   home(ctx: DiscoveryContext): HomeResolution;
   rules(ctx: DiscoveryContext): Discovery<RuleSource>;
   skills(ctx: DiscoveryContext): Discovery<SkillRoot>;

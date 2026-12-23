@@ -12,7 +12,10 @@ after(() => env.dispose());
 
 /** The deadline a handler gets: its own timeout, or the group budget when that is shorter. */
 function deadlineMs(harness: Harness, handler: HookHandler): number | undefined {
-  const budget = harness.hooks.policy(binding(harness, handler.nativeEvent)).budgetMs;
+  const budget = harness.hooks.policy(binding(harness, handler.nativeEvent), {
+    handlers: [handler],
+    env: process.env,
+  }).budgetMs;
   const own = handler.timeoutMs;
   if (budget === undefined) return own;
   if (own === undefined) return budget;

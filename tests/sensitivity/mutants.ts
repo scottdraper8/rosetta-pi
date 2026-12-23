@@ -41,6 +41,21 @@ const ALL_HARNESSES: readonly HarnessId[] = ["claude", "codex", "grok", "antigra
 
 export const mutants: readonly Mutant[] = [
   {
+    name: "unsupported-gate-open",
+    claims: ["X-20@claude", "X-20@codex", "GK-36"],
+    change: {
+      kind: "needle",
+      file: "hooks/engine.ts",
+      find: "return { failure: handler.unsupported, context: [], messages: [] };",
+      replace: "return { context: [], messages: [] };",
+    },
+    mustFail: [
+      { file: "tests/e2e/unsupported-gates.test.ts", title: "X-20@claude:" },
+      { file: "tests/e2e/unsupported-gates.test.ts", title: "X-20@codex X-24@codex:" },
+      { file: "tests/e2e/unsupported-gates.test.ts", title: "GK-36:" },
+    ],
+  },
+  {
     name: "trust-pi-only",
     claims: ["X-11@pi"],
     change: {

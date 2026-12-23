@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import type {
   ExtensionAPI,
@@ -96,6 +97,14 @@ export function discoverHooks(
   return { trust, harnesses: results };
 }
 
+/**
+ * What makes two handlers from different harnesses the same hook: the same command, run the same
+ * way. A copy that waits for its result, or blocks on failure, is never replaced by one that does not.
+ */
+function crossIdentity(handler: HookHandler): string {
+  return `${handler.identity}\0${handler.execution}\0${handler.failClosed ? "closed" : "open"}`;
+}
+
 /** Pairs of handlers from different harnesses that run the same thing at the same moment; the later copy is dropped. */
 export function crossHarnessDuplicates(
   found: readonly HarnessHooks[],
@@ -107,7 +116,7 @@ export function crossHarnessDuplicates(
     for (const handler of handlers) {
       for (const binding of harness.hooks.bindings) {
         if (binding.nativeEvent !== handler.nativeEvent) continue;
-        const key = `${binding.moment}\0${handler.identity}`;
+        const key = `${binding.moment}\0${crossIdentity(handler)}`;
         const earlier = seen.get(key);
         if (earlier && earlier.harness !== harness.id)
           pairs.push({ kept: earlier, dropped: handler });
@@ -172,7 +181,6 @@ interface GroupResult {
   messages: string[];
   rewrites: Array<{ viewIndex: number; run: Run }>;
   replaceOutput: string | undefined;
-  compactInstructions: string | undefined;
   /** Views the group ran against, after any chained rewrites. */
   views: Array<ToolView | undefined>;
   /** Pi input after a sequential chain applied each rewrite; undefined when no rewrite was chained. */
@@ -205,6 +213,7 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
   const toolNotes = new Map<string, string[]>();
   const haltAfterTool = new Set<string>();
   const toolStarted = new Map<string, number>();
+  const writeTargetExisted = new Map<string, boolean>();
   const stopCounts = new Map<HarnessId, number>();
   const reported = new Set<string>();
   const runtime: Diagnostic[] = [];
@@ -212,6 +221,8 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
   const asyncQueue = new Map<HarnessId, Array<() => void>>();
   let interruptCause: "hook-halt" | undefined;
   let shuttingDown = false;
+  /** Aborted when the session shuts down, killing async hooks still running from it. */
+  let lifetime = new AbortController();
   let pendingInterrupt: Promise<void> | undefined;
 
   const notify = (ctx: ExtensionContext, message: string, level: "info" | "warning" | "error") => {
@@ -267,6 +278,7 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
     parentCallId,
     input,
     mcp: mcpToolOf(pi, name, knownMcpServers(ctx)),
+    pathExisted: writeTargetExisted.get(callId),
   });
 
   const eventData = (
@@ -376,7 +388,7 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
     const limit = harness.hooks.asyncConcurrency;
     const start = () => {
       asyncActive.set(harness.id, (asyncActive.get(harness.id) ?? 0) + 1);
-      void exec(ctx, harness, binding, handler, data, view, undefined).then((outcome) => {
+      void exec(ctx, harness, binding, handler, data, view, lifetime.signal).then((outcome) => {
         deliverContext(outcome.context);
         asyncActive.set(harness.id, (asyncActive.get(harness.id) ?? 1) - 1);
         asyncQueue.get(harness.id)?.shift()?.();
@@ -434,6 +446,10 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
     const budget = controller
       ? setTimeout(() => controller.abort(), Math.max(1, policy.budgetMs ?? 0))
       : undefined;
+    // A run already aborted when the group starts is tearing down; its hooks still run to completion.
+    const live = ctx.signal?.aborted ? undefined : ctx.signal;
+    const stops = [controller?.signal, live].filter((item) => item !== undefined);
+    const signal = stops.length ? AbortSignal.any(stops) : undefined;
     let currentViews = views;
     let chainedInput: Record<string, unknown> | undefined;
     let currentData = data;
@@ -452,7 +468,7 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
               entry.handler,
               data,
               views[entry.viewIndex],
-              controller?.signal,
+              signal,
             );
             runs.push({ entry, outcome, order, completed: completed++ });
           }),
@@ -467,7 +483,7 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
             entry.handler,
             currentData,
             view,
-            controller?.signal,
+            signal,
           );
           const run = { entry, outcome, order, completed: completed++ };
           runs.push(run);
@@ -532,7 +548,6 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
         ? (inOrder.filter((run) => run.outcome.replaceOutput !== undefined).at(-1)?.outcome
             .replaceOutput ?? undefined)
         : pick(outputs, policy)?.outcome.replaceOutput;
-    const instructions = inOrder.flatMap((run) => run.outcome.compactInstructions ?? []);
     const dropContext = block !== undefined && policy.blockDropsContext;
     return {
       harness,
@@ -546,7 +561,6 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
       messages: inOrder.flatMap((run) => run.outcome.messages),
       rewrites,
       replaceOutput,
-      compactInstructions: instructions.length ? instructions.join("\n\n") : undefined,
       views: currentViews,
       chainedInput,
     };
@@ -591,7 +605,7 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
           const seenKeys = new Set<string>();
           for (const handler of handlers) {
             if (handler.nativeEvent !== binding.nativeEvent) continue;
-            const earlier = state.crossSeen.get(handler.identity);
+            const earlier = state.crossSeen.get(crossIdentity(handler));
             if (earlier !== undefined && earlier !== harness.id) {
               record(
                 ctx,
@@ -610,7 +624,7 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
                 seenKeys.add(scoped);
               }
               entries.push({ handler, viewIndex });
-              own.add(handler.identity);
+              own.add(crossIdentity(handler));
             }
           }
         } catch (error) {
@@ -655,6 +669,7 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
       `${result.harness.label} ${result.binding.nativeEvent} hook stopped the agent: ${result.halt.reason}`,
       "warning",
     );
+    if (ctx.isIdle()) return;
     interruptCause = "hook-halt";
     try {
       ctx.abort();
@@ -809,6 +824,8 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
 
   pi.on("tool_call", async (event, ctx) => {
     const input = event.input as Record<string, unknown>;
+    if (event.toolName === "write" && typeof input.path === "string")
+      writeTargetExisted.set(event.toolCallId, existsSync(resolvePiPath(input.path, ctx.cwd)));
     const call = piCall(ctx, event.toolName, event.toolCallId, event.parentToolCallId, input);
     let blocked: string | undefined;
     let abortNow = false;
@@ -822,33 +839,32 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
         halt(ctx, result);
         return false;
       }
-      if (result.block !== undefined) {
-        blocked = result.block;
+      // A halt meant for after the tool takes effect now when the tool will not run.
+      const refuse = (reason: string) => {
+        blocked = reason;
+        if (result.halt) {
+          abortNow = true;
+          halt(ctx, result);
+        }
         return false;
-      }
+      };
+      if (result.block !== undefined) return refuse(result.block);
       if (result.ask !== undefined) {
         const allowed = await confirm(ctx, `Allow ${event.toolName}?`, `${who}: ${result.ask}`);
-        if (!allowed) {
-          blocked = ctx.hasUI ? `The user declined: ${result.ask}` : result.ask;
-          return false;
-        }
+        if (!allowed) return refuse(ctx.hasUI ? `The user declined: ${result.ask}` : result.ask);
       }
       let next = result.chainedInput;
       for (const { viewIndex, run } of result.rewrites) {
         const mapped = mapRewrite(ctx, result.views[viewIndex], run, next ?? { ...input });
         if ("input" in mapped) next = mapped.input;
-        else {
-          blocked = `${label(run.entry.handler)}: ${mapped.failure}`;
-          return false;
-        }
+        else return refuse(`${label(run.entry.handler)}: ${mapped.failure}`);
       }
       if (next) {
         const normalized = normalizeRewrite(event.toolName, next);
         const problem = checkToolInput(pi, event.toolName, normalized);
         if (problem) {
-          blocked = `${who} rewrote the call, and ${problem}`;
-          notify(ctx, blocked, "warning");
-          return false;
+          notify(ctx, `${who} rewrote the call, and ${problem}`, "warning");
+          return refuse(`${who} rewrote the call, and ${problem}`);
         }
         replaceInput(input, normalized);
         state.call = { ...call, input };
@@ -875,6 +891,7 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
     toolStarted.delete(event.toolCallId);
     const input = event.input as Record<string, unknown>;
     const call = piCall(ctx, event.toolName, event.toolCallId, event.parentToolCallId, input);
+    writeTargetExisted.delete(event.toolCallId);
     const results = await dispatch(ctx, "tool_result", {
       tool: {
         call,
@@ -938,6 +955,7 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
       },
     });
     const reasons: string[] = [];
+    const bumps: Harness["id"][] = [];
     let halted = false;
     for (const harness of harnesses) {
       for (const result of results.filter((item) => item.harness.id === harness.id)) {
@@ -965,13 +983,14 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
           );
           continue;
         }
-        stopCounts.set(harness.id, count + 1);
+        bumps.push(harness.id);
         reasons.push(
           ...wants.map((text) => `[${harness.label} ${result.binding.nativeEvent} hook] ${text}`),
         );
       }
     }
     if (halted || event.outcome !== "completed" || reasons.length === 0) return undefined;
+    for (const id of bumps) stopCounts.set(id, (stopCounts.get(id) ?? 0) + 1);
     return {
       entries: [
         ...event.entries,
@@ -1056,6 +1075,8 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
 
   pi.on("session_shutdown", async (event, ctx) => {
     shuttingDown = true;
+    lifetime.abort();
+    lifetime = new AbortController();
     if (pendingInterrupt) await pendingInterrupt;
     await dispatch(ctx, "session_end", { sessionEnd: { reason: event.reason } });
   });

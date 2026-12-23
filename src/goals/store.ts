@@ -1,12 +1,12 @@
 import { createHash, randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { HarnessId } from "../harnesses/types.js";
 import { agentDir } from "../pi.js";
 import { asNumber, asRecord, asString } from "../shared.js";
 
 export type GoalStatus = "active" | "paused" | "complete" | "cancelled";
-export type GoalProvider = "pi" | HarnessId;
+/** `pi`, or the id of the harness a goal was imported from. */
+export type GoalProvider = string;
 
 export interface GoalSource {
   provider: GoalProvider;
@@ -32,7 +32,6 @@ export interface Goal {
 }
 
 const STATUSES = new Set<GoalStatus>(["active", "paused", "complete", "cancelled"]);
-const PROVIDERS = new Set<GoalProvider>(["pi", "codex", "claude", "antigravity", "grok"]);
 
 export function goalDir(): string {
   return join(agentDir(), "rosetta", "goals");
@@ -56,7 +55,7 @@ function parseGoal(value: unknown, sessionId: string): Goal | null {
   const source = asRecord(record?.source);
   if (!record || !source || record.version !== 1 || record.sessionId !== sessionId) return null;
   const status = asString(record.status) as GoalStatus | undefined;
-  const provider = asString(source.provider) as GoalProvider | undefined;
+  const provider = asString(source.provider);
   const usedSeconds = asNumber(record.usedSeconds);
   const fields = [record.id, record.objective, record.cwd, record.createdAt, record.updatedAt];
   if (
@@ -64,7 +63,6 @@ function parseGoal(value: unknown, sessionId: string): Goal | null {
     !status ||
     !STATUSES.has(status) ||
     !provider ||
-    !PROVIDERS.has(provider) ||
     usedSeconds === undefined ||
     usedSeconds < 0 ||
     typeof record.lastSeenAt !== "string" ||

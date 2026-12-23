@@ -57,6 +57,7 @@ const call = (name: string, input: Record<string, unknown>): PiToolCall => ({
   parentCallId: undefined,
   input,
   mcp: undefined,
+  pathExisted: undefined,
 });
 
 /** A current Pi call on the scenario's first file whose own change differs from the patch. */

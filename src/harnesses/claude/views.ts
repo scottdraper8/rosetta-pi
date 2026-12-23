@@ -100,19 +100,6 @@ function escapeRegex(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-/** Whether each Write target existed when the call was seen, by call id, for `tool_response.type`. */
-const writeExisted = new Map<string, boolean>();
-const WRITE_MEMORY = 512;
-
-function rememberWrite(callId: string, path: string): void {
-  if (writeExisted.has(callId)) return;
-  writeExisted.set(callId, existsSync(path));
-  if (writeExisted.size > WRITE_MEMORY) {
-    const oldest = writeExisted.keys().next().value;
-    if (oldest !== undefined) writeExisted.delete(oldest);
-  }
-}
-
 function shellNames(ctx: ToolViewContext): readonly string[] {
   return ctx.platform === "win32" ? TOOLS.win32ShellNames : [TOOLS.bash];
 }
@@ -160,7 +147,6 @@ export function claudeToolViews(call: PiToolCall, ctx: ToolViewContext): ToolVie
     }
     case "write": {
       const file = path(input.path);
-      if (file) rememberWrite(call.callId, file);
       const shown = defined({ file_path: file, content: str(input.content) });
       return [
         view(TOOLS.write, shown, [TOOLS.write], undefined, {
@@ -299,10 +285,8 @@ export function toolResponse(shown: ToolView, call: PiToolCall, result: PiToolRe
       };
     }
     case TOOLS.write: {
-      const existed = writeExisted.get(call.callId);
-      writeExisted.delete(call.callId);
       return {
-        type: existed ? "update" : "create",
+        type: call.pathExisted ? "update" : "create",
         filePath: input.file_path,
         content: input.content,
         structuredPatch: [],

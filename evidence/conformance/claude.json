@@ -446,7 +446,7 @@
     ]
   },
   "CC-34": {
-    "disposition": "conforms",
+    "disposition": "diverges",
     "sites": [
       {
         "file": "src/harnesses/claude/hooks.ts",
@@ -456,7 +456,8 @@
         "file": "src/harnesses/claude/hooks.ts",
         "symbol": "RULES"
       }
-    ]
+    ],
+    "note": "Plain stdout becomes context for UserPromptSubmit and SessionStart, and {-wrapped text that does not parse is a failure. PreCompact stdout is dropped: Pi's session_before_compact can cancel or replace a compaction but cannot add instructions to it (see CC-56)."
   },
   "CC-35": {
     "disposition": "diverges",
@@ -727,7 +728,7 @@
   },
   "CC-56": {
     "disposition": "diverges",
-    "note": "PostCompact receives compact_summary. PreCompact plain stdout is returned as compaction instructions, but the engine does not yet pass them to Pi's compaction.",
+    "note": "PostCompact receives compact_summary. PreCompact plain stdout is dropped, because Pi's session_before_compact result accepts only cancel or a complete compaction.",
     "sites": [
       {
         "file": "src/harnesses/claude/hooks.ts",

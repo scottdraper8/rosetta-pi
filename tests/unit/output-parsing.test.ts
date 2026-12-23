@@ -136,16 +136,12 @@ describe("Claude hook output", () => {
     assert.ok(plain.failure !== undefined);
   });
 
-  test("CC-34: plain stdout on exit 0 is context for UserPromptSubmit and SessionStart, PreCompact stdout is compaction instructions, and {-wrapped text that does not parse is a failure (oracle: Claude hooks docs, Exit code 0)", () => {
+  test("CC-34: plain stdout on exit 0 is context for UserPromptSubmit and SessionStart, and {-wrapped text that does not parse is a failure (oracle: Claude hooks docs, Exit code 0)", () => {
     assert.ok(
       parse("UserPromptSubmit", { stdout: "remember X" }).context.join("\n").includes("remember X"),
     );
     assert.ok(
       parse("SessionStart", { stdout: "remember Y" }).context.join("\n").includes("remember Y"),
-    );
-    assert.equal(
-      parse("PreCompact", { stdout: "keep the API notes" }).compactInstructions,
-      "keep the API notes",
     );
     const broken = parse("UserPromptSubmit", { stdout: "{not json}" });
     assert.ok(broken.failure !== undefined);

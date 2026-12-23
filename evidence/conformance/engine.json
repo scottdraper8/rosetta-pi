@@ -316,7 +316,7 @@
   },
   "PI-29": {
     "disposition": "conforms",
-    "note": "Harness commands are registered at resources_discover and manual rules at session_start; registrations persist and their handlers look up the current file.",
+    "note": "Manual rules are registered at session_start; registrations persist and their handlers look up the current rule. Harness command files are not registered: they are input transforms (PI-33).",
     "sites": [
       {
         "file": "src/sources.ts",

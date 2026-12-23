@@ -32,6 +32,7 @@ const bashCall: PiToolCall = {
   parentCallId: undefined,
   input: { command: "echo hi" },
   mcp: undefined,
+  pathExisted: undefined,
 };
 let bashView: ToolView;
 

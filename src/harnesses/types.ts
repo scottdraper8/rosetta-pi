@@ -226,6 +226,8 @@ export interface PiToolCall {
   /** Pi's validated arguments; views must not mutate it. */
   input: Readonly<Record<string, unknown>>;
   mcp: { server: string; tool: string } | undefined;
+  /** Pi's `write` only: whether the file at `input.path` existed when Pi announced the call. */
+  pathExisted: boolean | undefined;
 }
 
 export interface PiToolResult {
@@ -356,7 +358,6 @@ export interface HookOutcome {
   messages: readonly string[];
   updatedInput?: unknown;
   replaceOutput?: string;
-  compactInstructions?: string;
 }
 
 export interface CombinationPolicy {

@@ -1033,7 +1033,7 @@
         }
       ],
       "limits": "terminalSequence has no Pi analogue.",
-      "verification": "ledger",
+      "verification": "test",
       "reviewedAt": "2026-12-21T12:00:00Z"
     },
     {
@@ -1769,7 +1769,7 @@
         }
       ],
       "limits": "The docs don't say whether 'same handler' means command+args only or the whole object (matcher, timeout, if).",
-      "verification": "ledger",
+      "verification": "test",
       "reviewedAt": "2026-12-21T12:00:00Z"
     },
     {

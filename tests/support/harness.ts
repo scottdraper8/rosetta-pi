@@ -137,7 +137,14 @@ export function handlersOf(harness: Harness, ctx: HookDiscoveryContext): readonl
 }
 
 export function piCall(name: string, input: Record<string, unknown> = {}): PiToolCall {
-  return { name, callId: "call-1", parentCallId: undefined, input, mcp: undefined };
+  return {
+    name,
+    callId: "call-1",
+    parentCallId: undefined,
+    input,
+    mcp: undefined,
+    pathExisted: undefined,
+  };
 }
 
 /** Event data for a tool_call moment of one Pi call. */

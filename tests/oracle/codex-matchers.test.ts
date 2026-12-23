@@ -68,7 +68,14 @@ test("CX-12: Codex tool matchers select exactly as Codex's own matcher tests req
     const data = eventData(env, {
       moment: "tool_call",
       tool: {
-        call: { name: v.name, callId: "c", parentCallId: undefined, input: {}, mcp: undefined },
+        call: {
+          name: v.name,
+          callId: "c",
+          parentCallId: undefined,
+          input: {},
+          mcp: undefined,
+          pathExisted: undefined,
+        },
       },
     });
     assert.equal(

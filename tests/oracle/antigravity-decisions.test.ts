@@ -69,6 +69,7 @@ describe("Antigravity hook output parsing", () => {
             parentCallId: undefined,
             input: { command: "echo hi" },
             mcp: undefined,
+            pathExisted: undefined,
           },
         },
       }),

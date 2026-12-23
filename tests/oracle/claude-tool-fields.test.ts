@@ -20,6 +20,7 @@ const call = (name: string, input: Record<string, unknown>): PiToolCall => ({
   parentCallId: undefined,
   input,
   mcp: undefined,
+  pathExisted: undefined,
 });
 
 describe("Claude tool views against Claude Code 2.1.353 tool input fields", () => {

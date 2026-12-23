@@ -24,7 +24,7 @@ async function bash(command: string) {
   await session.end();
 }
 
-test("X-17@claude X-17@codex: the same command configured for Claude and Codex runs once, as the Claude handler (oracle: D4, registry order claude before codex)", async () => {
+test("D4: the same command configured for Claude and Codex runs once, as the Claude handler (oracle: decision D4, registry order claude before codex)", async () => {
   const shared = recorder.script("shared");
   claudeSettings(env, claudeFile, {
     PreToolUse: [{ matcher: "Bash", hooks: [{ command: shared.command }] }],
@@ -77,4 +77,43 @@ test("PI-13: an Antigravity PreToolUse guard sees the command as rewritten by a 
   assert.ok(!seen[0]?.raw.includes(original));
   assert.equal(existsSync(rewritten), false);
   assert.equal(existsSync(original), false);
+});
+
+test("D4: an async Claude copy of a command does not replace a sync Codex copy, whose exit 2 still blocks (oracle: decision D4, a dropped copy never weakens a gate; CX-33 exit 2 with stderr blocks)", async () => {
+  const target = join(env.repo, "guarded");
+  const guard = recorder.script("shared-guard", { exit: 2, stderr: "guarded" });
+  claudeSettings(env, claudeFile, {
+    PreToolUse: [{ matcher: "Bash", hooks: [{ command: guard.command, async: true }] }],
+  });
+  writeCodexUserHooks(env, {
+    PreToolUse: [{ matcher: "Bash", hooks: [{ command: guard.command }] }],
+  });
+  await bash(`touch ${target}`);
+  assert.equal(existsSync(target), false, "the Codex copy blocked the call");
+  rmSync(join(env.codexHome, "hooks.json"));
+  rmSync(claudeFile);
+});
+
+test("X-17@claude: the same command in user and project Claude settings runs once (oracle: Claude hooks docs, identical handlers are deduplicated)", async () => {
+  const shared = recorder.script("claude-twice");
+  const group = { PreToolUse: [{ matcher: "Bash", hooks: [{ command: shared.command }] }] };
+  claudeSettings(env, claudeFile, group);
+  claudeSettings(env, join(env.repo, ".claude", "settings.json"), group);
+  await bash("true");
+  assert.equal(shared.runs().length, 1);
+  rmSync(claudeFile);
+  rmSync(join(env.repo, ".claude", "settings.json"));
+});
+
+test("X-17@codex: the same command registered twice for Codex runs twice (oracle: Codex hooks docs, every matching handler runs)", async () => {
+  const shared = recorder.script("codex-twice");
+  writeCodexUserHooks(env, {
+    PreToolUse: [
+      { matcher: "Bash", hooks: [{ command: shared.command }] },
+      { matcher: "Bash", hooks: [{ command: shared.command }] },
+    ],
+  });
+  await bash("true");
+  assert.equal(shared.runs().length, 2);
+  rmSync(join(env.codexHome, "hooks.json"));
 });

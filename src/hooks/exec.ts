@@ -8,7 +8,7 @@ export interface ExecOptions {
   stdin: string;
   timeoutMs: number | undefined;
   outputLimitBytes: number;
-  /** Aborting kills the process as a timeout (a shared group budget ran out). */
+  /** Aborting kills the process as a timeout: a shared group budget ran out, Pi aborted the run, or the session ended. */
   signal: AbortSignal | undefined;
 }
 
@@ -50,6 +50,9 @@ class Capture {
     return Buffer.concat(this.chunks).toString("utf8");
   }
 }
+
+/** Node fires a longer setTimeout after 1 ms; a hook's configured timeout must never shorten it. */
+const MAX_TIMER_MS = 2 ** 31 - 1;
 
 export function execHook(plan: SpawnPlan, options: ExecOptions): Promise<ExecResult> {
   const started = performance.now();
@@ -101,7 +104,8 @@ export function execHook(plan: SpawnPlan, options: ExecOptions): Promise<ExecRes
       finish(null, null, errorMessage(error));
       return;
     }
-    if (options.timeoutMs !== undefined) timer = setTimeout(kill, Math.max(1, options.timeoutMs));
+    if (options.timeoutMs !== undefined)
+      timer = setTimeout(kill, Math.min(MAX_TIMER_MS, Math.max(1, options.timeoutMs)));
     if (options.signal?.aborted) kill();
     else options.signal?.addEventListener("abort", onAbort, { once: true });
     child.stdout?.on("data", (chunk: Buffer) => stdout.push(chunk));

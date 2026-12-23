@@ -1220,7 +1220,7 @@
         }
       ],
       "limits": "This confirms commandWindows and command_windows as upstream Codex spellings (camelCase primary, snake_case alias). main@b294c915a621 checked: file identical or only non-semantic changes.",
-      "verification": "ledger",
+      "verification": "test",
       "reviewedAt": "2026-12-21T12:00:00Z"
     },
     {
@@ -1313,7 +1313,7 @@
         }
       ],
       "limits": "Codex does dedupe one handler across its matcher aliases (apply_patch|Write|Edit). main@b294c915a621 checked: file identical or only non-semantic changes.",
-      "verification": "ledger",
+      "verification": "test",
       "reviewedAt": "2026-12-21T12:00:00Z"
     },
     {

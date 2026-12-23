@@ -631,7 +631,6 @@ function parse(
       break;
     case "PreCompact":
       if (reply.effect === "block") outcome.block = reason;
-      else if (reply.text !== undefined) outcome.compactInstructions = cap(reply.text);
       break;
     case "UserPromptSubmit":
     case "PostToolUseFailure":

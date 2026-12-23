@@ -273,11 +273,19 @@
   },
   "AG-16": {
     "disposition": "diverges",
-    "note": "\"\" and exactly \"*\" match all; any other matcher is RE2 syntax anchored to the whole name, untrimmed, with \\| a literal pipe and an invalid expression matching nothing. RE2 is emulated with JavaScript RegExp after translation: lookaround and backreferences are rejected as RE2 rejects them; \\A, \\z, \\Q...\\E, (?P<name>), POSIX classes and a leading (?i)/(?s)/(?m) are translated. RE2 constructs without a translation (inline flags after the start, (?U), \\p classes, negated POSIX classes, \\x{...} above U+FFFF) match nothing where upstream would match; \\s, case folding and . differ from RE2 for non-ASCII and line-break characters.",
+    "note": "\"\" and exactly \"*\" match all; any other matcher is RE2 syntax anchored to the whole name, untrimmed, with \\| a literal pipe. RE2 is emulated with JavaScript RegExp after translation: \\A, \\z, \\Q...\\E, (?P<name>), POSIX classes and a leading (?i)/(?s)/(?m) are translated. An expression RE2 rejects (lookaround, backreferences, \\Z, \\C, or a translation JavaScript cannot compile) matches nothing, as upstream, and is reported as invalid at discovery. RE2 constructs without a translation (inline flags after the start, (?U), \\p classes, negated POSIX classes, \\x{...} above U+FFFF) are reported as unsupported; such a PreToolUse hook runs for every tool call, so a gate is never skipped where upstream would run it, and such a PostToolUse hook does not run. \\s, case folding and . differ from RE2 for non-ASCII and line-break characters.",
     "sites": [
       {
-        "file": "src/harnesses/antigravity/hooks.ts",
+        "file": "src/harnesses/antigravity/matcher.ts",
         "symbol": "toolMatcherSelects"
+      },
+      {
+        "file": "src/harnesses/antigravity/matcher.ts",
+        "symbol": "readToolMatcher"
+      },
+      {
+        "file": "src/harnesses/antigravity/config.ts",
+        "symbol": "discoverAntigravityHooks"
       },
       {
         "file": "src/harnesses/antigravity/profile.ts",

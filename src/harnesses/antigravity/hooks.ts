@@ -2,9 +2,7 @@ import { mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { asRecord } from "../../shared.js";
-import { matcherSelects } from "../common/matcher.js";
 import { type ReplyRules, readReply, readStdout } from "../common/output.js";
-import { re2Source } from "../common/re2.js";
 import { changedKeys } from "../common/values.js";
 import type {
   CombinationPolicy,
@@ -18,30 +16,18 @@ import type {
   ToolView,
 } from "../types.js";
 import { discoverAntigravityHooks, handlerData, hookDir } from "./config.js";
+import { toolMatcherSelects } from "./matcher.js";
 import {
   type AntigravityEvent,
   CONTINUATION,
   ENV,
   EVENTS,
-  MATCHER,
   OUTPUT,
   PAYLOAD,
   REPLY,
   STOP_REASONS,
 } from "./profile.js";
 import { antigravityToolViews } from "./views.js";
-
-/** True when the tool matcher selects one of `names`: RE2 anchored to the whole name. */
-export function toolMatcherSelects(matcher: string | undefined, names: readonly string[]): boolean {
-  if (matcher === undefined || MATCHER.matchAll.includes(matcher)) return true;
-  const translated = re2Source(matcher);
-  if (!translated.ok) return false;
-  return matcherSelects(
-    { ...MATCHER, matchAll: [], flags: translated.flags },
-    translated.source,
-    names,
-  );
-}
 
 function selects(
   handler: HookHandler,
@@ -52,7 +38,7 @@ function selects(
   const own = handlerData.get(handler);
   if (!own) return false;
   if (!EVENTS[own.event].tool) return true;
-  return view !== undefined && toolMatcherSelects(handler.matcher, view.matchNames);
+  return view !== undefined && toolMatcherSelects(own.event, handler.matcher, view.matchNames);
 }
 
 function policy(binding: EventBinding): CombinationPolicy {

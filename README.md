@@ -337,7 +337,7 @@ goal records where its source conversation is stored, and the `goal` tool report
 
 | Harness | Source |
 | --- | --- |
-| Claude Code | The last `/goal <condition>` in each of the 60 most recently modified transcripts under `projects` in `$CLAUDE_CONFIG_DIR` or `~/.claude` for the repository and its subdirectories. A later `/goal clear` (or `stop`, `off`, `reset`, `none`, `cancel`), `/clear`, or a "Goal failed" record marks it cancelled, and "Goal achieved" marks it complete. Elapsed time is estimated from timestamps. |
+| Claude Code | The last `/goal <condition>` in each of the 60 most recently modified transcripts under `projects` in `$CLAUDE_CONFIG_DIR` or `~/.claude` for the repository and its subdirectories. A later `/goal clear` (or `stop`, `off`, `reset`, `none`, `cancel`), `/clear`, or a "Goal failed" or "Goal ended by its own stop rule" record marks it cancelled, and "Goal achieved" marks it complete. Elapsed time is estimated from timestamps. |
 | Codex | `thread_goals` in `goals_1.sqlite`, joined to the thread's directory and rollout in `state_5.sqlite`, in Codex's SQLite home (`sqlite_home`, else `CODEX_SQLITE_HOME`, else `CODEX_HOME`). A `complete` goal imports as complete, and `budget_limited`, also terminal in Codex, as cancelled. |
 | Grok Build | `goal/state.json` in each session under `$GROK_HOME/sessions` whose `summary.json` records a working directory in scope |
 | Antigravity | A conversation folder in `~/.gemini/<app>/brain` (`antigravity`, `antigravity-cli` or `antigravity-ide`) whose `implementation_plan.md`, `task.md` or metadata mention a path in the repository. The first heading is the objective, `task.md` checkboxes give progress, and a list with every box checked marks it complete. Elapsed time is estimated. |

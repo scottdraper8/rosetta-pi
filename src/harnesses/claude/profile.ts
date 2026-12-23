@@ -570,6 +570,8 @@ export const GOALS = {
   clearCommand: "clear",
   clearAliases: ["clear", "stop", "off", "reset", "none", "cancel"],
   achievedText: "Goal achieved",
+  /** A limit in the goal's own condition ended it; its work may be unfinished. */
+  stopRuleText: "Goal ended by its own stop rule",
   failedText: "Goal failed",
 } as const;
 

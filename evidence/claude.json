@@ -1341,7 +1341,7 @@
         }
       ],
       "limits": "No source checked here shows /goal itself recorded with <command-name>/goal</command-name>, or the shape of the achieved, stop-rule and failed entries; the two strings sit in the binary's UI text, so their presence in transcript records is inferred. The binary holds no `Goal failed` string, so the wording of a failed entry is unknown.",
-      "verification": "ledger",
+      "verification": "test",
       "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {

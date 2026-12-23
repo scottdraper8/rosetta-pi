@@ -1634,6 +1634,33 @@
       "reviewedAt": "2026-12-21T12:00:00Z"
     },
     {
+      "id": "AG-54",
+      "claim": "Since agy 1.6.2, a global rules file (such as ~/.gemini/config/AGENTS.md) that is a symlink to a rule loaded from the workspace is skipped, so the rule loads once, as the workspace copy.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "agy-darwin-arm64",
+          "locator": "embedded CLI changelog text in rodata, 1.6.2 entry (file offset 0x5d25fb1)",
+          "quote": "Fixed global rules files (such as `~/.gemini/config/AGENTS.md`) being loaded twice when they are symlinks to a rule already loaded from the workspace."
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "view": "disassembly",
+          "locator": "customizations.(*Manager).globalRuleSkipKeys @0x101a3c010; instruction 0x101a3c0ec (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (a global rule whose path is already canonical is not a skip key)",
+          "quote": "101a3c0ec: bl\t0x101a3bb80 ; customizations/customizations.(*Manager).isGlobalRulePathCanonical"
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "view": "disassembly",
+          "locator": "customizations.(*Manager).globalRuleSkipKeys @0x101a3c010; instruction 0x101a3c1d4 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (a non-canonical global rule whose target is confined to a root becomes a skip key; getRules.func4 builds the set and getRules drops those global rules)",
+          "quote": "101a3c1d4: bl\t0x1019f29d0 ; customizations/customizations.isConfinedToAnyRootWithDepotOption"
+        }
+      ],
+      "limits": "The roots passed to isConfinedToAnyRootWithDepotOption were not decoded, so whether a global symlink to a workspace file that is not itself a loaded rule is also skipped is not established.",
+      "verification": "test",
+      "reviewedAt": "2026-12-23T17:00:00Z"
+    },
+    {
       "id": "X-1@antigravity",
       "claim": "Antigravity's repo root is the nearest ancestor with a .git entry, or a non-colocated Jujutsu .jj directory.",
       "status": "supported",

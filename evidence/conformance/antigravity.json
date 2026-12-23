@@ -815,6 +815,16 @@
       }
     ]
   },
+  "AG-54": {
+    "disposition": "conforms",
+    "note": "A global context or rules file that is itself a symlink whose real path is a project file rosetta reads as a rule is skipped, and the project copy loads. A global symlink to any other workspace file still loads, since upstream's handling of it is not established.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/rules.ts",
+        "symbol": "antigravityRules"
+      }
+    ]
+  },
   "X-1@antigravity": {
     "disposition": "conforms",
     "note": "Paths are resolved to real paths first; a .jj entry of any kind counts.",

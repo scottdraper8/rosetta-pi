@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { mkdirSync, realpathSync, symlinkSync } from "node:fs";
 import { basename, join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import type { Harness, RuleSource } from "../../src/harnesses/types.ts";
@@ -91,6 +92,28 @@ describe("Antigravity rule frontmatter and globs", () => {
     const block = rules.get("block.md")?.description ?? "";
     assert.ok(block.includes("first line") && block.includes("second line"), block);
   });
+});
+
+test("AG-54: a global rules file that is a symlink to a workspace rule loads once, from the workspace (oracle: agy 1.6.3 changelog, 1.6.2 entry; customizations.globalRuleSkipKeys)", async () => {
+  const antigravity = await loadHarness("antigravity");
+  const repo = env.makeRepo("linked");
+  const context = env.write(join(repo, ".agents", "AGENTS.md"), "workspace context\n");
+  const rule = env.write(
+    join(repo, ".agents", "rules", "shared.md"),
+    "---\ntrigger: always_on\n---\nshared rule\n",
+  );
+  const config = join(env.home, ".gemini", "config");
+  mkdirSync(join(config, "rules"), { recursive: true });
+  symlinkSync(context, join(config, "AGENTS.md"));
+  symlinkSync(rule, join(config, "rules", "shared.md"));
+  const items = antigravity.rules(discoveryContext(env, { cwd: repo })).items;
+  for (const target of [context, rule]) {
+    const loaded = items.filter((item) => realpathSync(item.path) === realpathSync(target));
+    assert.deepEqual(
+      loaded.map((item) => [item.scope, item.path]),
+      [["project", target]],
+    );
+  }
 });
 
 describe("Claude rule paths", () => {

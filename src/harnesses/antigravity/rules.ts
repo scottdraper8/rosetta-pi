@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { lstatSync, readdirSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { isFile, realOrResolved } from "../../shared.js";
 import { readFrontmatter } from "../common/frontmatter.js";
@@ -239,10 +239,19 @@ function declinedDiagnostics(home: string, levels: readonly string[]): Diagnosti
   return out;
 }
 
+function isSymlink(path: string): boolean {
+  try {
+    return lstatSync(path).isSymbolicLink();
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Global context files and rules, then per level from the repository root down to cwd: AGENTS.md,
  * GEMINI.md, `.agents/AGENTS.md`, `.agents/GEMINI.md`, and the rules folder of every customization
- * folder name.
+ * folder name. A global file that is a symlink to a project rule is skipped, so the project copy
+ * loads.
  */
 export function antigravityRules(ctx: DiscoveryContext): Discovery<RuleSource> {
   const home = antigravityHome(ctx).path;
@@ -256,22 +265,31 @@ export function antigravityRules(ctx: DiscoveryContext): Discovery<RuleSource> {
     seen.add(real);
     items.push(source);
   };
+  const user: Array<RuleSource | undefined> = [];
   for (const file of CONTEXT.userFiles)
-    add(contextSource(join(home, file), "user", ctx.parse, diagnostics));
+    user.push(contextSource(join(home, file), "user", ctx.parse, diagnostics));
   for (const file of markdownFiles(join(home, RULES.userDir)))
-    add(ruleSource(file, "user", ctx.parse, diagnostics));
+    user.push(ruleSource(file, "user", ctx.parse, diagnostics));
+  const project: Array<RuleSource | undefined> = [];
   const levels = projectLevels(ctx.cwd);
   for (const dir of levels) {
     for (const file of CONTEXT.projectFiles)
-      add(contextSource(join(dir, file), "project", ctx.parse, diagnostics));
+      project.push(contextSource(join(dir, file), "project", ctx.parse, diagnostics));
     for (const file of CONTEXT.projectFiles)
-      add(
+      project.push(
         contextSource(join(dir, CUSTOMIZATION.contextDir, file), "project", ctx.parse, diagnostics),
       );
     for (const name of CUSTOMIZATION.dirs)
       for (const file of markdownFiles(join(dir, name, RULES.projectDir)))
-        add(ruleSource(file, "project", ctx.parse, diagnostics));
+        project.push(ruleSource(file, "project", ctx.parse, diagnostics));
   }
+  const projectPaths = new Set(
+    project.flatMap((source) => (source ? [realOrResolved(source.path)] : [])),
+  );
+  for (const source of user)
+    if (!source || !(isSymlink(source.path) && projectPaths.has(realOrResolved(source.path))))
+      add(source);
+  for (const source of project) add(source);
   diagnostics.push(...declinedDiagnostics(home, levels));
   return { items, diagnostics };
 }

@@ -52,8 +52,10 @@ node scripts/check-evidence.ts
 unique and filed under their system, that every cited artifact and file exists, and that every
 artifact and file is cited. The full check also validates the conformance files, requires exactly
 one conformance entry per claim, checks that every site's file declares its symbol, that test
-titles and sensitivity mutants name only known ids, and that every `verification: "test"` claim
-has a test.
+titles and sensitivity mutants name only known ids, that every `verification: "test"` claim
+has a test, and that each `src/harnesses/<system>/profile.ts` `target` names the version or revision
+of one of its ledger's binary, npm or git artifacts and, as `docsRetrieved`, the latest `retrieved`
+date of its docs artifacts.
 
 ## Watch
 
@@ -102,8 +104,8 @@ For each `review-required` artifact:
    and `shasum -a 256` of each cited tarball file, the `markdown-v1` sha256 of the page body. The
    watch report shows the identities it observed; use them only after confirming they match what
    you reviewed.
-4. If rosetta's behavior must change, change the code, its conformance entry and its tests in the
-   same commit.
+4. Move the harness profile's `target` to the reviewed version and docs date. If rosetta's
+   behavior must change, change the code, its conformance entry and its tests in the same commit.
 5. Run `node scripts/check-evidence.ts` and the watch again.
 
 A local pin that differs from its npm artifact means the Pi dev pin moved: review the Pi claims

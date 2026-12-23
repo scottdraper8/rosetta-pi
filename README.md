@@ -22,8 +22,8 @@ adapter follows a specific upstream release, recorded as its `target` and shown 
 | --- | --- | --- | --- |
 | Claude Code | Claude Code | Claude Code 2.1.353 | 2026-12-21 |
 | Codex | Codex | Codex CLI `rust-v0.179.0` (commit `def35dcf1e9d26e96d542cbe87d9db15d088cb6b`) | 2026-12-21 |
-| Grok Build | Grok CLI | Grok CLI 1.0.116, shell route (Grok's own agent) | not recorded |
-| Antigravity | Antigravity | Antigravity CLI (agy) 1.6.1 | 2026-12-20 |
+| Grok Build | Grok Build | Grok CLI 1.0.116, shell route (Grok's own agent) | 2026-12-21 |
+| Antigravity | Antigravity | Antigravity CLI (agy) 1.6.1 | 2026-12-21 |
 
 The harnesses are registered in the order Claude Code, Codex, Grok, Antigravity. That order decides
 which copy wins when rules, skills, commands or hooks are deduplicated, the order of rules within a
@@ -251,7 +251,10 @@ Other tools keep Pi's name and input. A rewrite of a `read`, `grep`, `find` or `
   `search_replace`). A matcher containing `mcp__` also sees `mcp__<server>__<tool>`. Matchers on
   `UserPromptSubmit` and `Stop` are ignored.
 - Antigravity: only tool events take matchers. `""` and `"*"` match everything; anything else is an
-  RE2 expression anchored to the whole tool name.
+  RE2 expression anchored to the whole tool name. An expression RE2 rejects, such as a lookaround or
+  backreference, matches nothing, as in Antigravity. A valid RE2 expression Rosetta cannot translate
+  is reported; its `PreToolUse` hook runs for every tool call, and its `PostToolUse` hook does not
+  run.
 
 ### Output and exit codes
 
@@ -413,10 +416,13 @@ and Windows shells are not emulated.
 
 Antigravity: plugin rules, skills and hooks, `rules.json`, `skills.json`, `agents.json` and
 `plugins.json` manifests, the personal customization folder and workflows are not read. Matchers
-use JavaScript regular expressions translated from RE2; RE2 constructs without a translation match
-nothing, and non-ASCII matching can differ. `conversationId` is the Pi session id, `transcriptPath`
-is Pi's session file, `artifactDirectoryPath` is a per-session folder under the system temporary
-directory, and step and invocation numbers are Pi's turn index. `SessionStart` injected steps reach
+use JavaScript regular expressions translated from RE2. Inline flags after the start, `(?U)`, `\p`
+classes, negated POSIX classes and `\x{...}` above U+FFFF have no translation, and non-ASCII matching
+can differ. The `Stop` continuation cap is fixed at 10: Antigravity reads it from internal
+configuration that no user setting is known to reach. `conversationId` is the Pi session id,
+`transcriptPath` is Pi's session file, `artifactDirectoryPath` is a private per-session folder
+created in the system temporary directory and removed when Pi exits, and step and invocation
+numbers are Pi's turn index. `SessionStart` injected steps reach
 the model through the system prompt, and the notice that a hook changed tool arguments is appended
 to the tool result. Goal import infers goals from plan and task files instead of reading
 Antigravity's conversation store.
@@ -431,8 +437,10 @@ not establish. `evidence/conformance/<unit>.json` records Rosetta's disposition 
 
 `node scripts/check-evidence.ts` validates the ledgers and conformance files against their schemas
 and checks that every claim has exactly one conformance entry, that every cited code site declares
-its symbol, and that every claim marked for testing is named by a test title. Tests name the claims
-they support and use oracles independent of Rosetta's code; see [docs/testing.md](docs/testing.md).
+its symbol, that every claim marked for testing is named by a test title, and that each harness's
+`target` names a reviewed artifact version and the ledger's latest docs retrieval date. Tests name
+the claims they support and use oracles independent of Rosetta's code; see
+[docs/testing.md](docs/testing.md).
 
 `node scripts/watch-upstream.ts` compares each cited artifact with its upstream source and reports
 which claims need review when one changes; a weekly workflow runs it.

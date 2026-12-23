@@ -354,6 +354,40 @@ export function testTitles(source: string): string[] {
   return titles;
 }
 
+/**
+ * A harness profile's `target` must name what its ledger reviewed: a version or revision of one of the
+ * ledger's binary, npm or git artifacts, and as `docsRetrieved` the latest date a vendor page was read.
+ */
+export function checkTarget(profile: string, ledger: Ledger, label: string): string[] {
+  const block = /export const target = \{([\s\S]*?)\}/.exec(profile)?.[1];
+  if (block === undefined) return [`${label}: no exported target`];
+  const field = (name: string) => new RegExp(`\\b${name}: "([^"]*)"`).exec(block)?.[1];
+  const failures: string[] = [];
+  const artifacts = Object.values(ledger.artifacts);
+  const version = field("version") ?? "";
+  const reviewed = artifacts.flatMap((artifact) =>
+    artifact.kind === "git"
+      ? [artifact.revision]
+      : artifact.kind === "binary" || artifact.kind === "npm"
+        ? [artifact.version]
+        : [],
+  );
+  if (!reviewed.some((value) => version.includes(value)))
+    failures.push(
+      `${label}: target version "${version}" names no reviewed artifact (${reviewed.join(", ")})`,
+    );
+  const dates = artifacts.flatMap((artifact) =>
+    artifact.kind === "docs" ? [artifact.retrieved] : [],
+  );
+  const latest = dates.sort().at(-1);
+  const retrieved = field("docsRetrieved");
+  if (retrieved !== latest)
+    failures.push(
+      `${label}: target docsRetrieved is ${retrieved ?? "absent"}, the ledger's latest docs retrieval is ${latest ?? "absent"}`,
+    );
+  return failures;
+}
+
 function checkFull(root: string, ledgers: Ledger[]): string[] {
   const failures: string[] = [];
   const claims = new Map<string, Claim>();
@@ -404,6 +438,12 @@ function checkFull(root: string, ledgers: Ledger[]): string[] {
   }
   for (const id of claims.keys())
     if (!owner.has(id)) failures.push(`${id} has no conformance entry`);
+
+  for (const ledger of ledgers) {
+    const profile = join(root, "src", "harnesses", ledger.system, "profile.ts");
+    if (existsSync(profile))
+      failures.push(...checkTarget(readFileSync(profile, "utf8"), ledger, relative(root, profile)));
+  }
 
   const tested = new Set<string>();
   const testFiles = [

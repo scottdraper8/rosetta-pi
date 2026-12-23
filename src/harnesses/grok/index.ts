@@ -7,7 +7,7 @@ import { grokCommands, grokMcp, grokRules, grokSkills } from "./resources.js";
 
 export const grok: Harness & { target: typeof target } = {
   id: "grok",
-  label: "Grok CLI",
+  label: "Grok Build",
   target,
   home: grokHome,
   rules: grokRules,

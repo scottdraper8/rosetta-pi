@@ -319,7 +319,9 @@ active its objective is in the system prompt, and Pi continues automatically whe
 goal pauses after three consecutive continuations without a successful tool call, after 25
 continuations, when a run is interrupted or ends in an error, and whenever the agent stops without
 continuing. A user message, `/goal set`, `/goal resume` and an import reset both counts. A goal that
-was active when its session closed is paused when the session reopens.
+was active when its session closed is paused when the session reopens. Without a UI (print and JSON
+modes), a `/goal` command that starts work waits for it, so `pi -p "/goal set <objective>"` runs the
+goal loop in one invocation.
 
 Elapsed time accrues while the goal is active and the session is open; a heartbeat every minute
 bounds the time lost to a crash. The state is published on the `rosetta:goal` event channel as

@@ -52,6 +52,11 @@ export interface StartOptions {
   /** Answer to every `ctx.ui.confirm`; absent means the session has no UI. */
   confirm?: boolean;
   tools?: string[];
+  /**
+   * `print` binds extensions the way Pi's print mode does (mode `print`, a real `waitForIdle` for
+   * commands) and makes `prompt` return when `session.prompt` does, without waiting for idle.
+   */
+  mode?: "print";
 }
 
 export interface TestSession {
@@ -179,6 +184,20 @@ export async function startSession(options: StartOptions): Promise<TestSession> 
       return answer;
     });
   }
+  if (options.mode === "print") {
+    const refuse = async () => {
+      throw new Error("not available in the test print mode");
+    };
+    bindings.mode = "print";
+    bindings.commandContextActions = {
+      waitForIdle: () => session.waitForIdle(),
+      newSession: refuse,
+      fork: refuse,
+      navigateTree: refuse,
+      switchSession: refuse,
+      reload: refuse,
+    };
+  }
   await session.bindExtensions(bindings);
 
   return {
@@ -188,7 +207,7 @@ export async function startSession(options: StartOptions): Promise<TestSession> 
     confirms,
     async prompt(text) {
       await session.prompt(text);
-      await session.waitForIdle();
+      if (options.mode !== "print") await session.waitForIdle();
     },
     async end() {
       await session.extensionRunner.emit({ type: "session_shutdown", reason: "quit" });

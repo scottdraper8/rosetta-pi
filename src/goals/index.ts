@@ -214,11 +214,16 @@ export function registerGoals(pi: ExtensionAPI, harnesses: readonly Harness[]): 
     save(createGoal({ sessionId, cwd, objective }));
   };
 
-  const startWork = (text: string) => {
+  /**
+   * Starts a turn from a command. Print and JSON modes exit once the command returns, so without a
+   * UI the command waits for that turn; a triggered message marks the run active before it returns.
+   */
+  const startWork = async (text: string, ctx: ExtensionCommandContext) => {
     pi.sendMessage(
       { customType: "rosetta-goal", content: text, display: true },
       { triggerTurn: true, deliverAs: "followUp" },
     );
+    if (!ctx.hasUI) await ctx.waitForIdle();
   };
 
   pi.events.on(GOAL_REQUEST_CHANNEL, () => publish());
@@ -469,17 +474,17 @@ export function registerGoals(pi: ExtensionAPI, harnesses: readonly Harness[]): 
     if (name === "set") {
       const objective = unwrapQuotes(rest);
       if (!objective) {
-        const request =
-          "Choose the single goal this session should pursue until it is met, based on the conversation so far. Call the goal tool with action set and that objective, then start working on it.";
-        if (ctx.isIdle()) pi.sendUserMessage(request);
-        else pi.sendUserMessage(request, { deliverAs: "followUp" });
         ctx.ui.notify("Asked the model to set the goal.", "info");
+        await startWork(
+          "Choose the single goal this session should pursue until it is met, based on the conversation so far. Call the goal tool with action set and that objective, then start working on it.",
+          ctx,
+        );
         return;
       }
       setObjective(objective, ctx.cwd);
       resetContinuations();
       ctx.ui.notify("Goal set. Timer started.", "info");
-      startWork(`Goal set: ${goal?.objective}\nStart working on it.`);
+      await startWork(`Goal set: ${goal?.objective}\nStart working on it.`, ctx);
       return;
     }
     if (name === "pause") {
@@ -491,7 +496,7 @@ export function registerGoals(pi: ExtensionAPI, harnesses: readonly Harness[]): 
       save(transition(requireGoal(), "active"));
       resetContinuations();
       ctx.ui.notify("Goal resumed.", "info");
-      startWork(`Goal resumed: ${goal?.objective}\nContinue working on it.`);
+      await startWork(`Goal resumed: ${goal?.objective}\nContinue working on it.`, ctx);
       return;
     }
     if (name === "cancel") {

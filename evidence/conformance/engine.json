@@ -459,11 +459,15 @@
   },
   "PI-34": {
     "disposition": "conforms",
-    "note": "Rendered commands do not use pi.sendUserMessage, so they work in print mode.",
+    "note": "Rendered commands do not use pi.sendUserMessage, and goal commands start their turns with a triggered sendMessage, so both work in print mode.",
     "sites": [
       {
         "file": "src/sources.ts",
         "symbol": "registerSources"
+      },
+      {
+        "file": "src/goals/index.ts",
+        "symbol": "registerGoals"
       }
     ]
   },
@@ -473,6 +477,16 @@
       {
         "file": "src/sources.ts",
         "symbol": "commandCompletions"
+      }
+    ]
+  },
+  "PI-36": {
+    "disposition": "conforms",
+    "note": "Without a UI, /goal set, /goal set <objective> and /goal resume wait for the turn they start, as claude -p \"/goal ...\" runs the goal loop in one invocation.",
+    "sites": [
+      {
+        "file": "src/goals/index.ts",
+        "symbol": "registerGoals"
       }
     ]
   }

@@ -55,6 +55,7 @@
         "dist/main.js": "4351b7e992e1b55f41c8bfcdb155d7436b3e12db9cad4d0f5e3f8d022f220c43",
         "dist/modes/interactive/interactive-mode.js": "68afc9835bcebaf433b56222ac8ee5f6405312140b4bf13576c56a0ba786607f",
         "dist/modes/interactive/theme/theme-tokens.js": "13e1374e108358de6ce88b332a58a76c01a80d8659106cdd65fc2dc150708742",
+        "dist/modes/print-mode.js": "8cb15a868520ecc391c2ff426ff10fc992949cf402db6bfd739878afe02298ad",
         "dist/utils/paths.js": "1ec599ce7dc000d4684d66dfe0a1a17159fd8fcf04261a1c8aab5c33cb856043",
         "docs/extensions.md": "8ee9d399f56be92e53d249834e2d8f629f82f0a0291ac48d3513076d174aa9fa",
         "docs/mcp.md": "5c5c8b16c86712d7da73734e01b2c3de545ccda50424d4b860134c3f97eca748",
@@ -1038,8 +1039,8 @@
           "quote": "sendUserMessage: (content, options) => {\n                this.sendUserMessage(content, options).catch((err) => {"
         }
       ],
-      "limits": "Read from source; no test reproduces the print-mode race because the test session has no print-mode host.",
-      "verification": "ledger",
+      "limits": "Read from source. The print-mode goal tests show the race only through the old sendUserMessage path failing them.",
+      "verification": "test",
       "reviewedAt": "2026-12-22T12:00:00Z"
     },
     {
@@ -1063,6 +1064,40 @@
       "limits": "No test drives the TUI editor; the suggestion merge is unverified beyond typechecking.",
       "verification": "ledger",
       "reviewedAt": "2026-12-22T12:00:00Z"
+    },
+    {
+      "id": "PI-36",
+      "claim": "Print mode awaits session.prompt() for each message and then reads the transcript, with no wait for idle, so a turn a command handler starts is kept only if the handler awaits it. ctx.waitForIdle() in a command is bound to the session in print mode (a no-op when nothing binds it). sendMessage with triggerTurn while idle reaches _startRun, which marks the run active before its first await, so waitForIdle() called right after it waits for that turn.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/modes/print-mode.js",
+          "locator": "runPrintMode, lines 112-119",
+          "quote": "await session.prompt(initialMessage, { images: initialImages });"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/modes/print-mode.js",
+          "locator": "runPrintMode, commandContextActions",
+          "quote": "waitForIdle: () => session.waitForIdle(),"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/agent-session.js",
+          "locator": "sendCustomMessage, lines 2027-2032",
+          "quote": "await this._startRun({ messageType: \"custom\", message: appMessage });"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/agent-session.js",
+          "locator": "_startRun, line 1531",
+          "quote": "this._isAgentRunActive = true;"
+        }
+      ],
+      "limits": "The test session copies print mode's extension binding and returns when session.prompt() does; it does not run the print-mode process itself.",
+      "verification": "test",
+      "reviewedAt": "2026-12-23T12:00:00Z"
     },
     {
       "id": "X-11@pi",

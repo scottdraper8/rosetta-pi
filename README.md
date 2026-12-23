@@ -22,7 +22,7 @@ adapter follows a specific upstream release, recorded as its `target` and shown 
 | --- | --- | --- | --- |
 | Claude Code | Claude Code | Claude Code 2.1.353 | 2026-12-21 |
 | Codex | Codex | Codex CLI `rust-v0.179.0` (commit `def35dcf1e9d26e96d542cbe87d9db15d088cb6b`) | 2026-12-21 |
-| Grok Build | Grok Build | Grok CLI 1.0.116, shell route (Grok's own agent) | 2026-12-21 |
+| Grok Build | Grok Build | Grok CLI 1.0.116, shell route (Grok's own agent) | 2026-12-23 |
 | Antigravity | Antigravity | Antigravity CLI (agy) 1.6.1 | 2026-12-21 |
 
 The harnesses are registered in the order Claude Code, Codex, Grok, Antigravity. That order decides

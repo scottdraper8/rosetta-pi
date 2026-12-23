@@ -56,11 +56,11 @@
     "grok-unified-installer": {
       "kind": "docs",
       "url": "https://x.ai/cli/unified/install.sh",
-      "retrieved": "2026-12-21",
+      "retrieved": "2026-12-23",
       "normalization": "markdown-v1",
-      "sha256": "c514f922e7a3d1ad321d394886d8e376fea0e4d1efa3fff745fecd837d88600c",
-      "reviewedAt": "2026-12-21T12:00:00Z",
-      "reviewNote": "Grok unified installer; its comment states what the unified build installs."
+      "sha256": "c944cdde8b1882cc471005469f270c45e55a269b8a9aa47adc38ed1c0db4ad19",
+      "reviewedAt": "2026-12-23T15:40:00Z",
+      "reviewNote": "Grok unified installer, read as text and not run; its comment states what the unified build installs. The only change since the previous review is the message shown when a Cursor CLI handover file is left behind. x.ai/cli/stable still names 1.0.116 and x.ai/cli/unified/latest 2.0.25."
     }
   },
   "claims": [
@@ -803,7 +803,7 @@
     },
     {
       "id": "GK-35",
-      "claim": "Two Grok Build CLI lines ship (checked 2026-12-21). docs.grok.com/build installs the 'unified' build (Grok Build 2.0, binary agent-host) via x.ai/cli/unified/install.sh; latest 2.0.25, version string '2.0.25 (d45bc0d81417, public 1.0.116)'. The legacy Grok CLI (stock installer x.ai/cli/install.sh) is at stable 1.0.116 '1.0.116 (d45bc0d81417)', alpha 1.0.117. Both are built from the same commit d45bc0d81417, 71 patch versions after the public source (1.0.45 at 2bdd1d6). Unified artifacts publish a .sha256 (verified: match); legacy artifacts publish none (<artifact>.sha256 returns 404; stock installer only runs --version). Both are Developer ID-signed by X.AI Corporation (5Y6N3AJ54S), and codesign --verify passes.",
+      "claim": "Two Grok Build CLI lines ship (checked 2026-12-23). docs.grok.com/build installs the 'unified' build (Grok Build 2.0, binary agent-host) via x.ai/cli/unified/install.sh; latest 2.0.25, version string '2.0.25 (d45bc0d81417, public 1.0.116)'. The legacy Grok CLI (stock installer x.ai/cli/install.sh) is at stable 1.0.116 '1.0.116 (d45bc0d81417)', alpha 1.0.119. Both are built from the same commit d45bc0d81417, 71 patch versions after the public source (1.0.45 at 2bdd1d6). Unified artifacts publish a .sha256 (verified: match); legacy artifacts publish none (<artifact>.sha256 returns 404; stock installer only runs --version). Both are Developer ID-signed by X.AI Corporation (5Y6N3AJ54S), and codesign --verify passes.",
       "status": "supported",
       "evidence": [
         {
@@ -829,7 +829,7 @@
       ],
       "limits": "Legacy 1.0.116 integrity rests only on TLS + Apple code signature (no published checksum). Neither binary was executed. The unified build's agent harness bundle (GROK_AGENT_HOST_BUNDLE) is downloaded separately and was not obtained. The grok.com changelog page cited at capture (HTML, over the watch's 512 KiB response cap) and the published agent-host .sha256 file are not ledger artifacts; the agent-host artifact's sha256 equals that published checksum.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:40:00Z"
     },
     {
       "id": "GK-36",

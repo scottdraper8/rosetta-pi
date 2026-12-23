@@ -1,0 +1,5 @@
+{
+  "block": ["deny", "deny_unless_prior_grant"],
+  "ask": ["ask", "force_ask"],
+  "proceed": ["allow", "auto_approve"]
+}

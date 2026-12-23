@@ -13,13 +13,12 @@ export function agentDir(): string {
   return piModule.getAgentDir();
 }
 
-export function discoveryContext(cwd: string, includeProject: boolean): DiscoveryContext {
+export function discoveryContext(cwd: string): DiscoveryContext {
   return {
     cwd,
     homeDir: homedir(),
     env: { ...process.env },
     platform: process.platform,
-    includeProject,
     parse: parsers,
   };
 }

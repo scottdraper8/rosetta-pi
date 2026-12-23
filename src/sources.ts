@@ -96,7 +96,7 @@ export function collectRules(
   const all: Array<{ rule: RuleSource; registry: number; order: number }> = [];
   const diagnostics: Diagnostic[] = [];
   for (const [registry, harness] of harnesses.entries()) {
-    const found = collect(harness, "rule", () => harness.rules(discoveryContext(cwd, true)));
+    const found = collect(harness, "rule", () => harness.rules(discoveryContext(cwd)));
     diagnostics.push(...found.diagnostics);
     for (const [order, rule] of found.items.entries()) all.push({ rule, registry, order });
   }
@@ -244,7 +244,7 @@ export function discoverResources(
     skipped: [],
     diagnostics: [],
   };
-  const ctx = discoveryContext(cwd, true);
+  const ctx = discoveryContext(cwd);
   for (const harness of harnesses) {
     const roots = collect(harness, "skill", () => harness.skills(ctx));
     resources.diagnostics.push(...roots.diagnostics);
@@ -289,7 +289,7 @@ function mcpReport(
   const listings: McpReport["listings"] = [];
   const diagnostics: Diagnostic[] = [];
   for (const harness of harnesses) {
-    const found = collect(harness, "MCP", () => harness.mcp(discoveryContext(ctx.cwd, true)));
+    const found = collect(harness, "MCP", () => harness.mcp(discoveryContext(ctx.cwd)));
     diagnostics.push(...found.diagnostics);
     for (const listing of found.items)
       if (listing.servers.length) listings.push({ harness, listing });
@@ -502,7 +502,7 @@ export function registerSources(
       const target = targetText(harness);
       let home = "";
       try {
-        const resolved = harness.home(discoveryContext(ctx.cwd, true));
+        const resolved = harness.home(discoveryContext(ctx.cwd));
         home = ` · ${displayPath(resolved.path)}${resolved.usable ? "" : ` (unusable: ${resolved.problem ?? "unknown"})`}`;
       } catch (error) {
         home = ` · home unknown: ${errorMessage(error)}`;

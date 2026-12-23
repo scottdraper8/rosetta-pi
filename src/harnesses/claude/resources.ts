@@ -47,11 +47,10 @@ function skillPaths(ctx: DiscoveryContext): Array<{ scope: Scope; paths: string[
   const groups: Array<{ scope: Scope; paths: string[] }> = [
     { scope: "user", paths: [join(home, SKILLS.userDir)] },
   ];
-  if (ctx.includeProject)
-    groups.push({
-      scope: "project",
-      paths: projectDirs(ctx.cwd).map((dir) => join(dir, SKILLS.projectDir)),
-    });
+  groups.push({
+    scope: "project",
+    paths: projectDirs(ctx.cwd).map((dir) => join(dir, SKILLS.projectDir)),
+  });
   return groups;
 }
 
@@ -179,9 +178,8 @@ export function claudeCommands(ctx: DiscoveryContext): Discovery<CommandFile> {
   const roots: Array<{ scope: Scope; path: string }> = [
     { scope: "user", path: join(home, COMMANDS.userDir) },
   ];
-  if (ctx.includeProject)
-    for (const dir of projectDirs(ctx.cwd))
-      roots.push({ scope: "project", path: join(dir, COMMANDS.projectDir) });
+  for (const dir of projectDirs(ctx.cwd))
+    roots.push({ scope: "project", path: join(dir, COMMANDS.projectDir) });
   const skills = skillNames(claudeSkills(ctx).items, ctx.parse);
   const items: CommandFile[] = [];
   const diagnostics: Diagnostic[] = [];
@@ -265,25 +263,23 @@ export function claudeMcp(ctx: DiscoveryContext): Discovery<McpListing> {
   const diagnostics: Diagnostic[] = [];
   const cwd = realOrResolved(ctx.cwd);
   const root = repoRoot(cwd);
-  if (ctx.includeProject) {
-    const disabled = new Set(mergedStrings(settingsFiles(ctx), MCP.projectDisabledKey));
-    const dirs = root && root !== cwd ? [cwd, root] : [cwd];
-    for (const dir of dirs) {
-      const path = join(dir, MCP.projectFile);
-      const read = readJsonFile(path);
-      if (read === undefined) continue;
-      if (!read.ok) {
-        diagnostics.push(diagnostic("invalid", path, undefined, read.error));
-        continue;
-      }
-      items.push({
-        harness: "claude",
-        label: `${basename(dir)}/${MCP.projectFile}`,
-        path,
-        scope: "project",
-        servers: servers(asRecord(read.value)?.[MCP.serversKey], disabled),
-      });
+  const disabled = new Set(mergedStrings(settingsFiles(ctx), MCP.projectDisabledKey));
+  const dirs = root && root !== cwd ? [cwd, root] : [cwd];
+  for (const dir of dirs) {
+    const path = join(dir, MCP.projectFile);
+    const read = readJsonFile(path);
+    if (read === undefined) continue;
+    if (!read.ok) {
+      diagnostics.push(diagnostic("invalid", path, undefined, read.error));
+      continue;
     }
+    items.push({
+      harness: "claude",
+      label: `${basename(dir)}/${MCP.projectFile}`,
+      path,
+      scope: "project",
+      servers: servers(asRecord(read.value)?.[MCP.serversKey], disabled),
+    });
   }
   const configPath = claudeConfigFile(ctx);
   const config = readJsonFile(configPath);
@@ -302,7 +298,7 @@ export function claudeMcp(ctx: DiscoveryContext): Discovery<McpListing> {
       scope: "user",
       servers: servers(data[MCP.serversKey], disabled),
     });
-    if (ctx.includeProject && project)
+    if (project)
       items.push({
         harness: "claude",
         label: `${basename(configPath)} (local)`,

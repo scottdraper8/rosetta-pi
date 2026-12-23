@@ -44,7 +44,7 @@ describe("Antigravity rule frontmatter and globs", () => {
         "---\ntrigger: model_decision\ndescription: |\n  first line\n  second line\n---\nbody\n",
     };
     for (const [name, text] of Object.entries(files)) env.write(join(dir, name), text);
-    const found = antigravity.rules(discoveryContext(env, { includeProject: false }));
+    const found = antigravity.rules(discoveryContext(env));
     for (const rule of found.items) {
       if (rule.path.startsWith(dir)) rules.set(basename(rule.path), rule);
     }

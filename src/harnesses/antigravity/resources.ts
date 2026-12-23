@@ -49,18 +49,17 @@ export function antigravitySkills(ctx: DiscoveryContext): Discovery<SkillRoot> {
       seen,
     ),
   ];
-  if (ctx.includeProject)
-    items.push(
-      ...skillRoots(
-        "antigravity",
-        "project",
-        projectLevels(ctx.cwd)
-          .reverse()
-          .flatMap((dir) => CUSTOMIZATION.dirs.map((name) => join(dir, name, SKILLS.projectDir))),
-        SCAN,
-        seen,
-      ),
-    );
+  items.push(
+    ...skillRoots(
+      "antigravity",
+      "project",
+      projectLevels(ctx.cwd)
+        .reverse()
+        .flatMap((dir) => CUSTOMIZATION.dirs.map((name) => join(dir, name, SKILLS.projectDir))),
+      SCAN,
+      seen,
+    ),
+  );
   items.push(
     ...skillRoots(
       "antigravity",
@@ -80,10 +79,9 @@ export function antigravitySkills(ctx: DiscoveryContext): Discovery<SkillRoot> {
 export function antigravityCommands(ctx: DiscoveryContext): Discovery<CommandFile> {
   const home = antigravityHome(ctx).path;
   const dirs = DECLINED.workflows.userDirs.map((dir) => join(home, dir));
-  if (ctx.includeProject)
-    for (const level of projectLevels(ctx.cwd))
-      for (const name of CUSTOMIZATION.dirs)
-        dirs.push(join(level, name, DECLINED.workflows.projectDir));
+  for (const level of projectLevels(ctx.cwd))
+    for (const name of CUSTOMIZATION.dirs)
+      dirs.push(join(level, name, DECLINED.workflows.projectDir));
   const diagnostics = dirs
     .filter(isDirectory)
     .map((dir) => diagnostic("unsupported", dir, "workflows", DECLINED.workflows.message));
@@ -116,12 +114,11 @@ export function antigravityMcp(ctx: DiscoveryContext): Discovery<McpListing> {
   const files: Array<{ path: string; label: string; scope: McpListing["scope"] }> = [
     { path: join(home, MCP.userFile), label: "~/.gemini/config/mcp_config.json", scope: "user" },
   ];
-  if (ctx.includeProject)
-    files.push({
-      path: join(realOrResolved(ctx.cwd), MCP.projectFile),
-      label: MCP.projectFile,
-      scope: "project",
-    });
+  files.push({
+    path: join(realOrResolved(ctx.cwd), MCP.projectFile),
+    label: MCP.projectFile,
+    scope: "project",
+  });
   const items: McpListing[] = [];
   const diagnostics: Diagnostic[] = [];
   for (const file of files) {

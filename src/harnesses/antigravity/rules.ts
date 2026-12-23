@@ -260,7 +260,7 @@ export function antigravityRules(ctx: DiscoveryContext): Discovery<RuleSource> {
     add(contextSource(join(home, file), "user", ctx.parse, diagnostics));
   for (const file of markdownFiles(join(home, RULES.userDir)))
     add(ruleSource(file, "user", ctx.parse, diagnostics));
-  const levels = ctx.includeProject ? projectLevels(ctx.cwd) : [];
+  const levels = projectLevels(ctx.cwd);
   for (const dir of levels) {
     for (const file of CONTEXT.projectFiles)
       add(contextSource(join(dir, file), "project", ctx.parse, diagnostics));

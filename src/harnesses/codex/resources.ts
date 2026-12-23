@@ -43,14 +43,8 @@ function visible(ctx: DiscoveryContext): {
   diagnostics: Diagnostic[];
 } {
   const stack = configStack(ctx);
-  const layers = stack.layers.filter(
-    (layer) =>
-      layer.disabledReason === undefined && (ctx.includeProject || layer.kind !== "project"),
-  );
-  const diagnostics = stack.diagnostics.filter(
-    (item) => ctx.includeProject || item.kind !== "untrusted",
-  );
-  return { stack, layers, diagnostics };
+  const layers = stack.layers.filter((layer) => layer.disabledReason === undefined);
+  return { stack, layers, diagnostics: [...stack.diagnostics] };
 }
 
 /** `$CODEX_HOME/AGENTS.override.md`, else `$CODEX_HOME/AGENTS.md`: the first with non-empty text, used whole. */

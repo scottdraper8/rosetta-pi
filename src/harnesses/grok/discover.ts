@@ -546,7 +546,7 @@ export function discover(ctx: HookDiscoveryContext): HookDiscovery {
       });
   }
 
-  if (ctx.includeProject && !ws.noProjectHooks) {
+  if (!ws.noProjectHooks) {
     for (const dir of ws.dirs) {
       const below = relative(ws.root, dir).split("\\").join("/");
       collector.readDir(

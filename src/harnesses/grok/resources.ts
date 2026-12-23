@@ -136,27 +136,25 @@ export function grokRules(ctx: DiscoveryContext): Discovery<RuleSource> {
       : undefined;
   for (const dir of configDirs(extra, ctx.homeDir))
     for (const path of markdownIn(dir)) add(path, "user", "rule");
-  if (ctx.includeProject) {
-    const ws = workspace(ctx);
-    for (const dir of ws.rulesDirs) {
-      for (const name of RULES.contextFiles) {
-        const path = join(dir, name);
-        if (isFile(path)) add(path, "project", "context", ws.rulesRoot);
-      }
-      for (const path of markdownIn(join(dir, RULES.projectDir)))
-        add(path, "project", "rule", ws.rulesRoot);
-      for (const declined of RULES.declined) {
-        const path = join(dir, declined);
-        if (isFile(path) || isDirectory(path))
-          diagnostics.push(
-            diagnostic(
-              "unsupported",
-              path,
-              declined,
-              "Grok reads these rules through its Claude and Cursor compatibility; rosetta does not (D6)",
-            ),
-          );
-      }
+  const ws = workspace(ctx);
+  for (const dir of ws.rulesDirs) {
+    for (const name of RULES.contextFiles) {
+      const path = join(dir, name);
+      if (isFile(path)) add(path, "project", "context", ws.rulesRoot);
+    }
+    for (const path of markdownIn(join(dir, RULES.projectDir)))
+      add(path, "project", "rule", ws.rulesRoot);
+    for (const declined of RULES.declined) {
+      const path = join(dir, declined);
+      if (isFile(path) || isDirectory(path))
+        diagnostics.push(
+          diagnostic(
+            "unsupported",
+            path,
+            declined,
+            "Grok reads these rules through its Claude and Cursor compatibility; rosetta does not (D6)",
+          ),
+        );
     }
   }
   return { items, diagnostics };
@@ -169,20 +167,18 @@ function configRoots(
   user: readonly string[],
 ): Array<{ scope: Scope; paths: string[] }> {
   const groups: Array<{ scope: Scope; paths: string[] }> = [];
-  if (ctx.includeProject) {
-    const ws = workspace(ctx);
-    const upward = [...ws.rulesDirs].reverse();
-    groups.push({
-      scope: "project",
-      paths: upward.flatMap((dir) => project.map((sub) => join(dir, sub))),
-    });
-  }
+  const ws = workspace(ctx);
+  const upward = [...ws.rulesDirs].reverse();
+  groups.push({
+    scope: "project",
+    paths: upward.flatMap((dir) => project.map((sub) => join(dir, sub))),
+  });
   groups.push({ scope: "user", paths: [...user] });
   return groups;
 }
 
 function declinedDirs(ctx: DiscoveryContext, names: readonly string[], what: string): Diagnostic[] {
-  const dirs = [ctx.homeDir, ...(ctx.includeProject ? workspace(ctx).rulesDirs : [])];
+  const dirs = [ctx.homeDir, ...workspace(ctx).rulesDirs];
   return dirs.flatMap((dir) =>
     names
       .map((name) => join(dir, name))
@@ -341,23 +337,21 @@ export function grokMcp(ctx: DiscoveryContext): Discovery<McpListing> {
       servers: servers(file.value[MCP.serversKey], disabled),
     });
   };
-  if (ctx.includeProject) {
-    const ws = workspace(ctx);
-    for (const dir of [...ws.rulesDirs].reverse()) {
-      const path = join(dir, MCP.projectConfig);
-      listing(path, readToml(ctx.parse, path), "project", `${basename(dir)}/${MCP.projectConfig}`);
-      for (const name of MCP.declined) {
-        const declined = join(dir, name);
-        if (isFile(declined))
-          diagnostics.push(
-            diagnostic(
-              "unsupported",
-              declined,
-              name,
-              "Grok reads MCP servers here through its compatibility; rosetta does not (D6)",
-            ),
-          );
-      }
+  const ws = workspace(ctx);
+  for (const dir of [...ws.rulesDirs].reverse()) {
+    const path = join(dir, MCP.projectConfig);
+    listing(path, readToml(ctx.parse, path), "project", `${basename(dir)}/${MCP.projectConfig}`);
+    for (const name of MCP.declined) {
+      const declined = join(dir, name);
+      if (isFile(declined))
+        diagnostics.push(
+          diagnostic(
+            "unsupported",
+            declined,
+            name,
+            "Grok reads MCP servers here through its compatibility; rosetta does not (D6)",
+          ),
+        );
     }
   }
   listing(userPath, user, "user", `${MCP.configFile} (user)`);

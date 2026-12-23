@@ -81,7 +81,7 @@ export function discoverHooks(
     const diagnostics: Diagnostic[] = [];
     try {
       const found = harness.hooks.discover({
-        ...discoveryContext(cwd, true),
+        ...discoveryContext(cwd),
         interactive,
       });
       diagnostics.push(...found.diagnostics);

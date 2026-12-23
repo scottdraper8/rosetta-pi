@@ -317,7 +317,6 @@ export function claudeRules(ctx: DiscoveryContext): Discovery<RuleSource> {
     ...contextSources(memory, userClaude, "user"),
     ...ruleSources(memory, userRules, "user", realCwd),
   ];
-  if (!ctx.includeProject) return { items, diagnostics };
   const dirs = ancestorDirs({ from: realCwd, to: undefined, filesystemRoot: false }).reverse();
   const isUserCopy = (path: string) => {
     const real = realOrResolved(path);

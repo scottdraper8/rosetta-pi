@@ -70,7 +70,6 @@ export function discoveryContext(
     homeDir: env.home,
     env: { ...process.env },
     platform: process.platform,
-    includeProject: true,
     parse: parsers,
     interactive: false,
     ...overrides,

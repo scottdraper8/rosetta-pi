@@ -98,10 +98,8 @@ export function settingsFiles(ctx: DiscoveryContext): SettingsFile[] {
     ...managedFiles(ctx.platform).map((path): [string, SettingsLayer] => [path, "managed"]),
     [join(home, SETTINGS.userFile), "user"],
   ];
-  if (ctx.includeProject) {
-    specs.push([join(realOrResolved(ctx.cwd), SETTINGS.projectFile), "project"]);
-    for (const path of localSettingsFiles(ctx)) specs.push([path, "local"]);
-  }
+  specs.push([join(realOrResolved(ctx.cwd), SETTINGS.projectFile), "project"]);
+  for (const path of localSettingsFiles(ctx)) specs.push([path, "local"]);
   return specs.flatMap(([path, layer]) => readSettings(path, layer) ?? []);
 }
 

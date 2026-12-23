@@ -45,10 +45,9 @@ function isEvent(name: string): name is AntigravityEvent {
 /** `~/.gemini/config/hooks.json`, then every customization folder's hooks.json from the repository root to cwd. */
 export function hookFiles(ctx: HookDiscoveryContext): Array<{ path: string; scope: Scope }> {
   const files = [{ path: join(antigravityHome(ctx).path, HOOKS.userFile), scope: "user" as Scope }];
-  if (ctx.includeProject)
-    for (const level of projectLevels(ctx.cwd))
-      for (const name of CUSTOMIZATION.dirs)
-        files.push({ path: join(level, name, HOOKS.file), scope: "project" });
+  for (const level of projectLevels(ctx.cwd))
+    for (const name of CUSTOMIZATION.dirs)
+      files.push({ path: join(level, name, HOOKS.file), scope: "project" });
   const seen = new Set<string>();
   return files.filter((file) => {
     if (!isFile(file.path)) return false;

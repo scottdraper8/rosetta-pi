@@ -32,8 +32,6 @@ export interface DiscoveryContext {
   homeDir: string;
   env: Readonly<Record<string, string | undefined>>;
   platform: NodeJS.Platform;
-  /** Project content (rules, skills, commands, MCP listings) may be read. */
-  includeProject: boolean;
   parse: Parsers;
 }
 
@@ -310,8 +308,8 @@ export interface HookHandler {
 }
 
 /**
- * The engine passes `includeProject: true` so untrusted project hooks are still reported; it withholds
- * project-scope and folder-trust handlers until rosetta's trust decision allows them.
+ * Discovery reports project hooks whatever the folder trust; the engine withholds project-scope and
+ * folder-trust handlers until rosetta's trust decision allows them.
  */
 export interface HookDiscoveryContext extends DiscoveryContext {
   interactive: boolean;

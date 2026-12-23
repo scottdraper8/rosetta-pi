@@ -53,19 +53,19 @@ async function discovered(layout: Layout): Promise<string[]> {
 }
 
 describe("Codex hook configuration layers", () => {
-  test("CX-8 hooks are on by default (control) (oracle: codex-rs/features/src/lib.rs:1735, default_enabled true)", async () => {
+  test("CX-8: hooks are on by default (control) (oracle: codex-rs/features/src/lib.rs:1735, default_enabled true)", async () => {
     assert.deepEqual(await discovered({}), [USER]);
   });
 
-  test("CX-8 a dotted features.hooks = false turns hooks off (oracle: codex-rs/features/src/lib.rs:1735 key hooks; hooks/src/engine/mod.rs:392)", async () => {
+  test("CX-8: a dotted features.hooks = false turns hooks off (oracle: codex-rs/features/src/lib.rs:1735 key hooks; hooks/src/engine/mod.rs:392)", async () => {
     assert.deepEqual(await discovered({ userConfig: "features.hooks = false\n" }), []);
   });
 
-  test("CX-8 the legacy codex_hooks key is an alias (oracle: codex-rs/features/src/legacy.rs:49)", async () => {
+  test("CX-8: the legacy codex_hooks key is an alias (oracle: codex-rs/features/src/legacy.rs:49)", async () => {
     assert.deepEqual(await discovered({ userConfig: "[features]\ncodex_hooks = false\n" }), []);
   });
 
-  test("CX-8 CX-28 a trusted project layer's features.hooks overrides the user layer, last wins (oracle: Codex merged config layers; codex-rs/config/src/loader/mod.rs)", async () => {
+  test("CX-8 CX-28: a trusted project layer's features.hooks overrides the user layer, last wins (oracle: Codex merged config layers; codex-rs/config/src/loader/mod.rs)", async () => {
     assert.deepEqual(
       await discovered({
         userConfig: "features.hooks = false\n",
@@ -76,19 +76,19 @@ describe("Codex hook configuration layers", () => {
     );
   });
 
-  test("CX-28 project .codex hooks load only when Codex trusts the project (oracle: codex-rs/config/src/loader/mod.rs:1169 decision_for_dir)", async () => {
+  test("CX-28: project .codex hooks load only when Codex trusts the project (oracle: codex-rs/config/src/loader/mod.rs:1169 decision_for_dir)", async () => {
     assert.deepEqual(await discovered({ projectHooks: true, projectTrust: "trusted" }), [
       PROJECT,
       USER,
     ]);
   });
 
-  test("CX-28 an untrusted project contributes no hooks while user hooks still load (oracle: Codex hooks docs, Where Codex looks for hooks; codex-rs/config/src/loader/mod.rs:1188-1205, no decision is not trusted)", async () => {
+  test("CX-28: an untrusted project contributes no hooks while user hooks still load (oracle: Codex hooks docs, Where Codex looks for hooks; codex-rs/config/src/loader/mod.rs:1188-1205, no decision is not trusted)", async () => {
     assert.deepEqual(await discovered({ projectHooks: true, projectTrust: "untrusted" }), [USER]);
     assert.deepEqual(await discovered({ projectHooks: true }), [USER]);
   });
 
-  test("CX-28 an untrusted project layer's features.hooks is ignored (oracle: codex-rs/config/src/loader/mod.rs:1976, untrusted layers are disabled)", async () => {
+  test("CX-28: an untrusted project layer's features.hooks is ignored (oracle: codex-rs/config/src/loader/mod.rs:1976, untrusted layers are disabled)", async () => {
     assert.deepEqual(
       await discovered({
         userConfig: "features.hooks = false\n",

@@ -14,7 +14,7 @@ import {
 import { createTestEnv } from "../support/env.ts";
 import { discoveryContext, loadHarness } from "../support/harness.ts";
 
-test("X-11@codex CX-26 the test port of version_for_toml reproduces Codex's fingerprint vector for both key orders (oracle: config/src/fingerprint_tests.rs:6-26)", () => {
+test("X-11@codex CX-26: the test port of version_for_toml reproduces Codex's fingerprint vector for both key orders (oracle: config/src/fingerprint_tests.rs:6-26)", () => {
   const expected = "sha256:a5e4c8fbdbc75d185b0f2b5291bfb2de10e8c523d6c89248876fd78a97c83176";
   for (const input of [
     'rows = [{ z = 2, a = 1 }, { z = 4, a = 3 }]\n[nested]\nz = "text"\na = true\n',
@@ -167,7 +167,7 @@ describe("Codex hook discovery against the ported trust hash", () => {
     );
 
   for (const c of CASES) {
-    test(`X-11@codex CX-26 ${c.title}: ${c.expect} (oracle: hooks/src/engine/discovery.rs normalize_command_hook, hook_hash, hook_trust_status and their relational tests)`, () => {
+    test(`X-11@codex CX-26: ${c.title}: ${c.expect} (oracle: hooks/src/engine/discovery.rs normalize_command_hook, hook_hash, hook_trust_status and their relational tests)`, () => {
       const runs = discovery.handlers.some((h) => h.command === c.declared.command);
       assert.equal(runs, c.expect === "runs", JSON.stringify(discovery.diagnostics));
       if (c.expect !== "runs") {

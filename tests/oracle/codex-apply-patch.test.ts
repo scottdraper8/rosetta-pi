@@ -78,7 +78,7 @@ const APPLIED = [
 ];
 
 for (const scenario of APPLIED) {
-  test(`CX-16 CX-14 apply_patch scenario ${scenario} maps back to a Pi call that turns input/ into expected/ (oracle: codex-rs/apply-patch scenario fixtures)`, async () => {
+  test(`CX-16 CX-14: apply_patch scenario ${scenario} maps back to a Pi call that turns input/ into expected/ (oracle: codex-rs/apply-patch scenario fixtures)`, async () => {
     const dir = stage(scenario);
     const current = currentCall(scenario);
     const view = viewOf(current, dir);
@@ -97,7 +97,7 @@ for (const scenario of APPLIED) {
 const REFUSED = ["002_multiple_operations", "004_move_to_new_directory", "020_delete_file_success"];
 
 for (const scenario of REFUSED) {
-  test(`CX-16 apply_patch scenario ${scenario} (delete, move or several files) is refused because one Pi call cannot express it (oracle: codex-rs/apply-patch scenario fixtures)`, () => {
+  test(`CX-16: apply_patch scenario ${scenario} (delete, move or several files) is refused because one Pi call cannot express it (oracle: codex-rs/apply-patch scenario fixtures)`, () => {
     const dir = stage(scenario);
     const current = currentCall(scenario);
     const patch = readFileSync(join(SCENARIOS, scenario, "patch.txt"), "utf8");
@@ -106,7 +106,7 @@ for (const scenario of REFUSED) {
   });
 }
 
-test("CX-16 X-32@codex an apply_patch rewrite without a string command is refused (oracle: apply_patch.rs:380 with_updated_hook_input; hooks docs, updatedInput must include a string command)", () => {
+test("CX-16 X-32@codex: an apply_patch rewrite without a string command is refused (oracle: apply_patch.rs:380 with_updated_hook_input; hooks docs, updatedInput must include a string command)", () => {
   const dir = stage("003_multiple_chunks");
   const current = currentCall("003_multiple_chunks");
   const view = viewOf(current, dir);
@@ -115,7 +115,7 @@ test("CX-16 X-32@codex an apply_patch rewrite without a string command is refuse
   }
 });
 
-test("CX-14 the apply_patch view answers to the Write and Edit matcher aliases (oracle: core/src/tools/hook_names.rs:34)", () => {
+test("CX-14: the apply_patch view answers to the Write and Edit matcher aliases (oracle: core/src/tools/hook_names.rs:34)", () => {
   const view = viewOf(currentCall("003_multiple_chunks"), stage("003_multiple_chunks"));
   assert.deepEqual([...view.matchNames].sort(), ["Edit", "Write", "apply_patch"]);
   assert.equal(view.matchNames[0], "apply_patch");

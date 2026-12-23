@@ -62,12 +62,12 @@ describe("Claude `if` permission-rule filters", () => {
   ];
 
   for (const [rule, call, expected, why] of CASES) {
-    test(`CC-20 if ${rule} on ${JSON.stringify(call.input)} ${expected ? "runs" : "skips"}: ${why} (oracle: Claude hooks docs, How if patterns match Bash commands; hooks guide, Filter by tool name and arguments)`, () => {
+    test(`CC-20: if ${rule} on ${JSON.stringify(call.input)} ${expected ? "runs" : "skips"}: ${why} (oracle: Claude hooks docs, How if patterns match Bash commands; hooks guide, Filter by tool name and arguments)`, () => {
       assert.equal(runs(rule, call), expected);
     });
   }
 
-  test("CC-53 CC-20 a handler with if on a non-tool event does not run (oracle: Claude hooks docs, Common fields, if row)", () => {
+  test("CC-53 CC-20: a handler with if on a non-tool event does not run (oracle: Claude hooks docs, Common fields, if row)", () => {
     const handler = handlers.get("/bin/true prompt-if");
     assert.ok(handler, "precondition: UserPromptSubmit handler discovered");
     const data = eventData(env, { moment: "prompt" });

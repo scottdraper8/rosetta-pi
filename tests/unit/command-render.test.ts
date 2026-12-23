@@ -23,7 +23,7 @@ async function render(id: HarnessId, file: string, name: string, args: string): 
   return command.render(args, context);
 }
 
-test("X-10@claude Claude substitutes $ARGUMENTS, 0-based $N and $ARGUMENTS[N] (oracle: Claude skills docs, Available string substitutions)", async () => {
+test("X-10@claude: Claude substitutes $ARGUMENTS, 0-based $N and $ARGUMENTS[N] (oracle: Claude skills docs, Available string substitutions)", async () => {
   const file = env.write(
     join(env.home, ".claude", "commands", "args.md"),
     "first=$0 second=$1 all=$ARGUMENTS indexed=$ARGUMENTS[1]\n",
@@ -32,14 +32,14 @@ test("X-10@claude Claude substitutes $ARGUMENTS, 0-based $N and $ARGUMENTS[N] (o
   assert.equal(text.trim(), "first=alpha second=beta all=alpha beta indexed=beta");
 });
 
-test("X-10@claude with no placeholder Claude appends the arguments as ARGUMENTS: <value> (oracle: Claude skills docs, Available string substitutions)", async () => {
+test("X-10@claude: with no placeholder Claude appends the arguments as ARGUMENTS: <value> (oracle: Claude skills docs, Available string substitutions)", async () => {
   const file = env.write(join(env.home, ".claude", "commands", "plain.md"), "Review the diff.\n");
   const text = await render("claude", file, "plain", "carefully");
   assert.ok(text.includes("Review the diff."));
   assert.ok(text.includes("ARGUMENTS: carefully"), text);
 });
 
-test("X-10@grok Grok substitutes $ARGUMENTS, its braced form, $ARGUMENTS[N] and 0-based $N, and leaves a braced index literal (oracle: Grok 1.0.116 user guide, Arguments and Variables)", async () => {
+test("X-10@grok: Grok substitutes $ARGUMENTS, its braced form, $ARGUMENTS[N] and 0-based $N, and leaves a braced index literal (oracle: Grok 1.0.116 user guide, Arguments and Variables)", async () => {
   const file = env.write(
     join(env.grokHome, "commands", "args.md"),
     `first=$0 all=$ARGUMENTS braced=${BRACE}ARGUMENTS} indexed=$ARGUMENTS[1] literal=${BRACE}1}\n`,
@@ -51,7 +51,7 @@ test("X-10@grok Grok substitutes $ARGUMENTS, its braced form, $ARGUMENTS[N] and 
   );
 });
 
-test("X-10@grok with no placeholder Grok appends **ARGUMENTS:** <args> (oracle: Grok 1.0.116 user guide, Arguments and Variables)", async () => {
+test("X-10@grok: with no placeholder Grok appends **ARGUMENTS:** <args> (oracle: Grok 1.0.116 user guide, Arguments and Variables)", async () => {
   const file = env.write(join(env.grokHome, "commands", "plain.md"), "Ship it.\n");
   const text = await render("grok", file, "plain", "fix the build");
   assert.ok(text.includes("Ship it."));

@@ -43,12 +43,12 @@ describe("Codex timeouts", () => {
     return handler.timeoutMs;
   };
 
-  test("CX-20 the default is 600 s with a 1 s minimum (oracle: codex-rs/hooks/src/engine/discovery.rs:1095)", () => {
+  test("CX-20: the default is 600 s with a 1 s minimum (oracle: codex-rs/hooks/src/engine/discovery.rs:1095)", () => {
     assert.equal(timeout("/bin/true cx-default"), 600_000);
     assert.equal(timeout("/bin/true cx-zero"), 1_000);
   });
 
-  test("CX-20 X-22@codex SessionEnd defaults to 1 s and is clamped to 3 s (oracle: discovery.rs:1081-1093; events/session_end.rs:20-23)", () => {
+  test("CX-20 X-22@codex: SessionEnd defaults to 1 s and is clamped to 3 s (oracle: discovery.rs:1081-1093; events/session_end.rs:20-23)", () => {
     assert.equal(timeout("/bin/true cx-end-default"), 1_000);
     assert.equal(timeout("/bin/true cx-end-long"), 3_000);
   });
@@ -73,12 +73,12 @@ describe("Claude timeouts", () => {
     return found;
   };
 
-  test("CC-43 command hooks default to 600 s and UserPromptSubmit to 30 s (oracle: Claude hooks docs, Timeouts)", () => {
+  test("CC-43: command hooks default to 600 s and UserPromptSubmit to 30 s (oracle: Claude hooks docs, Timeouts)", () => {
     assert.equal(handler("/bin/true cc-default").timeoutMs, 600_000);
     assert.equal(handler("/bin/true cc-prompt").timeoutMs, 30_000);
   });
 
-  test("CC-43 X-22@claude SessionEnd hooks get 1.5 s by default (oracle: Claude hooks docs, SessionEnd)", () => {
+  test("CC-43 X-22@claude: SessionEnd hooks get 1.5 s by default (oracle: Claude hooks docs, SessionEnd)", () => {
     assert.equal(deadlineMs(claude, handler("/bin/true cc-end")), 1_500);
   });
 });
@@ -109,7 +109,7 @@ describe("Grok timeouts", () => {
     return found;
   };
 
-  test("GK-24 defaults are 5 s, 600 s for Stop, PostToolUse and PostToolUseFailure, and 30 s for UserPromptSubmit (oracle: Grok 1.0.116 user guide, Key Fields and PostToolUse Output)", () => {
+  test("GK-24: defaults are 5 s, 600 s for Stop, PostToolUse and PostToolUseFailure, and 30 s for UserPromptSubmit (oracle: Grok 1.0.116 user guide, Key Fields and PostToolUse Output)", () => {
     assert.equal(handler("/bin/true gk-default").timeoutMs, 5_000);
     assert.equal(handler("/bin/true gk-post").timeoutMs, 600_000);
     assert.equal(handler("/bin/true gk-post-failure").timeoutMs, 600_000);
@@ -117,12 +117,12 @@ describe("Grok timeouts", () => {
     assert.equal(handler("/bin/true gk-prompt").timeoutMs, 30_000);
   });
 
-  test("GK-24 fractional seconds are accepted and 0 keeps the default (oracle: Grok 1.0.116 user guide, Key Fields)", () => {
+  test("GK-24: fractional seconds are accepted and 0 keeps the default (oracle: Grok 1.0.116 user guide, Key Fields)", () => {
     assert.equal(handler("/bin/true gk-fraction").timeoutMs, 1_500);
     assert.equal(handler("/bin/true gk-zero").timeoutMs, 5_000);
   });
 
-  test("X-22@grok SessionEnd hooks get 1.5 s by default (oracle: Grok 1.0.116 user guide, Stop Decision Control)", () => {
+  test("X-22@grok: SessionEnd hooks get 1.5 s by default (oracle: Grok 1.0.116 user guide, Stop Decision Control)", () => {
     assert.equal(deadlineMs(grok, handler("/bin/true gk-end")), 1_500);
   });
 });

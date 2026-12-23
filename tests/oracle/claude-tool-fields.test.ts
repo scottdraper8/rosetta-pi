@@ -72,27 +72,27 @@ describe("Claude tool views against Claude Code 2.1.353 tool input fields", () =
   ];
 
   for (const [c, tool] of CALLS) {
-    test(`CC-19 CC-21 CC-22 CC-23 CC-24 CC-25 CC-26 Pi ${c.name} becomes Claude ${tool} with only fields that tool has, and no MultiEdit or LS anywhere (oracle: sdk-tools.d.ts field lists as quoted in the ledger)`, () => {
+    test(`CC-19 CC-21 CC-22 CC-23 CC-24 CC-25 CC-26: Pi ${c.name} becomes Claude ${tool} with only fields that tool has, and no MultiEdit or LS anywhere (oracle: sdk-tools.d.ts field lists as quoted in the ledger)`, () => {
       const view = only(c, tool);
       for (const name of view.matchNames) assert.ok(!fields.absent.includes(name), name);
     });
   }
 
-  test("CC-21 the Bash view's timeout is in milliseconds (oracle: sdk-tools.d.ts BashInput, timeout in milliseconds; Pi bash timeout is in seconds)", () => {
+  test("CC-21: the Bash view's timeout is in milliseconds (oracle: sdk-tools.d.ts BashInput, timeout in milliseconds; Pi bash timeout is in seconds)", () => {
     assert.equal(
       only(call("bash", { command: "sleep 1", timeout: 5 }), "Bash").input.timeout,
       5000,
     );
   });
 
-  test("CC-22 CC-24 Read, Edit and Write file_path is absolute (oracle: Claude hooks docs, tool_input.file_path is always absolute)", () => {
+  test("CC-22 CC-24: Read, Edit and Write file_path is absolute (oracle: Claude hooks docs, tool_input.file_path is always absolute)", () => {
     for (const [c, tool] of CALLS.slice(1, 4) as [PiToolCall, string][]) {
       const path = only(c, tool).input.file_path;
       assert.equal(path, resolve(env.repo, String(c.input.path)));
     }
   });
 
-  test("CC-23 a Pi edit with two edits becomes two Edit views, and a mapped-back Edit patches only its own part (oracle: sdk-tools.d.ts FileEditInput has one old_string/new_string; no MultiEdit)", () => {
+  test("CC-23: a Pi edit with two edits becomes two Edit views, and a mapped-back Edit patches only its own part (oracle: sdk-tools.d.ts FileEditInput has one old_string/new_string; no MultiEdit)", () => {
     const c = call("edit", {
       path: "a.ts",
       edits: [
@@ -119,7 +119,7 @@ describe("Claude tool views against Claude Code 2.1.353 tool input fields", () =
     assert.equal(views(call("edit", { path: "a.ts", edits: [] })).length, 0);
   });
 
-  test("CC-25 Grep context and limit map to context with output_mode content and head_limit (oracle: sdk-tools.d.ts GrepInput, context requires output_mode content; head_limit)", () => {
+  test("CC-25: Grep context and limit map to context with output_mode content and head_limit (oracle: sdk-tools.d.ts GrepInput, context requires output_mode content; head_limit)", () => {
     const input = only(CALLS[4]?.[0] as PiToolCall, "Grep").input;
     assert.equal(input.context, 2);
     assert.equal(input.output_mode, "content");
@@ -127,7 +127,7 @@ describe("Claude tool views against Claude Code 2.1.353 tool input fields", () =
     assert.equal(input["-i"], true);
   });
 
-  test("CC-26 Pi ls becomes a Bash ls command (oracle: Claude tools reference, Claude lists directories with ls through Bash)", () => {
+  test("CC-26: Pi ls becomes a Bash ls command (oracle: Claude tools reference, Claude lists directories with ls through Bash)", () => {
     assert.match(String(only(call("ls", { path: "src" }), "Bash").input.command), /^ls\b.*src/);
   });
 });

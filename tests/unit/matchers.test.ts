@@ -45,7 +45,7 @@ async function check(
 }
 
 describe("hook matcher grammars", () => {
-  test("CC-18 Claude matchers: '' and '*' match all; letters, digits, _, -, spaces, comma and | form an exact list split on | or comma; anything else is an unanchored regex (oracle: Claude hooks docs, Matcher patterns)", async () => {
+  test("CC-18: Claude matchers: '' and '*' match all; letters, digits, _, -, spaces, comma and | form an exact list split on | or comma; anything else is an unanchored regex (oracle: Claude hooks docs, Matcher patterns)", async () => {
     await check(
       "claude",
       [
@@ -69,7 +69,7 @@ describe("hook matcher grammars", () => {
     );
   });
 
-  test("GK-10 Grok matchers: '' and '*' match all; the exact-list alphabet splits on | or comma with surrounding spaces ignored; anything else is an unanchored regex (oracle: Grok 1.0.116 user guide, Matcher Syntax)", async () => {
+  test("GK-10: Grok matchers: '' and '*' match all; the exact-list alphabet splits on | or comma with surrounding spaces ignored; anything else is an unanchored regex (oracle: Grok 1.0.116 user guide, Matcher Syntax)", async () => {
     await check(
       "grok",
       [
@@ -90,7 +90,7 @@ describe("hook matcher grammars", () => {
     );
   });
 
-  test("AG-16 Antigravity matchers are RE2 anchored to the whole name; '' and '*' match all; \\| is a literal pipe; ' * ' is not trimmed (oracle: agy 1.6.1 hookspec.CompileToolMatcher)", async () => {
+  test("AG-16: Antigravity matchers are RE2 anchored to the whole name; '' and '*' match all; \\| is a literal pipe; ' * ' is not trimmed (oracle: agy 1.6.1 hookspec.CompileToolMatcher)", async () => {
     await check(
       "antigravity",
       [

@@ -116,7 +116,7 @@ describe("Claude hook output", () => {
     "cc",
   );
 
-  test("CC-33 exit 2 blocks with stderr, and a JSON blocking reason printed alongside wins (oracle: Claude hooks docs, Exit code 2)", () => {
+  test("CC-33: exit 2 blocks with stderr, and a JSON blocking reason printed alongside wins (oracle: Claude hooks docs, Exit code 2)", () => {
     assert.ok(
       parse("PreToolUse", { exitCode: 2, stderr: "from stderr" }).block?.includes("from stderr"),
     );
@@ -129,14 +129,14 @@ describe("Claude hook output", () => {
     assert.ok(!both.block?.includes("from stderr"), both.block);
   });
 
-  test("CC-33 another non-zero exit with valid JSON applies the JSON; without JSON it is a non-blocking failure (oracle: Claude hooks docs, Exit code output)", () => {
+  test("CC-33: another non-zero exit with valid JSON applies the JSON; without JSON it is a non-blocking failure (oracle: Claude hooks docs, Exit code output)", () => {
     assert.ok(parse("PreToolUse", { exitCode: 1, stdout: deny("json at exit 1") }).block);
     const plain = parse("PreToolUse", { exitCode: 1, stderr: "oops" });
     assert.equal(plain.block, undefined);
     assert.ok(plain.failure !== undefined);
   });
 
-  test("CC-34 plain stdout on exit 0 is context for UserPromptSubmit and SessionStart, PreCompact stdout is compaction instructions, and {-wrapped text that does not parse is a failure (oracle: Claude hooks docs, Exit code 0)", () => {
+  test("CC-34: plain stdout on exit 0 is context for UserPromptSubmit and SessionStart, PreCompact stdout is compaction instructions, and {-wrapped text that does not parse is a failure (oracle: Claude hooks docs, Exit code 0)", () => {
     assert.ok(
       parse("UserPromptSubmit", { stdout: "remember X" }).context.join("\n").includes("remember X"),
     );
@@ -152,7 +152,7 @@ describe("Claude hook output", () => {
     assert.deepEqual(broken.context, []);
   });
 
-  test("CC-35 the deprecated top-level decision accepts only approve and block (oracle: Claude hooks docs, PreToolUse decision control)", () => {
+  test("CC-35: the deprecated top-level decision accepts only approve and block (oracle: Claude hooks docs, PreToolUse decision control)", () => {
     assert.ok(
       parse("PreToolUse", { stdout: JSON.stringify({ decision: "block", reason: "legacy" }) })
         .block,
@@ -166,7 +166,7 @@ describe("Claude hook output", () => {
     );
   });
 
-  test("CC-35 hookSpecificOutput without, or with a different, hookEventName does not decide (oracle: Claude hooks docs, JSON output; Claude Code 2.1.353 missing-field message)", () => {
+  test("CC-35: hookSpecificOutput without, or with a different, hookEventName does not decide (oracle: Claude hooks docs, JSON output; Claude Code 2.1.353 missing-field message)", () => {
     const missing = JSON.stringify({
       hookSpecificOutput: { permissionDecision: "deny", permissionDecisionReason: "x" },
     });
@@ -203,7 +203,7 @@ describe("Grok hook output", () => {
     "gk",
   );
 
-  test("GK-22 at exit 2 a deny reply's reason replaces stderr; otherwise the first stderr line is the reason (oracle: Grok 1.0.116 user guide, Output (Blocking Hooks))", () => {
+  test("GK-22: at exit 2 a deny reply's reason replaces stderr; otherwise the first stderr line is the reason (oracle: Grok 1.0.116 user guide, Output (Blocking Hooks))", () => {
     const both = parse("PreToolUse", {
       exitCode: 2,
       stderr: "from stderr",
@@ -217,7 +217,7 @@ describe("Grok hook output", () => {
     );
   });
 
-  test("GK-22 a non-zero exit drops updatedInput (oracle: Grok 1.0.116 user guide, Reading a Hook's Reply)", () => {
+  test("GK-22: a non-zero exit drops updatedInput (oracle: Grok 1.0.116 user guide, Reading a Hook's Reply)", () => {
     const rewrite = JSON.stringify({
       hookSpecificOutput: {
         hookEventName: "PreToolUse",
@@ -232,7 +232,7 @@ describe("Grok hook output", () => {
     assert.equal(parse("PreToolUse", { exitCode: 1, stdout: rewrite }).updatedInput, undefined);
   });
 
-  test("GK-22 PostToolUse exit 2 feeds stderr to the model (oracle: Grok 1.0.116 user guide, Exit Codes)", () => {
+  test("GK-22: PostToolUse exit 2 feeds stderr to the model (oracle: Grok 1.0.116 user guide, Exit Codes)", () => {
     const outcome = parse("PostToolUse", { exitCode: 2, stderr: "lint failed" });
     const delivered = [
       ...outcome.context,
@@ -243,7 +243,7 @@ describe("Grok hook output", () => {
     assert.ok(delivered.join("\n").includes("lint failed"), JSON.stringify(outcome));
   });
 
-  test("GK-22 observe-only events read only a top-level systemMessage, never context (oracle: Grok 1.0.116 user guide, Reading a Hook's Reply)", () => {
+  test("GK-22: observe-only events read only a top-level systemMessage, never context (oracle: Grok 1.0.116 user guide, Reading a Hook's Reply)", () => {
     const outcome = parse("SessionStart", {
       stdout: JSON.stringify({
         hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: "ignored" },
@@ -252,7 +252,7 @@ describe("Grok hook output", () => {
     assert.deepEqual(outcome.context, []);
   });
 
-  test("GK-22 a Stop reply decides at any exit code, and a {-reply that fails to parse is a failure (oracle: Grok 1.0.116 user guide, Reading a Hook's Reply)", () => {
+  test("GK-22: a Stop reply decides at any exit code, and a {-reply that fails to parse is a failure (oracle: Grok 1.0.116 user guide, Reading a Hook's Reply)", () => {
     const stop = parse("Stop", {
       exitCode: 1,
       stdout: JSON.stringify({ decision: "block", reason: "keep going" }),

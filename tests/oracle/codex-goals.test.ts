@@ -64,7 +64,7 @@ describe("Codex goal import from upstream-shaped databases", () => {
     codex = await loadHarness("codex");
   });
 
-  test("CX-22 CX-25 statuses from thread_goals map complete to complete and every other status to paused, never cancelled (oracle: state/goals_migrations/0001_thread_goals.sql CHECK list; state/src/model/thread_goal.rs)", async () => {
+  test("CX-22 CX-25: statuses from thread_goals map complete to complete and every other status to paused, never cancelled (oracle: state/goals_migrations/0001_thread_goals.sql CHECK list; state/src/model/thread_goal.rs)", async () => {
     const dir = join(env.root, "status-db");
     buildDatabases(
       dir,
@@ -87,7 +87,7 @@ describe("Codex goal import from upstream-shaped databases", () => {
     }
   });
 
-  test("CX-31 CX-22 CODEX_SQLITE_HOME is trimmed and resolved against the session cwd, and replaces CODEX_HOME (oracle: core/src/config/mod.rs:304 resolve_sqlite_home_env, :4702)", async () => {
+  test("CX-31 CX-22: CODEX_SQLITE_HOME is trimmed and resolved against the session cwd, and replaces CODEX_HOME (oracle: core/src/config/mod.rs:304 resolve_sqlite_home_env, :4702)", async () => {
     buildDatabases(env.codexHome, env.repo, [{ text: "from-codex-home", status: "active" }]);
     buildDatabases(join(env.repo, "rel", "db"), env.repo, [{ text: "from-env", status: "active" }]);
     const viaEnv = await codex.goals.find(scope({ CODEX_SQLITE_HOME: "  rel/db  " }));
@@ -102,7 +102,7 @@ describe("Codex goal import from upstream-shaped databases", () => {
     );
   });
 
-  test("CX-31 CX-22 the sqlite_home config key wins over CODEX_SQLITE_HOME (oracle: core/src/config/mod.rs:4702, cfg.sqlite_home.or(sqlite_home_env))", async () => {
+  test("CX-31 CX-22: the sqlite_home config key wins over CODEX_SQLITE_HOME (oracle: core/src/config/mod.rs:4702, cfg.sqlite_home.or(sqlite_home_env))", async () => {
     const configured = join(env.root, "configured-db");
     buildDatabases(configured, env.repo, [{ text: "from-config", status: "active" }]);
     buildDatabases(join(env.root, "env-db"), env.repo, [{ text: "from-env-db", status: "active" }]);

@@ -23,14 +23,14 @@ async function policy(id: HarnessId): Promise<ScanPolicy> {
   return root.scan;
 }
 
-test("X-8@claude a Claude skill is <root>/<name>/SKILL.md, one level, and symlinked skill folders load (oracle: Claude skills docs, Choose where skills load)", async () => {
+test("X-8@claude: a Claude skill is <root>/<name>/SKILL.md, one level, and symlinked skill folders load (oracle: Claude skills docs, Choose where skills load)", async () => {
   const scan = await policy("claude");
   assert.equal(scan.maxDepth, 1);
   assert.equal(scan.followSymlinks, true);
   assert.equal(scan.versionedPackages, false);
 });
 
-test("X-8@codex Codex keeps descending past a SKILL.md, prunes hidden directories, follows directory symlinks, and has no node_modules exclusion (oracle: codex-rs/ext/skills/src/loader/discovery.rs:73, :142)", async () => {
+test("X-8@codex: Codex keeps descending past a SKILL.md, prunes hidden directories, follows directory symlinks, and has no node_modules exclusion (oracle: codex-rs/ext/skills/src/loader/discovery.rs:73, :142)", async () => {
   const scan = await policy("codex");
   assert.equal(scan.descendPastSkill, true);
   assert.equal(scan.skipHidden, true);
@@ -42,13 +42,13 @@ test("X-8@codex Codex keeps descending past a SKILL.md, prunes hidden directorie
   );
 });
 
-test("X-8@grok Grok loads a skill nested inside another skill (oracle: Grok 1.0.116 user guide, skills discovery, including nested folders)", async () => {
+test("X-8@grok: Grok loads a skill nested inside another skill (oracle: Grok 1.0.116 user guide, skills discovery, including nested folders)", async () => {
   const scan = await policy("grok");
   assert.equal(scan.descendPastSkill, true);
   assert.ok(scan.maxDepth >= 2);
 });
 
-test("X-8@antigravity Antigravity scans one level, plus versioned <package>/<version>/SKILL.md packages (oracle: Antigravity docs, Scan depth; Skill locations)", async () => {
+test("X-8@antigravity: Antigravity scans one level, plus versioned <package>/<version>/SKILL.md packages (oracle: Antigravity docs, Scan depth; Skill locations)", async () => {
   const scan = await policy("antigravity");
   assert.equal(scan.maxDepth, 1);
   assert.equal(scan.versionedPackages, true);

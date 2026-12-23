@@ -446,5 +446,34 @@
         "symbol": "normalizeRewrite"
       }
     ]
+  },
+  "PI-33": {
+    "disposition": "conforms",
+    "note": "Rendered harness commands are input transforms, so their text goes through Pi's own expansion in the same prompt() call. Extension-sourced input is never expanded, because the event does not say whether Pi would expand it. A name Pi already knows (extension command, prompt template, skill) stays Pi's.",
+    "sites": [
+      {
+        "file": "src/sources.ts",
+        "symbol": "registerSources"
+      }
+    ]
+  },
+  "PI-34": {
+    "disposition": "conforms",
+    "note": "Rendered commands do not use pi.sendUserMessage, so they work in print mode.",
+    "sites": [
+      {
+        "file": "src/sources.ts",
+        "symbol": "registerSources"
+      }
+    ]
+  },
+  "PI-35": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/sources.ts",
+        "symbol": "commandCompletions"
+      }
+    ]
   }
 }

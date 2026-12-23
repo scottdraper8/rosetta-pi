@@ -114,7 +114,7 @@ export interface CommandFile {
   description: string | undefined;
   /**
    * Required when the harness's argument syntax differs from Pi's or `name` differs from the file's
-   * base name; the engine then registers `name` as a command that submits the rendered text.
+   * base name; the engine then expands typed `/name args` to the rendered text before Pi's own expansion.
    * Absent means Pi loads the file as a prompt template unchanged.
    */
   render?: (args: string, context: CommandContext) => string;

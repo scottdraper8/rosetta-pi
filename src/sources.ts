@@ -5,6 +5,7 @@ import type {
   ExtensionCommandContext,
   ExtensionContext,
 } from "@earendil-works/pi-coding-agent";
+import type { AutocompleteItem, AutocompleteProvider } from "@earendil-works/pi-tui";
 import type {
   CommandFile,
   Diagnostic,
@@ -299,6 +300,36 @@ function mcpReport(
   return { listings, inPi, diagnostics };
 }
 
+/** Adds rendered harness commands to Pi's slash-command suggestions; Pi does not list them itself. */
+function commandCompletions(
+  current: AutocompleteProvider,
+  commands: ReadonlyMap<string, CommandFile>,
+): AutocompleteProvider {
+  return {
+    async getSuggestions(lines, cursorLine, cursorCol, options) {
+      const base = await current.getSuggestions(lines, cursorLine, cursorCol, options);
+      const typed = (lines[cursorLine] ?? "").slice(0, cursorCol).trimStart();
+      if (options.force || !typed.startsWith("/") || typed.includes(" ")) return base;
+      const query = typed.slice(1).toLowerCase();
+      const known = new Set(base?.items.map((item) => item.value));
+      const ours: AutocompleteItem[] = [];
+      for (const [name, command] of commands)
+        if (!known.has(name) && name.toLowerCase().includes(query))
+          ours.push({
+            value: name,
+            label: name,
+            description: command.description ?? `${command.harness} command`,
+          });
+      if (ours.length === 0) return base;
+      return { prefix: typed, items: [...(base?.items ?? []), ...ours] };
+    },
+    applyCompletion: (lines, cursorLine, cursorCol, item, prefix) =>
+      current.applyCompletion(lines, cursorLine, cursorCol, item, prefix),
+    shouldTriggerFileCompletion: (lines, cursorLine, cursorCol) =>
+      current.shouldTriggerFileCompletion?.(lines, cursorLine, cursorCol) ?? true,
+  };
+}
+
 export interface SourcesState {
   /** Project skills and commands withheld for trust, described for the trust prompt. */
   withheld(ctx: ExtensionContext): string[];
@@ -346,54 +377,46 @@ export function registerSources(
     }
   };
 
-  const registerCommands = (commands: readonly CommandFile[]) => {
+  const setCommands = (commands: readonly CommandFile[]) => {
     commandFiles.clear();
     const taken = new Set<string>();
     try {
-      for (const command of pi.getCommands())
-        if (!registered.has(command.name)) taken.add(command.name);
+      for (const command of pi.getCommands()) taken.add(command.name);
     } catch {}
-    for (const command of commands) {
-      if (taken.has(command.name) || commandFiles.has(command.name)) continue;
-      commandFiles.set(command.name, command);
-      if (registered.has(command.name)) continue;
-      registered.add(command.name);
-      pi.registerCommand(command.name, {
-        description: command.description ?? `${command.name} (${command.harness})`,
-        handler: async (args, commandCtx) => {
-          const current = commandFiles.get(command.name);
-          if (!current) {
-            commandCtx.ui.notify(`/${command.name} is no longer available here.`, "warning");
-            return;
-          }
-          let text: string;
-          try {
-            text = current.render
-              ? current.render(args, {
-                  sessionId: commandCtx.sessionManager.getSessionId(),
-                  cwd: commandCtx.cwd,
-                  launchCwd,
-                })
-              : `${readFile(current.path) ?? ""}${args.trim() ? `\n\n${args.trim()}` : ""}`;
-          } catch (error) {
-            commandCtx.ui.notify(
-              `/${command.name} could not be rendered: ${errorMessage(error)}`,
-              "error",
-            );
-            return;
-          }
-          if (commandCtx.isIdle()) pi.sendUserMessage(text);
-          else pi.sendUserMessage(text, { deliverAs: "followUp" });
-        },
-      });
-    }
+    for (const command of commands)
+      if (!taken.has(command.name) && !commandFiles.has(command.name))
+        commandFiles.set(command.name, command);
   };
+
+  pi.on("input", (event, ctx) => {
+    if (event.source === "extension" || !event.text.startsWith("/")) return undefined;
+    const space = event.text.indexOf(" ");
+    const name = space === -1 ? event.text.slice(1) : event.text.slice(1, space);
+    const command = commandFiles.get(name);
+    if (!command) return undefined;
+    const args = space === -1 ? "" : event.text.slice(space + 1);
+    try {
+      const text = command.render
+        ? command.render(args, {
+            sessionId: ctx.sessionManager.getSessionId(),
+            cwd: ctx.cwd,
+            launchCwd,
+          })
+        : `${readFile(command.path) ?? ""}${args.trim() ? `\n\n${args.trim()}` : ""}`;
+      return { action: "transform", text };
+    } catch (error) {
+      ctx.ui.notify(`/${name} could not be rendered: ${errorMessage(error)}`, "error");
+      return { action: "handled" };
+    }
+  });
 
   pi.on("session_start", (_event, ctx) => {
     attached = new Set();
     lateSkipped = [];
     launchCwd = realOrResolved(ctx.cwd);
     loadRules(ctx);
+    if (ctx.hasUI)
+      ctx.ui.addAutocompleteProvider((current) => commandCompletions(current, commandFiles));
   });
 
   pi.on("resources_discover", (event, ctx) => {
@@ -405,7 +428,7 @@ export function registerSources(
       native.skills,
       native.prompts,
     );
-    registerCommands(resources.commands);
+    setCommands(resources.commands);
     return { skillPaths: resources.skillPaths, promptPaths: resources.promptPaths };
   });
 

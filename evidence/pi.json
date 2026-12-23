@@ -993,6 +993,78 @@
       "reviewedAt": "2026-12-21T12:00:00Z"
     },
     {
+      "id": "PI-33",
+      "claim": "Pi checks registered extension commands before the input event; a matching command runs its handler and the input event does not fire. Otherwise input handlers see the raw text and may return `transform`, after which skill and prompt-template expansion runs on the transformed text inside the same prompt() call.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "docs/extensions.md",
+          "locator": "input, lines 1117-1118",
+          "quote": "1. Extension commands (`/cmd`) checked first - if found, handler runs and input event is skipped. Messages from `pi.sendUserMessage()` are checked only with `expandPromptTemplates: true`.\n2. `input` event fires - can intercept, transform, or handle"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/agent-session.js",
+          "locator": "_preparePrompt, line 1795",
+          "quote": "const processedInput = await this._runInputHandlers(text, options?.images, options?.source ?? \"interactive\", this.isStreaming ? options?.streamingBehavior : undefined);"
+        }
+      ],
+      "limits": "The input event does not expose `expandPromptTemplates`, so a handler cannot tell whether Pi would expand an extension-sourced message.",
+      "verification": "test",
+      "reviewedAt": "2026-12-22T12:00:00Z"
+    },
+    {
+      "id": "PI-34",
+      "claim": "`isIdle` counts only an active agent run and compaction, not prompt preflight (input handlers, auth checks). `pi.sendUserMessage` starts prompt() without awaiting it, so `ctx.waitForIdle()` called right after it can return before the run starts, and print mode can read the transcript before the message is sent.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/agent-session.js",
+          "locator": "isIdle, line 1149",
+          "quote": "return !this._isAgentRunActive && !this.isCompacting;"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/agent-session.js",
+          "locator": "prompt, line 1761",
+          "quote": "this._promptPreflightCount++;"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/agent-session.js",
+          "locator": "extension runtime sendUserMessage, lines 2931-2932",
+          "quote": "sendUserMessage: (content, options) => {\n                this.sendUserMessage(content, options).catch((err) => {"
+        }
+      ],
+      "limits": "Read from source; no test reproduces the print-mode race because the test session has no print-mode host.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-22T12:00:00Z"
+    },
+    {
+      "id": "PI-35",
+      "claim": "`ctx.ui.addAutocompleteProvider(factory)` wraps the built-in slash-command provider. Interactive mode clears every extension wrapper on reload and session switch, so an extension adds its wrapper again at session_start.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "docs/extensions.md",
+          "locator": "Autocomplete Providers, line 3046",
+          "quote": "Use `ctx.ui.addAutocompleteProvider()` to stack custom autocomplete logic on top of the built-in slash-command and path provider. Set `triggerCharacters` for custom natural triggers such as `$`."
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/modes/interactive/interactive-mode.js",
+          "locator": "extension UI reset, line 2101",
+          "quote": "this.autocompleteProviderWrappers = [];"
+        }
+      ],
+      "limits": "No test drives the TUI editor; the suggestion merge is unverified beyond typechecking.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-22T12:00:00Z"
+    },
+    {
       "id": "X-11@pi",
       "claim": "ctx.isProjectTrusted() returns SettingsManager.isProjectTrusted(). At startup Pi sets this to `!hasTrustRequiringResources` when there is no CLI override and no saved decision. Trust-requiring resources are only `<cwd>/.pi/{settings.json, mcp.json, extensions, skills, prompts, themes, SYSTEM.md, APPEND_SYSTEM.md}` or a project `.agents/skills` in cwd or an ancestor. So a repo that has only `.claude/`, `.codex/`, `.grok/`, `.agent(s)/rules` or `GEMINI.md` is auto-trusted with no prompt, and isProjectTrusted() is true. The `project_trust` event fires only when trust-requiring resources exist, so an extension cannot use it to force a prompt.",
       "status": "supported",

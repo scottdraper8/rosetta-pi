@@ -22,7 +22,7 @@ async function firstUserText(input: string): Promise<string> {
   );
 }
 
-test("CC-10 X-10@claude: a command in .claude/commands/frontend/ is /frontend:component and renders Claude's 0-based $0 and $1 (oracle: Claude skills docs, commands and argument substitution)", async () => {
+test("CC-10 X-10@claude PI-33: a command in .claude/commands/frontend/ is /frontend:component and renders Claude's 0-based $0 and $1 (oracle: Claude skills docs, commands and argument substitution)", async () => {
   env.write(
     join(env.home, ".claude", "commands", "frontend", "component.md"),
     "Build component $0 with style $1 (all: $ARGUMENTS).\n",

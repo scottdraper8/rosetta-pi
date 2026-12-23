@@ -5,7 +5,7 @@ import type { BindingRole, Moment } from "../types.js";
 export const target = {
   product: "Grok CLI",
   version: "1.0.116",
-  docsRetrieved: "2026-12-21",
+  docsRetrieved: "2026-12-23",
   route: "shell",
 } as const;
 

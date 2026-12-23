@@ -4,8 +4,8 @@ import type { BindingRole, Moment } from "../types.js";
 /** The upstream this module follows; the ledger artifacts carry the same identity. */
 export const target = {
   product: "Antigravity CLI (agy)",
-  version: "1.6.1",
-  docsRetrieved: "2026-12-21",
+  version: "1.6.3",
+  docsRetrieved: "2026-12-23",
 } as const;
 
 export const HOME = {
@@ -289,7 +289,7 @@ export const DECLINED = {
   manifests: {
     files: ["rules.json", "skills.json", "agents.json", "plugins.json"],
     message:
-      "Antigravity discovery manifests are not read: the agy 1.6.1 binary does not give their format",
+      "Antigravity discovery manifests are not read: the agy 1.6.3 binary does not give their format",
   },
   personal: {
     file: ".gemini/config.json",

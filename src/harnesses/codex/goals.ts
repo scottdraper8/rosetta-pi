@@ -32,6 +32,9 @@ function tomlString(raw: string): string | undefined {
   );
 }
 
+const KEY = GOALS.homeKey.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const HOME_KEY = new RegExp(`^(?:${KEY}|"${KEY}"|'${KEY}')\\s*=\\s*(.+)$`);
+
 /**
  * The top-level `sqlite_home` string of a config.toml, read without a TOML parser (goal import
  * receives none): the key before the first table header, as a one-line string.
@@ -47,7 +50,7 @@ function configuredHome(path: string): string | undefined {
   for (const line of text.split(/\r?\n/)) {
     const trimmed = line.trim();
     if (trimmed.startsWith("[")) return undefined;
-    const match = /^(?:sqlite_home|"sqlite_home"|'sqlite_home')\s*=\s*(.+)$/.exec(trimmed);
+    const match = HOME_KEY.exec(trimmed);
     if (match?.[1]) return tomlString(match[1].trim());
   }
   return undefined;

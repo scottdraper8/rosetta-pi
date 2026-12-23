@@ -65,6 +65,10 @@
       {
         "file": "src/harnesses/codex/profile.ts",
         "symbol": "DECLINED"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "PROMPTS"
       }
     ]
   },
@@ -529,6 +533,10 @@
       {
         "file": "src/harnesses/codex/goals.ts",
         "symbol": "sqliteHome"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "GOALS"
       }
     ]
   },
@@ -623,6 +631,10 @@
       {
         "file": "src/harnesses/codex/resources.ts",
         "symbol": "codexCommands"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "PROMPTS"
       }
     ]
   },

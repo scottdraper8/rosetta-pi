@@ -309,6 +309,10 @@
       {
         "file": "src/harnesses/claude/condition.ts",
         "symbol": "pathMatches"
+      },
+      {
+        "file": "src/harnesses/claude/profile.ts",
+        "symbol": "CONDITION"
       }
     ]
   },
@@ -918,6 +922,10 @@
       {
         "file": "src/harnesses/claude/hooks.ts",
         "symbol": "placeholders"
+      },
+      {
+        "file": "src/harnesses/claude/profile.ts",
+        "symbol": "SPAWN"
       }
     ]
   },

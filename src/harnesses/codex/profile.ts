@@ -57,6 +57,12 @@ export const RULES = {
   globalFiles: ["AGENTS.override.md", "AGENTS.md"],
 } as const;
 
+export const PROMPTS = {
+  claims: ["CX-5", "X-9@codex"],
+  /** Documented under CODEX_HOME, but rust-v0.179.0 has no loader for it. */
+  dir: "prompts",
+} as const;
+
 export const SKILLS = {
   claims: ["CX-4", "CX-34", "X-8@codex"],
   dir: "skills",

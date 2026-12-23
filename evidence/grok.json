@@ -733,7 +733,7 @@
     },
     {
       "id": "GK-33",
-      "claim": "Changed since 2bdd1d6: continue:false (+stopReason) is now honoured on PreToolUse (the call does not run and the turn ends, whatever the decision), PostToolUse and PostToolUseFailure (turn ends after the call's hooks) and UserPromptSubmit (blocks the prompt), and still force-stops on Stop. The turn then reports StopCancelled reason hook_stopped.",
+      "claim": "Changed since 2bdd1d6: continue:false (+stopReason) is now honoured on PreToolUse (the call does not run and the turn ends, whatever the decision), PostToolUse and PostToolUseFailure (turn ends after the call's hooks) and UserPromptSubmit (blocks the prompt), and still force-stops on Stop. A tool hook's stop then reports StopCancelled reason hook_stopped; a blocked prompt reports hook_blocked; a Stop force-stop ends the turn as end_turn, so no StopCancelled follows.",
       "status": "supported",
       "evidence": [
         {
@@ -745,10 +745,20 @@
           "artifact": "grok-cli-macos-aarch64",
           "locator": "embedded user guide 10-hooks.md '### UserPromptSubmit Decision Control' (file offset 0x8a8def3)",
           "quote": "`{\"continue\": false, \"stopReason\": \"...\"}` blocks it too, whatever the decision says."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md 'StopCancelled' input fields (file offset 0x8aaaa53)",
+          "quote": "`hook_stopped` (a `PreToolUse`, `PostToolUse` or `PostToolUseFailure` hook's `continue: false`)"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Stop Decision Control' (file offset 0x8aa8c05)",
+          "quote": "Force stop**: `{\"continue\": false, \"stopReason\": \"Budget exhausted\"}`. Ends the turn, overriding any blocks. In `grok -p` the turn still ends `end_turn` with exit 0."
         }
       ],
       "limits": "When an external runtime runs the tools (daemon route), a PreToolUse stop denies the call but the turn goes on. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
-      "verification": "ledger",
+      "verification": "test",
       "reviewedAt": "2026-12-21T12:00:00Z"
     },
     {
@@ -1234,7 +1244,7 @@
         }
       ],
       "limits": "Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
-      "verification": "ledger",
+      "verification": "test",
       "reviewedAt": "2026-12-21T12:00:00Z"
     },
     {

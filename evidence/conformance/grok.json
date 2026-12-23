@@ -582,8 +582,17 @@
       {
         "file": "src/harnesses/grok/reply.ts",
         "symbol": "stop"
+      },
+      {
+        "file": "src/harnesses/grok/hooks.ts",
+        "symbol": "cancelReason"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "SESSION"
       }
-    ]
+    ],
+    "note": "A PreToolUse stop blocks the call and aborts the turn, and a PostToolUse or PostToolUseFailure stop aborts it after the call; either turn then reports StopCancelled hook_stopped. A UserPromptSubmit stop blocks the prompt, reported as hook_blocked. A Stop force-stop ends the turn without a continuation and without StopCancelled."
   },
   "GK-34": {
     "disposition": "unsupported",

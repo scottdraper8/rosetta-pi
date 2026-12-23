@@ -131,6 +131,21 @@ export const HANDLER = {
   placeholders: ["CLAUDE_PROJECT_DIR"],
 } as const;
 
+/** Which tool input an `if` rule's pattern is tested against. */
+export const CONDITION = {
+  claims: ["CC-20"],
+  commandTools: ["Bash", "PowerShell", "Monitor"],
+  pathTools: ["Read", "Edit", "Write", "NotebookEdit"],
+  patternTools: ["Grep", "Glob"],
+} as const;
+
+/** Shell form: `sh -c` on macOS and Linux; Git Bash takes the same arguments on Windows. */
+export const SPAWN = {
+  claims: ["X-14@claude"],
+  posixShell: "sh",
+  bashArgs: ["-c"],
+} as const;
+
 export type MatcherValue = "tool" | "source" | "reason" | "trigger" | "error" | "none";
 
 export interface EventFacts {

@@ -42,6 +42,7 @@ import {
   SESSION_SOURCES,
   SETTINGS,
   type SettingsLayer,
+  SPAWN,
   STANDARD_MATCHER,
   STOP_FAILURE,
   TIMEOUTS,
@@ -540,10 +541,10 @@ function spawn(
     command,
   };
   if (own?.shell === "powershell") return powershell;
-  if (!win32) return { kind: "shell", shell: "sh", shellArgs: ["-c"], command };
+  if (!win32) return { kind: "shell", shell: SPAWN.posixShell, shellArgs: SPAWN.bashArgs, command };
   const gitBash = environment[ENV.gitBashPath] || ENV.gitBashDefault;
   return existsSync(gitBash)
-    ? { kind: "shell", shell: gitBash, shellArgs: ["-c"], command }
+    ? { kind: "shell", shell: gitBash, shellArgs: SPAWN.bashArgs, command }
     : powershell;
 }
 

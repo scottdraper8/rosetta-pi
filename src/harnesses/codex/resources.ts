@@ -19,7 +19,7 @@ import {
   configStack,
   diagnostic,
 } from "./config.js";
-import { DECLINED, HOME, MCP, RULES, SKILLS } from "./profile.js";
+import { DECLINED, HOME, MCP, PROMPTS, RULES, SKILLS } from "./profile.js";
 
 const SCAN = scanPolicy({
   maxDepth: SKILLS.maxDepth,
@@ -113,7 +113,7 @@ export function codexSkills(ctx: DiscoveryContext): Discovery<SkillRoot> {
 /** Codex rust-v0.179.0 loads no custom prompts, so there are no commands to import. */
 export function codexCommands(ctx: DiscoveryContext): Discovery<CommandFile> {
   const home = codexHome(ctx);
-  const prompts = join(home.path, "prompts");
+  const prompts = join(home.path, PROMPTS.dir);
   return {
     items: [],
     diagnostics:

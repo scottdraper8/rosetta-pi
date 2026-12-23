@@ -6,7 +6,8 @@ import { json } from "./env.ts";
 /**
  * Codex hook trust, ported for the tests from openai/codex@def35dcf (codex-rs/hooks/src/lib.rs
  * hook_key and hook_event_key_label; hooks/src/engine/discovery.rs hook_hash and
- * normalize_command_hook and the handler config it rebuilds at lines 747-777;
+ * normalize_command_hook, normalize_additional_context_limit (lines 1039-1071) and the handler
+ * config it rebuilds at lines 747-777;
  * protocol/src/hooks.rs HookHandlerConfig serialization; config/src/fingerprint.rs version_for_toml).
  * additionalContextLimit is ported only for the events that keep it (PreToolUse, PostToolUse,
  * SessionStart, UserPromptSubmit, SubagentStart). The port is checked against
@@ -40,6 +41,14 @@ const MATCHER_EVENTS = new Set([
   "SubagentStop",
   "PreCompact",
   "PostCompact",
+]);
+
+const CONTEXT_LIMIT_EVENTS = new Set([
+  "PreToolUse",
+  "PostToolUse",
+  "SessionStart",
+  "UserPromptSubmit",
+  "SubagentStart",
 ]);
 
 export interface CodexCommandHook {
@@ -92,9 +101,8 @@ export function codexHookHash(
   if (hook.statusMessage !== undefined) handler.statusMessage = hook.statusMessage;
   if (hook.onFailure !== undefined) handler.onFailure = hook.onFailure;
   if (hook.includeWorkspaceRoots) handler.includeWorkspaceRoots = true;
-  if (hook.additionalContextLimit !== undefined && hook.additionalContextLimit !== 2500) {
-    handler.additionalContextLimit = hook.additionalContextLimit;
-  }
+  const limit = CONTEXT_LIMIT_EVENTS.has(event) ? hook.additionalContextLimit : undefined;
+  if (limit !== undefined && limit !== 2500) handler.additionalContextLimit = limit;
   const identity: Record<string, unknown> = {
     event_name: CODEX_EVENT_LABELS[event],
     hooks: [handler],

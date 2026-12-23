@@ -860,10 +860,16 @@
           "file": "sdk-tools.d.ts",
           "locator": "package/sdk-tools.d.ts:3429 (BashOutput), 3574 (FileEditOutput), 3626 (FileWriteOutput)",
           "quote": "export interface BashOutput {\n  /**\n   * The standard output of the command\n   */"
+        },
+        {
+          "artifact": "claude-code-npm",
+          "file": "sdk-tools.d.ts",
+          "locator": "package/sdk-tools.d.ts:3626",
+          "quote": "export interface FileWriteOutput {\n  /**\n   * Whether a new file was created or an existing file was updated\n   */\n  type: \"create\" | \"update\";"
         }
       ],
       "limits": "Pi cannot reproduce every field (structuredPatch, gitDiff). The common fields can be synthesised.",
-      "verification": "ledger",
+      "verification": "test",
       "reviewedAt": "2026-12-21T12:00:00Z"
     },
     {

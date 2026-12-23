@@ -1,4 +1,3 @@
-import { existsSync } from "node:fs";
 import { asRecord } from "../../shared.js";
 import { changedKeys, shellQuote } from "../common/values.js";
 import type { MapBack, PiToolCall, PiToolResult, ToolView, ToolViewContext } from "../types.js";

@@ -1,5 +1,5 @@
 import type { MatcherGrammar } from "../common/matcher.js";
-import type { BindingRole, Moment } from "../types.js";
+import type { BindingRole, ImportedGoalStatus, Moment } from "../types.js";
 
 /** The upstream this module follows; the ledger artifacts carry the same identity. */
 export const target = {
@@ -57,6 +57,12 @@ export const RULES = {
   globalFiles: ["AGENTS.override.md", "AGENTS.md"],
 } as const;
 
+export const PROMPTS = {
+  claims: ["CX-5", "X-9@codex"],
+  /** Documented under CODEX_HOME, but rust-v0.179.0 has no loader for it. */
+  dir: "prompts",
+} as const;
+
 export const SKILLS = {
   claims: ["CX-4", "CX-34", "X-8@codex"],
   dir: "skills",
@@ -76,7 +82,15 @@ export const GOALS = {
   homeEnv: "CODEX_SQLITE_HOME",
   goalsFile: "goals_1.sqlite",
   stateFile: "state_5.sqlite",
-  completeStatus: "complete",
+  /** budget_limited and complete are terminal; blocked and usage_limited wait to resume. */
+  statuses: {
+    active: "active",
+    paused: "paused",
+    blocked: "paused",
+    usage_limited: "paused",
+    budget_limited: "cancelled",
+    complete: "complete",
+  } as Readonly<Record<string, ImportedGoalStatus>>,
 } as const;
 
 export type CodexEvent =

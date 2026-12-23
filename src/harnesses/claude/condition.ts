@@ -1,11 +1,9 @@
 import { isAbsolute, resolve } from "node:path";
 import { globMatcher } from "../common/glob.js";
 import type { ToolView } from "../types.js";
+import { CONDITION } from "./profile.js";
 
-/** Tools whose `if` pattern is tested against the shell command, a file path, or the `pattern` argument. */
-const COMMAND_TOOLS = ["Bash", "PowerShell", "Monitor"];
-const PATH_TOOLS = ["Read", "Edit", "Write", "NotebookEdit"];
-const PATTERN_TOOLS = ["Grep", "Glob"];
+const includes = (list: readonly string[], tool: string) => list.includes(tool);
 
 export interface ConditionContext {
   cwd: string;
@@ -171,11 +169,11 @@ export function conditionMatches(rule: string, view: ToolView, ctx: ConditionCon
   if (!view.matchNames.includes(parsed.tool)) return false;
   if (parsed.pattern === undefined) return true;
   const input = view.input;
-  if (COMMAND_TOOLS.includes(parsed.tool))
+  if (includes(CONDITION.commandTools, parsed.tool))
     return typeof input.command === "string" && commandMatches(parsed.pattern, input.command);
-  if (PATH_TOOLS.includes(parsed.tool))
+  if (includes(CONDITION.pathTools, parsed.tool))
     return typeof input.file_path === "string" && pathMatches(parsed.pattern, input.file_path, ctx);
-  if (PATTERN_TOOLS.includes(parsed.tool))
+  if (includes(CONDITION.patternTools, parsed.tool))
     return typeof input.pattern === "string" && commandPattern(parsed.pattern).test(input.pattern);
   return false;
 }

@@ -97,6 +97,19 @@ const CASES: Case[] = [
     expect: "untrusted",
   },
   {
+    title: "Stop drops additionalContextLimit: trusted as written",
+    event: "Stop",
+    declared: { command: "/bin/true stop-limit-as-written", additionalContextLimit: 4096 },
+    expect: "runs",
+  },
+  {
+    title: "Stop drops additionalContextLimit: trusted without it",
+    event: "Stop",
+    declared: { command: "/bin/true stop-limit-absent", additionalContextLimit: 4096 },
+    trustedAs: { command: "/bin/true stop-limit-absent" },
+    expect: "runs",
+  },
+  {
     title: "matcher is part of the identity",
     event: "PreToolUse",
     matcher: "Bash",
@@ -167,7 +180,7 @@ describe("Codex hook discovery against the ported trust hash", () => {
     );
 
   for (const c of CASES) {
-    test(`X-11@codex CX-26: ${c.title}: ${c.expect} (oracle: hooks/src/engine/discovery.rs normalize_command_hook, hook_hash, hook_trust_status and their relational tests)`, () => {
+    test(`X-11@codex CX-26: ${c.title}: ${c.expect} (oracle: hooks/src/engine/discovery.rs normalize_command_hook, normalize_additional_context_limit, hook_hash, hook_trust_status and their relational tests)`, () => {
       const runs = discovery.handlers.some((h) => h.command === c.declared.command);
       assert.equal(runs, c.expect === "runs", JSON.stringify(discovery.diagnostics));
       if (c.expect !== "runs") {

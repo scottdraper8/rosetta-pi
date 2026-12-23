@@ -10,6 +10,14 @@ import { repoRoot } from "../support/source.ts";
 
 const MIGRATIONS = join(repoRoot, "tests/fixtures/upstream/codex/sqlite");
 const STATUSES = ["active", "paused", "blocked", "usage_limited", "budget_limited", "complete"];
+const TERMINAL = new Set(["budget_limited", "complete"]);
+
+/** A terminal goal ends in Pi (complete only when Codex says so); a non-terminal one stays resumable. */
+function expectedStatus(status: string): string {
+  if (status === "complete") return "complete";
+  if (TERMINAL.has(status)) return "cancelled";
+  return status === "active" ? "active" : "paused";
+}
 
 function migrate(file: string, migrations: string): DatabaseSync {
   const db = new DatabaseSync(file);
@@ -64,7 +72,7 @@ describe("Codex goal import from upstream-shaped databases", () => {
     codex = await loadHarness("codex");
   });
 
-  test("CX-22 CX-25: statuses from thread_goals map complete to complete and every other status to paused, never cancelled (oracle: state/goals_migrations/0001_thread_goals.sql CHECK list; state/src/model/thread_goal.rs)", async () => {
+  test("CX-22 CX-25: the terminal statuses budget_limited and complete import as ended goals, active as active, and the resumable rest as paused (oracle: state/goals_migrations/0001_thread_goals.sql CHECK list; state/src/model/thread_goal.rs:35-41 is_active, is_terminal)", async () => {
     const dir = join(env.root, "status-db");
     buildDatabases(
       dir,
@@ -79,7 +87,7 @@ describe("Codex goal import from upstream-shaped databases", () => {
       assert.ok(goal);
       assert.equal(goal.harness, "codex");
       assert.equal(goal.objective, `status-${status}`);
-      assert.equal(goal.status, status === "complete" ? "complete" : "paused", status);
+      assert.equal(goal.status, expectedStatus(status), status);
       assert.equal(goal.threadId, `thread-status-${status}`);
       assert.equal(goal.goalId, `goal-status-${status}`);
       assert.equal(goal.cwd, env.repo);

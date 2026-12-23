@@ -1,0 +1,27 @@
+{
+  "tools": {
+    "Bash": ["command", "timeout", "description", "run_in_background", "dangerouslyDisableSandbox"],
+    "Read": ["file_path", "offset", "limit", "pages", "allow_large"],
+    "Edit": ["file_path", "old_string", "new_string", "replace_all"],
+    "Write": ["file_path", "content"],
+    "Grep": [
+      "pattern",
+      "path",
+      "glob",
+      "output_mode",
+      "-B",
+      "-A",
+      "-C",
+      "context",
+      "-n",
+      "-i",
+      "-o",
+      "type",
+      "head_limit",
+      "offset",
+      "multiline"
+    ],
+    "Glob": ["pattern", "path"]
+  },
+  "absent": ["MultiEdit", "LS"]
+}

@@ -12,12 +12,18 @@ saveTrust(env, env.repo, true);
 
 const occurrences = (text: string, needle: string) => text.split(needle).length - 1;
 
-test("PI-4: a CLAUDE.md that Pi loads as a context file reaches the model once, not again as a rosetta rule (oracle: Pi loads CLAUDE.md from cwd and ancestors; D4 dedupe against Pi context files)", async () => {
+test("PI-4 CC-6: a CLAUDE.md that Pi loads as a context file reaches the model once, not again as a rosetta rule (oracle: Pi loads CLAUDE.md from cwd and ancestors; D4 dedupe against Pi context files)", async () => {
   env.write(join(env.repo, "CLAUDE.md"), "Marker CLAUDE-MD-7d1f: always run the linter.\n");
+  env.write(join(env.repo, ".claude", "rules", "always.md"), "Marker RULE-ALWAYS-3c9e.\n");
   const session = await startSession({ env, responses: [reply("ok")] });
   await session.prompt("hello");
   await session.end();
   const system = session.observed.systemPrompts[0] ?? "";
+  assert.equal(
+    occurrences(system, "RULE-ALWAYS-3c9e"),
+    1,
+    "control: rosetta's Claude rules reach the model",
+  );
   assert.equal(occurrences(system, "CLAUDE-MD-7d1f"), 1);
 });
 

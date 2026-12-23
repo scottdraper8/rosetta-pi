@@ -122,16 +122,15 @@ export interface CodexHookState {
 const tomlString = (value: string) => JSON.stringify(value);
 
 /**
- * Writes `$CODEX_HOME/hooks.json` and a `config.toml` whose `[hooks.state]` entries trust every
- * handler (unless `state` says otherwise), the way Codex's review flow persists them.
+ * Writes a Codex hooks.json at `source` and returns the `[hooks.state]` TOML that trusts every
+ * handler (unless `state` says otherwise), the way Codex's review flow persists it.
  */
-export function writeCodexUserHooks(
+export function writeCodexHooksFile(
   env: TestEnv,
+  source: string,
   events: Record<string, CodexGroup[]>,
   state: (event: string, group: number, handler: number) => CodexHookState = () => ({}),
-  extraConfig = "",
 ): string {
-  const source = join(env.codexHome, "hooks.json");
   const hooks: Record<string, unknown[]> = {};
   const toml: string[] = [];
   for (const [event, groups] of Object.entries(events)) {
@@ -160,6 +159,18 @@ export function writeCodexUserHooks(
     });
   }
   env.write(source, json({ hooks }));
-  env.write(join(env.codexHome, "config.toml"), `${extraConfig}\n${toml.join("\n")}`);
+  return toml.join("\n");
+}
+
+/** Writes `$CODEX_HOME/hooks.json` and a `config.toml` holding `extraConfig` and the trust state. */
+export function writeCodexUserHooks(
+  env: TestEnv,
+  events: Record<string, CodexGroup[]>,
+  state: (event: string, group: number, handler: number) => CodexHookState = () => ({}),
+  extraConfig = "",
+): string {
+  const source = join(env.codexHome, "hooks.json");
+  const toml = writeCodexHooksFile(env, source, events, state);
+  env.write(join(env.codexHome, "config.toml"), `${extraConfig}\n${toml}`);
   return source;
 }

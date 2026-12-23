@@ -1,0 +1,1100 @@
+{
+  "AG-1": {
+    "disposition": "conforms",
+    "note": "The home is ~/.gemini. ANTIGRAVITY_GEMINI_DIR is not honored: the 1.6.1 binary reads it only for plugin-CLI and shim child processes, and whether discovery honors it is not established.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/paths.ts",
+        "symbol": "antigravityHome"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "HOME"
+      }
+    ]
+  },
+  "AG-2": {
+    "disposition": "conforms",
+    "note": "The App and CLI list is used (the IDE-only list is a subset). Frontmatter is removed from the injected text; upstream handling of it is not established.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/rules.ts",
+        "symbol": "antigravityRules"
+      },
+      {
+        "file": "src/harnesses/antigravity/rules.ts",
+        "symbol": "contextSource"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "CONTEXT"
+      }
+    ]
+  },
+  "AG-3": {
+    "disposition": "diverges",
+    "note": "~/.gemini/config/rules/*.md are read. Plugin rules (~/.gemini/config/plugins/<plugin>/rules/) and rules named by rules.json manifests are not read (D6, AG-53); they are reported as unsupported.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/rules.ts",
+        "symbol": "antigravityRules"
+      },
+      {
+        "file": "src/harnesses/antigravity/rules.ts",
+        "symbol": "markdownFiles"
+      },
+      {
+        "file": "src/harnesses/antigravity/rules.ts",
+        "symbol": "declinedDiagnostics"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "RULES"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "DECLINED"
+      }
+    ]
+  },
+  "AG-4": {
+    "disposition": "conforms",
+    "note": "Context files are read from <dir>/AGENTS.md, <dir>/GEMINI.md, <dir>/.agents/AGENTS.md and <dir>/.agents/GEMINI.md at each level. AGENTS.md and GEMINI.md inside .agent/, _agents/ and _agent/ are not read: neither the docs nor the 1.6.1 strings show those folders for context files.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/rules.ts",
+        "symbol": "antigravityRules"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "CONTEXT"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "CUSTOMIZATION"
+      }
+    ]
+  },
+  "AG-5": {
+    "disposition": "conforms",
+    "note": "Immediate *.md children of rules/ in .agents/, .agent/, _agents/ and _agent/ at every level are read. rules.json manifests are not (AG-53).",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/rules.ts",
+        "symbol": "antigravityRules"
+      },
+      {
+        "file": "src/harnesses/antigravity/rules.ts",
+        "symbol": "markdownFiles"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "RULES"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "CUSTOMIZATION"
+      }
+    ]
+  },
+  "AG-6": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/rules.ts",
+        "symbol": "ruleSource"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "RULES"
+      }
+    ]
+  },
+  "AG-7": {
+    "disposition": "conforms",
+    "note": "A YAML list (or mapping) in any RuleFrontmatter field fails decoding: the rule is discarded and reported. A glob rule whose globs are empty is kept inert and reported; what upstream does with it is not established.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/rules.ts",
+        "symbol": "decodeRule"
+      },
+      {
+        "file": "src/harnesses/antigravity/rules.ts",
+        "symbol": "goString"
+      },
+      {
+        "file": "src/harnesses/antigravity/rules.ts",
+        "symbol": "ruleGlobs"
+      },
+      {
+        "file": "src/harnesses/antigravity/rules.ts",
+        "symbol": "ruleSource"
+      }
+    ]
+  },
+  "AG-8": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/rules.ts",
+        "symbol": "ruleSource"
+      },
+      {
+        "file": "src/harnesses/antigravity/rules.ts",
+        "symbol": "contextSource"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "CONTEXT"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "RULES"
+      }
+    ]
+  },
+  "AG-9": {
+    "disposition": "diverges",
+    "note": "Roots in upstream precedence: ~/.gemini/antigravity-cli/skills, ~/.gemini/skills, the project's .agents/.agent/_agents/_agent skills folders (cwd outward), ~/.gemini/config/skills, ~/.gemini/antigravity/skills, ~/.agents/skills. Plugin skills, skills.json manifests and the personal customization folder are not read (D6, AG-53). Rosetta's engine also withholds project skills until the folder is trusted (D3), while Antigravity loads them without trust.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/resources.ts",
+        "symbol": "antigravitySkills"
+      },
+      {
+        "file": "src/harnesses/antigravity/resources.ts",
+        "symbol": "SCAN"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "SKILLS"
+      }
+    ]
+  },
+  "AG-10": {
+    "disposition": "unsupported",
+    "note": "Workflows are not imported (D6). Existing workflow folders are reported as unsupported.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/resources.ts",
+        "symbol": "antigravityCommands"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "DECLINED"
+      }
+    ]
+  },
+  "AG-11": {
+    "disposition": "conforms",
+    "note": "Listings come from ~/.gemini/config/mcp_config.json and <cwd>/.agents/mcp_config.json (the workspace is the session directory), key mcpServers. The undocumented ~/.gemini/antigravity/ and ~/.gemini/antigravity-cli/ copies are not read: the 1.6.1 binary does not reference them. Plugin MCP servers are not listed (D6).",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/resources.ts",
+        "symbol": "antigravityMcp"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "MCP"
+      }
+    ]
+  },
+  "AG-12": {
+    "disposition": "diverges",
+    "note": "~/.gemini/config/hooks.json and hooks.json in .agents/, .agent/, _agents/ and _agent/ from the repository root to cwd are read. Plugin hooks.json files are not (D6).",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/config.ts",
+        "symbol": "hookFiles"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "HOOKS"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "CUSTOMIZATION"
+      }
+    ]
+  },
+  "AG-13": {
+    "disposition": "conforms",
+    "note": "A file json.Unmarshal would reject (a group under a non-tool event, a handler without command, a non-boolean enabled, a non-list event) yields no hooks and is reported. A tool-event entry without a hooks list runs nothing and is reported. enabled: false handlers are reported as disabled.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/config.ts",
+        "symbol": "parseSpecs"
+      },
+      {
+        "file": "src/harnesses/antigravity/config.ts",
+        "symbol": "readHandler"
+      },
+      {
+        "file": "src/harnesses/antigravity/config.ts",
+        "symbol": "discoverAntigravityHooks"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "HOOKS"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "EVENTS"
+      }
+    ]
+  },
+  "AG-14": {
+    "disposition": "conforms",
+    "note": "PreInvocation fires at Pi turn_start and PostInvocation at turn_end, once per model request including follow-up requests after tool results.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "EVENTS"
+      },
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "bindings"
+      }
+    ]
+  },
+  "AG-15": {
+    "disposition": "conforms",
+    "note": "PostToolUse is bound to every Pi tool result, failed ones included; error carries a failed call's text. Calls blocked before running produce no Pi tool result and fire nothing.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "bindings"
+      },
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "payload"
+      }
+    ]
+  },
+  "AG-16": {
+    "disposition": "diverges",
+    "note": "\"\" and exactly \"*\" match all; any other matcher is RE2 syntax anchored to the whole name, untrimmed, with \\| a literal pipe and an invalid expression matching nothing. RE2 is emulated with JavaScript RegExp after translation: lookaround and backreferences are rejected as RE2 rejects them; \\A, \\z, \\Q...\\E, (?P<name>), POSIX classes and a leading (?i)/(?s)/(?m) are translated. RE2 constructs without a translation (inline flags after the start, (?U), \\p classes, negated POSIX classes, \\x{...} above U+FFFF) match nothing where upstream would match; \\s, case folding and . differ from RE2 for non-ASCII and line-break characters.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "toolMatcherSelects"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "MATCHER"
+      },
+      {
+        "file": "src/harnesses/common/re2.ts",
+        "symbol": "re2Source"
+      }
+    ]
+  },
+  "AG-17": {
+    "disposition": "conforms",
+    "note": "Pi bash is shown as run_command {CommandLine, WaitMsBeforeAsync: 0}; toolSummary is not sent because Pi has no summary. An overwrite of WaitMsBeforeAsync or toolSummary is ignored; one of IsDaemon, BypassSandbox or NotificationTimeoutSeconds cannot be expressed in Pi and blocks the call.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/views.ts",
+        "symbol": "antigravityToolViews"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "TOOLS"
+      }
+    ]
+  },
+  "AG-18": {
+    "disposition": "conforms",
+    "note": "Pi read offset/limit become StartLine and an inclusive EndLine (StartLine 1 when only limit is set); omitted when Pi has none. EndLine inclusivity is not documented upstream.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/views.ts",
+        "symbol": "antigravityToolViews"
+      },
+      {
+        "file": "src/harnesses/antigravity/views.ts",
+        "symbol": "lineRange"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "TOOLS"
+      }
+    ]
+  },
+  "AG-19": {
+    "disposition": "conforms",
+    "note": "Pi write is write_file {Path, Content, Overwrite: true}; Path is absolute. Append and ArtifactMetadata are not sent; an overwrite to Overwrite other than true cannot be expressed and blocks the call.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/views.ts",
+        "symbol": "antigravityToolViews"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "TOOLS"
+      }
+    ]
+  },
+  "AG-20": {
+    "disposition": "conforms",
+    "note": "Each Pi edit is its own edit_file {Path, Target, Replacement} view; no Edits array is sent. Path can change only when the call has one edit.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/views.ts",
+        "symbol": "antigravityToolViews"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "TOOLS"
+      }
+    ]
+  },
+  "AG-21": {
+    "disposition": "conforms",
+    "note": "Pi grep, find and ls have no Antigravity counterpart and are shown under their Pi names with Pi arguments; the legacy importer names are not used.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/views.ts",
+        "symbol": "antigravityToolViews"
+      }
+    ]
+  },
+  "AG-22": {
+    "disposition": "diverges",
+    "note": "Every common field is sent. conversationId and rootConversationId are the Pi session id; workspacePaths is [the real launch directory]; cwd is Pi's cwd. transcriptPath is Pi's session file (a Pi JSONL session, not an Antigravity transcript; \"\" for in-memory sessions). artifactDirectoryPath is a per-session folder rosetta creates under the system temp directory (rosetta-antigravity/<session id>). Internal fields are never sent.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "payload"
+      },
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "artifactDirectory"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "PAYLOAD"
+      }
+    ]
+  },
+  "AG-23": {
+    "disposition": "diverges",
+    "note": "toolCall {id, name, args} carries the Pi call id, the Antigravity tool name and the shown arguments; PostToolUse always carries result and error. stepIdx is Pi's turn index, because Pi has no trajectory step index.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "payload"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "PAYLOAD"
+      }
+    ]
+  },
+  "AG-24": {
+    "disposition": "diverges",
+    "note": "invocationNum is Pi's turn index for the run. initialNumSteps is always 0: Pi has no trajectory step count. modelOutput and modelThinking are never sent.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "payload"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "PAYLOAD"
+      }
+    ]
+  },
+  "AG-25": {
+    "disposition": "conforms",
+    "note": "executionNum is rosetta's count of consecutive Stop continuations and continuationActive is true when it is above 0; fullyIdle is always true; error is \"\" except for a run that ended in an error. finalModelOutput is never sent.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "payload"
+      },
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "stopFacts"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "PAYLOAD"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "STOP_REASONS"
+      }
+    ]
+  },
+  "AG-26": {
+    "disposition": "conforms",
+    "note": "Every field is sent with its zero value; invokedBy is omitted. Keys are written in byte order at every level, as Go's encoding/json writes the flattened map.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "payload"
+      },
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "sorted"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "PAYLOAD"
+      }
+    ]
+  },
+  "AG-27": {
+    "disposition": "conforms",
+    "note": "Any non-zero exit, timeout, spawn error, stdout overflow or non-object stdout is a failure that fails open. Organization-required hooks are not read by rosetta, so no handler is fail-closed.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "parse"
+      },
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "RULES"
+      }
+    ]
+  },
+  "AG-28": {
+    "disposition": "conforms",
+    "note": "deny and deny_unless_prior_grant block (Pi keeps no prior grants); ask and force_ask ask (no UI denies); allow and auto_approve proceed. A decision of \"\" is unset like an absent decision (proto3 string; the 1.6.1 changelog: \"safely handling empty decision strings returned by pre-tool hooks instead of failing with an 'unknown pre-tool hook decision' error\"); any other unrecognized string is a failure.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "preToolUse"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "REPLY"
+      }
+    ]
+  },
+  "AG-29": {
+    "disposition": "conforms",
+    "note": "allowTool/allow_tool false, or a non-empty denyReason/deny_reason without allowTool true, blocks, also alongside a non-blocking decision (the changelog keeps explicit legacy deny fields fail-closed). The exact upstream predicate was not decoded.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "preToolUse"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "REPLY"
+      }
+    ]
+  },
+  "AG-30": {
+    "disposition": "diverges",
+    "note": "overwrite is merged shallowly over the shown arguments and mapped back to Pi's input (keys Pi cannot express block the call). The notice naming the changed keys is worded by rosetta and appended to the tool result, where Pi places hook context, not prepended.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "preToolUse"
+      },
+      {
+        "file": "src/harnesses/antigravity/views.ts",
+        "symbol": "antigravityToolViews"
+      }
+    ]
+  },
+  "AG-31": {
+    "disposition": "conforms",
+    "note": "overwriteResult (\"\" included) replaces the result; handlers run sequentially, each later one receives the current output in result, and the last setter wins.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "interpret"
+      },
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "policy"
+      }
+    ]
+  },
+  "AG-32": {
+    "disposition": "conforms",
+    "note": "continue and block continue the run with reason (\"Continue working.\" when the hook gives none); stop ends it; \"\" is unset; any other value is a failure.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "interpret"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "REPLY"
+      }
+    ]
+  },
+  "AG-33": {
+    "disposition": "diverges",
+    "note": "SessionStart injectSteps systemMessage.systemMessage, userMessage and ephemeralMessage text reach the model through Pi's system prompt section rather than as conversation steps; errorMessage.userMessage is shown to the user only. Internal variants (toolCall, hookUserMessage, hookEphemeralMessage, checkpoint, modelApiContentId) are ignored.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "injected"
+      },
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "interpret"
+      }
+    ]
+  },
+  "AG-34": {
+    "disposition": "conforms",
+    "note": "A timeout outside the int32 range is reported and the handler does not run.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/config.ts",
+        "symbol": "timeoutMs"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "TIMEOUTS"
+      }
+    ]
+  },
+  "AG-35": {
+    "disposition": "conforms",
+    "note": "Hooks run in the directory holding their hooks.json with the Pi process environment plus ANTIGRAVITY_CONVERSATION_ID (the Pi session id); CLAUDE_PROJECT_DIR is not set. Plugin hooks and their PLUGIN_ROOT/PLUGIN_DATA are not supported (D6).",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "antigravityHooks"
+      },
+      {
+        "file": "src/harnesses/antigravity/config.ts",
+        "symbol": "hookDir"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "ENV"
+      }
+    ]
+  },
+  "AG-36": {
+    "disposition": "conforms",
+    "note": "brain/ under ~/.gemini/antigravity, ~/.gemini/antigravity-cli and ~/.gemini/antigravity-ide is scanned. The SQLite conversation store is not read.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/goals.ts",
+        "symbol": "brainDirs"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "GOALS"
+      }
+    ]
+  },
+  "AG-37": {
+    "disposition": "diverges",
+    "note": "The workspace association lives in Antigravity's SQLite store, which is not read. Rosetta associates a conversation with the repository when its implementation_plan.md, task.md or .metadata.json files mention an absolute path inside it; this rule is rosetta's and unverified, and the candidate is marked heuristic.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/goals.ts",
+        "symbol": "referencesScope"
+      },
+      {
+        "file": "src/harnesses/antigravity/goals.ts",
+        "symbol": "candidate"
+      }
+    ]
+  },
+  "AG-38": {
+    "disposition": "diverges",
+    "note": "/goal state (GoalState in the conversation trajectory) is not read. Candidates are inferred from implementation_plan.md and task.md: the objective is the first heading, status is complete when every task box is checked ([/] counts as open), else paused; every candidate is marked heuristic.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/goals.ts",
+        "symbol": "candidate"
+      },
+      {
+        "file": "src/harnesses/antigravity/goals.ts",
+        "symbol": "antigravityGoals"
+      }
+    ]
+  },
+  "AG-39": {
+    "disposition": "conforms",
+    "note": "threadId is the brain folder name (the conversation id). Used time is estimated from the artifacts' file times and marked timeIsEstimate.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/goals.ts",
+        "symbol": "candidate"
+      }
+    ]
+  },
+  "AG-40": {
+    "disposition": "conforms",
+    "note": "result is the current tool text after earlier PostToolUse replacements, \"\" when there is none. For a failed call the text is sent as error and result is \"\".",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "payload"
+      },
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "policy"
+      }
+    ]
+  },
+  "AG-41": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "payload"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "PAYLOAD"
+      }
+    ]
+  },
+  "AG-42": {
+    "disposition": "diverges",
+    "note": "hooks.json in every customization folder from the repository root to cwd and ~/.gemini/config/hooks.json are read; enabled plugins' hooks are not (D6).",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/config.ts",
+        "symbol": "hookFiles"
+      },
+      {
+        "file": "src/harnesses/antigravity/paths.ts",
+        "symbol": "projectLevels"
+      }
+    ]
+  },
+  "AG-43": {
+    "disposition": "conforms",
+    "note": "Handlers run sequentially, ordered by hook name in byte order across all files, then file discovery order (global first, then repository root to cwd), then array order. When two files define the same hook name both run (upstream overwrite or keep-first is not established). A deny does not stop later handlers; whether upstream stops is not established.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/config.ts",
+        "symbol": "discoverAntigravityHooks"
+      },
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "policy"
+      }
+    ]
+  },
+  "AG-44": {
+    "disposition": "conforms",
+    "note": "PLUGIN_ROOT and PLUGIN_DATA are never set because plugin hooks are not supported (D6).",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "antigravityHooks"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "ENV"
+      }
+    ]
+  },
+  "AG-45": {
+    "disposition": "conforms",
+    "note": "invokedBy is always omitted: Pi does not say which caller invoked a tool.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "payload"
+      }
+    ]
+  },
+  "AG-46": {
+    "disposition": "conforms",
+    "note": "auto_approve proceeds like allow: Pi has no default prompting policy for it to bypass.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "preToolUse"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "REPLY"
+      }
+    ]
+  },
+  "AG-47": {
+    "disposition": "unsupported",
+    "note": "Prompt handlers are not run (D6); each is reported as an Antigravity prompt hook. Ones upstream rejects (on PostToolUse, without prompt, or with a model outside inherit/flash/pro/flash_lite) are reported as invalid.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/config.ts",
+        "symbol": "discoverAntigravityHooks"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "HOOKS"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "DECLINED"
+      }
+    ]
+  },
+  "AG-48": {
+    "disposition": "unsupported",
+    "note": "Plugins, including portable Agent Plugins 1.1.0 hooks.json and its UserPromptSubmit event, are not supported (D6).",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "DECLINED"
+      }
+    ]
+  },
+  "AG-49": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "payload"
+      }
+    ]
+  },
+  "AG-50": {
+    "disposition": "diverges",
+    "note": "artifactDirectoryPath is a per-session rosetta folder under the system temp directory, not <app_data_dir>/brain/<conversationId>; transcriptPath is Pi's session file (see AG-22).",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "payload"
+      },
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "artifactDirectory"
+      }
+    ]
+  },
+  "AG-51": {
+    "disposition": "conforms",
+    "note": "injectSteps text reaches the model before its next request; errorMessage.userMessage is shown to the user; terminationBehavior \"terminate\" stops the run now. Context from PostInvocation reaches the next request of the run, if there is one.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "interpret"
+      },
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "injected"
+      },
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "bindings"
+      }
+    ]
+  },
+  "AG-52": {
+    "disposition": "not-applicable",
+    "note": "This is Antigravity's own importer for Claude plugin hooks. Rosetta runs Claude hooks through its Claude Code harness in Claude's own vocabulary."
+  },
+  "AG-53": {
+    "disposition": "unsupported",
+    "note": "rules.json, skills.json, agents.json and plugins.json manifests are not read because the 1.6.1 binary does not give their format; the personal customization folder from .gemini/config.json and plugin rules are not read (D6). Each is reported as unsupported where it exists.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/rules.ts",
+        "symbol": "declinedDiagnostics"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "DECLINED"
+      }
+    ]
+  },
+  "X-1@antigravity": {
+    "disposition": "conforms",
+    "note": "Paths are resolved to real paths first; a .jj entry of any kind counts.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/paths.ts",
+        "symbol": "repoRoot"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "REPO"
+      }
+    ]
+  },
+  "X-2@antigravity": {
+    "disposition": "conforms",
+    "note": "Outside a repository only cwd is read (upstream behavior there is not established). Pi has one working directory, so multi-root workspaces do not arise.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/paths.ts",
+        "symbol": "projectLevels"
+      }
+    ]
+  },
+  "X-3@antigravity": {
+    "disposition": "conforms",
+    "note": "Frontmatter is decoded with a full YAML parser (the engine's yaml package rather than yaml.v3). Before decoding, a single-line plain description value containing ': ' is quoted; the exact upstream normalization regex was not decoded.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/rules.ts",
+        "symbol": "decodeRule"
+      },
+      {
+        "file": "src/harnesses/antigravity/rules.ts",
+        "symbol": "normalizeDescriptionLine"
+      }
+    ]
+  },
+  "X-4@antigravity": {
+    "disposition": "conforms",
+    "note": "Patterns are tested against the absolute path and the base name, without a base directory or brace expansion; [..] is a bracket class (the matcher function itself was not located upstream).",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/rules.ts",
+        "symbol": "ruleGlobMatcher"
+      }
+    ]
+  },
+  "X-8@antigravity": {
+    "disposition": "conforms",
+    "note": "A versioned package resolves to its highest stable SemVer folder, else the highest prerelease (the engine's scanner).",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/resources.ts",
+        "symbol": "SCAN"
+      }
+    ]
+  },
+  "X-11@antigravity": {
+    "disposition": "conforms",
+    "note": "Project hooks are scope project with folderTrust not-required, so rosetta's trust decision (D3) stands in for Antigravity's workspace trust; global hooks need no trust.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/config.ts",
+        "symbol": "discoverAntigravityHooks"
+      }
+    ]
+  },
+  "X-13@antigravity": {
+    "disposition": "conforms",
+    "note": "args, async, if and commandWindows are ignored and reported; whether upstream rejects unknown keys is not established.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/config.ts",
+        "symbol": "readHandler"
+      },
+      {
+        "file": "src/harnesses/antigravity/config.ts",
+        "symbol": "discoverAntigravityHooks"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "HOOKS"
+      }
+    ]
+  },
+  "X-14@antigravity": {
+    "disposition": "conforms",
+    "note": "sh -c on macOS and Linux, cmd.exe /c on Windows, in its own process group (the engine). A leading ~ in the command is expanded; the working directory is already absolute.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "spawn"
+      },
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "expandLeadingTilde"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "ENV"
+      }
+    ]
+  },
+  "X-15@antigravity": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "parse"
+      },
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "RULES"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "OUTPUT"
+      }
+    ]
+  },
+  "X-16@antigravity": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "antigravityHooks"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "ENV"
+      }
+    ]
+  },
+  "X-18@antigravity": {
+    "disposition": "conforms",
+    "note": "See AG-43 for duplicate hook names and denies.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/config.ts",
+        "symbol": "discoverAntigravityHooks"
+      },
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "policy"
+      }
+    ]
+  },
+  "X-19@antigravity": {
+    "disposition": "conforms",
+    "note": "Without a UI an ask denies (the engine); deny wins over ask, ask over allow. Each later PreToolUse handler sees the arguments as overwritten by earlier ones and the last overwrite in order applies; for overwriteResult the last writer wins. How upstream combines several decisions and overwrites is not established.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "policy"
+      },
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "preToolUse"
+      }
+    ]
+  },
+  "X-20@antigravity": {
+    "disposition": "conforms",
+    "note": "Every failure fails open; organization-required hooks are not read.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "parse"
+      },
+      {
+        "file": "src/harnesses/antigravity/config.ts",
+        "symbol": "discoverAntigravityHooks"
+      }
+    ]
+  },
+  "X-21@antigravity": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/config.ts",
+        "symbol": "discoverAntigravityHooks"
+      }
+    ]
+  },
+  "X-24@antigravity": {
+    "disposition": "unsupported",
+    "note": "Prompt handlers are not run (D6); see AG-47.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/config.ts",
+        "symbol": "discoverAntigravityHooks"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "DECLINED"
+      }
+    ]
+  },
+  "X-25@antigravity": {
+    "disposition": "conforms",
+    "note": "Stop fires at Pi settle with NO_TOOL_CALL or ERROR (only NO_TOOL_CALL can continue the run) and is observed with USER_CANCELED on a user abort and TERMINAL_CUSTOM_HOOK on a hook halt. Pi has no invocation or token budget, so the MAX_* reasons never occur.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "EVENTS"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "STOP_REASONS"
+      },
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "bindings"
+      },
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "stopFacts"
+      }
+    ]
+  },
+  "X-29@antigravity": {
+    "disposition": "conforms",
+    "note": "The cap is fixed at 10 consecutive continuations, counted per prompt; upstream's configuration key and reset rule are not established.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "antigravityHooks"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "CONTINUATION"
+      }
+    ]
+  },
+  "X-30@antigravity": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "selects"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "EVENTS"
+      }
+    ]
+  },
+  "X-31@antigravity": {
+    "disposition": "conforms",
+    "note": "Pi MCP calls are shown in the eager form mcp_<server>_<tool> with Pi's arguments; the lazy call_mcp_tool form is not used.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/views.ts",
+        "symbol": "antigravityToolViews"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "TOOLS"
+      }
+    ]
+  },
+  "X-32@antigravity": {
+    "disposition": "conforms",
+    "note": "mapBack applies only changed native keys of the view (CommandLine, Path, Content, StartLine, EndLine, Target, Replacement, Overwrite) to the Pi input.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/views.ts",
+        "symbol": "antigravityToolViews"
+      },
+      {
+        "file": "src/harnesses/antigravity/views.ts",
+        "symbol": "view"
+      }
+    ]
+  },
+  "X-33@antigravity": {
+    "disposition": "conforms",
+    "note": "A leading UTF-8 BOM is dropped before decoding (upstream handling is not established).",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "parse"
+      },
+      {
+        "file": "src/harnesses/antigravity/hooks.ts",
+        "symbol": "RULES"
+      }
+    ]
+  }
+}

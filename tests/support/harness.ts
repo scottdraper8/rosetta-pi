@@ -1,3 +1,4 @@
+import { isAbsolute, resolve } from "node:path";
 import { parse as parseToml } from "smol-toml";
 import { parse as parseYaml } from "yaml";
 import type {
@@ -9,6 +10,7 @@ import type {
   HookDiscoveryContext,
   HookHandler,
   Parsers,
+  PiToolCall,
   ToolView,
 } from "../../src/harnesses/types.ts";
 import type { TestEnv } from "./env.ts";
@@ -132,4 +134,31 @@ export function handlersOf(harness: Harness, ctx: HookDiscoveryContext): readonl
     throw new Error(`no handlers discovered: ${JSON.stringify(found.diagnostics)}`);
   }
   return found.handlers;
+}
+
+export function piCall(name: string, input: Record<string, unknown> = {}): PiToolCall {
+  return { name, callId: "call-1", parentCallId: undefined, input, mcp: undefined };
+}
+
+/** Event data for a tool_call moment of one Pi call. */
+export function toolCallData(env: TestEnv, call: PiToolCall): EventData {
+  return eventData(env, { moment: "tool_call", tool: { call } });
+}
+
+/** A harness's views of one Pi call, resolving paths against the env's repo as Pi does. */
+export function viewsOf(harness: Harness, env: TestEnv, call: PiToolCall): readonly ToolView[] {
+  return harness.hooks.toolViews(call, {
+    cwd: env.repo,
+    homeDir: env.home,
+    platform: process.platform,
+    resolvePath: (raw) => (isAbsolute(raw) ? raw : resolve(env.repo, raw)),
+  });
+}
+
+/** Handlers keyed by command, so a test can name the handler it wrote. */
+export function handlersByCommand(
+  harness: Harness,
+  ctx: HookDiscoveryContext,
+): Map<string, HookHandler> {
+  return new Map(harness.hooks.discover(ctx).handlers.map((h) => [h.command, h]));
 }

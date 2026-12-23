@@ -112,6 +112,10 @@
       {
         "file": "src/harnesses/grok/profile.ts",
         "symbol": "MANAGED_ONLY"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "DECLINED_HOOKS"
       }
     ]
   },
@@ -214,6 +218,10 @@
       {
         "file": "src/harnesses/grok/profile.ts",
         "symbol": "TOOLS"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "TOOL_INPUTS"
       }
     ]
   },
@@ -228,6 +236,10 @@
       {
         "file": "src/harnesses/grok/profile.ts",
         "symbol": "TOOLS"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "TOOL_INPUTS"
       }
     ]
   },
@@ -241,6 +253,10 @@
       {
         "file": "src/harnesses/grok/profile.ts",
         "symbol": "TOOLS"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "TOOL_INPUTS"
       }
     ]
   },
@@ -255,6 +271,10 @@
       {
         "file": "src/harnesses/grok/profile.ts",
         "symbol": "TOOLS"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "TOOL_INPUTS"
       }
     ]
   },
@@ -269,6 +289,10 @@
       {
         "file": "src/harnesses/grok/profile.ts",
         "symbol": "TOOLS"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "TOOL_INPUTS"
       }
     ]
   },
@@ -401,6 +425,10 @@
       {
         "file": "src/harnesses/grok/profile.ts",
         "symbol": "OUTPUT"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "REPLY"
       }
     ]
   },
@@ -414,6 +442,10 @@
       {
         "file": "src/harnesses/grok/profile.ts",
         "symbol": "CONTINUATION"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "REPLY"
       }
     ]
   },
@@ -557,6 +589,10 @@
       {
         "file": "src/harnesses/grok/profile.ts",
         "symbol": "OUTPUT"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "REPLY"
       }
     ]
   },
@@ -590,6 +626,10 @@
       {
         "file": "src/harnesses/grok/profile.ts",
         "symbol": "SESSION"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "REPLY"
       }
     ],
     "note": "A PreToolUse stop blocks the call and aborts the turn, and a PostToolUse or PostToolUseFailure stop aborts it after the call; either turn then reports StopCancelled hook_stopped. A UserPromptSubmit stop blocks the prompt, reported as hook_blocked. A Stop force-stop ends the turn without a continuation and without StopCancelled."
@@ -601,6 +641,10 @@
       {
         "file": "src/harnesses/grok/discover.ts",
         "symbol": "discover"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "DECLINED_HOOKS"
       }
     ]
   },
@@ -764,6 +808,10 @@
       {
         "file": "src/harnesses/grok/discover.ts",
         "symbol": "resolveProgram"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "ENV"
       }
     ]
   },
@@ -858,6 +906,10 @@
       {
         "file": "src/harnesses/grok/discover.ts",
         "symbol": "Collector"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "REPLY"
       }
     ]
   },

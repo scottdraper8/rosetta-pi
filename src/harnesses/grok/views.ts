@@ -1,6 +1,6 @@
 import { asRecord } from "../../shared.js";
 import type { MapBack, PiToolCall, PiToolResult, ToolView, ToolViewContext } from "../types.js";
-import { OUTPUT, PAYLOAD, TOOLS } from "./profile.js";
+import { OUTPUT, PAYLOAD, TOOL_INPUTS, TOOLS } from "./profile.js";
 
 type Input = Readonly<Record<string, unknown>>;
 
@@ -27,10 +27,6 @@ interface ViewFacts {
 }
 
 const facts = new WeakMap<ToolView, ViewFacts>();
-
-export function viewFacts(view: ToolView): ViewFacts | undefined {
-  return facts.get(view);
-}
 
 /**
  * `updatedInput` replaces Grok's input wholesale: every Pi argument is rebuilt from the keys present,
@@ -126,10 +122,11 @@ export function grokToolViews(call: PiToolCall, ctx: ToolViewContext): ToolView[
   const grokName = TOOLS.names[call.name];
   switch (call.name) {
     case "bash": {
+      const k = TOOL_INPUTS.run_terminal_command;
       const timeout = num(input.timeout);
       const shown = defined({
-        command: str(input.command),
-        timeout: timeout === undefined ? undefined : timeout * 1000,
+        [k.command]: str(input.command),
+        [k.timeout]: timeout === undefined ? undefined : timeout * 1000,
       });
       return [
         view(
@@ -141,11 +138,11 @@ export function grokToolViews(call: PiToolCall, ctx: ToolViewContext): ToolView[
               updated,
               {},
               {
-                command: setString("command", "command"),
-                timeout: setNumber("timeout", "timeout", 1000),
-                description: () => undefined,
-                is_background: only("is_background", [false]),
-                block_until_ms: only("block_until_ms", []),
+                [k.command]: setString("command", k.command),
+                [k.timeout]: setNumber("timeout", k.timeout, 1000),
+                [k.description]: () => undefined,
+                [k.isBackground]: only(k.isBackground, [false]),
+                [k.blockUntilMs]: only(k.blockUntilMs, []),
               },
             ),
           known(undefined),
@@ -153,10 +150,11 @@ export function grokToolViews(call: PiToolCall, ctx: ToolViewContext): ToolView[
       ];
     }
     case "read": {
+      const k = TOOL_INPUTS.read_file;
       const shown = defined({
-        target_file: str(input.path),
-        offset: num(input.offset),
-        limit: num(input.limit),
+        [k.path]: str(input.path),
+        [k.offset]: num(input.offset),
+        [k.limit]: num(input.limit),
       });
       return [
         view(
@@ -168,11 +166,11 @@ export function grokToolViews(call: PiToolCall, ctx: ToolViewContext): ToolView[
               updated,
               {},
               {
-                target_file: setString("path", "target_file"),
-                offset: setNumber("offset", "offset"),
-                limit: setNumber("limit", "limit"),
-                pages: only("pages", []),
-                format: only("format", []),
+                [k.path]: setString("path", k.path),
+                [k.offset]: setNumber("offset", k.offset),
+                [k.limit]: setNumber("limit", k.limit),
+                [k.pages]: only(k.pages, []),
+                [k.format]: only(k.format, []),
               },
             ),
           known(input.path),
@@ -180,7 +178,8 @@ export function grokToolViews(call: PiToolCall, ctx: ToolViewContext): ToolView[
       ];
     }
     case "write": {
-      const shown = defined({ file_path: str(input.path), content: str(input.content) });
+      const k = TOOL_INPUTS.write;
+      const shown = defined({ [k.path]: str(input.path), [k.content]: str(input.content) });
       return [
         view(
           TOOLS.names.write as string,
@@ -191,8 +190,8 @@ export function grokToolViews(call: PiToolCall, ctx: ToolViewContext): ToolView[
               updated,
               {},
               {
-                file_path: setString("path", "file_path"),
-                content: setString("content", "content"),
+                [k.path]: setString("path", k.path),
+                [k.content]: setString("content", k.content),
               },
             ),
           known(input.path),
@@ -200,14 +199,15 @@ export function grokToolViews(call: PiToolCall, ctx: ToolViewContext): ToolView[
       ];
     }
     case "edit": {
+      const k = TOOL_INPUTS.search_replace;
       const edits = Array.isArray(input.edits) ? input.edits : [];
       return edits.map((raw, index) => {
         const edit = asRecord(raw) ?? {};
         const shown = defined({
-          file_path: str(input.path),
-          old_string: str(edit.oldText),
-          new_string: str(edit.newText),
-          replace_all: false,
+          [k.path]: str(input.path),
+          [k.oldString]: str(edit.oldText),
+          [k.newString]: str(edit.newText),
+          [k.replaceAll]: false,
         });
         return view(
           TOOLS.names.edit as string,
@@ -218,10 +218,10 @@ export function grokToolViews(call: PiToolCall, ctx: ToolViewContext): ToolView[
               updated,
               {},
               {
-                file_path: setString("path", "file_path"),
-                old_string: setString("oldText", "old_string"),
-                new_string: setString("newText", "new_string"),
-                replace_all: only("replace_all", [false]),
+                [k.path]: setString("path", k.path),
+                [k.oldString]: setString("oldText", k.oldString),
+                [k.newString]: setString("newText", k.newString),
+                [k.replaceAll]: only(k.replaceAll, [false]),
               },
             );
             if (!result.ok) return result;
@@ -231,12 +231,12 @@ export function grokToolViews(call: PiToolCall, ctx: ToolViewContext): ToolView[
               typeof oldText !== "string" ||
               typeof newText !== "string"
             )
-              return fail("updatedInput needs file_path, old_string and new_string");
+              return fail(`updatedInput needs ${k.path}, ${k.oldString} and ${k.newString}`);
             const list = Array.isArray(current.edits) ? [...current.edits] : [];
             const entry = asRecord(list[index]);
             if (!entry) return fail(`edit ${index} is no longer present`);
             if (path !== current.path && list.length > 1)
-              return fail("file_path cannot change for one edit of several");
+              return fail(`${k.path} cannot change for one edit of several`);
             list[index] = { ...entry, oldText, newText };
             return ok({ ...current, path, edits: list });
           },
@@ -245,21 +245,23 @@ export function grokToolViews(call: PiToolCall, ctx: ToolViewContext): ToolView[
       });
     }
     case "grep": {
+      const k = TOOL_INPUTS.grep;
       const literal = input.literal === true;
       const pattern = str(input.pattern);
       const shown = defined({
-        pattern:
+        [k.pattern]:
           pattern !== undefined && literal
             ? pattern.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
             : pattern,
-        path: str(input.path),
-        glob: str(input.glob),
-        "-i": input.ignoreCase === true ? true : undefined,
-        "-C": num(input.context),
-        head_limit: num(input.limit),
+        [k.path]: str(input.path),
+        [k.glob]: str(input.glob),
+        [k.ignoreCase]: input.ignoreCase === true ? true : undefined,
+        [k.context]: num(input.context),
+        [k.headLimit]: num(input.limit),
       });
       const flag = (value: unknown, next: Record<string, unknown>) => {
-        if (value !== null && typeof value !== "boolean") return "-i must be a boolean";
+        if (value !== null && typeof value !== "boolean")
+          return `${k.ignoreCase} must be a boolean`;
         if (value === true) next.ignoreCase = true;
         return undefined;
       };
@@ -273,18 +275,18 @@ export function grokToolViews(call: PiToolCall, ctx: ToolViewContext): ToolView[
               updated,
               {},
               {
-                pattern: setString("pattern", "pattern"),
-                path: setString("path", "path"),
-                glob: setString("glob", "glob"),
-                "-i": flag,
-                "-C": setNumber("context", "-C"),
-                head_limit: setNumber("limit", "head_limit"),
-                output_mode: only("output_mode", ["content"]),
-                "-n": only("-n", [true]),
-                "-A": only("-A", []),
-                "-B": only("-B", []),
-                type: only("type", []),
-                multiline: only("multiline", [false]),
+                [k.pattern]: setString("pattern", k.pattern),
+                [k.path]: setString("path", k.path),
+                [k.glob]: setString("glob", k.glob),
+                [k.ignoreCase]: flag,
+                [k.context]: setNumber("context", k.context),
+                [k.headLimit]: setNumber("limit", k.headLimit),
+                [k.outputMode]: only(k.outputMode, ["content"]),
+                [k.lineNumbers]: only(k.lineNumbers, [true]),
+                [k.after]: only(k.after, []),
+                [k.before]: only(k.before, []),
+                [k.type]: only(k.type, []),
+                [k.multiline]: only(k.multiline, [false]),
               },
             ),
           known(input.path ?? "."),
@@ -293,7 +295,8 @@ export function grokToolViews(call: PiToolCall, ctx: ToolViewContext): ToolView[
     }
     case "find":
     case "ls": {
-      const shown = defined({ target_directory: str(input.path) });
+      const k = TOOL_INPUTS.list_dir;
+      const shown = defined({ [k.path]: str(input.path) });
       const hidden = call.name === "find" ? ["pattern", "limit"] : ["limit"];
       return [
         view(
@@ -302,7 +305,7 @@ export function grokToolViews(call: PiToolCall, ctx: ToolViewContext): ToolView[
           undefined,
           (updated, current) =>
             wholesale(updated, keep(current, hidden), {
-              target_directory: setString("path", "target_directory"),
+              [k.path]: setString("path", k.path),
             }),
           known(input.path ?? "."),
         ),
@@ -350,7 +353,7 @@ function bashResult(shown: ToolView, result: PiToolResult, cwd: string): Record<
     output: bytes(output),
     output_for_prompt: result.text,
     exit_code: exit ? Number(exit[1]) : result.isError && !timedOut ? 1 : 0,
-    command: shown.input.command ?? "",
+    command: shown.input[TOOL_INPUTS.run_terminal_command.command] ?? "",
     truncated: truncatedOutput(result),
     signal: null,
     timed_out: timedOut,
@@ -394,8 +397,8 @@ function readResult(shown: ToolView, result: PiToolResult, path: string | undefi
     FileContent: defined({
       content: result.text,
       absolute_path: path ?? "",
-      offset: num(shown.input.offset) ?? 1,
-      limit: num(shown.input.limit),
+      offset: num(shown.input[TOOL_INPUTS.read_file.offset]) ?? 1,
+      limit: num(shown.input[TOOL_INPUTS.read_file.limit]),
       raw_output: result.text,
       total_lines: num(truncation?.totalLines) ?? lineCount,
     }),
@@ -416,11 +419,14 @@ function editResult(shown: ToolView, result: PiToolResult, path: string | undefi
     return { type: "SearchReplace", [variant]: { message: result.text, file_path: path ?? "" } };
   }
   const write = shown.name === TOOLS.names.write;
+  const edit = TOOL_INPUTS.search_replace;
   return {
     type: "SearchReplace",
     EditsApplied: {
-      old_string: write ? "" : (shown.input.old_string ?? ""),
-      new_string: write ? (shown.input.content ?? "") : (shown.input.new_string ?? ""),
+      old_string: write ? "" : (shown.input[edit.oldString] ?? ""),
+      new_string: write
+        ? (shown.input[TOOL_INPUTS.write.content] ?? "")
+        : (shown.input[edit.newString] ?? ""),
       tool_output_for_prompt: result.text,
       absolute_path: path ?? "",
       edits: { details: [] },

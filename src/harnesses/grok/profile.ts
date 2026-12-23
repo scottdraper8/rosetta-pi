@@ -272,8 +272,6 @@ export const TIMEOUTS = {
   claims: ["GK-24", "X-22@grok"],
   sessionEndEnv: "GROK_SESSION_END_HOOKS_TIMEOUT_MS",
   sessionEndMaxMs: 60_000,
-  /** The shell route waits at most this long for SessionEnd hooks at exit. */
-  sessionEndExitWaitMs: 10_000,
   /** The observe-only Stop fired at session end runs for at most this long. */
   sessionStopBudgetMs: 1_500,
 } as const;
@@ -344,13 +342,20 @@ export const SOURCES = {
   hookFileTier: 1,
   /** On PostToolUse and PostToolUseFailure every non-admin tier ties with hook files. */
   adminTierFloor: 4,
-  /** Hook sources Grok reads that rosetta declines (D4, D6). */
-  declined: [
-    "team_hooks.json",
-    ".claude/settings.json",
-    ".claude/settings.local.json",
-    ".cursor/hooks.json",
-  ],
+} as const;
+
+/** Hook sources Grok reads that rosetta declines (D4, D6). */
+export const DECLINED_HOOKS = {
+  claims: ["GK-6", "GK-34"],
+  /** `[compat.<vendor>] hooks = false` in the user config turns a vendor's files off. */
+  compatTable: "compat",
+  compatKey: "hooks",
+  /** Under the home and every project directory from the repo root down to cwd. */
+  claude: { vendor: "claude", files: [".claude/settings.json", ".claude/settings.local.json"] },
+  /** Under the home and the workspace root. */
+  cursor: { vendor: "cursor", files: [".cursor/hooks.json"] },
+  /** Under `$GROK_HOME`. */
+  team: "team_hooks.json",
 } as const;
 
 export const MANAGED_ONLY = {
@@ -427,6 +432,48 @@ export const TOOLS = {
   } as Readonly<Record<string, readonly string[]>>,
   mcpSeparator: "__",
   claudeMcpPrefix: "mcp__",
+} as const;
+
+/** Input keys of Grok's tools, by tool. */
+export const TOOL_INPUTS = {
+  claims: ["GK-12", "GK-13", "GK-14", "GK-15", "GK-16"],
+  run_terminal_command: {
+    command: "command",
+    /** Milliseconds. */
+    timeout: "timeout",
+    description: "description",
+    isBackground: "is_background",
+    blockUntilMs: "block_until_ms",
+  },
+  read_file: {
+    path: "target_file",
+    offset: "offset",
+    limit: "limit",
+    pages: "pages",
+    format: "format",
+  },
+  write: { path: "file_path", content: "content" },
+  search_replace: {
+    path: "file_path",
+    oldString: "old_string",
+    newString: "new_string",
+    replaceAll: "replace_all",
+  },
+  grep: {
+    pattern: "pattern",
+    path: "path",
+    glob: "glob",
+    outputMode: "output_mode",
+    lineNumbers: "-n",
+    before: "-B",
+    after: "-A",
+    context: "-C",
+    ignoreCase: "-i",
+    type: "type",
+    headLimit: "head_limit",
+    multiline: "multiline",
+  },
+  list_dir: { path: "target_directory" },
 } as const;
 
 export const MATCHERS = {
@@ -518,6 +565,43 @@ export const OUTPUT = {
     GrepSearch: ["stdout"],
     Text: ["text"],
   } as Readonly<Record<string, readonly string[]>>,
+} as const;
+
+/** Field names of a Grok hook reply. */
+export const REPLY = {
+  claims: ["GK-22", "GK-23", "GK-32", "GK-33", "X-20@grok"],
+  decision: "decision",
+  reason: "reason",
+  continue: "continue",
+  stopReason: "stopReason",
+  systemMessage: "systemMessage",
+  specific: "hookSpecificOutput",
+  permissionDecision: "permissionDecision",
+  permissionDecisionReason: "permissionDecisionReason",
+  additionalContext: "additionalContext",
+  updatedInput: "updatedInput",
+  outputKeys: ["updatedToolOutput", "updatedMCPToolOutput"],
+  /** Ignored on a built-in tool. */
+  mcpOutputKey: "updatedMCPToolOutput",
+  /** The only `decision` honored outside PreToolUse; Stop also accepts `approve`. */
+  block: "block",
+  approve: "approve",
+  /** Field types Grok checks; a known field of another type fails the reply. */
+  types: {
+    decision: "string",
+    reason: "string",
+    continue: "boolean",
+    stopReason: "string",
+    systemMessage: "string",
+    suppressOutput: "boolean",
+    hookSpecificOutput: "object",
+  } as Readonly<Record<string, "string" | "boolean" | "object">>,
+  specificTypes: {
+    hookEventName: "string",
+    permissionDecision: "string",
+    permissionDecisionReason: "string",
+    additionalContext: "string",
+  } as Readonly<Record<string, "string" | "object">>,
 } as const;
 
 export const COMBINATION = {

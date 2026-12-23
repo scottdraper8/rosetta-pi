@@ -1,6 +1,9 @@
 export type Re2Translation =
   | { ok: true; source: string; flags: string }
-  | { ok: false; error: string };
+  /** `rejected`: not RE2 syntax, so upstream rejects it too; `untranslatable`: RE2 rosetta cannot express. */
+  | { ok: false; error: string; kind: "rejected" | "untranslatable" };
+
+const rejected = (error: string): Re2Translation => ({ ok: false, error, kind: "rejected" });
 
 const POSIX_CLASSES: Readonly<Record<string, string>> = {
   alnum: "0-9A-Za-z",
@@ -36,16 +39,17 @@ function hexEscape(hex: string): string | undefined {
  * Perl flags) matches, or why rosetta cannot run it. Constructs RE2 rejects (lookaround,
  * backreferences, `\Z`, `\C`) are errors, as they are upstream. RE2 constructs with no JavaScript
  * equivalent this translation covers (inline flags after the start, `(?U)`, `\p` classes, code
- * points above U+FFFF) are errors too, so the caller treats them as matching nothing.
+ * points above U+FFFF) are errors of kind `untranslatable`, reported only when the whole pattern
+ * has no construct RE2 rejects.
  */
 export function re2Source(pattern: string): Re2Translation {
   let rest = pattern;
   let flags = "";
+  let gap: string | undefined;
   const leading = LEADING_FLAGS.exec(rest);
   if (leading) {
     const letters = leading[1] as string;
-    if (letters.includes("U"))
-      return { ok: false, error: "the ungreedy flag (?U) has no JavaScript equivalent" };
+    if (letters.includes("U")) gap = "the ungreedy flag (?U) has no JavaScript equivalent";
     flags = [...new Set(letters)].join("");
     rest = rest.slice(leading[0].length);
   }
@@ -55,7 +59,7 @@ export function re2Source(pattern: string): Re2Translation {
     const char = rest[i] as string;
     if (char === "\\") {
       const next = rest[i + 1];
-      if (next === undefined) return { ok: false, error: "trailing backslash" };
+      if (next === undefined) return rejected("trailing backslash");
       if (next === "Q") {
         const end = rest.indexOf("\\E", i + 2);
         const literal = rest.slice(i + 2, end < 0 ? rest.length : end);
@@ -63,11 +67,13 @@ export function re2Source(pattern: string): Re2Translation {
         i = end < 0 ? rest.length : end + 1;
         continue;
       }
-      if (/[1-9]/.test(next) || next === "k")
-        return { ok: false, error: "RE2 has no backreferences" };
-      if (next === "Z" || next === "C") return { ok: false, error: `\\${next} is not RE2 syntax` };
-      if (next === "p" || next === "P")
-        return { ok: false, error: "Unicode classes (\\p) are not translated" };
+      if (/[1-9]/.test(next) || next === "k") return rejected("RE2 has no backreferences");
+      if (next === "Z" || next === "C") return rejected(`\\${next} is not RE2 syntax`);
+      if (next === "p" || next === "P") {
+        gap ??= "Unicode classes (\\p) are not translated";
+        i++;
+        continue;
+      }
       if (next === "A" && !inClass) {
         out += "^";
         i++;
@@ -81,10 +87,9 @@ export function re2Source(pattern: string): Re2Translation {
       if (next === "x" && rest[i + 2] === "{") {
         const close = rest.indexOf("}", i + 3);
         const unicode = close < 0 ? undefined : hexEscape(rest.slice(i + 3, close));
-        if (unicode === undefined)
-          return { ok: false, error: "\\x{...} outside U+0000..U+FFFF is not translated" };
-        out += unicode;
-        i = close;
+        if (unicode === undefined) gap ??= "\\x{...} outside U+0000..U+FFFF is not translated";
+        else out += unicode;
+        i = close < 0 ? i + 1 : close;
         continue;
       }
       out += `\\${next}`;
@@ -99,9 +104,8 @@ export function re2Source(pattern: string): Re2Translation {
         const name = negated ? raw?.slice(1) : raw;
         const members = name === undefined ? undefined : POSIX_CLASSES[name];
         if (members !== undefined && close >= 0) {
-          if (negated)
-            return { ok: false, error: "negated POSIX classes ([:^name:]) are not translated" };
-          out += members;
+          if (negated) gap ??= "negated POSIX classes ([:^name:]) are not translated";
+          else out += members;
           i = close + 1;
           continue;
         }
@@ -126,16 +130,17 @@ export function re2Source(pattern: string): Re2Translation {
     if (char === "(" && rest[i + 1] === "?") {
       const head = rest.slice(i + 2, i + 4);
       if (head.startsWith("=") || head.startsWith("!") || head === "<=" || head === "<!")
-        return { ok: false, error: "RE2 has no lookaround" };
+        return rejected("RE2 has no lookaround");
       if (head.startsWith("P<")) {
         out += "(?<";
         i += 3;
         continue;
       }
       if (/^[a-zA-Z-]/.test(head) && !head.startsWith("P"))
-        return { ok: false, error: "inline flags after the start are not translated" };
+        gap ??= "inline flags after the start are not translated";
     }
     out += char;
   }
+  if (gap !== undefined) return { ok: false, error: gap, kind: "untranslatable" };
   return { ok: true, source: out, flags };
 }

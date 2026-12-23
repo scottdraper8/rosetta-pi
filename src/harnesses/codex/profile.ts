@@ -1,5 +1,5 @@
 import type { MatcherGrammar } from "../common/matcher.js";
-import type { BindingRole, Moment } from "../types.js";
+import type { BindingRole, ImportedGoalStatus, Moment } from "../types.js";
 
 /** The upstream this module follows; the ledger artifacts carry the same identity. */
 export const target = {
@@ -76,7 +76,15 @@ export const GOALS = {
   homeEnv: "CODEX_SQLITE_HOME",
   goalsFile: "goals_1.sqlite",
   stateFile: "state_5.sqlite",
-  completeStatus: "complete",
+  /** budget_limited and complete are terminal; blocked and usage_limited wait to resume. */
+  statuses: {
+    active: "active",
+    paused: "paused",
+    blocked: "paused",
+    usage_limited: "paused",
+    budget_limited: "cancelled",
+    complete: "complete",
+  } as Readonly<Record<string, ImportedGoalStatus>>,
 } as const;
 
 export type CodexEvent =

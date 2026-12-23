@@ -131,7 +131,9 @@ async function find(scope: GoalScope): Promise<readonly GoalCandidate[]> {
         harness: "codex",
         objective: goal.objective,
         providerStatus: goal.status,
-        status: goal.status === GOALS.completeStatus ? "complete" : "paused",
+        status: Object.hasOwn(GOALS.statuses, goal.status)
+          ? (GOALS.statuses[goal.status] ?? "unknown")
+          : "unknown",
         usedSeconds: goal.usedSeconds,
         timeIsEstimate: false,
         heuristic: false,

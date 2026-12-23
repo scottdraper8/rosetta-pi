@@ -138,7 +138,7 @@ A goal belongs to one Pi session and is stored at `~/.pi/agent/rosetta/goals/<se
 
 | Source      | Goal                                                                          |
 | ----------- | ----------------------------------------------------------------------------- |
-| Codex       | `goals_1.sqlite`, with `state_5.sqlite` for the thread directory and rollout   |
+| Codex       | `goals_1.sqlite`, with `state_5.sqlite` for the thread directory and rollout; `complete` marks it complete and `budget_limited`, also terminal in Codex, cancelled |
 | Claude Code | The last `/goal <condition>` in each of the 60 most recently modified transcripts under `~/.claude/projects` for the repository and its subdirectories; a later `/goal clear` (or `stop`, `off`, `reset`, `none`, `cancel`) marks it cancelled; elapsed time is estimated |
 | Grok Build  | `goal/state.json` in each session under `$GROK_HOME/sessions` for the repository and its subdirectories |
 | Antigravity | A conversation in `~/.gemini/antigravity/brain` or `~/.gemini/antigravity-cli/brain` whose plan, task list, or metadata references the repository; the first heading of `implementation_plan.md` (or `task.md`) is the objective, `task.md` checkboxes give progress, and a task list with every box checked marks it complete; elapsed time is estimated |

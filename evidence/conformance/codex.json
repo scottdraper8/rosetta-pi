@@ -406,7 +406,7 @@
   },
   "CX-25": {
     "disposition": "conforms",
-    "note": "complete imports as complete; every other status imports as paused with the Codex status shown.",
+    "note": "active imports as active (Pi warns and imports it paused), paused, blocked and usage_limited as paused, budget_limited (terminal) as cancelled, and complete as complete; an unknown status imports as unknown with the Codex status shown.",
     "sites": [
       {
         "file": "src/harnesses/codex/goals.ts",

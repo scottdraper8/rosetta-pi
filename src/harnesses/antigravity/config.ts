@@ -8,6 +8,7 @@ import type {
   HookHandler,
   Scope,
 } from "../types.js";
+import { readToolMatcher, untranslatableRuns } from "./matcher.js";
 import { antigravityHome, projectLevels } from "./paths.js";
 import {
   type AntigravityEvent,
@@ -262,6 +263,21 @@ export function discoverAntigravityHooks(ctx: HookDiscoveryContext): HookDiscove
             problem("disabled", `not run: hook ${JSON.stringify(spec.name)} sets enabled: false`);
             continue;
           }
+          const matcher = readToolMatcher(raw.matcher);
+          if (matcher.kind === "invalid")
+            problem(
+              "invalid",
+              `matcher ${JSON.stringify(raw.matcher)} is not valid RE2 (${matcher.error}); Antigravity logs it and this ${event} group never runs`,
+            );
+          else if (matcher.kind === "untranslatable")
+            problem(
+              "unsupported",
+              `rosetta cannot evaluate matcher ${JSON.stringify(raw.matcher)} (${matcher.error}); ${
+                untranslatableRuns(event)
+                  ? `this ${event} hook runs for every tool call so its guard is not skipped`
+                  : `this ${event} hook does not run`
+              }`,
+            );
           const command = raw.value[keys.command] as string;
           const handler: HookHandler = {
             harness: "antigravity",

@@ -1,10 +1,8 @@
-import { mkdirSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { asRecord } from "../../shared.js";
-import { matcherSelects } from "../common/matcher.js";
 import { type ReplyRules, readReply, readStdout } from "../common/output.js";
-import { re2Source } from "../common/re2.js";
 import { changedKeys } from "../common/values.js";
 import type {
   CombinationPolicy,
@@ -18,30 +16,18 @@ import type {
   ToolView,
 } from "../types.js";
 import { discoverAntigravityHooks, handlerData, hookDir } from "./config.js";
+import { toolMatcherSelects } from "./matcher.js";
 import {
   type AntigravityEvent,
   CONTINUATION,
   ENV,
   EVENTS,
-  MATCHER,
   OUTPUT,
   PAYLOAD,
   REPLY,
   STOP_REASONS,
 } from "./profile.js";
 import { antigravityToolViews } from "./views.js";
-
-/** True when the tool matcher selects one of `names`: RE2 anchored to the whole name. */
-export function toolMatcherSelects(matcher: string | undefined, names: readonly string[]): boolean {
-  if (matcher === undefined || MATCHER.matchAll.includes(matcher)) return true;
-  const translated = re2Source(matcher);
-  if (!translated.ok) return false;
-  return matcherSelects(
-    { ...MATCHER, matchAll: [], flags: translated.flags },
-    translated.source,
-    names,
-  );
-}
 
 function selects(
   handler: HookHandler,
@@ -52,7 +38,7 @@ function selects(
   const own = handlerData.get(handler);
   if (!own) return false;
   if (!EVENTS[own.event].tool) return true;
-  return view !== undefined && toolMatcherSelects(handler.matcher, view.matchNames);
+  return view !== undefined && toolMatcherSelects(own.event, handler.matcher, view.matchNames);
 }
 
 function policy(binding: EventBinding): CombinationPolicy {
@@ -68,13 +54,33 @@ function policy(binding: EventBinding): CombinationPolicy {
   };
 }
 
-/** A per-session folder standing in for the conversation's artifact directory. */
-export function artifactDirectory(sessionId: string): string {
-  const path = join(tmpdir(), PAYLOAD.artifactRoot, sessionId.replace(/[^\w.-]/g, "_"));
+const artifactDirs = new Map<string, string>();
+
+function removeArtifactDirs(): void {
+  for (const dir of artifactDirs.values()) {
+    try {
+      rmSync(dir, { recursive: true, force: true });
+    } catch {}
+  }
+  artifactDirs.clear();
+}
+
+/**
+ * A private folder per session standing in for the conversation's artifact directory: created with
+ * mkdtemp, so nothing another user put in the temp directory is used, and removed when Pi exits.
+ * Empty when it cannot be created.
+ */
+function artifactDirectory(sessionId: string): string {
+  const known = artifactDirs.get(sessionId);
+  if (known !== undefined) return known;
   try {
-    mkdirSync(path, { recursive: true });
-  } catch {}
-  return path;
+    const dir = mkdtempSync(join(tmpdir(), `${PAYLOAD.artifactPrefix}-`));
+    if (artifactDirs.size === 0) process.once("exit", removeArtifactDirs);
+    artifactDirs.set(sessionId, dir);
+    return dir;
+  } catch {
+    return "";
+  }
 }
 
 function stopFacts(binding: EventBinding, data: EventData): { reason: string; error: string } {

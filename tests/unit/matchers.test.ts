@@ -120,4 +120,57 @@ describe("hook matcher grammars", () => {
         ),
     );
   });
+
+  test("AG-16: a matcher RE2 rejects is reported and matches nothing; a valid RE2 matcher rosetta cannot evaluate is reported, and on a PreToolUse gate still runs for a tool Antigravity would match (oracle: agy 1.6.1 hookspec.CompileToolMatcher parses Go's Perl syntax, which accepts (?U); jsonhook.MatchesToolName logs an invalid matcher and does not match)", async () => {
+    const env = createTestEnv();
+    try {
+      const harness = await loadHarness("antigravity");
+      const group = (matcher: string, command: string) => ({
+        matcher,
+        hooks: [{ type: "command", command }],
+      });
+      env.write(
+        join(env.home, ".gemini", "config", "hooks.json"),
+        json({
+          m: {
+            PreToolUse: [
+              group("(?U)run_.*", "/bin/true ungreedy-pre"),
+              group("(?=run)run_command", "/bin/true lookahead-pre"),
+            ],
+            PostToolUse: [group("(?U)run_.*", "/bin/true ungreedy-post")],
+          },
+        }),
+      );
+      const ctx = discoveryContext(env);
+      const { diagnostics } = harness.hooks.discover(ctx);
+      const about = (matcher: string) =>
+        diagnostics.filter((d) => d.message.includes(JSON.stringify(matcher)));
+      assert.deepEqual(
+        about("(?U)run_.*").map((d) => d.kind),
+        ["unsupported", "unsupported"],
+        JSON.stringify(diagnostics),
+      );
+      assert.deepEqual(
+        about("(?=run)run_command").map((d) => d.kind),
+        ["invalid"],
+        JSON.stringify(diagnostics),
+      );
+      const handlers = handlersByCommand(harness, ctx);
+      const data = toolCallData(env, piCall("bash", { command: "true" }));
+      const selects = (command: string) => {
+        const handler = handlers.get(command);
+        assert.ok(handler, `precondition: ${command} discovered`);
+        return harness.hooks.selects(
+          handler,
+          binding(harness, "PreToolUse"),
+          data,
+          namedView("run_command"),
+        );
+      };
+      assert.equal(selects("/bin/true ungreedy-pre"), true, "the gate is not skipped");
+      assert.equal(selects("/bin/true lookahead-pre"), false);
+    } finally {
+      env.dispose();
+    }
+  });
 });

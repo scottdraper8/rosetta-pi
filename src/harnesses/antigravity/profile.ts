@@ -155,12 +155,17 @@ export const STOP_REASONS = {
 } as const;
 
 /** CompileToolMatcher: "" and exactly "*" match all; otherwise RE2 anchored as \A(?:m)\z. */
-export const MATCHER: MatcherGrammar & { claims: readonly string[] } = {
+export const MATCHER: MatcherGrammar & {
+  claims: readonly string[];
+  re2Rejects: { groupHeads: readonly string[]; escapes: string };
+} = {
   claims: ["AG-16", "X-30@antigravity"],
   matchAll: ["", "*"],
   exact: undefined,
   anchor: "full",
   flags: "",
+  /** RE2 syntax errors JavaScript accepts: lookaround groups, backreferences, `\Z` and `\C`. */
+  re2Rejects: { groupHeads: ["?=", "?!", "?<=", "?<!"], escapes: "123456789kZC" },
 };
 
 export const TOOLS = {
@@ -199,8 +204,8 @@ export const PAYLOAD = {
     fullyIdle: "fullyIdle",
     continuationActive: "continuationActive",
   },
-  /** Per-session folder standing in for <app_data_dir>/brain/<conversationId>. */
-  artifactRoot: "rosetta-antigravity",
+  /** Name prefix of the per-session temporary folder standing in for <app_data_dir>/brain/<conversationId>. */
+  artifactPrefix: "rosetta-antigravity",
 } as const;
 
 /** Reply fields per event (hooks.proto JSON names). */

@@ -48,8 +48,9 @@ function cancelReason(data: EventData): string | undefined {
 }
 
 function binding(event: GrokEvent): EventBinding {
-  const facts = EVENTS[event];
-  return { nativeEvent: event, moment: facts.moment ?? "session_end", role: facts.role };
+  const { moment, role } = EVENTS[event];
+  if (moment === undefined) throw new Error(`Grok ${event} has no Pi moment`);
+  return { nativeEvent: event, moment, role };
 }
 
 const bindings: EventBinding[] = [

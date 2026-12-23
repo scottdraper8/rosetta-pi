@@ -710,7 +710,7 @@
         }
       ],
       "limits": "",
-      "verification": "ledger",
+      "verification": "test",
       "reviewedAt": "2026-12-21T12:00:00Z"
     },
     {
@@ -1554,7 +1554,7 @@
         }
       ],
       "limits": "Docs and proto.",
-      "verification": "ledger",
+      "verification": "test",
       "reviewedAt": "2026-12-21T12:00:00Z"
     },
     {
@@ -2016,9 +2016,14 @@
           "artifact": "agy-darwin-arm64",
           "locator": "embedded CLI changelog text in rodata (strings.txt lines 188004-189800)",
           "quote": "after a configurable number of consecutive continuations, the hook can no longer block"
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "locator": "Go struct tag in rodata (strings.txt line 681403); the field belongs to message exa.cortex_pb.CascadeExecutorConfig in the embedded descriptor (strings.txt lines 164136-164174)",
+          "quote": "protobuf:\"varint,20,opt,name=max_stop_hook_continuations,json=maxStopHookContinuations,proto3,oneof\""
         }
       ],
-      "limits": "Changelog only. Whether the count resets per user prompt was not established.",
+      "limits": "The default of 10 is from the changelog. The configurable limit is the max_stop_hook_continuations field of agy's internal executor configuration; no user-facing setting (hooks.json, settings or flag) that sets it was found. Whether the count resets per user prompt was not established.",
       "verification": "test",
       "reviewedAt": "2026-12-21T12:00:00Z"
     },

@@ -112,6 +112,10 @@
       {
         "file": "src/harnesses/grok/profile.ts",
         "symbol": "MANAGED_ONLY"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "DECLINED_HOOKS"
       }
     ]
   },
@@ -214,6 +218,10 @@
       {
         "file": "src/harnesses/grok/profile.ts",
         "symbol": "TOOLS"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "TOOL_INPUTS"
       }
     ]
   },
@@ -228,6 +236,10 @@
       {
         "file": "src/harnesses/grok/profile.ts",
         "symbol": "TOOLS"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "TOOL_INPUTS"
       }
     ]
   },
@@ -241,6 +253,10 @@
       {
         "file": "src/harnesses/grok/profile.ts",
         "symbol": "TOOLS"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "TOOL_INPUTS"
       }
     ]
   },
@@ -255,6 +271,10 @@
       {
         "file": "src/harnesses/grok/profile.ts",
         "symbol": "TOOLS"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "TOOL_INPUTS"
       }
     ]
   },
@@ -269,6 +289,10 @@
       {
         "file": "src/harnesses/grok/profile.ts",
         "symbol": "TOOLS"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "TOOL_INPUTS"
       }
     ]
   },
@@ -401,6 +425,10 @@
       {
         "file": "src/harnesses/grok/profile.ts",
         "symbol": "OUTPUT"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "REPLY"
       }
     ]
   },
@@ -414,6 +442,10 @@
       {
         "file": "src/harnesses/grok/profile.ts",
         "symbol": "CONTINUATION"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "REPLY"
       }
     ]
   },
@@ -544,7 +576,7 @@
   },
   "GK-32": {
     "disposition": "conforms",
-    "note": "The 124-level nesting check and the 64K growth cap on replacements are not applied.",
+    "note": "A replacement is clipped at 65,536 characters beyond the text it replaces, with no marker; the evidence does not settle whether '64 K' means 64,000 and whether Grok marks the clip. One nested past 124 levels withholds the output and fails the run.",
     "sites": [
       {
         "file": "src/harnesses/grok/reply.ts",
@@ -557,6 +589,10 @@
       {
         "file": "src/harnesses/grok/profile.ts",
         "symbol": "OUTPUT"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "REPLY"
       }
     ]
   },
@@ -582,8 +618,21 @@
       {
         "file": "src/harnesses/grok/reply.ts",
         "symbol": "stop"
+      },
+      {
+        "file": "src/harnesses/grok/hooks.ts",
+        "symbol": "cancelReason"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "SESSION"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "REPLY"
       }
-    ]
+    ],
+    "note": "A PreToolUse stop blocks the call and aborts the turn, and a PostToolUse or PostToolUseFailure stop aborts it after the call; either turn then reports StopCancelled hook_stopped. A UserPromptSubmit stop blocks the prompt, reported as hook_blocked. A Stop force-stop ends the turn without a continuation and without StopCancelled."
   },
   "GK-34": {
     "disposition": "unsupported",
@@ -592,6 +641,10 @@
       {
         "file": "src/harnesses/grok/discover.ts",
         "symbol": "discover"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "DECLINED_HOOKS"
       }
     ]
   },
@@ -755,6 +808,10 @@
       {
         "file": "src/harnesses/grok/discover.ts",
         "symbol": "resolveProgram"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "ENV"
       }
     ]
   },
@@ -836,7 +893,7 @@
   },
   "X-20@grok": {
     "disposition": "conforms",
-    "note": "The 124-level updatedInput nesting denial is not applied.",
+    "note": "A non-object updatedInput and one nested past 124 levels from a successful run block the call. Cursor hooks.json replies do not apply (Cursor hooks are not read).",
     "sites": [
       {
         "file": "src/harnesses/grok/reply.ts",
@@ -849,6 +906,10 @@
       {
         "file": "src/harnesses/grok/discover.ts",
         "symbol": "Collector"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "REPLY"
       }
     ]
   },

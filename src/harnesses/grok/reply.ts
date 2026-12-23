@@ -8,7 +8,7 @@ import type {
   HookOutcome,
   ToolView,
 } from "../types.js";
-import { type GrokEvent, OUTPUT } from "./profile.js";
+import { type GrokEvent, OUTPUT, REPLY } from "./profile.js";
 import { replacementText } from "./views.js";
 
 type Json = Record<string, unknown>;
@@ -37,24 +37,6 @@ function exitFailure(code: number, stderr: string): string {
   return `exit code ${code}${line ? `: ${line}` : ""}`;
 }
 
-/** Field types Grok checks; a known field of another type fails the reply. */
-const TYPES: Readonly<Record<string, "string" | "boolean" | "object">> = {
-  decision: "string",
-  reason: "string",
-  continue: "boolean",
-  stopReason: "string",
-  systemMessage: "string",
-  suppressOutput: "boolean",
-  hookSpecificOutput: "object",
-};
-
-const SPECIFIC_TYPES: Readonly<Record<string, "string" | "object">> = {
-  hookEventName: "string",
-  permissionDecision: "string",
-  permissionDecisionReason: "string",
-  additionalContext: "string",
-};
-
 function typeProblem(value: Json): string | undefined {
   const check = (record: Json, types: Readonly<Record<string, string>>, where: string) => {
     for (const [key, type] of Object.entries(types)) {
@@ -65,10 +47,10 @@ function typeProblem(value: Json): string | undefined {
     }
     return undefined;
   };
-  const top = check(value, TYPES, "");
+  const top = check(value, REPLY.types, "");
   if (top) return top;
-  const specific = asRecord(value.hookSpecificOutput);
-  return specific ? check(specific, SPECIFIC_TYPES, "hookSpecificOutput.") : undefined;
+  const specific = asRecord(value[REPLY.specific]);
+  return specific ? check(specific, REPLY.specificTypes, `${REPLY.specific}.`) : undefined;
 }
 
 type Reading =
@@ -85,12 +67,20 @@ function reading(result: ExecResult): Reading {
   return {
     kind: "json",
     value: read.value,
-    specific: asRecord(read.value.hookSpecificOutput) ?? {},
+    specific: asRecord(read.value[REPLY.specific]) ?? {},
   };
 }
 
+/** Levels of arrays and objects in `value`: 0 for a scalar, 1 for a flat object. */
+function depth(value: unknown): number {
+  if (typeof value !== "object" || value === null) return 0;
+  let deepest = 0;
+  for (const child of Object.values(value)) deepest = Math.max(deepest, depth(child));
+  return deepest + 1;
+}
+
 function halted(value: Json): string | undefined {
-  return value.continue === false ? (str(value.stopReason) ?? "") : undefined;
+  return value[REPLY.continue] === false ? (str(value[REPLY.stopReason]) ?? "") : undefined;
 }
 
 function preToolUse(handler: HookHandler, result: ExecResult): HookOutcome {
@@ -113,10 +103,10 @@ function preToolUse(handler: HookHandler, result: ExecResult): HookOutcome {
   }
   const { value, specific } = read;
   const halt = halted(value);
-  const raw = specific.permissionDecision ?? value.decision;
+  const raw = specific[REPLY.permissionDecision] ?? value[REPLY.decision];
   const decision =
     raw === undefined || raw === null ? undefined : OUTPUT.preToolDecisions[raw as string];
-  const reason = str(specific.permissionDecisionReason) ?? str(value.reason);
+  const reason = str(specific[REPLY.permissionDecisionReason]) ?? str(value[REPLY.reason]);
   const unknown = raw !== undefined && raw !== null && decision === undefined;
   const base: Partial<HookOutcome> = {};
   if (halt !== undefined) base.halt = { reason: halt, timing: "now" };
@@ -140,11 +130,16 @@ function preToolUse(handler: HookHandler, result: ExecResult): HookOutcome {
     return outcome({ ...base, block: reason ?? `blocked by hook '${handler.name}'` });
   if (decision === "defer") return outcome(base);
   const out = outcome(base);
-  const context = str(specific.additionalContext);
-  const updated = specific.updatedInput;
+  const context = str(specific[REPLY.additionalContext]);
+  const updated = specific[REPLY.updatedInput];
   if (updated !== undefined && updated !== null) {
+    if (depth(updated) > OUTPUT.nestingLimit)
+      return outcome({
+        ...base,
+        block: `${OUTPUT.unreadPrefix}${OUTPUT.tooDeep(REPLY.updatedInput)}`,
+      });
     const record = asRecord(updated);
-    if (!record) return outcome({ ...base, failure: "updatedInput is not an object" });
+    if (!record) return outcome({ ...base, block: `${REPLY.updatedInput} is not an object` });
     if (Object.keys(record).length > 0) out.updatedInput = record;
   }
   return {
@@ -170,11 +165,13 @@ function userPromptSubmit(handler: HookHandler, result: ExecResult): HookOutcome
   }
   const { value } = read;
   const halt = halted(value);
-  const blocks = code === OUTPUT.blockingExit || value.decision === "block" || halt !== undefined;
-  const messages = code === 0 && str(value.systemMessage) ? [value.systemMessage as string] : [];
+  const blocks =
+    code === OUTPUT.blockingExit || value[REPLY.decision] === REPLY.block || halt !== undefined;
+  const message = str(value[REPLY.systemMessage]);
+  const messages = code === 0 && message ? [message] : [];
   if (blocks)
     return outcome({
-      block: str(value.stopReason) ?? str(value.reason) ?? (stderr || fallback),
+      block: str(value[REPLY.stopReason]) ?? str(value[REPLY.reason]) ?? (stderr || fallback),
       messages,
     });
   if (code !== 0) return outcome({ failure: exitFailure(code, result.stderr) });
@@ -199,13 +196,18 @@ function stop(handler: HookHandler, result: ExecResult): HookOutcome {
   const { value, specific } = read;
   const halt = halted(value);
   if (halt !== undefined) return outcome({ halt: { reason: halt, timing: "now" } });
-  const decision = value.decision;
-  if (decision !== undefined && decision !== null && decision !== "block" && decision !== "approve")
+  const decision = value[REPLY.decision];
+  if (
+    decision !== undefined &&
+    decision !== null &&
+    decision !== REPLY.block &&
+    decision !== REPLY.approve
+  )
     return outcome({ failure: `unsupported decision ${JSON.stringify(decision)}` });
   const wants: string[] = [];
-  if (decision === "block")
-    wants.push(cap(str(value.reason) ?? `Blocked by stop hook '${handler.name}'`));
-  const context = str(specific.additionalContext);
+  if (decision === REPLY.block)
+    wants.push(cap(str(value[REPLY.reason]) ?? `Blocked by stop hook '${handler.name}'`));
+  const context = str(specific[REPLY.additionalContext]);
   if (context) wants.push(cap(context));
   return outcome({ ...(wants.length ? { continueWith: wants.join("\n\n") } : {}) });
 }
@@ -236,9 +238,10 @@ function postToolUse(
   const halt = halted(value);
   let reason: string | undefined;
   if (canBlock) {
-    if (value.decision === "block") reason = str(value.reason);
-    else if (value.decision !== undefined && value.decision !== null)
-      failures.push(`unsupported decision ${JSON.stringify(value.decision)}`);
+    const decision = value[REPLY.decision];
+    if (decision === REPLY.block) reason = str(value[REPLY.reason]);
+    else if (decision !== undefined && decision !== null)
+      failures.push(`unsupported decision ${JSON.stringify(decision)}`);
     if (!reason && blocking && stderr) reason = stderr;
   }
   if (reason) context.push(cap(reason));
@@ -248,14 +251,19 @@ function postToolUse(
     failures.unshift(exitFailure(code, result.stderr));
     return outcome({ ...out, context, failure: failures.join("; ") });
   }
-  const extra = str(specific.additionalContext);
+  const extra = str(specific[REPLY.additionalContext]);
   if (extra) context.push(cap(extra));
   const call = data.tool?.call;
   const current = data.tool?.result?.text;
-  for (const key of ["updatedToolOutput", "updatedMCPToolOutput"] as const) {
+  for (const key of REPLY.outputKeys) {
     const replacement = specific[key];
     if (replacement === undefined || replacement === null || !call) continue;
-    if (canBlock && key === "updatedMCPToolOutput" && !call.mcp) continue;
+    if (canBlock && key === REPLY.mcpOutputKey && !call.mcp) continue;
+    if (depth(replacement) > OUTPUT.nestingLimit) {
+      failures.push(OUTPUT.tooDeep(key));
+      out.replaceOutput = `${OUTPUT.withheldPrefix}${OUTPUT.tooDeep(key)}`;
+      continue;
+    }
     const text = canBlock
       ? replacementText(call, replacement)
       : typeof replacement === "string"
@@ -265,7 +273,8 @@ function postToolUse(
       failures.push(`${key} is not a Grok tool output for ${view?.name ?? call.name}`);
       continue;
     }
-    if (text !== current) out.replaceOutput = text;
+    if (text !== current)
+      out.replaceOutput = capText(text, (current?.length ?? 0) + OUTPUT.replacementGrowth, "");
   }
   return outcome({ ...out, context, ...(failures.length ? { failure: failures.join("; ") } : {}) });
 }
@@ -283,7 +292,7 @@ function observe(event: GrokEvent, binding: EventBinding, result: ExecResult): H
   if (read.kind !== "json") return outcome();
   const silent =
     (OUTPUT.silentEvents as readonly string[]).includes(event) || binding.moment === "session_end";
-  const message = str(read.value.systemMessage);
+  const message = str(read.value[REPLY.systemMessage]);
   return outcome({ messages: message && !silent ? [message] : [] });
 }
 

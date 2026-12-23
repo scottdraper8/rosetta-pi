@@ -27,6 +27,7 @@ import type {
 } from "../types.js";
 import { homePath, readToml, type TomlFile, workspace } from "./paths.js";
 import {
+  DECLINED_HOOKS,
   ENV,
   EVENT_ALIASES,
   EVENTS,
@@ -138,9 +139,13 @@ function isExecutable(path: string): boolean {
   }
 }
 
+const PROJECT_DIR_PATH = new RegExp(
+  `^(?:\\$\\{${ENV.projectDir}\\}|\\$${ENV.projectDir})[/\\\\](.+)$`,
+);
+
 /** Resolves a program path the way Grok does: beside the hook file, then absolute `PATH` entries. */
 function resolveProgram(path: string, dir: string, root: string, env: Env): string {
-  const projectDir = /^(?:\$\{CLAUDE_PROJECT_DIR\}|\$CLAUDE_PROJECT_DIR)[/\\](.+)$/.exec(path);
+  const projectDir = PROJECT_DIR_PATH.exec(path);
   if (projectDir?.[1] && !isAbsolute(projectDir[1])) return join(root, projectDir[1]);
   if (isAbsolute(path)) return path;
   if (/[/\\]/.test(path)) return join(dir, path);
@@ -486,7 +491,8 @@ function folderTrustOn(
 
 function compatOff(config: TomlFile | undefined, vendor: string): boolean {
   if (config?.kind !== "ok") return false;
-  return asRecord(asRecord(config.value.compat)?.[vendor])?.hooks === false;
+  const table = asRecord(config.value[DECLINED_HOOKS.compatTable]);
+  return asRecord(table?.[vendor])?.[DECLINED_HOOKS.compatKey] === false;
 }
 
 export function discover(ctx: HookDiscoveryContext): HookDiscovery {
@@ -552,23 +558,16 @@ export function discover(ctx: HookDiscoveryContext): HookDiscovery {
   }
 
   const userConfig = layers.find((layer) => layer.label === "user")?.file;
+  const { claude, cursor } = DECLINED_HOOKS;
+  const claudeDirs = [ctx.homeDir, ...(ws.noProjectHooks ? [] : ws.dirs)];
   const declined = [
-    ...(compatOff(userConfig, "claude")
+    ...(compatOff(userConfig, claude.vendor)
       ? []
-      : [
-          join(ctx.homeDir, ".claude/settings.json"),
-          join(ctx.homeDir, ".claude/settings.local.json"),
-          ...(ws.noProjectHooks
-            ? []
-            : ws.dirs.flatMap((dir) => [
-                join(dir, ".claude/settings.json"),
-                join(dir, ".claude/settings.local.json"),
-              ])),
-        ]),
-    ...(compatOff(userConfig, "cursor")
+      : claudeDirs.flatMap((dir) => claude.files.map((file) => join(dir, file)))),
+    ...(compatOff(userConfig, cursor.vendor)
       ? []
-      : [join(ctx.homeDir, ".cursor/hooks.json"), join(ws.root, ".cursor/hooks.json")]),
-    join(home, "team_hooks.json"),
+      : [ctx.homeDir, ws.root].flatMap((dir) => cursor.files.map((file) => join(dir, file)))),
+    join(home, DECLINED_HOOKS.team),
   ];
   for (const path of new Set(declined))
     if (isFile(path))

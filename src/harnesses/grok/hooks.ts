@@ -1,0 +1,337 @@
+import { matcherSelects } from "../common/matcher.js";
+import type {
+  CombinationPolicy,
+  EventBinding,
+  EventData,
+  HookHandler,
+  HookProtocol,
+  PolicyContext,
+  SpawnPlan,
+  ToolView,
+} from "../types.js";
+import { discover, type GrokHandler, handlerData, substitute } from "./discover.js";
+import { launchSpelling } from "./paths.js";
+import {
+  COMBINATION,
+  CONTINUATION,
+  ENV,
+  EVENTS,
+  type GrokEvent,
+  MATCHERS,
+  OUTPUT,
+  PAYLOAD,
+  SESSION,
+  TIMEOUTS,
+  TOOLS,
+} from "./profile.js";
+import { parse } from "./reply.js";
+import { grokToolViews, toolResult } from "./views.js";
+
+function own(handler: HookHandler): GrokHandler {
+  const found = handlerData.get(handler);
+  if (!found) throw new Error(`${handler.name} was not discovered by the Grok harness`);
+  return found;
+}
+
+const BUILTINS = new Set<string>(TOOLS.piBuiltins);
+
+/** A failed result Grok reports as PostToolUseFailure: an MCP error or a tool that is not built in. */
+function dispatchFailure(data: EventData): boolean {
+  const tool = data.tool;
+  if (!tool?.result?.isError) return false;
+  return tool.call.mcp !== undefined || !BUILTINS.has(tool.call.name);
+}
+
+function cancelReason(data: EventData): string | undefined {
+  const cause = data.interrupt?.cause;
+  return cause === undefined ? undefined : SESSION.cancelReasons[cause];
+}
+
+function binding(event: GrokEvent): EventBinding {
+  const facts = EVENTS[event];
+  return { nativeEvent: event, moment: facts.moment ?? "session_end", role: facts.role };
+}
+
+const bindings: EventBinding[] = [
+  binding("SessionStart"),
+  binding("UserPromptSubmit"),
+  binding("PreToolUse"),
+  { ...binding("PostToolUse"), when: (data) => !dispatchFailure(data) },
+  { ...binding("PostToolUseFailure"), when: dispatchFailure },
+  { ...binding("Stop"), when: (data) => data.settle?.outcome === "completed" },
+  { ...binding("StopFailure"), when: (data) => data.settle?.outcome === "error" },
+  { ...binding("StopCancelled"), when: (data) => cancelReason(data) !== undefined },
+  binding("PreCompact"),
+  binding("PostCompact"),
+  binding("SessionEnd"),
+  { nativeEvent: "Stop", moment: "session_end", role: "observe" },
+];
+
+function errorClass(data: EventData): string {
+  const status = data.settle?.error?.status;
+  const classes = MATCHERS.stopFailureClasses;
+  if (status === undefined) return "unknown";
+  if ((classes.rateLimit as readonly number[]).includes(status)) return "rate_limit";
+  if ((classes.authentication as readonly number[]).includes(status))
+    return "authentication_failed";
+  if ((classes.invalidRequest as readonly number[]).includes(status)) return "invalid_request";
+  if (status >= 500 && status < 600) return "server_error";
+  return "unknown";
+}
+
+function compactTrigger(data: EventData): string | undefined {
+  const reason = data.compaction?.reason;
+  return reason === undefined ? undefined : MATCHERS.compactTriggers[reason];
+}
+
+function sessionSource(reason: string): string {
+  return SESSION.sources[reason] ?? MATCHERS.sessionSources.new;
+}
+
+/** What a matcher is tested against for a non-tool event. */
+function matcherValue(event: GrokEvent, data: EventData): string | undefined {
+  switch (event) {
+    case "SessionStart":
+      return sessionSource(data.session.startReason);
+    case "SessionEnd":
+      return SESSION.endReason;
+    case "PreCompact":
+    case "PostCompact":
+      return compactTrigger(data);
+    case "StopFailure":
+      return errorClass(data);
+    case "StopCancelled":
+      return cancelReason(data);
+    default:
+      return undefined;
+  }
+}
+
+function claudeMcpName(data: EventData): string | undefined {
+  const mcp = data.tool?.call.mcp;
+  return mcp ? `${TOOLS.claudeMcpPrefix}${mcp.server}${TOOLS.mcpSeparator}${mcp.tool}` : undefined;
+}
+
+function selects(
+  handler: HookHandler,
+  _binding: EventBinding,
+  data: EventData,
+  view: ToolView | undefined,
+): boolean {
+  const event = handler.nativeEvent as GrokEvent;
+  const facts = EVENTS[event];
+  if (facts.matcher === "ignored") return true;
+  const grammar = event === "StopFailure" ? MATCHERS.stopFailure : MATCHERS.standard;
+  const matcher = handler.matcher;
+  if (facts.matcher === "tool") {
+    if (!view) return false;
+    const claude = matcher?.includes(TOOLS.claudeMcpPrefix) ? claudeMcpName(data) : undefined;
+    if (matcher !== undefined && MATCHERS.singleName.test(matcher))
+      return matcherSelects(grammar, matcher, [claude ?? view.name]);
+    return matcherSelects(
+      grammar,
+      matcher,
+      claude ? [...view.matchNames, claude] : view.matchNames,
+    );
+  }
+  const value = matcherValue(event, data);
+  return matcherSelects(grammar, matcher, value === undefined ? [] : [value]);
+}
+
+function policy(binding: EventBinding, _context: PolicyContext): CombinationPolicy {
+  const event = binding.nativeEvent as GrokEvent;
+  const gate = event === "PreToolUse" || event === "UserPromptSubmit";
+  const atEnd = binding.moment === "session_end";
+  return {
+    execution: atEnd ? "parallel" : "sequential",
+    stopOn: gate ? ["block"] : [],
+    blockReason: "first",
+    rewrite: "highest-precedence",
+    chainInput: false,
+    chainOutput: false,
+    blockDropsContext: gate,
+    budgetMs: !atEnd
+      ? undefined
+      : event === "SessionEnd"
+        ? COMBINATION.sessionEndBudgetMs
+        : TIMEOUTS.sessionStopBudgetMs,
+  };
+}
+
+function clip(text: string, max: number): string {
+  return text.length <= max
+    ? text
+    : `${text.slice(0, max)}${PAYLOAD.clipMarker(text.length - max)}`;
+}
+
+function payload(
+  handler: HookHandler,
+  binding: EventBinding,
+  data: EventData,
+  view: ToolView | undefined,
+): Record<string, unknown> {
+  const event = handler.nativeEvent as GrokEvent;
+  const facts = EVENTS[event];
+  const root = launchSpelling(data.session.cwd, own(handler).root);
+  const out: Record<string, unknown> = {
+    hookEventName: facts.snake,
+    hook_event_name: event,
+    sessionId: data.session.id,
+    session_id: data.session.id,
+    cwd: data.session.cwd,
+    workspaceRoot: root,
+    timestamp: new Date().toISOString(),
+    permissionMode: PAYLOAD.permissionMode,
+    permission_mode: PAYLOAD.permissionMode,
+  };
+  if (data.session.file) {
+    out.transcriptPath = data.session.file;
+    out.transcript_path = data.session.file;
+  }
+  const atEnd = binding.moment === "session_end";
+  if (facts.promptId && data.prompt && !atEnd) out.promptId = data.prompt.id;
+  const call = data.tool?.call;
+  const result = data.tool?.result;
+  if (facts.matcher === "tool" && view && call) {
+    out.toolName = view.name;
+    out.toolUseId = call.callId;
+    out.toolInput = view.input;
+    out.toolInputTruncated = false;
+    out.tool_name = view.name;
+    out.tool_use_id = call.callId;
+    out.tool_input = view.input;
+  }
+  const lastAssistant = clip(
+    data.settle?.lastAssistantText ?? data.turnEnd?.lastAssistantText ?? "",
+    PAYLOAD.lastAssistantCap,
+  );
+  switch (event) {
+    case "SessionStart":
+      out.source = sessionSource(data.session.startReason);
+      if (data.model) out.modelId = data.model;
+      break;
+    case "UserPromptSubmit":
+      out.prompt = data.prompt?.text ?? "";
+      break;
+    case "PostToolUse":
+      if (view && call && result) {
+        const shown = toolResult(view, call, result);
+        out.toolResult = shown.value;
+        out.toolResultTruncated = shown.truncated;
+        out.tool_response = shown.value;
+      }
+      out.isBackgrounded = false;
+      if (result?.durationMs !== undefined) {
+        out.durationMs = result.durationMs;
+        out.duration_ms = result.durationMs;
+      }
+      break;
+    case "PostToolUseFailure":
+      out.error = result?.text ?? "";
+      out.isInterrupt = false;
+      out.is_interrupt = false;
+      if (result?.durationMs !== undefined) {
+        out.durationMs = result.durationMs;
+        out.duration_ms = result.durationMs;
+      }
+      break;
+    case "Stop":
+      out.reason = atEnd ? SESSION.sessionStopReason : SESSION.stopReason;
+      out.stopHookActive = data.stop?.active ?? false;
+      out.stop_hook_active = out.stopHookActive;
+      out.lastAssistantMessage = lastAssistant;
+      out.last_assistant_message = lastAssistant;
+      out.backgroundTasks = [];
+      out.sessionCrons = [];
+      break;
+    case "StopFailure": {
+      const details = data.settle?.error?.message;
+      out.error = errorClass(data);
+      if (details) {
+        out.errorDetails = clip(details, PAYLOAD.errorDetailsCap);
+        out.error_details = out.errorDetails;
+      }
+      out.lastAssistantMessage = lastAssistant;
+      out.last_assistant_message = lastAssistant;
+      break;
+    }
+    case "StopCancelled": {
+      const cause = data.interrupt?.cause;
+      out.reason = cancelReason(data);
+      if (cause) out.cancelledBy = SESSION.cancelledBy[cause];
+      out.lastAssistantMessage = lastAssistant;
+      out.last_assistant_message = lastAssistant;
+      break;
+    }
+    case "PreCompact":
+    case "PostCompact":
+      out.source = compactTrigger(data);
+      break;
+    case "SessionEnd":
+      out.reason = SESSION.endReason;
+      break;
+  }
+  return out;
+}
+
+function runnerVariables(handler: HookHandler, data: EventData): Record<string, string> {
+  const found = own(handler);
+  return {
+    [ENV.event]: EVENTS[found.event].snake,
+    [ENV.name]: found.runName || handler.name,
+    [ENV.sessionId]: data.session.id,
+    [ENV.workspaceRoot]: launchSpelling(data.session.cwd, found.root),
+    [ENV.projectDir]: found.root,
+  };
+}
+
+function env(handler: HookHandler, data: EventData) {
+  const set: Record<string, string> = {
+    ...own(handler).env,
+    ...runnerVariables(handler, data),
+    ...(process.platform === "win32" ? ENV.win32 : {}),
+  };
+  return { set, unset: [...ENV.removed] };
+}
+
+function spawn(
+  handler: HookHandler,
+  data: EventData,
+  environment: Readonly<Record<string, string | undefined>>,
+): SpawnPlan {
+  const found = own(handler);
+  if (found.args && found.file) {
+    const allowed = new Set([...Object.keys(found.env), ...ENV.reserved]);
+    const runner = runnerVariables(handler, data);
+    const lookup = (name: string) =>
+      allowed.has(name) ? (runner[name] ?? found.env[name] ?? environment[name]) : undefined;
+    return {
+      kind: "exec",
+      file: found.file,
+      args: found.args.map((arg) => substitute(arg, lookup)),
+    };
+  }
+  if (found.file) return { kind: "exec", file: found.file, args: [] };
+  return { kind: "shell", shell: ENV.shell, shellArgs: ENV.shellArgs, command: found.command };
+}
+
+export const grokHooks: HookProtocol = {
+  rediscover: "session",
+  discover,
+  bindings,
+  toolViews: grokToolViews,
+  selects,
+  dedupeKey: (handler) => own(handler).key,
+  policy,
+  payload,
+  stdin: (value) => `${JSON.stringify(value)}\n`,
+  cwd: (handler) => own(handler).root,
+  env,
+  spawn,
+  outputLimitBytes: OUTPUT.outputLimitBytes,
+  asyncConcurrency: undefined,
+  parse,
+  continuation: () => ({ max: CONTINUATION.max, reset: CONTINUATION.reset }),
+  sessionSource,
+  endReason: () => SESSION.endReason,
+};

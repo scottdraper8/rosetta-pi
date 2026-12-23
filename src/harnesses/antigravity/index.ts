@@ -1,0 +1,20 @@
+import type { Harness } from "../types.js";
+import { antigravityGoals } from "./goals.js";
+import { antigravityHooks } from "./hooks.js";
+import { antigravityHome } from "./paths.js";
+import { target } from "./profile.js";
+import { antigravityCommands, antigravityMcp, antigravitySkills } from "./resources.js";
+import { antigravityRules } from "./rules.js";
+
+export const antigravity: Harness & { target: typeof target } = {
+  id: "antigravity",
+  label: "Antigravity",
+  target,
+  home: antigravityHome,
+  rules: antigravityRules,
+  skills: antigravitySkills,
+  commands: antigravityCommands,
+  mcp: antigravityMcp,
+  hooks: antigravityHooks,
+  goals: antigravityGoals,
+};

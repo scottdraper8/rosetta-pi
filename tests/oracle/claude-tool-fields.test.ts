@@ -23,7 +23,7 @@ const call = (name: string, input: Record<string, unknown>): PiToolCall => ({
   pathExisted: undefined,
 });
 
-describe("Claude tool views against Claude Code 2.1.353 tool input fields", () => {
+describe("Claude tool views against Claude Code 2.1.357 tool input fields", () => {
   let claude: Harness;
   before(async () => {
     claude = await loadHarness("claude");

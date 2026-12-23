@@ -386,7 +386,8 @@
     ]
   },
   "CC-28": {
-    "disposition": "conforms",
+    "disposition": "diverges",
+    "note": "model is sent only on SessionStart, and context_window is never sent.",
     "sites": [
       {
         "file": "src/harnesses/claude/hooks.ts",
@@ -640,7 +641,7 @@
   },
   "CC-48": {
     "disposition": "diverges",
-    "note": "The shape of goal achieved/failed entries is unconfirmed; a non-assistant record containing \"Goal achieved\" or \"Goal failed\" after the goal was set marks it complete or cancelled, and the status is otherwise unknown.",
+    "note": "The shape of goal achieved/failed entries is unconfirmed; a non-assistant record containing \"Goal achieved\" or \"Goal failed\" after the goal was set marks it complete or cancelled, and the status is otherwise unknown. A goal that ended by its own stop rule is not recognized and stays unknown.",
     "sites": [
       {
         "file": "src/harnesses/claude/goals.ts",

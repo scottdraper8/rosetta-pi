@@ -4,105 +4,105 @@
     "claude-code-darwin-arm64": {
       "kind": "binary",
       "name": "claude",
-      "version": "2.1.353",
+      "version": "2.1.357",
       "platform": "darwin-arm64",
-      "url": "https://registry.npmjs.org/@anthropic-ai/claude-code-darwin-arm64/-/claude-code-darwin-arm64-2.1.353.tgz",
+      "url": "https://registry.npmjs.org/@anthropic-ai/claude-code-darwin-arm64/-/claude-code-darwin-arm64-2.1.357.tgz",
       "member": "package/claude",
-      "sha256": "c4b5965ddbc5a048f030e4a4ffc7afe572c85de113ecaf26f1ed1dbe2b125de5",
+      "sha256": "c48f67bce7a56f3ee13922cb03cc0e5eaf5ced60bd23b4b367d9c77e6dc9d091",
       "watch": {
         "versionUrl": "https://registry.npmjs.org/@anthropic-ai/claude-code-darwin-arm64/latest",
         "pattern": "\"version\":\"([0-9]+\\.[0-9]+\\.[0-9]+)\""
       },
-      "reviewedAt": "2026-12-21T12:00:00Z",
+      "reviewedAt": "2026-12-23T15:31:51Z",
       "reviewNote": "Claude Code native binary from the npm platform package (tarball integrity matches the registry). Quotes are static strings; the binary was never executed."
     },
     "claude-code-npm": {
       "kind": "npm",
       "package": "@anthropic-ai/claude-code",
-      "version": "2.1.353",
-      "integrity": "sha512-bBT0iIYSrKzLLmCLj/dDVHGgTuofL7E5jlVm3agjgkTiMK+BXxnlWgHzt17rBNyaGyivaQWBLTGEStTWiYEEtw==",
+      "version": "2.1.357",
+      "integrity": "sha512-FURqRAJvE7gh6YCTYqwDacKOzvd16MTTddCtRtzD0tkE6zg4Bnpm/NIFAE5XWtiNKXE34LTcsfNLmVXkqTSlhw==",
       "files": {
-        "sdk-tools.d.ts": "2d58a10b308e944335483ba8201c93d2bb8fa59d9628327c6d8de7577a1e53da"
+        "sdk-tools.d.ts": "3039a492acc7e9dbe37b4a6234d6a84b316cbaa8ce61107838032ee56b56fc73"
       },
-      "reviewedAt": "2026-12-21T12:00:00Z",
-      "reviewNote": "Claude Code npm package 2.1.353; sdk-tools.d.ts holds the tool input schemas. Integrity checked against the downloaded tarball."
+      "reviewedAt": "2026-12-23T15:31:51Z",
+      "reviewNote": "Claude Code npm package 2.1.357; sdk-tools.d.ts holds the tool input schemas. Integrity checked against the downloaded tarball. Since 2.1.353 only output types changed (Glob/Grep stoppedByMessage, ScheduleWakeup outsideLoop); the input schemas are unchanged."
     },
     "claude-code-repo": {
       "kind": "git",
       "repo": "anthropics/claude-code",
-      "revision": "fbe9d926ef1009f0e584ff97c4c9126771349f2c",
-      "tag": "v2.1.353",
+      "revision": "ba980a079a9d82f8c19980d3419eb152b4144442",
+      "tag": "v2.1.357",
       "files": {
-        "CHANGELOG.md": "cb6cef0181cca6606d02a609600838afec162703"
+        "CHANGELOG.md": "9b17a2540a9354f782ae746d528c4bf2b30fda94"
       },
       "watch": {
         "track": "latest-release",
         "tagPattern": "^v\\d+\\.\\d+\\.\\d+$"
       },
-      "reviewedAt": "2026-12-21T12:00:00Z",
-      "reviewNote": "CHANGELOG.md at the v2.1.353 release tag, the same version as the npm package and native binary reviewed here."
+      "reviewedAt": "2026-12-23T15:31:51Z",
+      "reviewNote": "CHANGELOG.md at the v2.1.357 release tag, the same version as the npm package and native binary reviewed here."
     },
     "claude-docs-claude-directory": {
       "kind": "docs",
       "url": "https://code.claude.com/docs/en/claude-directory.md",
-      "retrieved": "2026-12-21",
+      "retrieved": "2026-12-23",
       "normalization": "markdown-v1",
-      "sha256": "aa6c0716e7f4f5b39df383f6457b706aa9bff62942ce554b6c5198e99fb04e25",
-      "reviewedAt": "2026-12-21T12:00:00Z",
+      "sha256": "1446ea1ec95ec9083535976e05a2f88aef18fd1c0b9e77374be59dced4b3e866",
+      "reviewedAt": "2026-12-23T15:31:51Z",
       "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
     },
     "claude-docs-env-vars": {
       "kind": "docs",
       "url": "https://code.claude.com/docs/en/env-vars.md",
-      "retrieved": "2026-12-21",
+      "retrieved": "2026-12-23",
       "normalization": "markdown-v1",
-      "sha256": "da00a8122fe233a2edaba38d708222ec028a2553f889ea9d6b3e317514295cc0",
-      "reviewedAt": "2026-12-21T12:00:00Z",
+      "sha256": "3778dc8526d646f5e3ba59b396eb6903956de056421bda73dc4878e738097753",
+      "reviewedAt": "2026-12-23T15:31:51Z",
       "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
     },
     "claude-docs-goal": {
       "kind": "docs",
       "url": "https://code.claude.com/docs/en/goal.md",
-      "retrieved": "2026-12-21",
+      "retrieved": "2026-12-23",
       "normalization": "markdown-v1",
-      "sha256": "14a3ed0cb968837509e6680a2d712ee60914faf3e17ed849175cf546a7d11426",
-      "reviewedAt": "2026-12-21T12:00:00Z",
+      "sha256": "3d396460373a1019454a61f559be043f650aaf86cb79ecaf053a1a81c60dab4a",
+      "reviewedAt": "2026-12-23T15:31:51Z",
       "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
     },
     "claude-docs-hooks": {
       "kind": "docs",
       "url": "https://code.claude.com/docs/en/hooks.md",
-      "retrieved": "2026-12-21",
+      "retrieved": "2026-12-23",
       "normalization": "markdown-v1",
-      "sha256": "f5146ad9a412fc32f1aa2112979f8eea8bb70e12eea75cc0c8978653e61ce309",
-      "reviewedAt": "2026-12-21T12:00:00Z",
+      "sha256": "f5dee278129a78283263fdd8115914ac9d0b2a3a5f70093a2f34e1d347f69055",
+      "reviewedAt": "2026-12-23T15:31:51Z",
       "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
     },
     "claude-docs-hooks-guide": {
       "kind": "docs",
       "url": "https://code.claude.com/docs/en/hooks-guide.md",
-      "retrieved": "2026-12-21",
+      "retrieved": "2026-12-23",
       "normalization": "markdown-v1",
-      "sha256": "20d732807164cfb51451575ae22ebfb011226263237c58e85fbbd90d06e90cac",
-      "reviewedAt": "2026-12-21T12:00:00Z",
+      "sha256": "5bfb719d9888387e0eac9440ccc94a733c8f4fbf3cab34a5845cad9502383340",
+      "reviewedAt": "2026-12-23T15:31:51Z",
       "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
     },
     "claude-docs-managed-settings": {
       "kind": "docs",
       "url": "https://code.claude.com/docs/en/managed-settings.md",
-      "retrieved": "2026-12-21",
+      "retrieved": "2026-12-23",
       "normalization": "markdown-v1",
-      "sha256": "bcb3eab2321ff2a617d5b380a7d972f049eebe013dee58761b092a559b026cd0",
-      "reviewedAt": "2026-12-21T12:00:00Z",
+      "sha256": "e906676b88b5849d3a1b14d6fc9102987bce82384597042e9f0b5bbbbfe2d2e5",
+      "reviewedAt": "2026-12-23T15:31:51Z",
       "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
     },
     "claude-docs-mcp": {
       "kind": "docs",
       "url": "https://code.claude.com/docs/en/mcp.md",
-      "retrieved": "2026-12-21",
+      "retrieved": "2026-12-23",
       "normalization": "markdown-v1",
-      "sha256": "5c1945d6b3b60d618655ae103580c68d8580785b3cac5e1720341b5a26bfc389",
-      "reviewedAt": "2026-12-21T12:00:00Z",
+      "sha256": "b751131fc9e1525de33a9a43650be09287921fac8bdfd8e2822cc798e30fc758",
+      "reviewedAt": "2026-12-23T15:31:51Z",
       "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
     },
     "claude-docs-memory": {
@@ -117,28 +117,28 @@
     "claude-docs-permissions": {
       "kind": "docs",
       "url": "https://code.claude.com/docs/en/permissions.md",
-      "retrieved": "2026-12-21",
+      "retrieved": "2026-12-23",
       "normalization": "markdown-v1",
-      "sha256": "cbd1aec0e9dbded73030b2c1a77279f5e80394a536b38a689066d330e19d4ccb",
-      "reviewedAt": "2026-12-21T12:00:00Z",
+      "sha256": "7a09d826de9e800e314912667c608cf29618318142df09a105090c8c94d394f4",
+      "reviewedAt": "2026-12-23T15:31:51Z",
       "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
     },
     "claude-docs-sessions": {
       "kind": "docs",
       "url": "https://code.claude.com/docs/en/sessions.md",
-      "retrieved": "2026-12-21",
+      "retrieved": "2026-12-23",
       "normalization": "markdown-v1",
-      "sha256": "a186c8e0b763bf472bf73c812e6146d20d5d1692494076eb38c913aa61dfb9de",
-      "reviewedAt": "2026-12-21T12:00:00Z",
+      "sha256": "1ec35747015850f94a7361f2efb6bb5f5ce6a098359fe9e5b40c1dab5ad82181",
+      "reviewedAt": "2026-12-23T15:31:51Z",
       "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
     },
     "claude-docs-settings": {
       "kind": "docs",
       "url": "https://code.claude.com/docs/en/settings.md",
-      "retrieved": "2026-12-21",
+      "retrieved": "2026-12-23",
       "normalization": "markdown-v1",
-      "sha256": "63e45fbd2d3980dcdd7f30b601d47ecfd51f4a2af741c6d3a89f265fd9684da6",
-      "reviewedAt": "2026-12-21T12:00:00Z",
+      "sha256": "0f94eb4bb232af7a56e53e1cdc85a41a3bb6ab0d2178c7e2c778029b9ade8720",
+      "reviewedAt": "2026-12-23T15:31:51Z",
       "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
     },
     "claude-docs-skills": {
@@ -153,10 +153,10 @@
     "claude-docs-tools-reference": {
       "kind": "docs",
       "url": "https://code.claude.com/docs/en/tools-reference.md",
-      "retrieved": "2026-12-21",
+      "retrieved": "2026-12-23",
       "normalization": "markdown-v1",
-      "sha256": "da2991496fa8b4eeaa904bedfb0b7a2953d51ea1fdd40e20a80c9c83793a7f9a",
-      "reviewedAt": "2026-12-21T12:00:00Z",
+      "sha256": "de1a6433e061ed1cd7fb0e5ae48c2083b087713e3082aa753c5a3d8d498f8d08",
+      "reviewedAt": "2026-12-23T15:31:51Z",
       "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
     }
   },
@@ -168,7 +168,7 @@
       "evidence": [
         {
           "artifact": "claude-docs-env-vars",
-          "locator": "Variables table, CLAUDE_CONFIG_DIR row (line 487)",
+          "locator": "Variables table, CLAUDE_CONFIG_DIR row (line 489)",
           "quote": "Override the configuration directory (default: `~/.claude`). All settings, session history, and plugins are stored under this path."
         },
         {
@@ -189,19 +189,19 @@
         {
           "artifact": "claude-code-repo",
           "file": "CHANGELOG.md",
-          "locator": "CHANGELOG.md:526",
+          "locator": "CHANGELOG.md:701",
           "quote": "- Changed (breaking) `CLAUDE_CONFIG_DIR`: when it's set, `~/.claude` instructions stop loading. To keep them, add `@~/.claude/CLAUDE.md` to its `CLAUDE.md` and link its `rules` to `~/.claude/rules`"
         },
         {
           "artifact": "claude-code-repo",
           "file": "CHANGELOG.md",
-          "locator": "CHANGELOG.md:153",
+          "locator": "CHANGELOG.md:328",
           "quote": "- Added a warning at startup when `CLAUDE_CONFIG_DIR` starts with `~`: it isn't expanded, so each project gets its own config folder"
         }
       ],
       "limits": "The docs say the variable can also be set in the `env` block of user or managed settings, which a process-env check would miss. The evidence does not show whether skills/ and commands/ move too, beyond 'all settings, session history, and plugins'.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-2",
@@ -401,7 +401,7 @@
       ],
       "limits": "The docs say 'project root', not 'git root'. The `servers` key is not a Claude key; it comes from VS Code. managed-mcp.json, plugin .mcp.json and --mcp-config are further Claude sources.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-12",
@@ -426,13 +426,13 @@
         {
           "artifact": "claude-code-repo",
           "file": "CHANGELOG.md",
-          "locator": "CHANGELOG.md:4450",
+          "locator": "CHANGELOG.md:4625",
           "quote": "- Fixed `claude mcp add`, `claude mcp remove` and `/mcp` naming the current folder instead of the project entry in `~/.claude.json` that holds a local-scope server when run below a repository root"
         }
       ],
       "limits": "The changelog entry implies the project entry can be the repo root when Claude runs below it. The exact key derivation (realpath, a git-root versus cwd fallback, '/' on Windows per CHANGELOG:821) is not documented.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-13",
@@ -456,13 +456,13 @@
         },
         {
           "artifact": "claude-docs-managed-settings",
-          "locator": "line 113",
+          "locator": "line 115",
           "quote": "**File-based**: `managed-settings.json`, an optional `managed-settings.d/` directory, and `managed-mcp.json` in the system directory: `/Library/Application Support/ClaudeCode/` on macOS, `/etc/claude-code/` on Linux and WSL"
         }
       ],
       "limits": "The local file stays next to .claude/settings.json outside git, when the repo root is $HOME, on Windows, or when ownership differs. MDM and server-managed settings cannot be read from disk portably.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-14",
@@ -482,7 +482,7 @@
       ],
       "limits": "With the CC-13 file set (user, cwd project, root local) a plain last-wins order would match.",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-15",
@@ -502,7 +502,7 @@
       ],
       "limits": "Defaulting a missing type to command is lenient. The docs do not show how Claude treats a handler with no type.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-16",
@@ -522,7 +522,7 @@
       ],
       "limits": "PostToolBatch and PostModelSwitch have plausible Pi analogues (turn_end, model change) that are not checked here.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-17",
@@ -542,19 +542,19 @@
         {
           "artifact": "claude-code-repo",
           "file": "CHANGELOG.md",
-          "locator": "CHANGELOG.md:11642",
+          "locator": "CHANGELOG.md:11817",
           "quote": "- Added `StopFailure` hook event that fires when the turn ends due to an API error (rate limit, auth failure, etc.)"
         },
         {
           "artifact": "claude-code-repo",
           "file": "CHANGELOG.md",
-          "locator": "CHANGELOG.md:1386",
+          "locator": "CHANGELOG.md:1561",
           "quote": "- Added an `Interrupt` hook event that fires when a turn is interrupted and says whether a person, another session or the system stopped it"
         }
       ],
       "limits": "Users on Claude Code older than 2.1.335 have no Interrupt event. Both events ignore hook output except terminalSequence.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-18",
@@ -574,11 +574,11 @@
       ],
       "limits": "Upstream, a Bash matcher also matches Monitor commands on PreToolUse, which has no Pi analogue.",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-19",
-      "claim": "MultiEdit is no longer a Claude Code tool. The 2.1.353 tool input schemas and the tools reference have no MultiEdit, and the permissions docs call it 'legacy'. The binary keeps the name only in legacy file-tool lists. Hooks never see tool_name MultiEdit.",
+      "claim": "MultiEdit is no longer a Claude Code tool. The 2.1.357 tool input schemas and the tools reference have no MultiEdit, and the permissions docs call it 'legacy'. The binary keeps the name only in legacy file-tool lists. Hooks never see tool_name MultiEdit.",
       "status": "supported",
       "evidence": [
         {
@@ -594,13 +594,13 @@
         },
         {
           "artifact": "claude-code-darwin-arm64",
-          "locator": "package/claude byte offset 81135177",
+          "locator": "package/claude byte offset 81283519",
           "quote": "Read|Write|Edit|MultiEdit|NotebookEdit|Grep|Glob"
         }
       ],
       "limits": "The CHANGELOG does not record when MultiEdit was removed. The binary string shows the name is still recognised somewhere (probably permission-rule aliasing), not that a tool exists.",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-20",
@@ -624,7 +624,7 @@
         },
         {
           "artifact": "claude-docs-permissions",
-          "locator": "line 213",
+          "locator": "line 237",
           "quote": "* **A `*` at the end, with a space before it, also matches the bare command.** `Bash(ls *)` matches `ls`, and `Bash(git log *)` matches `git log`."
         },
         {
@@ -635,7 +635,7 @@
       ],
       "limits": "Claude's full permission-rule grammar (gitignore-style paths, ~ expansion, path anchoring at the working dir) is not reproduced here. The docs call the filter best-effort.",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-21",
@@ -656,7 +656,7 @@
       ],
       "limits": "Pi seconds are converted to ms correctly (PI-21). Claude caps values above the maximum instead of rejecting them.",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-22",
@@ -682,7 +682,7 @@
       ],
       "limits": "Field names match. Passing Pi's relative path breaks path-matching hooks and lets a relative spelling bypass them.",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-23",
@@ -703,7 +703,7 @@
       ],
       "limits": "The single-edit mapping is right. Only the multi-edit (and zero-edit) branch uses an obsolete shape.",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-24",
@@ -719,7 +719,7 @@
       ],
       "limits": "Paths must be absolute (CC-22).",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-25",
@@ -746,7 +746,7 @@
       ],
       "limits": "There is no Claude counterpart to Pi's `literal`. On most Unix setups a Claude-native hook author never sees Grep/Glob, so hooks that match Bash for searches won't fire on Pi grep/find.",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-26",
@@ -761,23 +761,23 @@
         },
         {
           "artifact": "claude-docs-tools-reference",
-          "locator": "Read tool behavior (line 578)",
+          "locator": "Read tool behavior (line 581)",
           "quote": "Read only reads files, not directories. Claude lists directory contents with a shell command such as `ls`."
         },
         {
           "artifact": "claude-code-repo",
           "file": "CHANGELOG.md",
-          "locator": "CHANGELOG.md:13881",
+          "locator": "CHANGELOG.md:14056",
           "quote": "- Renamed tools for consistency: LSTool -> LS, View -> Read, etc."
         }
       ],
       "limits": "The current tool list (tools-reference table and sdk-tools.d.ts) has no LS. The CHANGELOG does not record when it was removed.",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-27",
-      "claim": "Common input fields are session_id, prompt_id (absent until the first input), transcript_path (always a path), cwd, scratchpad_dir (optional), permission_mode, effort ({level}, on tool-context events) and hook_event_name. permission_mode is not sent on every event: the SessionStart, PreCompact, PostCompact, StopFailure and SessionEnd examples omit it.",
+      "claim": "Common input fields are session_id, prompt_id (absent until the first input), transcript_path (always a path), cwd, scratchpad_dir (optional), permission_mode, effort ({level}, on tool-context events), model and context_window (on tool-context events, CC-28) and hook_event_name. permission_mode is not sent on every event: the SessionStart, PreCompact, PostCompact, StopFailure and SessionEnd examples omit it.",
       "status": "partial",
       "evidence": [
         {
@@ -798,22 +798,37 @@
       ],
       "limits": "The docs do not list exactly which events get permission_mode. A null transcript_path is outside Claude's contract.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-28",
-      "claim": "Only SessionStart receives `model` (and may omit it, e.g. after /clear). Model-switch events get from_model/to_model.",
+      "claim": "Since v2.1.345, events with a tool-use context such as PreToolUse, PostToolUse, PermissionRequest, Stop and SubagentStop receive `model` (inside a subagent, the subagent's model) and `context_window` ({context_window_size}, in tokens). SessionStart can also receive `model` and may omit it, e.g. after /clear. Model-switch events get from_model/to_model instead.",
       "status": "supported",
       "evidence": [
         {
           "artifact": "claude-docs-hooks",
+          "locator": "Common input fields, model row",
+          "quote": "| `model` | ID of the model in use, such as `\"claude-opus-4-8\"` or `\"claude-opus-4-6[1m]\"`. Inside a subagent, the subagent's model. Present for events such as `PreToolUse`, `PostToolUse`, `PermissionRequest`, `Stop`, and `SubagentStop` on Claude Code v2.1.345 or later. |"
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Common input fields, context_window row",
+          "quote": "| `context_window` | Object whose `context_window_size` field is the model's context window in tokens, such as `200000` or `1000000`."
+        },
+        {
+          "artifact": "claude-docs-hooks",
           "locator": "Common input fields",
-          "quote": "[`SessionStart`](#sessionstart-input) hooks can also receive a `model` field. [`PreModelSwitch`](#premodelswitch) and [`PostModelSwitch`](#postmodelswitch) hooks receive `from_model` and `to_model` instead"
+          "quote": "[SessionStart](#sessionstart-input) hooks can also receive a `model` field. [PreModelSwitch](#premodelswitch) and [PostModelSwitch](#postmodelswitch) hooks receive `from_model` and `to_model` instead"
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "SessionStart input, model row",
+          "quote": "It can be omitted, for example after `/clear` or when a session is restored through conversation recovery"
         }
       ],
-      "limits": "SessionStart may also carry agent_type, session_title and resume-cost fields, which are optional.",
+      "limits": "The docs name examples ('events such as'), not the full list: whether PostToolUseFailure, UserPromptSubmit, StopFailure, Interrupt, PreCompact, PostCompact or SessionEnd input carries model or context_window is unknown. The JSON examples in the event sections omit both fields. SessionStart may also carry agent_type, session_title and resume-cost fields, which are optional.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-29",
@@ -833,7 +848,7 @@
       ],
       "limits": "Pi toolCallIds are not toolu_-prefixed. The docs do not state the format.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-30",
@@ -870,7 +885,7 @@
       ],
       "limits": "Pi cannot reproduce every field (structuredPatch, gitDiff). The common fields can be synthesised.",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-31",
@@ -890,7 +905,7 @@
       ],
       "limits": "Pi's error text for bash may not start with 'Exit code N'.",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-32",
@@ -920,7 +935,7 @@
       ],
       "limits": "Pi may not expose the compaction summary or the API error class directly. Mapping a Pi error to the Claude error vocabulary is a heuristic.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-33",
@@ -945,7 +960,7 @@
       ],
       "limits": "Exit 2 on a non-blocking event (SessionStart, PostCompact, SessionEnd) only shows stderr to the user, and on StopFailure or Interrupt it is ignored.",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-34",
@@ -970,7 +985,7 @@
       ],
       "limits": "Mapping PreCompact stdout onto Pi's customInstructions is not checked against Pi's API here.",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-35",
@@ -979,8 +994,8 @@
       "evidence": [
         {
           "artifact": "claude-docs-hooks",
-          "locator": "PreToolUse decision control (note)",
-          "quote": "Use `hookSpecificOutput.permissionDecision` and `hookSpecificOutput.permissionDecisionReason` instead. The deprecated values `\"approve\"` and `\"block\"` map to `\"allow\"` and `\"deny\"` respectively."
+          "locator": "PreToolUse decision control (deprecation note)",
+          "quote": "| `decision: \"approve\"` | `permissionDecision: \"allow\"` |\n> | `decision: \"block\"` | `permissionDecision: \"deny\"` |"
         },
         {
           "artifact": "claude-docs-hooks",
@@ -989,7 +1004,7 @@
         },
         {
           "artifact": "claude-code-darwin-arm64",
-          "locator": "package/claude byte offset 86292041",
+          "locator": "package/claude byte offset 86528541",
           "quote": "hookSpecificOutput is missing required field \"hookEventName\" (top-level decision is the legacy approve|block field; for \"ask\" use hookSpecificOutput.permissionDecision in a PreToolUse hook)"
         },
         {
@@ -1000,7 +1015,7 @@
       ],
       "limits": "The binary strings show the validation messages exist. Without running the binary they do not show whether a mismatched hookEventName drops the whole object or only hookSpecificOutput.",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-36",
@@ -1010,12 +1025,12 @@
         {
           "artifact": "claude-docs-hooks",
           "locator": "PreToolUse decision control",
-          "quote": "| `updatedInput` | Modifies the tool's input parameters before execution. Replaces the entire input object, so include unchanged fields alongside modified ones."
+          "quote": "Replaces the entire input object, so include unchanged fields alongside modified ones. Claude Code evaluates permission rules against the input your hook returns. Combine with `\"allow\"` to auto-approve, or `\"ask\"` to show the modified input to the user. For `\"defer\"`, ignored."
         }
       ],
       "limits": "The docs do not say how several hooks' updatedInput values combine. They say nothing either way about updatedInput alongside deny, so ignoring it then is safe.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-37",
@@ -1040,7 +1055,7 @@
       ],
       "limits": "terminalSequence has no Pi analogue.",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-38",
@@ -1060,13 +1075,13 @@
         {
           "artifact": "claude-code-repo",
           "file": "CHANGELOG.md",
-          "locator": "CHANGELOG.md:10664",
+          "locator": "CHANGELOG.md:10839",
           "quote": "- PostToolUse hooks can now replace tool output for all tools via `hookSpecificOutput.updatedToolOutput` (previously MCP-only)"
         }
       ],
       "limits": "The object form must match the tool's output shape (e.g. a Bash {stdout: \"[redacted]\"} redaction).",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-39",
@@ -1081,7 +1096,7 @@
       ],
       "limits": "ctx.abort() is an approximation of 'ends its turn after the hook runs'.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-40",
@@ -1104,9 +1119,9 @@
           "quote": "Claude Code applies an 8-consecutive-continuation cap: after stop hooks have continued the turn eight times in a row, Claude Code overrides the next block and ends the turn. The count of consecutive continuations resets each time Claude calls a tool."
         }
       ],
-      "limits": "Stop also does not run on user interrupts or on structured-output completion.",
+      "limits": "Stop does not run on user interrupts. On structured-output completion Stop runs, but the turn can end even if the hook blocks or returns additionalContext; Pi has no structured-output completion.",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-41",
@@ -1126,7 +1141,7 @@
       ],
       "limits": "The docs say nothing specific about whether continue:false on UserPromptSubmit drops the prompt, beyond 'ends its turn'. suppressOriginalPrompt and sessionTitle have no Pi analogue.",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-42",
@@ -1151,7 +1166,7 @@
       ],
       "limits": "Never cancelling overflow compaction is a reasonable Pi-side safety choice, but it is not Claude's behaviour.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-43",
@@ -1161,7 +1176,7 @@
         {
           "artifact": "claude-docs-hooks",
           "locator": "Timeouts",
-          "quote": "By default, a `command`, `http`, or `mcp_tool` hook can run for 600 seconds, a `prompt` hook for 30, and an `agent` hook for 60."
+          "quote": "* **Command, HTTP, and MCP tool hooks**: 600 seconds\n* **Prompt hooks**: 30 seconds\n* **Agent hooks**: 60 seconds"
         },
         {
           "artifact": "claude-docs-hooks",
@@ -1175,13 +1190,13 @@
         },
         {
           "artifact": "claude-code-darwin-arm64",
-          "locator": "package/claude byte offset 77993139",
+          "locator": "package/claude byte offset 78110198",
           "quote": "CLAUDE_CODE_SESSIONEND_HOOKS_TIMEOUT_MS"
         }
       ],
       "limits": "See X-22@claude for the SessionEnd budget.",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-44",
@@ -1211,7 +1226,7 @@
       ],
       "limits": "Pi has no built-in mechanism to apply CLAUDE_ENV_FILE exports to later bash calls.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-45",
@@ -1236,7 +1251,7 @@
       ],
       "limits": "The hash algorithm for long names is undocumented. `-` also encodes `/`, `.` and `_`, so /a/b-c and /a/b/c map to the same directory name.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-46",
@@ -1251,11 +1266,11 @@
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-47",
-      "claim": "The docs do not document transcript record fields and call the format internal. The 2.1.353 binary holds parsing regexes that are consistent with a top-level \"timestamp\" field and user content strings that start with <command-name>.",
+      "claim": "The docs do not document transcript record fields and call the format internal. The 2.1.357 binary holds parsing regexes that are consistent with a top-level \"timestamp\" field and user content strings that start with <command-name>.",
       "status": "unknown",
       "evidence": [
         {
@@ -1271,11 +1286,11 @@
       ],
       "limits": "No primary source establishes sessionId, cwd, type:\"user\" or message.content. Static strings show the names exist in the binary, not how records are written.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-48",
-      "claim": "Strings in the binary show slash commands serialised in user message content as <command-name>/name</command-name> with <command-args>…</command-args>. The /goal docs say an achieved (Met) or failed (Impossible) goal records a separate entry in the transcript.",
+      "claim": "Strings in the binary show slash commands serialised in user message content as <command-name>/name</command-name> with <command-args>…</command-args>. The /goal docs say a met goal is cleared and recorded in the transcript as achieved or, when only a limit in its own condition (such as `or stop after 20 turns`) ended it, as ended by its own stop rule, with the work possibly unfinished. An impossible goal is cleared with a failed entry. The binary holds the strings `Goal achieved` and `Goal ended by its own stop rule`.",
       "status": "partial",
       "evidence": [
         {
@@ -1294,18 +1309,44 @@
           "quote": "<command-args>([\\s\\S]*)</command-args>\\s*$"
         },
         {
+          "artifact": "claude-code-darwin-arm64",
+          "locator": "package/claude byte offset 82516651",
+          "quote": "Goal ended by its own stop rule"
+        },
+        {
+          "artifact": "claude-code-darwin-arm64",
+          "locator": "package/claude byte offset 82516873",
+          "quote": "Goal achieved"
+        },
+        {
           "artifact": "claude-docs-goal",
           "locator": "How evaluation works",
-          "quote": "* **Met**: Claude Code clears the goal and records an achieved entry in the transcript."
+          "quote": "* **Met**: Claude Code clears the goal and records in the transcript that the goal was achieved or that it [ended at a limit in its condition](#when-a-goal-ends-at-a-limit-in-its-condition)."
+        },
+        {
+          "artifact": "claude-docs-goal",
+          "locator": "How evaluation works",
+          "quote": "Claude Code clears the goal and records a failed entry in the transcript along with the reason."
+        },
+        {
+          "artifact": "claude-docs-goal",
+          "locator": "When a goal ends at a limit in its condition",
+          "quote": "If you see `Goal ended by its own stop rule` in your terminal, the goal reached a limit or exit in its [condition](#write-an-effective-condition), such as `or stop after 20 turns`."
+        },
+        {
+          "artifact": "claude-code-repo",
+          "file": "CHANGELOG.md",
+          "locator": "CHANGELOG.md:129",
+          "quote": "- Improved `/goal`: it takes up to 8,000 characters, up from 4,000, Claude stops sooner once the goal is met, and it says when only a limit such as \"or stop after 20 turns\" ended the goal"
         }
       ],
-      "limits": "No source checked here shows /goal itself recorded with <command-name>/goal</command-name>, or the shape of the achieved/failed entries.",
+      "limits": "No source checked here shows /goal itself recorded with <command-name>/goal</command-name>, or the shape of the achieved, stop-rule and failed entries; the two strings sit in the binary's UI text, so their presence in transcript records is inferred. The binary holds no `Goal failed` string, so the wording of a failed entry is unknown.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-49",
-      "claim": "/goal <condition> sets a session-scoped goal (up to 4,000 chars) and replaces any active one. /goal alone shows status. /goal clear (aliases stop, off, reset, none, cancel) clears it. /clear also removes the goal, and the goal clears itself when met, judged impossible, or hit by an unrecoverable error. It is restored on --resume/--continue.",
+      "claim": "/goal <condition> sets a session-scoped goal (up to 8,000 chars since v2.1.354) and replaces any active one. /goal alone shows status. /goal clear (aliases stop, off, reset, none, cancel) clears it. /clear also removes the goal, and the goal clears itself when met, judged impossible, or hit by an unrecoverable error. It is restored on --resume/--continue.",
       "status": "supported",
       "evidence": [
         {
@@ -1322,11 +1363,17 @@
           "artifact": "claude-docs-goal",
           "locator": "How evaluation works",
           "quote": "`/goal` is a wrapper around a session-scoped [prompt-based Stop hook](https://code.claude.com/docs/en/hooks.md#prompt-based-hooks)."
+        },
+        {
+          "artifact": "claude-code-repo",
+          "file": "CHANGELOG.md",
+          "locator": "CHANGELOG.md:129",
+          "quote": "- Improved `/goal`: it takes up to 8,000 characters, up from 4,000, Claude stops sooner once the goal is met"
         }
       ],
-      "limits": "Whether the alias match is case-insensitive is not documented.",
+      "limits": "The goal docs still say the condition can be up to 4,000 characters; the 2.1.354 CHANGELOG entry is newer. Whether the alias match is case-insensitive is not documented.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-50",
@@ -1341,7 +1388,7 @@
       ],
       "limits": "Whether every achieved/failed goal record contains the string 'goal' is unverified.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-51",
@@ -1356,7 +1403,7 @@
       ],
       "limits": "This counts toward the 8-continuation cap under the same rules.",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-52",
@@ -1376,7 +1423,7 @@
       ],
       "limits": "The exact moment of the stop (after the tool runs versus before) is described only loosely.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-53",
@@ -1391,7 +1438,7 @@
       ],
       "limits": "",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-54",
@@ -1406,7 +1453,7 @@
       ],
       "limits": "Pi's error details for the settle event are not checked here.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-55",
@@ -1421,7 +1468,7 @@
       ],
       "limits": "Pi does not say who aborted, so \"user\"/\"stop\" is an approximation.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-56",
@@ -1441,7 +1488,7 @@
       ],
       "limits": "Whether Pi lets an extension add compaction instructions or read the summary is not checked here.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-57",
@@ -1461,7 +1508,7 @@
       ],
       "limits": "The plugin install layout and enabledPlugins resolution were not verified in this pass. Emulating skill-scoped hooks would need Pi skill activation events.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "CC-58",
@@ -1491,7 +1538,7 @@
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "X-1@claude",
@@ -1511,7 +1558,7 @@
       ],
       "limits": "The docs do not say whether Claude finds the root by a .git entry or by running git. Nearest-.git-entry agrees with worktree behaviour.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "X-2@claude",
@@ -1536,7 +1583,7 @@
       ],
       "limits": "Commands' parent-dir scanning is undocumented.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "X-3@claude",
@@ -1671,7 +1718,7 @@
       ],
       "limits": "Pi's trust model differs. Gating only project files is a defensible policy, but it is not Claude's.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "X-12@claude",
@@ -1691,7 +1738,7 @@
       ],
       "limits": "The docs do not say whether Claude rejects or ignores a flat entry.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "X-13@claude",
@@ -1706,7 +1753,7 @@
       ],
       "limits": "commandWindows may come from another harness. This entry verifies only that Claude doesn't define it.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "X-14@claude",
@@ -1726,7 +1773,7 @@
       ],
       "limits": "The docs list three placeholders by name. Whether other ${VAR} are left literal in exec form is implied but not stated outright.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "X-15@claude",
@@ -1741,12 +1788,12 @@
         {
           "artifact": "claude-docs-hooks",
           "locator": "Timeouts",
-          "quote": "When a `command`, `http`, or `mcp_tool` hook reaches its timeout, Claude Code cancels it and discards its output"
+          "quote": "When a command, HTTP, or MCP tool hook times out, Claude Code cancels it and discards its output"
         }
       ],
       "limits": "The kill signal and process-group handling are not documented.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "X-16@claude",
@@ -1761,7 +1808,7 @@
       ],
       "limits": "Using the git root agrees with Claude only when launched at the root.",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "X-17@claude",
@@ -1776,7 +1823,7 @@
       ],
       "limits": "The docs don't say whether 'same handler' means command+args only or the whole object (matcher, timeout, if).",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "X-18@claude",
@@ -1791,7 +1838,7 @@
       ],
       "limits": "PreModelSwitch is described as sequential, but it is not mapped.",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "X-19@claude",
@@ -1816,7 +1863,7 @@
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "X-20@claude",
@@ -1831,13 +1878,13 @@
         {
           "artifact": "claude-code-repo",
           "file": "CHANGELOG.md",
-          "locator": "CHANGELOG.md:5306",
+          "locator": "CHANGELOG.md:5481",
           "quote": "- Added `onFailure: \"block\"` for command and HTTP hooks: a hook that can't start, times out, or exits with an unexpected code blocks the action instead of letting it through"
         }
       ],
       "limits": "",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "X-21@claude",
@@ -1857,7 +1904,7 @@
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "X-22@claude",
@@ -1872,7 +1919,7 @@
       ],
       "limits": "Pi's shutdown latency tolerance is not checked here.",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "X-23@claude",
@@ -1887,7 +1934,7 @@
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "X-24@claude",
@@ -1902,7 +1949,7 @@
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "X-25@claude",
@@ -1922,7 +1969,7 @@
       ],
       "limits": "Pi's 'error' outcome may include non-API failures. Pi's 'aborted' may include aborts during shutdown.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "X-26@claude",
@@ -1932,12 +1979,17 @@
         {
           "artifact": "claude-docs-hooks",
           "locator": "SessionStart input",
-          "quote": "| `source` | How the session started: `\"startup\"` for new sessions, `\"resume\"` for resumed sessions, `\"clear\"` after `/clear`, `\"compact\"` after compaction, or `\"fork\"` for a new session forked from an existing one |"
+          "quote": "| `source` | How the session started, with the same values as the [matcher](#sessionstart): `\"startup\"`, `\"resume\"`, `\"clear\"`, `\"compact\"`, or `\"fork\"` |"
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "SessionStart matcher values",
+          "quote": "| `compact` | Auto or manual compaction |"
         }
       ],
       "limits": "Pi reload→resume is a judgement call.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "X-27@claude",
@@ -1952,7 +2004,7 @@
       ],
       "limits": "Pi has no logout. Mapping quit to prompt_input_exit is plausible but approximate.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "X-28@claude",
@@ -1967,7 +2019,7 @@
       ],
       "limits": "Never cancelling overflow is a safety divergence (CC-42).",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "X-29@claude",
@@ -1982,7 +2034,7 @@
       ],
       "limits": "",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "X-30@claude",
@@ -2002,7 +2054,7 @@
       ],
       "limits": "A fixed 'unknown' error type means rate_limit and other matchers never fire.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "X-31@claude",
@@ -2017,7 +2069,7 @@
       ],
       "limits": "Pi may not expose which server an extension tool came from.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "X-32@claude",
@@ -2027,12 +2079,12 @@
         {
           "artifact": "claude-docs-hooks",
           "locator": "PreToolUse decision control",
-          "quote": "| `updatedInput` | Modifies the tool's input parameters before execution. Replaces the entire input object, so include unchanged fields alongside modified ones."
+          "quote": "Replaces the entire input object, so include unchanged fields alongside modified ones."
         }
       ],
       "limits": "Some Claude fields have no Pi equivalent.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     },
     {
       "id": "X-33@claude",
@@ -2042,12 +2094,12 @@
         {
           "artifact": "claude-docs-hooks",
           "locator": "Exit code 0",
-          "quote": "* **Output that doesn't start with `{`, or that starts with `{` and doesn't end with `}`**: plain text. A JSON array and a quoted JSON string are plain text by this rule."
+          "quote": "* **Output that isn't wrapped in `{` and `}`**: plain text. A JSON array and a quoted JSON string are plain text by this rule."
         }
       ],
       "limits": "These rules are documented only for Claude. Async hooks follow separate one-line rules.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-23T15:31:51Z"
     }
   ]
 }

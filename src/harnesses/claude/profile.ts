@@ -5,8 +5,8 @@ import type { BindingRole, Moment } from "../types.js";
 /** The upstream this module follows; the ledger artifacts carry the same identity. */
 export const target = {
   product: "Claude Code",
-  version: "2.1.353",
-  docsRetrieved: "2026-12-21",
+  version: "2.1.357",
+  docsRetrieved: "2026-12-23",
 } as const;
 
 export const HOME = {

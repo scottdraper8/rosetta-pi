@@ -4,7 +4,7 @@ import type { TestEnv } from "./env.ts";
 import { json } from "./env.ts";
 
 /**
- * Codex hook trust, ported for the tests from openai/codex@def35dcf (codex-rs/hooks/src/lib.rs
+ * Codex hook trust, ported for the tests from openai/codex@cc8ab2ea (codex-rs/hooks/src/lib.rs
  * hook_key and hook_event_key_label; hooks/src/engine/discovery.rs hook_hash and
  * normalize_command_hook, normalize_additional_context_limit (lines 1039-1071) and the handler
  * config it rebuilds at lines 747-777 for command hooks and 794-858 for mcp_tool hooks;

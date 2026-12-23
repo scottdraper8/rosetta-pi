@@ -61,7 +61,7 @@ const handler = (kind: string, index: number): HookHandler => {
   return found;
 };
 
-test("CX-12: Codex tool matchers select exactly as Codex's own matcher tests require: exact names split on | only, otherwise an unanchored regex, no trimming or comma lists (oracle: openai/codex@def35dcf codex-rs/hooks/src/events/common.rs:207-313, engine/matcher.rs:13-22)", () => {
+test("CX-12: Codex tool matchers select exactly as Codex's own matcher tests require: exact names split on | only, otherwise an unanchored regex, no trimming or comma lists (oracle: openai/codex@cc8ab2ea codex-rs/hooks/src/events/common.rs:207-313, engine/matcher.rs:13-22)", () => {
   const pre = binding(codex, "PreToolUse");
   vectors.tool.forEach((v, i) => {
     const view = namedView(v.name);

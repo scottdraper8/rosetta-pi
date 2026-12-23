@@ -115,7 +115,7 @@ const SCHEMA_REJECTED: [string, string][] = [
   ["Stop", pre({ decision: "continue" })],
 ];
 
-test("CX-19 X-33@codex: every output Codex's own schema rejects is a hook failure with no effect (oracle: openai/codex@def35dcf *.command.output.schema.json, deny_unknown_fields)", () => {
+test("CX-19 X-33@codex: every output Codex's own schema rejects is a hook failure with no effect (oracle: openai/codex@cc8ab2ea *.command.output.schema.json, deny_unknown_fields)", () => {
   for (const [event, stdout] of SCHEMA_REJECTED) {
     const validate = codexSchema(event, "output");
     assert.equal(validate(JSON.parse(stdout)), false, `precondition: schema rejects ${stdout}`);

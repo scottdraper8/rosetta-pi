@@ -5,7 +5,7 @@ import { fmString, fmStringList, readFrontmatter } from "../common/frontmatter.j
 import { globMatcher } from "../common/glob.js";
 import { ancestorDirs } from "../common/walk.js";
 import type { Diagnostic, Discovery, DiscoveryContext, RuleSource, Scope } from "../types.js";
-import { MEMORY, RULES } from "./profile.js";
+import { DECLINED, MEMORY, RULES } from "./profile.js";
 import { claudeHome, mergedStrings, type SettingsFile, settingsFiles } from "./settings.js";
 
 const FENCE = /^\s{0,3}(`{3,}|~{3,})/;
@@ -308,9 +308,7 @@ export function claudeRules(ctx: DiscoveryContext): Discovery<RuleSource> {
     diagnostics,
   };
   const mode = instructionMode(files);
-  diagnostics.push(
-    diagnostic("unsupported", undefined, "managed CLAUDE.md files are not imported"),
-  );
+  diagnostics.push(diagnostic("unsupported", undefined, DECLINED.managedMemory));
   if (mode === "managed-only") return { items: [], diagnostics };
   const userClaude = join(home, MEMORY.userFile);
   const userRules = join(home, RULES.userDir);

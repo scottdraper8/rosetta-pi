@@ -78,6 +78,10 @@ export const MCP = {
   projectFile: ".mcp.json",
   serversKey: "mcpServers",
   projectsKey: "projects",
+  /** Per project in `.claude.json`, for user- and local-scope servers. */
+  disabledKey: "disabledMcpServers",
+  /** In settings, for `.mcp.json` servers. */
+  projectDisabledKey: "disabledMcpjsonServers",
 } as const;
 
 export const SETTINGS = {
@@ -539,6 +543,7 @@ export const GOALS = {
 export const DECLINED = {
   claims: ["CC-57", "CC-2", "CC-9", "CC-13"],
   managedMemory: "managed CLAUDE.md files are not imported",
+  managedSkills: "managed-directory skills are not imported",
   plugins: "plugin skills, commands, hooks and MCP servers are not imported",
   promptHooks: "prompt and agent hooks are not run",
 } as const;

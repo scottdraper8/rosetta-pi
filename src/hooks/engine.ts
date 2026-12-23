@@ -292,6 +292,7 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
       moment,
       session: session ?? sessionInfo(ctx, "startup"),
       model: ctx.model?.id,
+      contextWindow: ctx.model?.contextWindow,
       prompt,
       turn,
       stop: { active: count > 0, count },

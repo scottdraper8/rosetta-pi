@@ -95,6 +95,7 @@ export function eventData(env: TestEnv, overrides: Partial<EventData> = {}): Eve
       hasUI: false,
     },
     model: "faux-model",
+    contextWindow: undefined,
     prompt: { id: "prompt-1", index: 0, text: "hello", streaming: undefined },
     turn: { index: 0, id: "turn-1" },
     ...overrides,

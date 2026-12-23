@@ -128,7 +128,7 @@ describe("Antigravity hook payloads", () => {
       const harness = await loadHarness("antigravity");
       const binding = harness.hooks.bindings.find((b) => b.nativeEvent === "SessionStart");
       const session = { id: "exit-check", file: undefined, cwd: process.cwd(), launchCwd: process.cwd(), startReason: "startup", mode: "print", hasUI: false };
-      const data = { moment: "session_start", session, model: undefined, prompt: undefined, turn: undefined };
+      const data = { moment: "session_start", session, model: undefined, contextWindow: undefined, prompt: undefined, turn: undefined };
       const out = harness.hooks.payload({ nativeEvent: "SessionStart" }, binding, data, undefined);
       console.log(out.artifactDirectoryPath);
     `;

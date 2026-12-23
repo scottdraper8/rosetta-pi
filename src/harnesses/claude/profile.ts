@@ -191,6 +191,8 @@ export interface EventFacts {
   permissionMode: boolean;
   /** The event's input carries `model`. */
   model: boolean;
+  /** The event's input carries `context_window`. */
+  contextWindow: boolean;
   claims: readonly string[];
 }
 
@@ -202,6 +204,7 @@ export const EVENTS = {
     matcher: "source",
     permissionMode: false,
     model: true,
+    contextWindow: false,
     claims: ["X-26@claude", "CC-28"],
   },
   UserPromptSubmit: {
@@ -210,6 +213,7 @@ export const EVENTS = {
     matcher: "none",
     permissionMode: true,
     model: false,
+    contextWindow: false,
     claims: ["CC-41"],
   },
   PreToolUse: {
@@ -218,6 +222,7 @@ export const EVENTS = {
     matcher: "tool",
     permissionMode: true,
     model: true,
+    contextWindow: true,
     claims: ["CC-35", "CC-37", "CC-28"],
   },
   PostToolUse: {
@@ -226,6 +231,7 @@ export const EVENTS = {
     matcher: "tool",
     permissionMode: true,
     model: true,
+    contextWindow: true,
     claims: ["CC-29", "CC-30", "CC-38", "CC-28"],
   },
   PostToolUseFailure: {
@@ -234,6 +240,7 @@ export const EVENTS = {
     matcher: "tool",
     permissionMode: true,
     model: false,
+    contextWindow: false,
     claims: ["CC-31"],
   },
   Stop: {
@@ -242,6 +249,7 @@ export const EVENTS = {
     matcher: "none",
     permissionMode: true,
     model: true,
+    contextWindow: true,
     claims: ["CC-40", "CC-51", "CC-28"],
   },
   StopFailure: {
@@ -250,6 +258,7 @@ export const EVENTS = {
     matcher: "error",
     permissionMode: false,
     model: false,
+    contextWindow: false,
     claims: ["CC-54", "X-30@claude"],
   },
   Interrupt: {
@@ -258,6 +267,7 @@ export const EVENTS = {
     matcher: "source",
     permissionMode: true,
     model: false,
+    contextWindow: false,
     claims: ["CC-55", "X-25@claude"],
   },
   PreCompact: {
@@ -266,6 +276,7 @@ export const EVENTS = {
     matcher: "trigger",
     permissionMode: false,
     model: false,
+    contextWindow: false,
     claims: ["CC-42", "CC-56"],
   },
   PostCompact: {
@@ -274,6 +285,7 @@ export const EVENTS = {
     matcher: "trigger",
     permissionMode: false,
     model: false,
+    contextWindow: false,
     claims: ["CC-56"],
   },
   SessionEnd: {
@@ -282,6 +294,7 @@ export const EVENTS = {
     matcher: "reason",
     permissionMode: false,
     model: false,
+    contextWindow: false,
     claims: ["CC-43", "X-27@claude"],
   },
 } as const satisfies Record<string, EventFacts>;

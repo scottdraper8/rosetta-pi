@@ -239,6 +239,8 @@ export interface EventData {
   moment: Moment;
   session: SessionInfo;
   model: string | undefined;
+  /** The model's context window in tokens. */
+  contextWindow: number | undefined;
   prompt: PromptInfo | undefined;
   turn: TurnInfo | undefined;
   tool?: { call: PiToolCall; result?: PiToolResult };

@@ -398,8 +398,8 @@
     ]
   },
   "CC-28": {
-    "disposition": "diverges",
-    "note": "model is sent on SessionStart, PreToolUse, PostToolUse and Stop, the documented events rosetta binds, and is left out where Pi has no model. context_window is never sent, because the harness contract gives the adapter no context window.",
+    "disposition": "conforms",
+    "note": "model is sent on SessionStart, PreToolUse, PostToolUse and Stop, and context_window on PreToolUse, PostToolUse and Stop, the documented events rosetta binds. Each is left out when the Pi session has no model or the model reports no context window.",
     "sites": [
       {
         "file": "src/harnesses/claude/hooks.ts",
@@ -408,6 +408,10 @@
       {
         "file": "src/harnesses/claude/profile.ts",
         "symbol": "EVENTS"
+      },
+      {
+        "file": "src/hooks/engine.ts",
+        "symbol": "registerHooks"
       }
     ]
   },

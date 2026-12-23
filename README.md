@@ -401,9 +401,9 @@ wildcards or Windows drive normalization. `permissionDecision: "defer"` blocks t
 `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP=0` gives Rosetta's cap of 8 instead of no cap. What a
 `SessionStart` hook writes to `CLAUDE_ENV_FILE` is not applied to later commands. `asyncRewake`
 runs as a plain `async` hook. Hook text over 10,000 characters is cut with a marker instead of being
-saved to a file. Hook input has no `context_window`. `tool_response` objects lack patches and
-original files, and Bash `stderr` is empty because Pi merges it into the output. Without a UI,
-project hooks still need Rosetta's trust decision, where Claude Code treats the folder as trusted.
+saved to a file. `tool_response` objects lack patches and original files, and Bash `stderr` is
+empty because Pi merges it into the output. Without a UI, project hooks still need Rosetta's trust
+decision, where Claude Code treats the folder as trusted.
 
 Codex: project `AGENTS.md` files are left to Pi, so Codex's project-root bound, fallback file names,
 size limit and project-trust gate do not apply to them. `~/.agents/skills` and `.agents/skills` are

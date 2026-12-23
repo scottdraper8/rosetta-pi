@@ -477,6 +477,8 @@ function payload(
   out.cwd = data.session.cwd;
   if (EVENTS[event].permissionMode) out.permission_mode = PAYLOAD.permissionMode;
   if (EVENTS[event].model && data.model) out.model = data.model;
+  if (EVENTS[event].contextWindow && data.contextWindow !== undefined)
+    out.context_window = { context_window_size: data.contextWindow };
   out.hook_event_name = event;
   const call = data.tool?.call;
   const result = data.tool?.result;

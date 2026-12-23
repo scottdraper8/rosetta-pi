@@ -65,13 +65,13 @@ describe("Antigravity hook payloads", () => {
       stop: { active: false, count: 0 },
     });
 
-  test("AG-26: zero values are emitted: Stop executionNum 0 and continuationActive false (oracle: agy 1.6.1 protojson EmitUnpopulated; Antigravity hooks docs, Stop example)", () => {
+  test("AG-26: zero values are emitted: Stop executionNum 0 and continuationActive false (oracle: agy 1.6.3 protojson EmitUnpopulated; Antigravity hooks docs, Stop example)", () => {
     const stop = payload("/bin/true stop", "Stop", stopData());
     assert.equal(stop.executionNum, 0);
     assert.equal(stop.continuationActive, false);
   });
 
-  test("AG-26: PreInvocation carries invocationNum 0 on the first invocation (oracle: agy 1.6.1 protojson EmitUnpopulated; Antigravity hooks docs, PreInvocation)", () => {
+  test("AG-26: PreInvocation carries invocationNum 0 on the first invocation (oracle: agy 1.6.3 protojson EmitUnpopulated; Antigravity hooks docs, PreInvocation)", () => {
     const pre = payload(
       "/bin/true pre",
       "PreInvocation",
@@ -80,7 +80,7 @@ describe("Antigravity hook payloads", () => {
     assert.equal(pre.invocationNum, 0);
   });
 
-  test("AG-41: no payload carries a proto field marked internal (oracle: agy 1.6.1 marshalHookArgs, GetInternalFieldsJSONNames; hooks.proto internal option)", () => {
+  test("AG-41: no payload carries a proto field marked internal (oracle: agy 1.6.3 marshalHookArgs, GetInternalFieldsJSONNames; hooks.proto internal option)", () => {
     const payloads = [
       payload("/bin/true stop", "Stop", stopData()),
       payload(
@@ -104,7 +104,7 @@ describe("Antigravity hook payloads", () => {
     }
   });
 
-  test("AG-50 AG-22: artifactDirectoryPath names one existing folder per conversation, private to the user, so a shared temp directory cannot plant it (oracle: Antigravity hooks docs, Common input fields; agy 1.6.1 brain/<conversationId>)", () => {
+  test("AG-50 AG-22: artifactDirectoryPath names one existing folder per conversation, private to the user, so a shared temp directory cannot plant it (oracle: Antigravity hooks docs, Common input fields; agy 1.6.3 brain/<conversationId>)", () => {
     const of = (sessionId: string) => {
       const data = stopData();
       return payload("/bin/true stop", "Stop", {

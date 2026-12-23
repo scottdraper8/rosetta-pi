@@ -51,7 +51,7 @@ describe("Antigravity rule frontmatter and globs", () => {
     diagnostics = JSON.stringify(found.diagnostics);
   });
 
-  test("AG-6: triggers always_on, model_decision and manual are read exactly after trimming (oracle: agy 1.6.1 parseRuleFile; Antigravity rules docs)", () => {
+  test("AG-6: triggers always_on, model_decision and manual are read exactly after trimming (oracle: agy 1.6.3 parseRuleFile; Antigravity rules docs)", () => {
     assert.equal(triggerOf(rules.get("always.md")), "always");
     assert.equal(triggerOf(rules.get("trimmed.md")), "always");
     assert.equal(triggerOf(rules.get("decision.md")), "model_decision");
@@ -64,7 +64,7 @@ describe("Antigravity rule frontmatter and globs", () => {
     }
   });
 
-  test("AG-7: globs wins over glob when non-empty, and glob is used when globs is empty (oracle: agy 1.6.1 RuleFrontmatter, globStringToGlobList)", () => {
+  test("AG-7: globs wins over glob when non-empty, and glob is used when globs is empty (oracle: agy 1.6.3 RuleFrontmatter, globStringToGlobList)", () => {
     const globs = rules.get("globs.md");
     assert.equal(matches(globs, join(env.repo, "a.py")), true);
     assert.equal(matches(globs, join(env.repo, "a_test.py")), true);
@@ -72,12 +72,12 @@ describe("Antigravity rule frontmatter and globs", () => {
     assert.equal(matches(rules.get("glob-fallback.md"), join(env.repo, "a.md")), true);
   });
 
-  test("AG-7: a YAML list in globs fails frontmatter decoding: the rule is not loaded and is reported (oracle: agy 1.6.1 globs is a Go string; failed to parse frontmatter yaml)", () => {
+  test("AG-7: a YAML list in globs fails frontmatter decoding: the rule is not loaded and is reported (oracle: agy 1.6.3 globs is a Go string; failed to parse frontmatter yaml)", () => {
     assert.equal(rules.has("list.md"), false);
     assert.ok(diagnostics.includes("list.md"), diagnostics);
   });
 
-  test("X-4@antigravity: globs match absolute paths and file names, so a workspace-relative pattern needs **/ and braces are not expanded (oracle: agy 1.6.1 embedded rule-migration skill)", () => {
+  test("X-4@antigravity: globs match absolute paths and file names, so a workspace-relative pattern needs **/ and braces are not expanded (oracle: agy 1.6.3 embedded rule-migration skill)", () => {
     const relative = rules.get("relative.md");
     assert.equal(matches(relative, join(env.repo, "src", "a", "x.ts")), false);
     assert.equal(matches(relative, join(env.repo, "pkg", "lib", "x.ts")), true);
@@ -85,7 +85,7 @@ describe("Antigravity rule frontmatter and globs", () => {
     assert.equal(matches(rules.get("globs.md"), join(env.repo, "deep", "dir", "a.py")), true);
   });
 
-  test("AG-8 X-3@antigravity: a rule's description comes from description, as YAML (block scalars included), never from summary (oracle: agy 1.6.1 RuleFrontmatter yaml tags, yaml.v3)", () => {
+  test("AG-8 X-3@antigravity: a rule's description comes from description, as YAML (block scalars included), never from summary (oracle: agy 1.6.3 RuleFrontmatter yaml tags, yaml.v3)", () => {
     assert.equal(rules.get("decision.md")?.description, "when relevant");
     assert.equal(rules.get("summary.md")?.description, undefined);
     const block = rules.get("block.md")?.description ?? "";

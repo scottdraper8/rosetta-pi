@@ -5,11 +5,11 @@
       "artifact": {
         "ledger": "evidence/antigravity.json#artifacts/agy-darwin-arm64",
         "name": "antigravity",
-        "version": "1.6.1",
+        "version": "1.6.3",
         "platform": "darwin-arm64",
-        "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.1-5833254750781440/darwin-arm/cli_mac_arm64.tar.gz",
+        "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.3-6436761342181376/darwin-arm/cli_mac_arm64.tar.gz",
         "member": "antigravity",
-        "sha256": "dac8e7543ff4327494157505beac2f0ceb9f4f36c8a2040a7508da451c3c202f"
+        "sha256": "04122726aecd3b9da4511a490d336ef3357a3771a228763305dc5b279cf9d28e"
       },
       "extraction": "lines of the binary's static-strings dump that name a utils.ToJsonSchemaString instantiation over a hook output struct (five lines), unmodified",
       "sha256": "bc8f87e045696a09e311b609d0cef9c5cced14e93bed619028daafc31e785a60",

@@ -490,6 +490,13 @@ export const OUTPUT = {
   claims: ["GK-22", "GK-23", "GK-32", "GK-33", "X-15@grok", "X-20@grok", "X-32@grok", "X-33@grok"],
   outputLimitBytes: 8 * 1024 * 1024,
   overLimit: "hook reply was not read: longer than 8 MiB",
+  /** `updatedInput`, `updatedToolOutput` and `updatedMCPToolOutput` pass on whole down to this depth. */
+  nestingLimit: 124,
+  tooDeep: (key: string) => `\`${key}\` nests more than 124 levels deep`,
+  unreadPrefix: "hook reply was not read: ",
+  withheldPrefix: "Tool output withheld: ",
+  /** A replacement may be this many characters longer than the model-facing text it replaces. */
+  replacementGrowth: 64 * 1024,
   blockingExit: 2,
   contextCap: 10_000,
   preToolDecisions: {

@@ -544,7 +544,7 @@
   },
   "GK-32": {
     "disposition": "conforms",
-    "note": "The 124-level nesting check and the 64K growth cap on replacements are not applied.",
+    "note": "A replacement is clipped at 65,536 characters beyond the text it replaces, with no marker; the evidence does not settle whether '64 K' means 64,000 and whether Grok marks the clip. One nested past 124 levels withholds the output and fails the run.",
     "sites": [
       {
         "file": "src/harnesses/grok/reply.ts",
@@ -845,7 +845,7 @@
   },
   "X-20@grok": {
     "disposition": "conforms",
-    "note": "The 124-level updatedInput nesting denial is not applied.",
+    "note": "A non-object updatedInput and one nested past 124 levels from a successful run block the call. Cursor hooks.json replies do not apply (Cursor hooks are not read).",
     "sites": [
       {
         "file": "src/harnesses/grok/reply.ts",

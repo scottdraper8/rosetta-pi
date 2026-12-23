@@ -257,3 +257,96 @@ describe("Grok hook output", () => {
     assert.ok(parse("PreToolUse", { stdout: "{broken" }).failure !== undefined);
   });
 });
+
+describe("Grok updatedInput and output replacement limits", () => {
+  let grok: Harness;
+  let handlers: Map<string, HookHandler>;
+  before(async () => {
+    grok = await loadHarness("grok");
+    disableGrokClaudeCompat(env);
+    grokHookFile(
+      env,
+      "limits",
+      Object.fromEntries(
+        EVENTS.map((event) => [event, [{ hooks: [{ command: `/bin/true gl-${event}` }] }]]),
+      ),
+    );
+    handlers = handlersByCommand(grok, discoveryContext(env));
+  });
+  const parse = parser(
+    () => grok,
+    () => handlers,
+    "gl",
+  );
+
+  /** A value with `levels` levels of objects, `levels` counting the outermost. */
+  const nested = (levels: number): Record<string, unknown> => {
+    let value: Record<string, unknown> = { leaf: true };
+    for (let i = 1; i < levels; i++) value = { inner: value };
+    return value;
+  };
+  const rewrite = (updatedInput: unknown) =>
+    JSON.stringify({
+      hookSpecificOutput: {
+        hookEventName: "PreToolUse",
+        permissionDecision: "allow",
+        updatedInput,
+      },
+    });
+
+  test("X-20@grok: an updatedInput that is not an object fails the tool's schema and blocks the call, not fails open (oracle: Grok 1.0.116 user guide, How a Hook Resolves, fail-open exceptions)", () => {
+    const outcome = parse("PreToolUse", { stdout: rewrite("echo rewritten") });
+    assert.ok(outcome.block !== undefined, JSON.stringify(outcome));
+    assert.equal(outcome.updatedInput, undefined);
+  });
+
+  test("X-20@grok: an updatedInput nested far past 124 levels from a hook that succeeded denies the call (oracle: Grok 1.0.116 user guide, Reading a Hook's Reply, nesting in values Grok passes on)", () => {
+    const shallow = parse("PreToolUse", {
+      stdout: rewrite({ command: "echo hi", extra: nested(100) }),
+    });
+    assert.equal(shallow.block, undefined, "control: 100 levels pass on");
+    assert.ok(shallow.updatedInput !== undefined, "control: the shallow rewrite applies");
+    const deep = parse("PreToolUse", {
+      stdout: rewrite({ command: "echo hi", extra: nested(140) }),
+    });
+    assert.ok(deep.block?.includes("124 levels"), JSON.stringify(deep.block));
+    assert.equal(deep.updatedInput, undefined);
+  });
+
+  test("GK-32: a PostToolUse replacement nested far past 124 levels withholds the tool output, fails the run and keeps its additionalContext (oracle: Grok 1.0.116 user guide, Reading a Hook's Reply, nesting in values Grok passes on)", () => {
+    const outcome = parse("PostToolUse", {
+      stdout: JSON.stringify({
+        hookSpecificOutput: {
+          hookEventName: "PostToolUse",
+          additionalContext: "still here",
+          updatedToolOutput: nested(140),
+        },
+      }),
+    });
+    assert.ok(
+      outcome.replaceOutput?.startsWith("Tool output withheld:") &&
+        outcome.replaceOutput.includes("`updatedToolOutput` nests more than 124 levels deep"),
+      outcome.replaceOutput,
+    );
+    assert.ok(outcome.failure !== undefined, "the run is recorded as failed");
+    assert.ok(outcome.context.join("\n").includes("still here"), JSON.stringify(outcome.context));
+  });
+
+  test("GK-32: a replacement may grow the model-facing text by about 64 K characters; a longer one is clipped, a shorter one is not (oracle: Grok 1.0.116 user guide, PostToolUse Output, Caps)", () => {
+    const original = "hi";
+    const replace = (text: string) =>
+      parse("PostToolUse", {
+        stdout: JSON.stringify({
+          hookSpecificOutput: { hookEventName: "PostToolUse", updatedToolOutput: text },
+        }),
+      }).replaceOutput;
+    const modest = "x".repeat(10_000);
+    assert.equal(replace(modest), modest, "control: a 10,000-character growth is not clipped");
+    const clipped = replace("y".repeat(200_000)) ?? "";
+    assert.ok(
+      clipped.length >= original.length + 64_000 && clipped.length <= original.length + 65_536,
+      `clipped to ${clipped.length}`,
+    );
+    assert.ok(clipped.startsWith("yyyy"), "clipped like a string, from its start");
+  });
+});

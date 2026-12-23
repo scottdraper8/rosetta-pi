@@ -713,7 +713,7 @@
     },
     {
       "id": "GK-32",
-      "claim": "Changed since 2bdd1d6: on ANY tool a JSON string updatedToolOutput becomes the model-facing text verbatim. On a built-in tool any other value must be grok's tagged ToolOutput, else it is ignored and the run recorded Failed. updatedMCPToolOutput is MCP-only. Highest tier wins, then the later hook in a tier; echoes change nothing. A non-zero exit drops the replacement.",
+      "claim": "Changed since 2bdd1d6: on ANY tool a JSON string updatedToolOutput becomes the model-facing text verbatim. On a built-in tool any other value must be grok's tagged ToolOutput, else it is ignored and the run recorded Failed. updatedMCPToolOutput is MCP-only. Highest tier wins, then the later hook in a tier; echoes change nothing. A non-zero exit drops the replacement. A replacement may be up to 64 K characters longer than the text it replaces and is clipped past that; one nested past 124 levels withholds the output (the model reads 'Tool output withheld: ...') and fails the run, keeping its block reason and additionalContext.",
       "status": "supported",
       "evidence": [
         {
@@ -725,10 +725,30 @@
           "artifact": "grok-cli-macos-aarch64",
           "locator": "embedded user guide 10-hooks.md '### PostToolUse Output' (file offset 0x8aa376e)",
           "quote": "| `updatedMCPToolOutput` | MCP-only alias for `updatedToolOutput`. Ignored on a built-in tool. |"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### PostToolUse Output', Caps (file offset 0x8aa4977)",
+          "quote": "A replacement may be up to 64 K characters longer than the model-facing text it replaces."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### PostToolUse Output', Caps (file offset 0x8aa4a05)",
+          "quote": "Caps are measured on the rendered model-facing text and applied once the replacement has rendered, so a long `updatedToolOutput` is clipped like a string, not dropped for its size."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Reading a Hook's Reply', nesting (file offset 0x8aa886a)",
+          "quote": "A deeper output replacement from a hook that succeeded withholds the tool's output."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Reading a Hook's Reply', nesting (file offset 0x8aa88c0)",
+          "quote": "The model reads ``Tool output withheld: `updatedToolOutput` nests more than 124 levels deep`` (or `updatedMCPToolOutput`) in its place."
         }
       ],
-      "limits": "Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
-      "verification": "ledger",
+      "limits": "Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected. Whether '64 K' is 64,000 or 65,536 characters, and whether a clipped replacement carries a marker, is not stated.",
+      "verification": "test",
       "reviewedAt": "2026-12-21T12:00:00Z"
     },
     {
@@ -1156,10 +1176,25 @@
           "artifact": "grok-cli-macos-aarch64",
           "locator": "embedded user guide 10-hooks.md '### Key Fields', timeout (file offset 0x8a9961a)",
           "quote": "Only an explicit `deny` decision, a reply past a read limit, an `updatedInput` that can't be applied, or a malformed Cursor reply (see [Cursor Hook Compatibility](#cursor-hook-compatibility)) blocks a tool call."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### How a Hook Resolves', step 4 (file offset 0x8a9df6c)",
+          "quote": "A `PreToolUse` `updatedInput` that fails the tool's schema cannot run safely."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### How a Hook Resolves', step 4 (file offset 0x8a9dfbd)",
+          "quote": "Grok blocks the call and reports it as an invalid-input error."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Reading a Hook's Reply', nesting (file offset 0x8aa8697)",
+          "quote": "A deeper `updatedInput` on an allow, an ask or a reply with no decision, from a hook that succeeded (exit 0, or a 2xx status), denies the tool call with ``hook reply was not read: `updatedInput` nests more than 124 levels deep``"
         }
       ],
       "limits": "Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
-      "verification": "ledger",
+      "verification": "test",
       "reviewedAt": "2026-12-21T12:00:00Z"
     },
     {

@@ -89,6 +89,14 @@ function reading(result: ExecResult): Reading {
   };
 }
 
+/** Levels of arrays and objects in `value`: 0 for a scalar, 1 for a flat object. */
+function depth(value: unknown): number {
+  if (typeof value !== "object" || value === null) return 0;
+  let deepest = 0;
+  for (const child of Object.values(value)) deepest = Math.max(deepest, depth(child));
+  return deepest + 1;
+}
+
 function halted(value: Json): string | undefined {
   return value.continue === false ? (str(value.stopReason) ?? "") : undefined;
 }
@@ -143,8 +151,10 @@ function preToolUse(handler: HookHandler, result: ExecResult): HookOutcome {
   const context = str(specific.additionalContext);
   const updated = specific.updatedInput;
   if (updated !== undefined && updated !== null) {
+    if (depth(updated) > OUTPUT.nestingLimit)
+      return outcome({ ...base, block: `${OUTPUT.unreadPrefix}${OUTPUT.tooDeep("updatedInput")}` });
     const record = asRecord(updated);
-    if (!record) return outcome({ ...base, failure: "updatedInput is not an object" });
+    if (!record) return outcome({ ...base, block: "updatedInput is not an object" });
     if (Object.keys(record).length > 0) out.updatedInput = record;
   }
   return {
@@ -256,6 +266,11 @@ function postToolUse(
     const replacement = specific[key];
     if (replacement === undefined || replacement === null || !call) continue;
     if (canBlock && key === "updatedMCPToolOutput" && !call.mcp) continue;
+    if (depth(replacement) > OUTPUT.nestingLimit) {
+      failures.push(OUTPUT.tooDeep(key));
+      out.replaceOutput = `${OUTPUT.withheldPrefix}${OUTPUT.tooDeep(key)}`;
+      continue;
+    }
     const text = canBlock
       ? replacementText(call, replacement)
       : typeof replacement === "string"
@@ -265,7 +280,8 @@ function postToolUse(
       failures.push(`${key} is not a Grok tool output for ${view?.name ?? call.name}`);
       continue;
     }
-    if (text !== current) out.replaceOutput = text;
+    if (text !== current)
+      out.replaceOutput = capText(text, (current?.length ?? 0) + OUTPUT.replacementGrowth, "");
   }
   return outcome({ ...out, context, ...(failures.length ? { failure: failures.join("; ") } : {}) });
 }

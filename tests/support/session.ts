@@ -47,6 +47,8 @@ export interface StartOptions {
   responses?: FauxResponseStep[];
   /** Replaces rosetta's default export, as the sensitivity runner does for interface-level mutants. */
   extension?: ExtensionFactory;
+  /** Other installed extensions, loaded before rosetta. */
+  extensions?: ExtensionFactory[];
   /** Answer to every `ctx.ui.confirm`; absent means the session has no UI. */
   confirm?: boolean;
   tools?: string[];
@@ -126,7 +128,7 @@ export async function startSession(options: StartOptions): Promise<TestSession> 
     cwd,
     agentDir: env.agentDir,
     settingsManager,
-    extensionFactories: [observer, rosetta],
+    extensionFactories: [observer, ...(options.extensions ?? []), rosetta],
   });
   await resourceLoader.reload();
 

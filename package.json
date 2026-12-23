@@ -44,7 +44,7 @@
     "lint": "biome check . && markdownlint-cli2 \"**/*.md\" \"#node_modules\"",
     "format": "biome check --write .",
     "typecheck": "tsc -p tsconfig.json",
-    "check": "pnpm run check:policy && pnpm run lint && pnpm run typecheck"
+    "check": "pnpm run check:policy && pnpm run check:evidence && pnpm run lint && pnpm run typecheck && pnpm test"
   },
   "dependencies": {
     "smol-toml": "1.9.1",

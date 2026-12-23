@@ -2,20 +2,16 @@ import { createHash } from "node:crypto";
 import { appendFile, readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { gunzipSync } from "node:zlib";
-import type {
-  Artifact,
-  BinaryArtifact,
-  DocsArtifact,
-  GitArtifact,
-  Ledger,
-  LocalArtifact,
-  NpmArtifact,
+import {
+  type Artifact,
+  type BinaryArtifact,
+  type DocsArtifact,
+  type GitArtifact,
+  type Ledger,
+  type LocalArtifact,
+  loadLedgers,
+  type NpmArtifact,
 } from "./check-evidence.ts";
-
-// A computed specifier keeps tsc from rejecting the .ts extension that Node's type stripping needs.
-const { loadLedgers }: typeof import("./check-evidence.ts") = await import(
-  new URL("./check-evidence.ts", import.meta.url).href
-);
 
 export const allowedHosts = new Set([
   "api.github.com",

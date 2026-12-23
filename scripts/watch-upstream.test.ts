@@ -9,13 +9,18 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { gzipSync } from "node:zlib";
 import type { Ledger } from "./check-evidence.ts";
-import type { Deps, Fetch, Fetched, Result } from "./watch-upstream.ts";
-
-// A computed specifier keeps tsc from rejecting the .ts extension that Node's type stripping needs.
-const watch: typeof import("./watch-upstream.ts") = await import(
-  new URL("./watch-upstream.ts", import.meta.url).href
-);
-const { check, exitCode, httpFetcher, run, Unavailable, Unrecognized } = watch;
+import {
+  check,
+  type Deps,
+  exitCode,
+  type Fetch,
+  type Fetched,
+  httpFetcher,
+  type Result,
+  run,
+  Unavailable,
+  Unrecognized,
+} from "./watch-upstream.ts";
 
 // Oracle: the exit-code contract in docs/maintenance.md. 0 only when every artifact is unchanged;
 // 1 when an identity or local pin differs; 2 for access failures, unfamiliar responses or an invalid

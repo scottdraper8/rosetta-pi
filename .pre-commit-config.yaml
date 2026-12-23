@@ -25,7 +25,19 @@ repos:
         entry: node_modules/.bin/tsc -p tsconfig.json
         language: system
         pass_filenames: false
-        files: '^((src|scripts)/.*\.ts|tsconfig\.json|package\.json|pnpm-lock\.yaml)$'
+        files: '^((src|scripts|tests)/.*\.ts|tsconfig\.json|package\.json|pnpm-lock\.yaml)$'
+      - id: evidence
+        name: Check the evidence ledgers and conformance
+        entry: node scripts/check-evidence.ts
+        language: system
+        pass_filenames: false
+        files: '^(evidence/.*\.json|(src|scripts|tests)/.*\.ts)$'
+      - id: tests
+        name: Run the tests
+        entry: node --test "tests/**/*.test.ts" "scripts/**/*.test.ts"
+        language: system
+        pass_filenames: false
+        files: '^((src|scripts|tests)/.*|evidence/.*\.json|package\.json|pnpm-lock\.yaml)$'
       - id: unstale-advisories
         name: Check locked dependencies for advisories
         entry: bash

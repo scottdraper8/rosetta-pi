@@ -48,15 +48,18 @@ export function createTestEnv(): TestEnv {
   const repo = join(root, "repo");
   for (const dir of [home, agentDir, codexHome, grokHome, repo])
     mkdirSync(dir, { recursive: true });
-  execFileSync("git", ["init", "--quiet", repo], { stdio: "ignore" });
 
   for (const name of HOME_VARIABLES) delete process.env[name];
+  // Inside a git hook GIT_DIR names the checkout running the tests; `git init` would rewrite it.
+  for (const name of Object.keys(process.env))
+    if (name.startsWith("GIT_")) delete process.env[name];
   process.env.HOME = home;
   process.env.PI_CODING_AGENT_DIR = agentDir;
   process.env.CODEX_HOME = codexHome;
   process.env.GROK_HOME = grokHome;
   process.env.GIT_CONFIG_NOSYSTEM = "1";
   process.env.GIT_CONFIG_GLOBAL = join(home, ".gitconfig");
+  execFileSync("git", ["init", "--quiet", repo], { stdio: "ignore" });
 
   return {
     root,

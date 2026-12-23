@@ -32,6 +32,10 @@ async function runBash(repo: string, confirm?: boolean) {
 }
 
 const hook = projectHook(env.repo);
+const userHook = recorder.script("user-control");
+claudeSettings(env, join(env.home, ".claude", "settings.json"), {
+  PreToolUse: [{ matcher: "Bash", hooks: [{ command: userHook.command }] }],
+});
 
 test("X-11@pi PI-32: a project hook does not run on Pi's automatic trust alone (oracle: Pi trusts folders without its own protected files; D3)", async () => {
   const session = await runBash(env.repo);
@@ -40,6 +44,7 @@ test("X-11@pi PI-32: a project hook does not run on Pi's automatic trust alone (
     true,
     "precondition: Pi reports the folder trusted",
   );
+  assert.equal(userHook.runs().length, 1, "control: a user hook, which needs no trust, ran");
   assert.equal(hook.runs().length, 0);
 });
 

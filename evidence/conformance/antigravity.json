@@ -187,7 +187,7 @@
   },
   "AG-11": {
     "disposition": "conforms",
-    "note": "Listings come from ~/.gemini/config/mcp_config.json and <cwd>/.agents/mcp_config.json (the workspace is the session directory), key mcpServers. The undocumented ~/.gemini/antigravity/ and ~/.gemini/antigravity-cli/ copies are not read: the 1.6.3 binary does not reference them. Plugin MCP servers are not listed (D6).",
+    "note": "Listings come from ~/.gemini/config/mcp_config.json and <cwd>/.agents/mcp_config.json (the workspace is the session directory), key mcpServers, read as HuJSON (a leading BOM dropped; comments and trailing commas allowed). The undocumented ~/.gemini/antigravity/ and ~/.gemini/antigravity-cli/ copies are not read: the 1.6.3 binary does not reference them. Plugin MCP servers are not listed (D6).",
     "sites": [
       {
         "file": "src/harnesses/antigravity/resources.ts",

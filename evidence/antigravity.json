@@ -422,7 +422,7 @@
     },
     {
       "id": "AG-11",
-      "claim": "MCP servers are configured in ~/.gemini/config/mcp_config.json and the workspace file <workspace>/.agents/mcp_config.json, under the key mcpServers.",
+      "claim": "MCP servers are configured in ~/.gemini/config/mcp_config.json and the workspace file <workspace>/.agents/mcp_config.json, under the key mcpServers. The file is read as HuJSON: a leading UTF-8 BOM is dropped, and comments and trailing commas are accepted.",
       "status": "partial",
       "evidence": [
         {
@@ -439,11 +439,34 @@
           "artifact": "antigravity-docs-mcp",
           "locator": "Remote servers",
           "quote": "Set the server’s endpoint in `serverUrl` (`url` also works). The legacy HTTP+SSE transport and the `httpUrl` and `sseUrl` fields aren’t supported."
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "view": "disassembly",
+          "locator": "utils/mcp.extractSpecsFromBytes @0x1016bd540; instruction 0x1016bd564 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (the config bytes from McpManager.getSpecsFromConfig via ExtractSpecsFromJSON are standardized before json.Unmarshal)",
+          "quote": "1016bd564: bl\t0x1016bd470 ; utils/mcp/mcp.standardizeJSON"
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "view": "disassembly",
+          "locator": "utils/mcp.standardizeJSON @0x1016bd470; instruction 0x1016bd4c8 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (a leading EF BB BF is dropped: 0xefbb is compared at 0x1016bd4c0, then byte 0xbf)",
+          "quote": "1016bd4c8: cmp\tw4, #0xbf"
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "view": "disassembly",
+          "locator": "utils/mcp.standardizeJSON @0x1016bd470; instruction 0x1016bd4f8 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
+          "quote": "1016bd4f8: bl\t0x10100b9b0 ; google3/third_party/golang/github_com/tailscale/hujson/v/v0/hujson.Standardize"
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "locator": "embedded CLI changelog text in rodata, 1.6.2 entry (file offset 0x5d25d56); the runtime loader already standardized the file in 1.6.1",
+          "quote": "Fixed `agy mcp` commands rejecting an `mcp_config.json` that contains comments, trailing commas, or a UTF-8 byte order mark."
         }
       ],
       "limits": "~/.gemini/antigravity/mcp_config.json and ~/.gemini/antigravity-cli/mcp_config.json are not documented as config locations; they may be legacy paths, not traced in code. No evidence of a `servers` key upstream was found.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "verification": "test",
+      "reviewedAt": "2026-12-23T17:30:00Z"
     },
     {
       "id": "AG-12",

@@ -88,11 +88,42 @@ export function antigravityCommands(ctx: DiscoveryContext): Discovery<CommandFil
   return { items: [], diagnostics };
 }
 
+/** HuJSON to JSON as hujson.Standardize does it: comments and trailing commas become spaces. */
+function standardizeHuJson(text: string): string {
+  const out = [...text];
+  let comma = -1;
+  let i = 0;
+  while (i < out.length) {
+    const c = out[i];
+    if (c === '"') {
+      for (i++; i < out.length && out[i] !== '"'; i++) if (out[i] === "\\") i++;
+      i++;
+      comma = -1;
+    } else if (c === "/" && out[i + 1] === "/") {
+      for (; i < out.length && out[i] !== "\n"; i++) out[i] = " ";
+    } else if (c === "/" && out[i + 1] === "*") {
+      const start = i;
+      for (i += 2; i < out.length && !(out[i] === "*" && out[i + 1] === "/"); i++);
+      if (i >= out.length) throw new SyntaxError("unterminated block comment");
+      for (let j = start; j <= i + 1; j++) if (out[j] !== "\n") out[j] = " ";
+      i += 2;
+    } else {
+      if (c === ",") comma = i;
+      else if (c === "}" || c === "]") {
+        if (comma >= 0) out[comma] = " ";
+        comma = -1;
+      } else if (!/\s/.test(c ?? "")) comma = -1;
+      i++;
+    }
+  }
+  return out.join("");
+}
+
 function listing(path: string, label: string, scope: McpListing["scope"]) {
   if (!isFile(path)) return undefined;
   try {
     const text = readFileSync(path, "utf8").replace(/^\uFEFF/, "");
-    const servers = asRecord(asRecord(JSON.parse(text))?.[MCP.serversKey]) ?? {};
+    const servers = asRecord(asRecord(JSON.parse(standardizeHuJson(text)))?.[MCP.serversKey]) ?? {};
     const item: McpListing = {
       harness: "antigravity",
       label,
@@ -108,7 +139,7 @@ function listing(path: string, label: string, scope: McpListing["scope"]) {
   }
 }
 
-/** `~/.gemini/config/mcp_config.json` and the workspace's `.agents/mcp_config.json`. */
+/** `~/.gemini/config/mcp_config.json` and the workspace's `.agents/mcp_config.json`, as HuJSON. */
 export function antigravityMcp(ctx: DiscoveryContext): Discovery<McpListing> {
   const home = antigravityHome(ctx).path;
   const files: Array<{ path: string; label: string; scope: McpListing["scope"] }> = [

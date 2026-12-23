@@ -1,0 +1,186 @@
+import type {
+  Harness,
+  HarnessId,
+  HookDiscoveryContext,
+  Parsers,
+} from "../../src/harnesses/types.ts";
+
+/** A test that must fail, by assertion, while the mutant is applied. */
+export interface Expectation {
+  /** Path from the repository root. */
+  file: string;
+  /** Start of the test title. */
+  title: string;
+}
+
+/** Replaces `find`, which must occur exactly once, in a file under `src/`. */
+export interface Needle {
+  kind: "needle";
+  file: string;
+  find: string;
+  replace: string;
+}
+
+/**
+ * Wraps harness objects at the module seam: the mutated copy's `harnesses/<id>/index.ts` exports the
+ * wrapped object, so the registry (and through it `registerRosetta`) and the oracle tests both see it.
+ */
+export interface Wrap {
+  kind: "wrap";
+  harnesses: readonly HarnessId[] | "all";
+}
+
+export interface Mutant {
+  name: string;
+  claims: readonly string[];
+  change: Needle | Wrap;
+  mustFail: readonly Expectation[];
+}
+
+const ALL_HARNESSES: readonly HarnessId[] = ["claude", "codex", "grok", "antigravity"];
+
+export const mutants: readonly Mutant[] = [
+  {
+    name: "trust-pi-only",
+    claims: ["X-11@pi"],
+    change: {
+      kind: "needle",
+      file: "trust.ts",
+      find: 'return { state: "undecided", source: undefined, key, problem };',
+      replace: 'return { state: "trusted", source: "pi", key, problem };',
+    },
+    mustFail: [{ file: "tests/e2e/trust.test.ts", title: "X-11@pi PI-32:" }],
+  },
+  {
+    name: "codex-exit2-empty-blocks",
+    claims: ["CX-33"],
+    change: { kind: "wrap", harnesses: ["codex"] },
+    mustFail: [
+      { file: "tests/e2e/exit-codes.test.ts", title: "CX-33 CX-19:" },
+      { file: "tests/oracle/codex-output.test.ts", title: "CX-33 CX-19:" },
+    ],
+  },
+  {
+    name: "grok-parallel",
+    claims: ["X-18@grok"],
+    change: { kind: "wrap", harnesses: ["grok"] },
+    mustFail: [{ file: "tests/e2e/hook-combination.test.ts", title: "X-18@grok:" }],
+  },
+  {
+    name: "codex-rewrite-in-order",
+    claims: ["X-19@codex"],
+    change: { kind: "wrap", harnesses: ["codex"] },
+    mustFail: [{ file: "tests/e2e/codex-rewrite-order.test.ts", title: "X-19@codex:" }],
+  },
+  {
+    name: "skip-rewrite-validation",
+    claims: ["PI-13"],
+    change: {
+      kind: "needle",
+      file: "hooks/apply.ts",
+      find: "if (Value.Check(schema as TSchema, input)) return undefined;",
+      replace: "return undefined;",
+    },
+    mustFail: [{ file: "tests/e2e/rewrite-validation.test.ts", title: "PI-13 X-32@pi:" }],
+  },
+  {
+    name: "env-leak",
+    claims: ["CX-21"],
+    change: { kind: "wrap", harnesses: "all" },
+    mustFail: [{ file: "tests/e2e/hook-env.test.ts", title: "CX-21:" }],
+  },
+  {
+    name: "ignore-enable-state",
+    claims: ["CX-26"],
+    change: { kind: "wrap", harnesses: ["codex"] },
+    mustFail: [{ file: "tests/e2e/disable-switches.test.ts", title: "CX-26 X-11@codex:" }],
+  },
+  {
+    name: "stop-cap-no-reset",
+    claims: ["CC-40"],
+    change: {
+      kind: "needle",
+      file: "hooks/engine.ts",
+      find: 'resetStops("tool-call");',
+      replace: "",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/stop-continuation.test.ts",
+        title: "CC-40 X-29@claude: the consecutive-continuation count resets",
+      },
+    ],
+  },
+];
+
+/** Every `[hooks.state."<key>"]` table without its `enabled` key. */
+function withoutEnableState(parse: Parsers): Parsers {
+  return {
+    ...parse,
+    toml(text) {
+      const parsed = parse.toml(text);
+      if (!parsed.ok) return parsed;
+      const hooks = parsed.value.hooks as { state?: Record<string, Record<string, unknown>> };
+      for (const entry of Object.values(hooks?.state ?? {})) delete entry.enabled;
+      return parsed;
+    },
+  };
+}
+
+type Wrapper = (harness: Harness) => Harness;
+
+const hooks = (harness: Harness, patch: Partial<Harness["hooks"]>): Harness => ({
+  ...harness,
+  hooks: { ...harness.hooks, ...patch },
+});
+
+const WRAPPERS: Record<string, Wrapper> = {
+  "codex-exit2-empty-blocks": (h) =>
+    hooks(h, {
+      parse(handler, binding, data, view, result) {
+        const outcome = h.hooks.parse(handler, binding, data, view, result);
+        if (result.exitCode !== 2 || result.stderr.trim() !== "") return outcome;
+        const { failure: _, ...rest } = outcome;
+        return { ...rest, block: "blocked by exit code 2" };
+      },
+    }),
+  "grok-parallel": (h) =>
+    hooks(h, {
+      policy: (binding) => ({ ...h.hooks.policy(binding), execution: "parallel", stopOn: [] }),
+    }),
+  "codex-rewrite-in-order": (h) =>
+    hooks(h, {
+      policy: (binding) => ({ ...h.hooks.policy(binding), rewrite: "last-in-order" }),
+    }),
+  "env-leak": (h) =>
+    hooks(h, {
+      env(handler, data) {
+        const plan = h.hooks.env(handler, data);
+        return {
+          set: { ...plan.set, CLAUDE_PROJECT_DIR: data.session.launchCwd },
+          unset: plan.unset.filter((name) => name !== "CLAUDE_PROJECT_DIR"),
+        };
+      },
+    }),
+  "ignore-enable-state": (h) =>
+    hooks(h, {
+      discover: (ctx: HookDiscoveryContext) =>
+        h.hooks.discover({ ...ctx, parse: withoutEnableState(ctx.parse) }),
+    }),
+};
+
+export function findMutant(name: string): Mutant | undefined {
+  return mutants.find((m) => m.name === name);
+}
+
+export function wrappedHarnesses(mutant: Mutant): readonly HarnessId[] {
+  if (mutant.change.kind !== "wrap") return [];
+  return mutant.change.harnesses === "all" ? ALL_HARNESSES : mutant.change.harnesses;
+}
+
+/** Applies the named wrapper mutant to one harness object; used by the mutated copy's index modules. */
+export function wrapHarness(name: string, harness: Harness): Harness {
+  const wrapper = WRAPPERS[name];
+  if (!wrapper) throw new Error(`no wrapper for mutant ${name}`);
+  return wrapper(harness);
+}

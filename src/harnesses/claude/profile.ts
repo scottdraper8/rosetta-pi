@@ -307,7 +307,8 @@ export const INTERRUPT = {
   } as Readonly<Record<string, { source: string; reason: string }>>,
   viaTerminal: "terminal",
   viaClient: "client",
-  terminalMode: "tui",
+  /** The Pi mode whose interrupts come from a client rather than the terminal. */
+  clientMode: "rpc",
 } as const;
 
 export const PAYLOAD = {
@@ -345,9 +346,12 @@ export const ENV = {
   projectDir: "CLAUDE_PROJECT_DIR",
   envFile: "CLAUDE_ENV_FILE",
   removed: ["CLAUDE_CODE_OAUTH_TOKEN"],
-  removedPrefixes: ["OTEL_"],
+  /** The OpenTelemetry exporter variables. */
+  removedPattern: /^OTEL_(?:\w+_)?EXPORTER/,
   gitBashPath: "CLAUDE_CODE_GIT_BASH_PATH",
   gitBashDefault: "C:\\Program Files\\Git\\bin\\bash.exe",
+  powershell: { win32: "powershell.exe", other: "pwsh" },
+  powershellArgs: ["-NoProfile", "-NonInteractive", "-Command"],
 } as const;
 
 /** Pi tool names and the Claude tool each is shown as. */

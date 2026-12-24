@@ -183,6 +183,9 @@ computes the same hash and runs such a hook only when it matches, so a hook that
 reviewed it stays off until you review it again in Codex. Managed hooks (`/etc/codex` and
 `requirements.toml`) need no hash.
 
+An Antigravity `hooks.json` is read as plain JSON: a file with comments or trailing commas is
+reported by `/rosetta` and its hooks do not run.
+
 Only command hooks run. Claude `http`, `mcp_tool`, `prompt` and `agent` handlers, Codex `mcp_tool`,
 `prompt` and `agent` handlers, Grok `http` and `prompt` handlers, Antigravity `prompt` handlers, and
 hooks for events with no Pi counterpart are listed by `/rosetta` and not run. A handler Rosetta does

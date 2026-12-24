@@ -495,9 +495,9 @@
           "quote": "instead of the shared `~/.gemini/config/hooks.json`"
         }
       ],
-      "limits": "Per-level discovery rests on the general customization-root rule plus GetJSONHookPaths joining hooks.json onto every aggregated root; the root list was not enumerated at runtime.",
+      "limits": "Per-level discovery rests on the general customization-root rule plus GetJSONHookPaths joining hooks.json onto every aggregated root; the root list was not enumerated at runtime. hooks.json is taken to be plain JSON, without comments or trailing commas: jsonhook.ParseHooks was not seen calling hujson.Standardize, as the MCP loader does (AG-11), but its path was not traced to json.Unmarshal. Whether it drops a leading BOM is unknown.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-23T16:30:00Z"
+      "reviewedAt": "2026-12-24T10:00:00Z"
     },
     {
       "id": "AG-13",

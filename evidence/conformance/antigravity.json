@@ -201,7 +201,7 @@
   },
   "AG-12": {
     "disposition": "diverges",
-    "note": "~/.gemini/config/hooks.json and hooks.json in .agents/, .agent/, _agents/ and _agent/ from the repository root to cwd are read. Plugin hooks.json files are not (D6).",
+    "note": "~/.gemini/config/hooks.json and hooks.json in .agents/, .agent/, _agents/ and _agent/ from the repository root to cwd are read, as plain JSON with a leading BOM dropped; a file with comments or trailing commas is reported as invalid and its hooks do not run. Plugin hooks.json files are not read (D6).",
     "sites": [
       {
         "file": "src/harnesses/antigravity/config.ts",
@@ -214,6 +214,10 @@
       {
         "file": "src/harnesses/antigravity/profile.ts",
         "symbol": "CUSTOMIZATION"
+      },
+      {
+        "file": "src/harnesses/antigravity/config.ts",
+        "symbol": "readFile"
       }
     ]
   },

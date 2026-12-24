@@ -1658,7 +1658,7 @@
     },
     {
       "id": "AG-54",
-      "claim": "Since agy 1.6.2, a global rules file (such as ~/.gemini/config/AGENTS.md) that is a symlink to a rule loaded from the workspace is skipped, so the rule loads once, as the workspace copy.",
+      "claim": "Since agy 1.6.2, a global context file (GEMINI.md or AGENTS.md in ~/.gemini/config or ~/.gemini) is skipped when its fully resolved path, symlinks in any component included, is that of an always-on workspace rule: a workspace AGENTS.md or GEMINI.md, or a rule file with trigger always_on, whose resolved path lies inside its own root and outside the global folders (~/.gemini and the resolved config folder). The workspace copy then loads. Being a symlink is not itself tested: a global file reached through a linked folder is skipped too, while a global file linked to a workspace file that is no always-on rule, a plain copy, or a link into a config folder that itself resolves into the workspace is kept. Files in the global rules folder are not subject to this skip.",
       "status": "supported",
       "evidence": [
         {
@@ -1669,19 +1669,37 @@
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "customizations.(*Manager).globalRuleSkipKeys @0x101a3c010; instruction 0x101a3c0ec (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (a global rule whose path is already canonical is not a skip key)",
+          "locator": "customizations.(*Manager).globalRuleSkipKeys @0x101a3c010; instruction 0x101a3c0ec (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (isGlobalRulePathCanonical resolves the workspace rule's path with canonicalizePath and tests whether it lies in the config folder, a global folder or ~/.gemini; such a rule is not a skip key)",
           "quote": "101a3c0ec: bl\t0x101a3bb80 ; customizations/customizations.(*Manager).isGlobalRulePathCanonical"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "customizations.(*Manager).globalRuleSkipKeys @0x101a3c010; instruction 0x101a3c1d4 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (a non-canonical global rule whose target is confined to a root becomes a skip key; getRules.func4 builds the set and getRules drops those global rules)",
+          "locator": "customizations.(*Manager).globalRuleSkipKeys @0x101a3c010; instruction 0x101a3c1d4 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (an untrusted candidate, a workspace rule, becomes a skip key only when its resolved path is confined to its own owning root; the key is MapKey(canonicalizePath(rule path)))",
           "quote": "101a3c1d4: bl\t0x1019f29d0 ; customizations/customizations.isConfinedToAnyRootWithDepotOption"
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "view": "disassembly",
+          "locator": "customizations.(*Manager).isGlobalRulePathCanonical @0x101a3bb80; instruction 0x101a3bc04 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (the config folder is resolved and compared with IsRelativeTo at 0x101a3bc58)",
+          "quote": "101a3bc04: bl\t0x100b83ad0 ; google3/third_party/oneharness/internal/fs/fs.ConfigDir"
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "view": "disassembly",
+          "locator": "customizations.(*Manager).getRules @0x101a38810; instruction 0x101a39888 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (a workspace rule file becomes a skip candidate only when its parsed trigger is ALWAYS_ON (enum value 1); parseRuleInfo makes a file named GEMINI.md or AGENTS.md always_on)",
+          "quote": "101a39888: cmp\tw4, #0x1"
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "view": "disassembly",
+          "locator": "customizations.(*Manager).readGlobalRules @0x101a3c370; instruction 0x101a3c7bc (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (each global GEMINI.md and AGENTS.md is resolved and keyed with MapKey at 0x101a3c7d0, then looked up in the skip set at 0x101a3c828 and dropped silently on a hit)",
+          "quote": "101a3c7bc: bl\t0x101a3ffe0 ; customizations/customizations.canonicalizePath"
         }
       ],
-      "limits": "The roots passed to isConfinedToAnyRootWithDepotOption were not decoded, so whether a global symlink to a workspace file that is not itself a loaded rule is also skipped is not established.",
+      "limits": "The owning root of a workspace AGENTS.md or GEMINI.md is the working-directory context's base directory; whether that is the working directory or the repository root was not decoded, so rosetta confines each rule to the level it was found in. Rules loaded from the global rules folder or from plugins also feed the skip set upstream; rosetta reads neither as a skip source. The global rules folder has a separate resolved-path dedupe in getRules whose winner was not decoded. On case-insensitive filesystems MapKey lowercases the key. matchAppDataSubpath (the cache and plugin_data exclusion) and categorizeRule were not read.",
       "verification": "test",
-      "reviewedAt": "2026-12-23T17:00:00Z"
+      "reviewedAt": "2026-12-24T11:00:00Z"
     },
     {
       "id": "X-1@antigravity",

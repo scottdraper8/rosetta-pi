@@ -1,6 +1,6 @@
-import { lstatSync, readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
-import { isFile, realOrResolved } from "../../shared.js";
+import { isFile, isWithin, realOrResolved } from "../../shared.js";
 import { readFrontmatter } from "../common/frontmatter.js";
 import { globMatcher } from "../common/glob.js";
 import type {
@@ -13,7 +13,7 @@ import type {
   Scope,
 } from "../types.js";
 import { antigravityHome, projectLevels } from "./paths.js";
-import { CONTEXT, CUSTOMIZATION, DECLINED, RULES } from "./profile.js";
+import { CONTEXT, CUSTOMIZATION, DECLINED, HOME, RULES } from "./profile.js";
 
 function diagnostic(
   kind: Diagnostic["kind"],
@@ -239,18 +239,11 @@ function declinedDiagnostics(home: string, levels: readonly string[]): Diagnosti
   return out;
 }
 
-function isSymlink(path: string): boolean {
-  try {
-    return lstatSync(path).isSymbolicLink();
-  } catch {
-    return false;
-  }
-}
-
 /**
  * Global context files and rules, then per level from the repository root down to cwd: AGENTS.md,
  * GEMINI.md, `.agents/AGENTS.md`, `.agents/GEMINI.md`, and the rules folder of every customization
- * folder name. A global file that is a symlink to a project rule is skipped, so the project copy
+ * folder name. A global context file whose real path is that of an always-on project rule that
+ * lives in its own level and outside the home and config folders is skipped, so the project copy
  * loads.
  */
 export function antigravityRules(ctx: DiscoveryContext): Discovery<RuleSource> {
@@ -265,31 +258,42 @@ export function antigravityRules(ctx: DiscoveryContext): Discovery<RuleSource> {
     seen.add(real);
     items.push(source);
   };
-  const user: Array<RuleSource | undefined> = [];
-  for (const file of CONTEXT.userFiles)
-    user.push(contextSource(join(home, file), "user", ctx.parse, diagnostics));
-  for (const file of markdownFiles(join(home, RULES.userDir)))
-    user.push(ruleSource(file, "user", ctx.parse, diagnostics));
-  const project: Array<RuleSource | undefined> = [];
+  const project: Array<{ source: RuleSource | undefined; level: string }> = [];
   const levels = projectLevels(ctx.cwd);
-  for (const dir of levels) {
+  for (const level of levels) {
+    const push = (source: RuleSource | undefined) => project.push({ source, level });
     for (const file of CONTEXT.projectFiles)
-      project.push(contextSource(join(dir, file), "project", ctx.parse, diagnostics));
+      push(contextSource(join(level, file), "project", ctx.parse, diagnostics));
     for (const file of CONTEXT.projectFiles)
-      project.push(
-        contextSource(join(dir, CUSTOMIZATION.contextDir, file), "project", ctx.parse, diagnostics),
+      push(
+        contextSource(
+          join(level, CUSTOMIZATION.contextDir, file),
+          "project",
+          ctx.parse,
+          diagnostics,
+        ),
       );
     for (const name of CUSTOMIZATION.dirs)
-      for (const file of markdownFiles(join(dir, name, RULES.projectDir)))
-        project.push(ruleSource(file, "project", ctx.parse, diagnostics));
+      for (const file of markdownFiles(join(level, name, RULES.projectDir)))
+        push(ruleSource(file, "project", ctx.parse, diagnostics));
   }
-  const projectPaths = new Set(
-    project.flatMap((source) => (source ? [realOrResolved(source.path)] : [])),
-  );
-  for (const source of user)
-    if (!source || !(isSymlink(source.path) && projectPaths.has(realOrResolved(source.path))))
-      add(source);
-  for (const source of project) add(source);
+  const homeRoots = [home, realOrResolved(home), realOrResolved(join(home, HOME.configDir))];
+  const skipped = new Set<string>();
+  for (const { source, level } of project) {
+    if (source?.trigger.kind !== "always") continue;
+    const real = realOrResolved(source.path);
+    if (!isWithin(realOrResolved(level), real)) continue;
+    if (homeRoots.some((root) => isWithin(root, real))) continue;
+    skipped.add(real);
+  }
+  for (const file of CONTEXT.userFiles) {
+    const path = join(home, file);
+    if (!skipped.has(realOrResolved(path)))
+      add(contextSource(path, "user", ctx.parse, diagnostics));
+  }
+  for (const file of markdownFiles(join(home, RULES.userDir)))
+    add(ruleSource(file, "user", ctx.parse, diagnostics));
+  for (const { source } of project) add(source);
   diagnostics.push(...declinedDiagnostics(home, levels));
   return { items, diagnostics };
 }

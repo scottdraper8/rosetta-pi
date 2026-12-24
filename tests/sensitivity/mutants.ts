@@ -105,6 +105,17 @@ export const mutants: readonly Mutant[] = [
     mustFail: [{ file: "tests/e2e/claude-model-input.test.ts", title: "CC-28:" }],
   },
   {
+    name: "agy-skip-any-trigger",
+    claims: ["AG-54"],
+    change: {
+      kind: "needle",
+      file: "harnesses/antigravity/rules.ts",
+      find: 'if (source?.trigger.kind !== "always") continue;',
+      replace: "if (!source) continue;",
+    },
+    mustFail: [{ file: "tests/unit/rules.test.ts", title: "AG-54: a global file stays" }],
+  },
+  {
     name: "codex-exit2-empty-blocks",
     claims: ["CX-33"],
     change: { kind: "wrap", harnesses: ["codex"] },

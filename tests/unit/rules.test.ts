@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdirSync, realpathSync, symlinkSync } from "node:fs";
+import { mkdirSync, realpathSync, rmSync, symlinkSync } from "node:fs";
 import { basename, join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import type { Harness, RuleSource } from "../../src/harnesses/types.ts";
@@ -94,26 +94,83 @@ describe("Antigravity rule frontmatter and globs", () => {
   });
 });
 
-test("AG-54: a global rules file that is a symlink to a workspace rule loads once, from the workspace (oracle: agy 1.6.3 changelog, 1.6.2 entry; customizations.globalRuleSkipKeys)", async () => {
-  const antigravity = await loadHarness("antigravity");
-  const repo = env.makeRepo("linked");
-  const context = env.write(join(repo, ".agents", "AGENTS.md"), "workspace context\n");
-  const rule = env.write(
-    join(repo, ".agents", "rules", "shared.md"),
-    "---\ntrigger: always_on\n---\nshared rule\n",
-  );
-  const config = join(env.home, ".gemini", "config");
-  mkdirSync(join(config, "rules"), { recursive: true });
-  symlinkSync(context, join(config, "AGENTS.md"));
-  symlinkSync(rule, join(config, "rules", "shared.md"));
-  const items = antigravity.rules(discoveryContext(env, { cwd: repo })).items;
-  for (const target of [context, rule]) {
-    const loaded = items.filter((item) => realpathSync(item.path) === realpathSync(target));
-    assert.deepEqual(
-      loaded.map((item) => [item.scope, item.path]),
-      [["project", target]],
-    );
+describe("Antigravity global context files that resolve to workspace rules", () => {
+  let antigravity: Harness;
+  before(async () => {
+    antigravity = await loadHarness("antigravity");
+  });
+
+  /** A fresh home and repository; returns the rules whose real path is `target`. */
+  function scenario(name: string, build: (home: string, repo: string) => string) {
+    const home = join(env.root, `home-${name}`);
+    const repo = env.makeRepo(`repo-${name}`);
+    mkdirSync(join(home, ".gemini", "config"), { recursive: true });
+    const target = build(home, repo);
+    const items = antigravity.rules(discoveryContext(env, { cwd: repo, homeDir: home })).items;
+    return items
+      .filter((item) => realpathSync(item.path) === realpathSync(target))
+      .map((item) => item.scope);
   }
+
+  test("AG-54: a global AGENTS.md or GEMINI.md that resolves to an always-on workspace rule is skipped, and the workspace copy loads (oracle: agy 1.6.3 customizations.readGlobalRules and globalRuleSkipKeys)", () => {
+    const linked = scenario("linked", (home, repo) => {
+      const target = env.write(join(repo, "AGENTS.md"), "workspace context\n");
+      symlinkSync(target, join(home, ".gemini", "config", "GEMINI.md"));
+      return target;
+    });
+    assert.deepEqual(linked, ["project"], "a symlinked global file");
+    const ruleFile = scenario("always-rule", (home, repo) => {
+      const target = env.write(
+        join(repo, ".agents", "rules", "shared.md"),
+        "---\ntrigger: always_on\n---\nshared rule\n",
+      );
+      symlinkSync(target, join(home, ".gemini", "AGENTS.md"));
+      return target;
+    });
+    assert.deepEqual(ruleFile, ["project"], "a global file linked to an always_on rule file");
+    const viaParent = scenario("via-parent", (home, repo) => {
+      const target = env.write(join(repo, "AGENTS.md"), "workspace context\n");
+      const dotfiles = join(env.root, "dotfiles-via-parent");
+      mkdirSync(dotfiles, { recursive: true });
+      symlinkSync(target, join(dotfiles, "AGENTS.md"));
+      rmSync(join(home, ".gemini", "config"), { recursive: true });
+      symlinkSync(dotfiles, join(home, ".gemini", "config"));
+      return target;
+    });
+    assert.deepEqual(viaParent, ["project"], "a global file reached through a linked folder");
+  });
+
+  test("AG-54: a global file stays when the file it resolves to is not an always-on workspace rule that resolves inside its own folder and outside the config folder (oracle: agy 1.6.3 customizations.globalRuleSkipKeys and isGlobalRulePathCanonical)", () => {
+    const decision = scenario("decision", (home, repo) => {
+      const target = env.write(
+        join(repo, ".agents", "rules", "maybe.md"),
+        "---\ntrigger: model_decision\ndescription: d\n---\nmaybe rule\n",
+      );
+      symlinkSync(target, join(home, ".gemini", "config", "AGENTS.md"));
+      return target;
+    });
+    assert.ok(decision.includes("user"), "linked to a model_decision rule");
+    const notes = scenario("notes", (home, repo) => {
+      const target = env.write(join(repo, "docs", "notes.md"), "notes\n");
+      symlinkSync(target, join(home, ".gemini", "config", "AGENTS.md"));
+      return target;
+    });
+    assert.deepEqual(notes, ["user"], "linked to a workspace file that is no rule");
+    const inside = scenario("config-inside", (home, repo) => {
+      const target = env.write(join(repo, ".agents", "AGENTS.md"), "workspace context\n");
+      rmSync(join(home, ".gemini", "config"), { recursive: true });
+      symlinkSync(join(repo, ".agents"), join(home, ".gemini", "config"));
+      return target;
+    });
+    assert.ok(inside.includes("user"), "config folder linked into the workspace");
+    const outside = scenario("outside", (home, repo) => {
+      const target = env.write(join(env.root, "dotfiles-outside", "AGENTS.md"), "shared\n");
+      symlinkSync(target, join(repo, "AGENTS.md"));
+      symlinkSync(target, join(home, ".gemini", "config", "AGENTS.md"));
+      return target;
+    });
+    assert.ok(outside.includes("user"), "the workspace file itself resolves outside the workspace");
+  });
 });
 
 describe("Claude rule paths", () => {

@@ -820,8 +820,8 @@
     ]
   },
   "AG-54": {
-    "disposition": "conforms",
-    "note": "A global context or rules file that is itself a symlink whose real path is a project file rosetta reads as a rule is skipped, and the project copy loads. A global symlink to any other workspace file still loads, since upstream's handling of it is not established.",
+    "disposition": "diverges",
+    "note": "A global context file whose resolved path is that of a project context file, or of a project rule file with trigger always_on, is skipped when that project file resolves inside the level it was found in and outside ~/.gemini and the resolved ~/.gemini/config. Where agy keeps both copies (a global file linked to a project rule that is not always_on, or to a project file that resolves outside its level), rosetta keeps the global copy and drops the project copy as a duplicate path. A global rules-folder file linked to a project rule keeps the global copy; the upstream winner is not established.",
     "sites": [
       {
         "file": "src/harnesses/antigravity/rules.ts",

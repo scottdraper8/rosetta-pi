@@ -82,7 +82,9 @@ patterns are relative to the folder that holds `.claude` (the working directory 
 rule whose frontmatter does not parse always applies. An Antigravity rule needs frontmatter with a
 `trigger` of `always_on`, `model_decision`, `glob` or `manual`; any other file in a `rules` folder
 is skipped and reported. Its `globs` (else `glob`) are split on commas and tested against the
-absolute path and the file name.
+absolute path and the file name. A global Antigravity `GEMINI.md` or `AGENTS.md` that resolves,
+through symlinks, to a project context file or an `always_on` project rule is skipped, so the
+project copy loads, as Antigravity does.
 
 | Trigger | Handling |
 | --- | --- |
@@ -431,7 +433,9 @@ project hooks stay gated by it even when Grok's folder trust is off. Grok Build'
 and Windows shells are not emulated.
 
 Antigravity: plugin rules, skills and hooks, `rules.json`, `skills.json`, `agents.json` and
-`plugins.json` manifests, the personal customization folder and workflows are not read. Matchers
+`plugins.json` manifests, the personal customization folder and workflows are not read. When a
+global context file resolves to a project file that Antigravity would load as well, such as a
+project rule that is not `always_on`, Rosetta loads the text once, as the global file. Matchers
 use JavaScript regular expressions translated from RE2. Inline flags after the start, `(?U)`, `\p`
 classes, negated POSIX classes and `\x{...}` above U+FFFF have no translation, and non-ASCII matching
 can differ. The `Stop` continuation cap is fixed at 10: Antigravity reads it from internal

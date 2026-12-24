@@ -38,7 +38,7 @@ export function readTrust(cwd: string): TrustDecision {
   const key = trustKey(cwd);
   let problem: string | undefined;
   try {
-    const saved = piTrustStore()?.get(cwd);
+    const saved = piTrustStore().get(cwd);
     if (saved === true || saved === false)
       return { state: saved ? "trusted" : "untrusted", source: "pi", key, problem };
   } catch (error) {
@@ -58,12 +58,4 @@ export function saveTrust(cwd: string, trusted: boolean): void {
   const temp = `${path}.tmp-${process.pid}-${randomUUID().slice(0, 8)}`;
   writeFileSync(temp, `${JSON.stringify(store, null, 2)}\n`, { mode: 0o600 });
   renameSync(temp, path);
-}
-
-export function hostHasTrustStore(): boolean {
-  try {
-    return piTrustStore() !== undefined;
-  } catch {
-    return true;
-  }
 }

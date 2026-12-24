@@ -108,7 +108,19 @@ function checkPreCommit(): void {
   }
 }
 
+function checkPiFloor(): void {
+  const floor = /export const PI_FLOOR = "([^"]+)";/.exec(read("src/pi.ts"))?.[1];
+  const ci = join(".github", "workflows", "ci.yml");
+  const matrix = existsSync(join(root, ci))
+    ? /^\s*pi:\s*\["([^"]+)"\]/m.exec(read(ci))?.[1]
+    : undefined;
+  if (!floor) failures.push("src/pi.ts does not declare PI_FLOOR");
+  else if (matrix !== floor)
+    failures.push(`${ci} pi-floor typechecks Pi ${matrix ?? "(none)"}, not PI_FLOOR ${floor}`);
+}
+
 checkPackage();
+checkPiFloor();
 checkWorkflows();
 checkDependabot();
 checkPreCommit();

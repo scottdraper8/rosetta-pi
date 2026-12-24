@@ -3,13 +3,24 @@ import { registerParityCommands } from "./commands.js";
 import { registerGoals } from "./goals/index.js";
 import type { RegisterRosetta } from "./harnesses/types.js";
 import { type HookEngine, registerHooks } from "./hooks/engine.js";
+import { PI_FLOOR, piModuleVersion, supportsPi } from "./pi.js";
 import { displayPath, errorMessage } from "./shared.js";
 import { registerSources, type SourcesState } from "./sources.js";
-import { hostHasTrustStore, readTrust, saveTrust } from "./trust.js";
+import { readTrust, saveTrust } from "./trust.js";
 
 const MAX_LISTED = 12;
 
 export const registerRosetta: RegisterRosetta = (pi, harnesses) => {
+  const version = piModuleVersion();
+  if (!supportsPi(version)) {
+    pi.on("session_start", (_event, ctx) => {
+      ctx.ui.notify(
+        `rosetta needs Pi ${PI_FLOOR} or later and is not running on Pi ${version}.`,
+        "warning",
+      );
+    });
+    return;
+  }
   registerParityCommands(pi);
   let hooks: HookEngine | undefined;
   let sources: SourcesState | undefined;
@@ -41,11 +52,6 @@ export const registerRosetta: RegisterRosetta = (pi, harnesses) => {
   };
 
   pi.on("session_start", async (_event, ctx) => {
-    if (!hostHasTrustStore())
-      ctx.ui.notify(
-        "rosetta needs Pi 1.2.0 or later; this Pi does not export its project trust store.",
-        "warning",
-      );
     try {
       await askTrust(ctx);
     } catch (error) {

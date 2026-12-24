@@ -25,12 +25,29 @@ interface TrustStore {
   get(cwd: string): boolean | null;
 }
 
-type TrustStoreConstructor = new (agentDir: string) => TrustStore;
+/** Pi's saved project trust decisions. */
+export function piTrustStore(): TrustStore {
+  return new piModule.ProjectTrustStore(agentDir());
+}
 
-/** Pi's saved project trust decisions; undefined when the host Pi does not export the store. */
-export function piTrustStore(): TrustStore | undefined {
-  const exported = (piModule as { ProjectTrustStore?: TrustStoreConstructor }).ProjectTrustStore;
-  return typeof exported === "function" ? new exported(agentDir()) : undefined;
+/** The host Pi's version. */
+export function piModuleVersion(): string {
+  return piModule.VERSION;
+}
+
+/** The oldest Pi rosetta runs on. */
+export const PI_FLOOR = "1.11.0";
+
+const versionParts = (version: string) =>
+  (version.match(/^(\d+)\.(\d+)\.(\d+)/)?.slice(1) ?? []).map(Number);
+
+/** Whether a Pi version is `PI_FLOOR` or later; a prerelease counts as its release. */
+export function supportsPi(version: string): boolean {
+  const have = versionParts(version);
+  const floor = versionParts(PI_FLOOR);
+  if (have.length !== 3) return false;
+  const i = floor.findIndex((part, n) => have[n] !== part);
+  return i < 0 || (have[i] as number) > (floor[i] as number);
 }
 
 /** Resolves a tool path argument as written, the way Pi's built-in tools do (`resolveToCwd`). */

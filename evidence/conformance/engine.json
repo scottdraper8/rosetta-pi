@@ -10,15 +10,19 @@
   },
   "PI-2": {
     "disposition": "conforms",
-    "note": "Peers stay \"*\". CI typechecks src against Pi 1.2.0 (job pi-floor) and the dev pin; a session start warns when the host Pi does not export ProjectTrustStore.",
+    "note": "Peers stay \"*\". Rosetta runs only on Pi 1.11.0 or later (PI_FLOOR, checked against Pi's VERSION at load); on an older Pi it registers nothing but a session-start warning. CI typechecks src against PI_FLOOR (job pi-floor) and the dev pin, and the policy check keeps the job's version equal to PI_FLOOR.",
     "sites": [
       {
         "file": "src/rosetta.ts",
         "symbol": "registerRosetta"
       },
       {
-        "file": "src/trust.ts",
-        "symbol": "hostHasTrustStore"
+        "file": "src/pi.ts",
+        "symbol": "supportsPi"
+      },
+      {
+        "file": "scripts/check-policy.ts",
+        "symbol": "checkPiFloor"
       }
     ]
   },
@@ -235,7 +239,7 @@
   },
   "PI-22": {
     "disposition": "conforms",
-    "note": "ToolViewContext.resolvePath, the write-target existence check and glob-rule attachment use resolvePiPath, which resolves the path as written (a leading @ and Unicode spaces kept, ~ and file:// expanded, resolved against cwd), as Pi 1.11.0's write tool does and as read, edit, ls, grep and find try first. Their fallback spellings (macOS variants, Unicode spaces as plain ones) are not applied, so when only a fallback spelling exists rosetta names the path as written. On a Pi host before 1.11.0, which strips the @ and normalizes Unicode spaces, such paths name a different file than the one Pi used.",
+    "note": "ToolViewContext.resolvePath, the write-target existence check and glob-rule attachment use resolvePiPath, which resolves the path as written (a leading @ and Unicode spaces kept, ~ and file:// expanded, resolved against cwd), as Pi 1.11.0's write tool does and as read, edit, ls, grep and find try first. Their fallback spellings (macOS variants, Unicode spaces as plain ones) are not applied, so when only a fallback spelling exists rosetta names the path as written.",
     "sites": [
       {
         "file": "src/pi.ts",

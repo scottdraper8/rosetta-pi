@@ -10,8 +10,7 @@ goals. It also adds session goals and a few commands other harnesses have.
 pi install git:github.com/scottdraper8/rosetta-pi
 ```
 
-Rosetta needs Pi 1.2.0 or later; on an older Pi it warns at session start that Pi does not export
-its project trust store.
+Rosetta needs Pi 1.11.0 or later. On an older Pi it stays inactive and says so at session start.
 
 ## Harnesses and target versions
 
@@ -475,8 +474,8 @@ pnpm run check
 markdownlint, the TypeScript compiler, and the tests. `pre-commit run --all-files` runs the policy
 check, Biome, markdownlint, the TypeScript compiler, the evidence check and the tests, plus the
 unstale advisory check, gitleaks, actionlint and the standard pre-commit file checks. CI also
-typechecks against Pi 1.2.0 and runs the sensitivity probes described in
-[docs/testing.md](docs/testing.md).
+typechecks against Pi 1.11.0, the oldest Pi Rosetta runs on, and runs the sensitivity probes
+described in [docs/testing.md](docs/testing.md).
 
 ## Release
 

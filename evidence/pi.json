@@ -52,6 +52,7 @@
         "dist/core/trust-manager.js": "c06b3eeaf4f613962d2ce36d03abf952e64a0bf706de67054a0340f4477937d4",
         "dist/extensions/mcp/cli.js": "2e7121b30d2d53c47c9ecf6c0b00d00d0d1d0141d3607769b4a3cc03eae15be7",
         "dist/extensions/mcp/config.js": "ccea4f04819902f2f42488f35334b351955421411bd26f21a1d1691768b770b7",
+        "dist/index.d.ts": "c11e0b9866c25beca811d37691f5c764a98433ed179ced530f6542295bf6ff58",
         "dist/main.js": "9067b0032052e36f90aeea313a8ee1051feb5cb9328bce3a149ca1fdf5fe7863",
         "dist/modes/interactive/interactive-mode.js": "8122e534ea881666df0c9f4451fb9c5bf65c7455f5c4ec6b0fe3c937fcbd100a",
         "dist/modes/interactive/theme/theme-tokens.js": "13e1374e108358de6ce88b332a58a76c01a80d8659106cdd65fc2dc150708742",
@@ -158,7 +159,7 @@
     },
     {
       "id": "PI-2",
-      "claim": "Pi's docs tell package authors to declare the host packages (pi-coding-agent, pi-tui, typebox and others) as peers with `*` and not bundle them. Pi 1.1.0 added `aborted` to `agent_settled`, and Pi 1.2.0 made `BeforeAgentStartEvent` a union on `messageType`.",
+      "claim": "Pi's docs tell package authors to declare the host packages (pi-coding-agent, pi-tui, typebox and others) as peers with `*` and not bundle them, so the peer range cannot state a minimum Pi. Pi 1.1.0 added `aborted` to `agent_settled`, Pi 1.2.0 made `BeforeAgentStartEvent` a union on `messageType`, and Pi 1.11.0 made its tools use the path as given (PI-22). Pi exports its version as `VERSION`.",
       "status": "supported",
       "evidence": [
         {
@@ -178,11 +179,23 @@
           "file": "CHANGELOG.md",
           "locator": "[1.1.0] section, line 842",
           "quote": "Added `aborted` to `agent_settled` session, extension, and JSON events, so integrations can tell a cancelled run from a finished one"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "CHANGELOG.md",
+          "locator": "[1.11.0] Fixed, line 43",
+          "quote": "Tools now use the path as given; custom tools no longer need to strip a leading `@`"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/index.d.ts",
+          "locator": "config exports, line 2",
+          "quote": "export { CONFIG_DIR_NAME, getAgentDir, getDocsPath, getExamplesPath, getPackageDir, getReadmePath, VERSION, } from \"./config.ts\";"
         }
       ],
-      "limits": "The changelog dates the two API additions; runtime behaviour on 1.2.0 to 1.6.x was not exercised, and changelog entries between 1.2.0 and 1.11.0 may change semantics without changing types. Typecheck probes made during capture are not upstream artifacts and are not cited.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "limits": "The changelog dates the API additions; runtime behaviour before 1.11.0 is not exercised, since rosetta does not run there. Typecheck probes made during capture are not upstream artifacts and are not cited.",
+      "verification": "test",
+      "reviewedAt": "2026-12-24T10:00:00Z"
     },
     {
       "id": "PI-3",
@@ -776,9 +789,9 @@
           "quote": "path: Type.String({ description: \"Path to the file to read (relative or absolute)\" }),"
         }
       ],
-      "limits": "Custom or extension tools may use `file_path`. On a Pi host before 1.11.0 the built-in tools still strip the `@` and normalize Unicode spaces.",
+      "limits": "Custom or extension tools may use `file_path`.",
       "verification": "test",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-24T10:00:00Z"
     },
     {
       "id": "PI-23",

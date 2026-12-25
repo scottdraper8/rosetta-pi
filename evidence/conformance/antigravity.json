@@ -780,6 +780,10 @@
       {
         "file": "src/harnesses/antigravity/hooks.ts",
         "symbol": "artifactDirectory"
+      },
+      {
+        "file": "src/harnesses/common/private-dir.ts",
+        "symbol": "privateSessionDir"
       }
     ]
   },

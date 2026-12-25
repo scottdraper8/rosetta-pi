@@ -1,8 +1,7 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { asRecord } from "../../shared.js";
 import { type ReplyRules, readReply, readStdout } from "../common/output.js";
+import { privateSessionDir } from "../common/private-dir.js";
 import { changedKeys } from "../common/values.js";
 import type {
   CombinationPolicy,
@@ -54,33 +53,8 @@ function policy(binding: EventBinding): CombinationPolicy {
   };
 }
 
-const artifactDirs = new Map<string, string>();
-
-function removeArtifactDirs(): void {
-  for (const dir of artifactDirs.values()) {
-    try {
-      rmSync(dir, { recursive: true, force: true });
-    } catch {}
-  }
-  artifactDirs.clear();
-}
-
-/**
- * A private folder per session standing in for the conversation's artifact directory: created with
- * mkdtemp, so nothing another user put in the temp directory is used, and removed when Pi exits.
- * Empty when it cannot be created.
- */
 function artifactDirectory(sessionId: string): string {
-  const known = artifactDirs.get(sessionId);
-  if (known !== undefined) return known;
-  try {
-    const dir = mkdtempSync(join(tmpdir(), `${PAYLOAD.artifactPrefix}-`));
-    if (artifactDirs.size === 0) process.once("exit", removeArtifactDirs);
-    artifactDirs.set(sessionId, dir);
-    return dir;
-  } catch {
-    return "";
-  }
+  return privateSessionDir(PAYLOAD.artifactPrefix, sessionId) ?? "";
 }
 
 function stopFacts(binding: EventBinding, data: EventData): { reason: string; error: string } {

@@ -63,6 +63,8 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Check policy, lint, and types
         run: pnpm run check
+      - name: Audit locked dependencies
+        run: pnpm run audit
       - name: Verify release tag
         env:
           TAG: ${{ github.ref_name }}

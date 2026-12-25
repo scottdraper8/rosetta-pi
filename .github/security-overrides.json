@@ -1,0 +1,22 @@
+{
+  "overrides": [
+    {
+      "selector": "katex@0.16.47",
+      "target": "0.18.2",
+      "affected": "katex@0.16.47",
+      "advisories": ["GHSA-238p-pmpm-9mq7"],
+      "reason": "markdownlint-cli2 reaches katex through micromark-extension-math ^0.16.0, and 0.16.47, the newest 0.16 release, is affected; 0.18.2 is not.",
+      "created": "2026-12-24",
+      "expires": "2027-03-24"
+    },
+    {
+      "selector": "semver@7.8.5",
+      "target": "7.8.6",
+      "affected": "semver@7.8.5",
+      "advisories": ["GHSA-rfgr-cjwv-66j6"],
+      "reason": "@earendil-works/pi-coding-agent 1.11.0 pins semver 7.8.5, which has a ReDoS in range parsing; 7.8.6 is the fixed patch release.",
+      "created": "2026-12-24",
+      "expires": "2027-03-24"
+    }
+  ]
+}

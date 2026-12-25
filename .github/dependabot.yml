@@ -1,3 +1,5 @@
+# Security updates only: every routine version pull request is off (limit 0), and npm updates raise
+# the exact pin they replace instead of widening it.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -6,8 +8,16 @@ updates:
       interval: weekly
     open-pull-requests-limit: 0
     versioning-strategy: increase
+    labels: [security/dependencies]
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
     open-pull-requests-limit: 0
+    labels: [security/dependencies]
+  - package-ecosystem: pip
+    directory: /.github
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    labels: [security/dependencies]

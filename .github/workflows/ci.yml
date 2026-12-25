@@ -74,6 +74,10 @@ jobs:
           cache: false
       - name: Check policy
         run: pnpm run check:policy
+      - name: Audit locked dependencies
+        run: pnpm run audit
+      - name: Probe security overrides for staleness
+        run: pnpm run check:overrides
       - name: Lint
         run: pnpm run lint
       - name: Typecheck

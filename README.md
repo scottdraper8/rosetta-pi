@@ -478,7 +478,9 @@ pnpm run check
 ```
 
 `pnpm run check` runs the dependency and workflow policy check, the evidence check, Biome and
-markdownlint, the TypeScript compiler, and the tests. `pre-commit run --all-files` runs the policy
+markdownlint, the TypeScript compiler, and the tests. `pnpm run audit` audits the lockfile and
+`pnpm run check:overrides` reports security overrides that no longer change what resolves; CI runs
+both, and SECURITY.md describes the dependency policy. `pre-commit run --all-files` runs the policy
 check, Biome, markdownlint, the TypeScript compiler, the evidence check and the tests, plus the
 unstale advisory check, gitleaks, actionlint and the standard pre-commit file checks. CI also
 typechecks against Pi 1.11.0, the oldest Pi Rosetta runs on, and runs the sensitivity probes

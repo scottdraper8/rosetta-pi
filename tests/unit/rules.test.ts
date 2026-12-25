@@ -139,7 +139,7 @@ describe("Antigravity global context files that resolve to workspace rules", () 
     assert.deepEqual(viaParent, ["project"], "a global file reached through a linked folder");
   });
 
-  test("AG-54: a global file stays when the file it resolves to is not an always-on workspace rule that resolves inside its own folder and outside the config folder (oracle: agy 1.6.4 customizations.globalRuleSkipKeys and isGlobalRulePathCanonical)", () => {
+  test("AG-54: a global file stays when the file it resolves to is not an always-on workspace rule that resolves inside its repository and outside the config folder (oracle: agy 1.6.4 customizations.globalRuleSkipKeys and isGlobalRulePathCanonical)", () => {
     const decision = scenario("decision", (home, repo) => {
       const target = env.write(
         join(repo, ".agents", "rules", "maybe.md"),
@@ -197,6 +197,50 @@ describe("Antigravity global context files that resolve to workspace rules", () 
       "a global file linked to the workspace AGENTS.md",
     );
     assert.deepEqual(scopes(rule), ["project"], "a global file linked to an always_on rule file");
+  });
+
+  function scopesIn(cwd: string, home: string, target: string): string[] {
+    return antigravity
+      .rules(discoveryContext(env, { cwd, homeDir: home }))
+      .items.filter((item) => realpathSync(item.path) === realpathSync(target))
+      .map((item) => item.scope);
+  }
+
+  test("AG-54: a global file that resolves to a subfolder AGENTS.md linked elsewhere inside the repository is skipped, and the workspace copy loads (oracle: agy 1.6.4 customizations.resolveWorkspaceDirs and globalRuleSkipKeys)", () => {
+    const home = join(env.root, "home-repo-root");
+    mkdirSync(join(home, ".gemini", "config"), { recursive: true });
+    const repo = env.makeRepo("repo-root-confined");
+    const cwd = join(repo, "pkg");
+    const target = env.write(join(repo, "docs", "shared.md"), "shared context\n");
+    mkdirSync(cwd, { recursive: true });
+    symlinkSync(target, join(cwd, "AGENTS.md"));
+    symlinkSync(target, join(home, ".gemini", "config", "AGENTS.md"));
+    assert.notEqual(realpathSync(cwd), realpathSync(repo), "precondition: cwd is below the root");
+    assert.deepEqual(scopesIn(cwd, home, target), ["project"]);
+  });
+
+  test("AG-54: a global file that resolves to an always-on rule at the root of a repository lying inside ~/.gemini is skipped when the session starts in a subfolder (oracle: agy 1.6.4 customizations.nestedWorkspaceRoots and resolveWorkspaceDirs)", () => {
+    const home = join(env.root, "home-nested-root");
+    mkdirSync(join(home, ".gemini", "config"), { recursive: true });
+    const repo = env.makeRepo(join("home-nested-root", ".gemini", "projects", "nested"));
+    const cwd = join(repo, "pkg");
+    mkdirSync(cwd, { recursive: true });
+    const context = env.write(join(repo, "AGENTS.md"), "nested repository context\n");
+    symlinkSync(context, join(home, ".gemini", "config", "GEMINI.md"));
+    assert.ok(
+      realpathSync(repo).startsWith(`${realpathSync(join(home, ".gemini"))}/`),
+      "precondition: the repository root lies inside ~/.gemini",
+    );
+    assert.deepEqual(scopesIn(cwd, home, context), ["project"]);
+  });
+
+  test("AG-54: with the working directory equal to ~/.gemini, ~/.gemini/AGENTS.md is a nested workspace rule, so its global copies are skipped and it loads as the workspace copy (oracle: agy 1.6.4 fs.Path.RelativeTo and fs.ComputeRelativePath on equal paths)", () => {
+    const home = join(env.root, "home-equal");
+    const gemini = env.makeRepo(join("home-equal", ".gemini"));
+    mkdirSync(join(gemini, "config"), { recursive: true });
+    const context = env.write(join(gemini, "AGENTS.md"), "home workspace context\n");
+    symlinkSync(context, join(gemini, "config", "GEMINI.md"));
+    assert.deepEqual(scopesIn(gemini, home, context), ["project"]);
   });
 });
 

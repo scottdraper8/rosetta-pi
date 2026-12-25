@@ -12,7 +12,7 @@ import type {
   RuleTrigger,
   Scope,
 } from "../types.js";
-import { antigravityHome, projectLevels } from "./paths.js";
+import { antigravityHome, projectLevels, repoRoot } from "./paths.js";
 import { CONTEXT, CUSTOMIZATION, DECLINED, HOME, RULES } from "./profile.js";
 
 function diagnostic(
@@ -235,9 +235,10 @@ function declinedDiagnostics(home: string, levels: readonly string[]): Diagnosti
 }
 
 /**
- * A global context file whose real path is that of an always-on project rule that lives in its own
- * level and outside the home and config folders is skipped, so the project copy loads. A rule inside
- * a working directory that itself lies in those folders counts as outside them.
+ * A global context file whose real path is that of an always-on project rule that resolves inside the
+ * repository root (or the working directory outside a repository) and outside the home and config
+ * folders is skipped, so the project copy loads. A rule inside a working directory or repository root
+ * that itself lies in or equals one of those folders counts as outside them.
  */
 export function antigravityRules(ctx: DiscoveryContext): Discovery<RuleSource> {
   const home = antigravityHome(ctx).path;
@@ -251,10 +252,10 @@ export function antigravityRules(ctx: DiscoveryContext): Discovery<RuleSource> {
     seen.add(real);
     items.push(source);
   };
-  const project: Array<{ source: RuleSource | undefined; level: string }> = [];
+  const project: Array<RuleSource | undefined> = [];
   const levels = projectLevels(ctx.cwd);
   for (const level of levels) {
-    const push = (source: RuleSource | undefined) => project.push({ source, level });
+    const push = (source: RuleSource | undefined) => project.push(source);
     for (const file of CONTEXT.projectFiles)
       push(contextSource(join(level, file), "project", ctx.parse, diagnostics));
     for (const file of CONTEXT.projectFiles)
@@ -271,14 +272,16 @@ export function antigravityRules(ctx: DiscoveryContext): Discovery<RuleSource> {
         push(ruleSource(file, "project", ctx.parse, diagnostics));
   }
   const homeRoots = [home, realOrResolved(home), realOrResolved(join(home, HOME.configDir))];
-  const inHome = (path: string) => homeRoots.some((root) => isWithin(root, path));
-  const nested = [ctx.cwd, realOrResolved(ctx.cwd)].filter(inHome);
+  const inHome = (path: string) => homeRoots.some((dir) => isWithin(dir, path));
+  const workspace = realOrResolved(ctx.cwd);
+  const root = repoRoot(workspace) ?? workspace;
+  const nested = [ctx.cwd, workspace, root].filter(inHome);
   const skipped = new Set<string>();
-  for (const { source, level } of project) {
+  for (const source of project) {
     if (source?.trigger.kind !== "always") continue;
     const real = realOrResolved(source.path);
-    if (!isWithin(realOrResolved(level), real)) continue;
-    const inNested = nested.some((root) => isWithin(root, source.path) || isWithin(root, real));
+    if (!isWithin(root, real)) continue;
+    const inNested = nested.some((dir) => isWithin(dir, source.path) || isWithin(dir, real));
     if (inHome(real) && !inNested) continue;
     skipped.add(real);
   }
@@ -289,7 +292,7 @@ export function antigravityRules(ctx: DiscoveryContext): Discovery<RuleSource> {
   }
   for (const file of markdownFiles(join(home, RULES.userDir)))
     add(ruleSource(file, "user", ctx.parse, diagnostics));
-  for (const { source } of project) add(source);
+  for (const source of project) add(source);
   diagnostics.push(...declinedDiagnostics(home, levels));
   return { items, diagnostics };
 }

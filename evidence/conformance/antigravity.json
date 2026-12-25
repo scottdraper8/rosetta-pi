@@ -825,7 +825,7 @@
   },
   "AG-54": {
     "disposition": "diverges",
-    "note": "A global context file whose resolved path is that of a project context file, or of a project rule file with trigger always_on, is skipped when that project file resolves inside the level it was found in and outside ~/.gemini and the resolved ~/.gemini/config, or inside a working directory that itself lies in one of them. Where agy keeps both copies (a global file linked to a project rule that is not always_on, or to a project file that resolves outside its level), rosetta keeps the global copy and drops the project copy as a duplicate path. A global rules-folder file linked to a project rule keeps the global copy; the upstream winner is not established.",
+    "note": "A global context file whose resolved path is that of a project context file, or of a project rule file with trigger always_on, is skipped when that project file resolves inside the repository root (the working directory outside a repository) and outside ~/.gemini and the resolved ~/.gemini/config, or inside a working directory or repository root that itself lies in or equals one of them. Only the working directory is a workspace; --add-dir folders are not modelled. Where agy keeps both copies (a global file linked to a project rule that is not always_on, or to a project file that resolves outside the repository), rosetta keeps the global copy and drops the project copy as a duplicate path. A global rules-folder file linked to a project rule keeps the global copy; the upstream winner is not established.",
     "sites": [
       {
         "file": "src/harnesses/antigravity/rules.ts",

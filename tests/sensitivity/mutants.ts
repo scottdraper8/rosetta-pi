@@ -124,6 +124,56 @@ export const mutants: readonly Mutant[] = [
     ],
   },
   {
+    name: "agy-skip-confined-to-working-directory",
+    claims: ["AG-54"],
+    change: {
+      kind: "needle",
+      file: "harnesses/antigravity/rules.ts",
+      find: "if (!isWithin(root, real)) continue;",
+      replace: "if (!isWithin(workspace, real)) continue;",
+    },
+    mustFail: [
+      {
+        file: "tests/unit/rules.test.ts",
+        title: "AG-54: a global file that resolves to a subfolder AGENTS.md",
+      },
+    ],
+  },
+  {
+    name: "agy-nested-ignores-repo-root",
+    claims: ["AG-54"],
+    change: {
+      kind: "needle",
+      file: "harnesses/antigravity/rules.ts",
+      find: "const nested = [ctx.cwd, workspace, root].filter(inHome);",
+      replace: "const nested = [ctx.cwd, workspace].filter(inHome);",
+    },
+    mustFail: [
+      {
+        file: "tests/unit/rules.test.ts",
+        title:
+          "AG-54: a global file that resolves to an always-on rule at the root of a repository",
+      },
+    ],
+  },
+  {
+    name: "agy-nested-excludes-global-folder-itself",
+    claims: ["AG-54"],
+    change: {
+      kind: "needle",
+      file: "harnesses/antigravity/rules.ts",
+      find: "const nested = [ctx.cwd, workspace, root].filter(inHome);",
+      replace:
+        "const nested = [ctx.cwd, workspace, root].filter((dir) => inHome(dir) && !homeRoots.includes(dir));",
+    },
+    mustFail: [
+      {
+        file: "tests/unit/rules.test.ts",
+        title: "AG-54: with the working directory equal to ~/.gemini",
+      },
+    ],
+  },
+  {
     name: "claude-sed-edit-is-view",
     claims: ["CC-6"],
     change: {

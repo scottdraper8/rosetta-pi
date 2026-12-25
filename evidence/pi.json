@@ -1,0 +1,1331 @@
+{
+  "system": "pi",
+  "artifacts": {
+    "pi-agent-core-npm": {
+      "kind": "npm",
+      "package": "@earendil-works/pi-agent-core",
+      "version": "1.11.0",
+      "integrity": "sha512-boAyTmukKuMKiLKhwI23OOiJhADYvlEW7S+hgvZwuSUTwjeBQnuYvfGS6thK02ea5aT9jG3/qX2VEZWhfGKa0A==",
+      "files": {
+        "dist/agent-loop.js": "34fb3d04548ac39260162abac40ff6d2f5f1be0022b28f08f9bb184281c97e0c",
+        "dist/types.d.ts": "2bcfe68a4bd7364fd47a98a734b6dfb5777fec2355b54caf32139813c36d1d51"
+      },
+      "reviewedAt": "2026-12-23T15:45:00Z",
+      "reviewNote": "@earendil-works/pi-agent-core 1.11.0 from npm (integrity checked against the downloaded tarball), diffed against 1.10.0; every quote citing it was re-read in this version's files. 1.11.0 adds AgentLoopConfig.missingToolError and a client identity; tool preparation and execution are otherwise unchanged."
+    },
+    "pi-ai-npm": {
+      "kind": "npm",
+      "package": "@earendil-works/pi-ai",
+      "version": "1.11.0",
+      "integrity": "sha512-6quCF6jSNXafeD/zgE7rZR8dahTE31w+UQ4WRCzCxqi3Yuzv3dZrtDbmuwV/QfgCWxUJktvwAGWCRYfvbClyjQ==",
+      "files": {
+        "dist/utils/validation.js": "5d26e3a8b3621d895f96f94b917b69c3ffc0f5b882cd1a899ed490ebca284e3f"
+      },
+      "reviewedAt": "2026-12-23T15:45:00Z",
+      "reviewNote": "@earendil-works/pi-ai 1.11.0 from npm (integrity checked against the downloaded tarball); the cited file is byte-identical to 1.10.0, and every quote citing it was re-read."
+    },
+    "pi-coding-agent-npm": {
+      "kind": "npm",
+      "package": "@earendil-works/pi-coding-agent",
+      "version": "1.11.0",
+      "integrity": "sha512-fbrXgetaUwe5gn6rU4KUe5kzqZOzuupjmerbTNCa+0KPtkdJpVUkQEMC1WF93T1zT6qC+oOk961uUFKv24WbPA==",
+      "files": {
+        "CHANGELOG.md": "a0caa839574460b791a5ebdd424c14868c02e6edeeb94a30907e2b5d020cb88e",
+        "dist/config.js": "08a766271736065c0f0dc978766bc93fbcea5f44dfc58020fafb50c2084c5713",
+        "dist/core/agent-session-runtime.js": "9a1453cc830744dacb62dc241a36af227003af0ad8538cc92165bc3f625a7710",
+        "dist/core/agent-session.js": "42588b99d34df4d394907941e724936febcbd54d71eb63d3518c05bbfba545ec",
+        "dist/core/extensions/loader.js": "347bbc437415c32e82d7da4f5bdfc9ae54fb333bc602d72566b98d6b37dfb784",
+        "dist/core/extensions/runner.js": "814277a2f35bb22bb950a5b73a61958936f790a2d6c2ad51cf94b6f73252649b",
+        "dist/core/extensions/types.d.ts": "90c17806874e2d9f8706493c52af3618c0976cf70deab7fa19a6bd5063520907",
+        "dist/core/package-manager.js": "4f9d8810175b0f2503f91b2f4181bdf2cfe176e0ccad84d94af06cc8de536253",
+        "dist/core/project-trust.js": "9687c079bc0e15812668a51c9a49885ff55b3e623188bda1684c54f69ffc4334",
+        "dist/core/resource-loader.js": "4c18e9dbf909c8b8cfeea4b4c9f7f8da2e9e985c9a1d7e3c2bbca37d48f291c3",
+        "dist/core/session-manager.js": "f1462173fd279b6761716fa20d9b89a4a159a864cbec389ff3c85ede1151b4cf",
+        "dist/core/skills.js": "42f923888261e538f255f7205d570553054dee0d8fecba6a25b666cf4b5c1e2c",
+        "dist/core/system-prompt.d.ts": "95ae85661ad3c390e4ac456b3327e5eeac92827b4c8a12cace4daf6587fbbd21",
+        "dist/core/tools/bash.js": "08a167b0602cdce1d8b4f48bf4581ec7ca1e2fc019fb0846ad86e74f7989a54d",
+        "dist/core/tools/edit.js": "1c5e4f22c4db848ea213eaf9cd387873a7a22da40875a97b8f89867f3b6ceeed",
+        "dist/core/tools/grep.js": "0b6c32476d121e7c04a61e329578bcca1aaded7ac7ce2334fc697aaa31216925",
+        "dist/core/tools/index.js": "16a517a54e2aa1386fada22cbef63205ca11463394f95fd20d74bee6fb2898a3",
+        "dist/core/tools/path-utils.js": "75d55797a544df10f27e18a7ec9abcc54df0f6a317b6810b2c22e224cb2c3088",
+        "dist/core/tools/read.js": "37ae69474d3a4d030a4e8ceb8aa585f6b1f558f3b069b65522d1afd80e61a777",
+        "dist/core/trust-manager.js": "c06b3eeaf4f613962d2ce36d03abf952e64a0bf706de67054a0340f4477937d4",
+        "dist/extensions/mcp/cli.js": "2e7121b30d2d53c47c9ecf6c0b00d00d0d1d0141d3607769b4a3cc03eae15be7",
+        "dist/extensions/mcp/config.js": "ccea4f04819902f2f42488f35334b351955421411bd26f21a1d1691768b770b7",
+        "dist/index.d.ts": "c11e0b9866c25beca811d37691f5c764a98433ed179ced530f6542295bf6ff58",
+        "dist/main.js": "9067b0032052e36f90aeea313a8ee1051feb5cb9328bce3a149ca1fdf5fe7863",
+        "dist/modes/interactive/interactive-mode.js": "8122e534ea881666df0c9f4451fb9c5bf65c7455f5c4ec6b0fe3c937fcbd100a",
+        "dist/modes/interactive/theme/theme-tokens.js": "13e1374e108358de6ce88b332a58a76c01a80d8659106cdd65fc2dc150708742",
+        "dist/modes/print-mode.js": "8cb15a868520ecc391c2ff426ff10fc992949cf402db6bfd739878afe02298ad",
+        "dist/utils/paths.js": "f68e0efd3ba94781c22343b530919e0356000d850fe8b2bed23d92261e926175",
+        "docs/extensions.md": "611331e6c7f5adb5844d9962d9ba25d5e0aad7dac3208954b661a085c189cda9",
+        "docs/mcp.md": "5c5c8b16c86712d7da73734e01b2c3de545ccda50424d4b860134c3f97eca748",
+        "docs/packages.md": "f03ce96224985c1b0daac643cb6edc97a58701c492243c8eda16a7d1633e9dac",
+        "docs/prompt-templates.md": "3ca3033678cd7f762d8bf4fff40e52e6c7fce3e5c6f24716105fa7fcbca60267",
+        "docs/security.md": "3b1e40a8d28b17c9eb7e496a7ba88fbe04665e3e6ae02873a58b943e325ad504",
+        "docs/skills.md": "33ec6c9d030d08e738d94a5273bf0f2f0bee3f6d7cfb776b356a14c0dd04d89f",
+        "docs/slash-commands.md": "8d44fc21253e7f0cdd468d0484e6a6ed50cc90f3e2b639d9e804a00f1ea93080"
+      },
+      "reviewedAt": "2026-12-23T15:45:00Z",
+      "reviewNote": "@earendil-works/pi-coding-agent 1.11.0 from npm (integrity checked against the downloaded tarball), diffed against 1.10.0; every quote citing it was re-read in this version's files. 1.11.0 resolves built-in tool paths as written (PI-22) and adds ToolDefinition.directCallError; runner.js and print-mode.js are unchanged."
+    },
+    "pi-mcp-npm": {
+      "kind": "npm",
+      "package": "@earendil-works/pi-mcp",
+      "version": "1.11.0",
+      "integrity": "sha512-MgvbfURIOT/ZfwrlivD7a4MtB6St85vhKOkb3FsMVmmJnr7bQP0UfaLkSyzBqjHP7QUjsJxGh89Jw8K5mb0YYQ==",
+      "files": {
+        "dist/naming.js": "421de9d7cae782b3d872790e88e2eb3358d760093a07f33ac36f941453039129"
+      },
+      "reviewedAt": "2026-12-23T15:45:00Z",
+      "reviewNote": "@earendil-works/pi-mcp 1.11.0 from npm (integrity checked against the downloaded tarball); the cited file is byte-identical to 1.10.0, and every quote citing it was re-read."
+    },
+    "pi-tui-npm": {
+      "kind": "npm",
+      "package": "@earendil-works/pi-tui",
+      "version": "1.11.0",
+      "integrity": "sha512-9o02tJbfWlCpbwZUo/6F/r51kTbqIeM5VirJo2qA7mwbJiM1E6rwsBh465t81JD8vCPdRMSQo98Y3N3Wj/rAfg==",
+      "files": {
+        "dist/autocomplete.d.ts": "9cca0f889ec76fdceb8f2f136107d6eb9916962f3811964389b727ce682ad1cd",
+        "dist/keybindings.d.ts": "e169d3c6fb33762beb3bea76e26b9771ad4b360a18c9d6ac682cc161701f4bf8",
+        "dist/tui.d.ts": "bd2eaf284acd505df7a8161c5f5feca9884bfb1ebe1f701aa874a471afb8dbdf"
+      },
+      "reviewedAt": "2026-12-23T15:45:00Z",
+      "reviewNote": "@earendil-works/pi-tui 1.11.0 from npm (integrity checked against the downloaded tarball), diffed against 1.10.0; every quote citing it was re-read in this version's files. 1.11.0 adds AutocompleteItem.trigger and frame-cost scheduling; the cited TUI and keybinding types are unchanged."
+    },
+    "pi-coding-agent-dev-pin": {
+      "kind": "local",
+      "package": "@earendil-works/pi-coding-agent",
+      "pin": [
+        "devDependencies",
+        "@earendil-works/pi-coding-agent"
+      ],
+      "artifact": "pi-coding-agent-npm",
+      "reviewedAt": "2026-12-23T15:45:00Z",
+      "reviewNote": "Rosetta's development pin of @earendil-works/pi-coding-agent must equal the reviewed npm artifact version, so the claims above describe the Pi that rosetta is typechecked and tested against."
+    },
+    "pi-tui-dev-pin": {
+      "kind": "local",
+      "package": "@earendil-works/pi-tui",
+      "pin": [
+        "devDependencies",
+        "@earendil-works/pi-tui"
+      ],
+      "artifact": "pi-tui-npm",
+      "reviewedAt": "2026-12-23T15:45:00Z",
+      "reviewNote": "Rosetta's development pin of @earendil-works/pi-tui must equal the reviewed npm artifact version, so the claims above describe the Pi that rosetta is typechecked and tested against."
+    }
+  },
+  "claims": [
+    {
+      "id": "PI-1",
+      "claim": "Pi packages declare extensions in package.json `pi.extensions`; the `pi-package` keyword only makes an npm package eligible for the pi.dev gallery. Extensions are loaded through jiti, so TypeScript runs without a build. `pi install git:github.com/...` is a documented source form.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "docs/packages.md",
+          "locator": "Package manifest, lines 66-68",
+          "quote": "\"keywords\": [\"pi-package\"],\n  \"pi\": {\n    \"extensions\": [\"./src/extension.ts\"],"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "docs/packages.md",
+          "locator": "line 78",
+          "quote": "The `pi-package` keyword makes an npm package eligible for discovery in the [Pi package gallery](https://pi.dev/packages)."
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "docs/packages.md",
+          "locator": "line 13",
+          "quote": "pi install git:github.com/example/pi-tools@v1"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "docs/extensions.md",
+          "locator": "line 211",
+          "quote": "Extensions are loaded via [jiti](https://github.com/unjs/jiti), so TypeScript works without compilation."
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/extensions/loader.js",
+          "locator": "line 2",
+          "quote": " * Extension loader - loads TypeScript extension modules using jiti."
+        }
+      ],
+      "limits": "Docs and the loader header only.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:45:00Z"
+    },
+    {
+      "id": "PI-2",
+      "claim": "Pi's docs tell package authors to declare the host packages (pi-coding-agent, pi-tui, typebox and others) as peers with `*` and not bundle them, so the peer range cannot state a minimum Pi. Pi 1.1.0 added `aborted` to `agent_settled`, Pi 1.2.0 made `BeforeAgentStartEvent` a union on `messageType`, and Pi 1.11.0 made its tools use the path as given (PI-22). Pi exports its version as `VERSION`.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "docs/packages.md",
+          "locator": "Declare dependencies, line 112",
+          "quote": "Declare the host-provided packages listed above in `peerDependencies` with a `\"*\"` range and do not bundle them."
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "CHANGELOG.md",
+          "locator": "[1.2.0] section, line 774",
+          "quote": "`BeforeAgentStartEvent` is now a union on `messageType`: `\"user\"` events carry `prompt` and `images`, and `\"custom\"` events carry the starting `message` and no `prompt`."
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "CHANGELOG.md",
+          "locator": "[1.1.0] section, line 842",
+          "quote": "Added `aborted` to `agent_settled` session, extension, and JSON events, so integrations can tell a cancelled run from a finished one"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "CHANGELOG.md",
+          "locator": "[1.11.0] Fixed, line 43",
+          "quote": "Tools now use the path as given; custom tools no longer need to strip a leading `@`"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/index.d.ts",
+          "locator": "config exports, line 2",
+          "quote": "export { CONFIG_DIR_NAME, getAgentDir, getDocsPath, getExamplesPath, getPackageDir, getReadmePath, VERSION, } from \"./config.ts\";"
+        }
+      ],
+      "limits": "The changelog dates the API additions; runtime behaviour before 1.11.0 is not exercised, since rosetta does not run there. Typecheck probes made during capture are not upstream artifacts and are not cited.",
+      "verification": "test",
+      "reviewedAt": "2026-12-24T10:00:00Z"
+    },
+    {
+      "id": "PI-3",
+      "claim": "Pi's agent dir is `PI_CODING_AGENT_DIR` when set (the env name is APP_NAME uppercased, `pi` unless `piConfig.name` overrides it), tilde-expanded by normalizePath and not resolved. Otherwise it is `~/.pi/agent`. `--agent-dir` sets the env var at startup.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/config.js",
+          "locator": "getAgentDir, lines 517-523",
+          "quote": "export function getAgentDir() {\n    const envDir = process.env[ENV_AGENT_DIR];\n    if (envDir) {\n        return expandTildePath(envDir);\n    }\n    return getHomeAgentDir();\n}"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/config.js",
+          "locator": "line 495",
+          "quote": "export const ENV_AGENT_DIR = `${APP_NAME.toUpperCase()}_CODING_AGENT_DIR`;"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/utils/paths.js",
+          "locator": "normalizePath, lines 106-108",
+          "quote": "if (normalized === \"~\")\n            return home;\n        if (normalized.startsWith(\"~/\") || (process.platform === \"win32\" && normalized.startsWith(\"~\\\\\"))) {"
+        }
+      ],
+      "limits": "Pi does not trim whitespace. Pi also converts `file://` URLs and Windows shell paths. A Pi distribution with a different `piConfig.name` would use a different env var name.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:45:00Z"
+    },
+    {
+      "id": "PI-4",
+      "claim": "Pi loads one context file from the agent dir, then walks from cwd up to the filesystem root, not stopping at the repo root. In each dir it takes the first existing file among AGENTS.override.md, AGENTS.md, AGENTS.MD, CLAUDE.md, CLAUDE.MD. The same candidate list applies to the global agent dir. Context files load regardless of project trust, unless `--no-context-files` is set. A nested linked git worktree's own file shadows the main repo's copy. Extensions see the files as `systemPromptOptions.contextFiles` [{path, content}].",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/resource-loader.js",
+          "locator": "loadContextFileFromDir, line 130",
+          "quote": "const candidates = [\"AGENTS.override.md\", \"AGENTS.md\", \"AGENTS.MD\", \"CLAUDE.md\", \"CLAUDE.MD\"];"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/resource-loader.js",
+          "locator": "loadProjectContextFiles, line 187",
+          "quote": "const globalContext = loadContextFileFromDir(resolvedAgentDir);"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/resource-loader.js",
+          "locator": "loadProjectContextFiles walk, lines 209-212",
+          "quote": "const parentDir = dirname(currentDir);\n        if (parentDir === currentDir)\n            break;\n        currentDir = parentDir;"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "docs/security.md",
+          "locator": "Resources protected by project trust, line 57",
+          "quote": "Context files such as `AGENTS.override.md`, `AGENTS.md`, and `CLAUDE.md` load regardless of project trust unless you disable context loading."
+        }
+      ],
+      "limits": "From 1.10.0 duplicate detection uses real-path keys. In 1.7.0 it compares raw paths. Neither changes the candidate list.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:45:00Z"
+    },
+    {
+      "id": "PI-5",
+      "claim": "Pi auto-discovers skills in `<agentDir>/skills` and `<cwd>/.pi/skills` ('pi' mode: root `*.md` files are skills too, and SKILL.md dirs are found recursively with no depth limit). It also searches `~/.agents/skills` and `.agents/skills` in cwd and each ancestor, stopping at the git root, or at `/` when there is no repo ('agents' mode: `.md` files in subdirs that lack SKILL.md also count). All of these honor .gitignore. Project .pi/skills and ancestor .agents/skills load only when trusted. Settings `skills` entries, packages and `--skill` add more paths.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/package-manager.js",
+          "locator": "collectAncestorAgentsSkillDirs, lines 312-315",
+          "quote": "skillDirs.push(join(dir, \".agents\", \"skills\"));\n        if (gitRepoRoot && dir === gitRepoRoot) {\n            break;\n        }"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/package-manager.js",
+          "locator": "collectSkillEntries, line 273",
+          "quote": "((mode === \"pi\" && dir === root) || (mode === \"agents\" && dir !== root));"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/package-manager.js",
+          "locator": "addAutoDiscoveredResources, lines 2200-2203",
+          "quote": "const projectTrusted = this.settingsManager.isProjectTrusted();\n        const projectAgentsSkillDirs = projectTrusted\n            ? collectAncestorAgentsSkillDirs(this.cwd).filter((dir) => !pathsEqual(dir, userAgentsSkillsDir))\n            : [];"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "docs/skills.md",
+          "locator": "Add it to Pi, line 61",
+          "quote": "Project `.agents/skills/` directories are discovered from the working directory through its ancestors, stopping at the repository root when one exists."
+        }
+      ],
+      "limits": "Pi resolves skill name collisions first-wins.",
+      "verification": "test",
+      "reviewedAt": "2026-12-23T15:45:00Z"
+    },
+    {
+      "id": "PI-6",
+      "claim": "Pi auto-discovers prompt templates as the direct `.md` children of `<agentDir>/prompts` and, when the project is trusted, `<cwd>/.pi/prompts`. Settings `prompts`, packages and CLI paths can add more. Name collisions keep the first template, with a collision diagnostic.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/package-manager.js",
+          "locator": "addAutoDiscoveredResources, line 2227",
+          "quote": "addResources(\"prompts\", collectAutoPromptEntries(projectDirs.prompts), projectMetadata, projectOverrides.prompts, projectBaseDir);"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "docs/prompt-templates.md",
+          "locator": "Add it to Pi, line 55",
+          "quote": "Place the template in your user or project prompt directory. Conventional prompt directories load direct `.md` children only."
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/resource-loader.js",
+          "locator": "dedupePrompts, line 926",
+          "quote": "message: `name \"/${prompt.name}\" collision`,"
+        }
+      ],
+      "limits": "Settings, package and CLI prompt sources add further templates. Name collisions are resolved by Pi.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:45:00Z"
+    },
+    {
+      "id": "PI-7",
+      "claim": "Pi 1.11.0 has built-in MCP (a built-in extension; `--no-mcp` or `-builtin:mcp` disables it). It reads `<agentDir>/mcp.json` and, only when the project is trusted, `<cwd>/.pi/mcp.json`. That is cwd, not the repo root. It reads only the `mcpServers` key, never `servers`. A project entry without command/url/type is an override of a global server, not a new server. `pi mcp add|remove|list|login|logout` exist; `add` writes the user file by default, and `-l/--local` writes the project file.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/extensions/mcp/config.js",
+          "locator": "loadMcpConfig, lines 106-107",
+          "quote": "readConfigFile(join(options.agentDir, \"mcp.json\"), \"global\", state);\n    const projectConfig = options.projectTrusted ? join(options.cwd, CONFIG_DIR_NAME, \"mcp.json\") : undefined;"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/extensions/mcp/config.js",
+          "locator": "readConfigFile, lines 55-56",
+          "quote": "if (!isRecord(parsed) || (parsed.mcpServers !== undefined && !isRecord(parsed.mcpServers))) {\n        errors.push(`${path}: expected an object with an \"mcpServers\" object`);"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/extensions/mcp/cli.js",
+          "locator": "usage, line 19 and 37",
+          "quote": "${APP_NAME} mcp add <server> [options] -- <command> [args...]"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "docs/mcp.md",
+          "locator": "Configure servers, line 32",
+          "quote": "Pi reads user-level servers from `~/.pi/agent/mcp.json` and project servers from `.pi/mcp.json`. Project configuration is read only after [project trust](security.md#understand-project-trust) is granted."
+        }
+      ],
+      "limits": "The review did not check which session cwd Pi passes for a subdirectory launch beyond `ctx.cwd` in defaultLoadConfig (index.js:1200). Servers registered by extensions via `pi.registerMcpServer` also count as \"in Pi\", but they are not in any file.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:45:00Z"
+    },
+    {
+      "id": "PI-8",
+      "claim": "When two skills share a name, Pi keeps the first one discovered and records a collision diagnostic. Files already loaded via another path (same real path) are skipped silently. Extension-supplied paths from `resources_discover` are appended after the native paths, so a native skill wins a name collision. `/reload` reloads extensions, skills, templates, themes and context files, and re-fires session_start and resources_discover.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/skills.js",
+          "locator": "loadSkills addSkills, lines 339-343",
+          "quote": "const existing = skillMap.get(skill.name);\n            if (existing) {\n                collisionDiagnostics.push({\n                    type: \"collision\",\n                    message: `name \"${skill.name}\" collision`,"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/resource-loader.js",
+          "locator": "extendResources, lines 359-360",
+          "quote": "this.lastSkillPaths = this.mergePaths(this.lastSkillPaths, skillPaths.map((entry) => entry.path));\n            this.updateSkillsFromPaths(this.lastSkillPaths, this.resourceMetadataByPath);"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "docs/skills.md",
+          "locator": "line 85",
+          "quote": "Name collisions keep the first discovered skill and produce a warning."
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "docs/slash-commands.md",
+          "locator": "line 50",
+          "quote": "| `/reload` | Reload keybindings, extensions, skills, templates, themes, and context files |"
+        }
+      ],
+      "limits": "Discovery order inside Pi's native set (project before user) was read from package-manager.js. The review did not run it against real files.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:45:00Z"
+    },
+    {
+      "id": "PI-9",
+      "claim": "`resources_discover` carries `cwd` (the session cwd) and `reason` ('startup'|'reload'). It fires right after every session_start, including new, resume and fork, which report reason 'startup'. Returned `skillPaths` and `promptPaths`, whether files or dirs, are appended to Pi's resource lists.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/extensions/types.d.ts",
+          "locator": "ResourcesDiscoverEvent, lines 600-604",
+          "quote": "export interface ResourcesDiscoverEvent {\n    type: \"resources_discover\";\n    cwd: string;\n    reason: \"startup\" | \"reload\";\n}"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/agent-session.js",
+          "locator": "bindExtensions, lines 2871-2873",
+          "quote": "await this._extensionRunner.emit(this._sessionStartEvent);\n        this._extensionRunner.reportUnhandledMcpServers();\n        await this.extendResourcesFromExtensions(this._sessionStartEvent.reason === \"reload\" ? \"reload\" : \"startup\");"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/skills.js",
+          "locator": "loadSkills, lines 386-387",
+          "quote": "else if (stats.isFile() && resolvedPath.endsWith(\".md\")) {\n                const result = loadSkillFromFile(resolvedPath, source);"
+        }
+      ],
+      "limits": "",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:45:00Z"
+    },
+    {
+      "id": "PI-10",
+      "claim": "SessionStartEvent.reason is 'startup'|'reload'|'new'|'resume'|'fork'. `previousSessionFile` is present for new, resume and fork.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/extensions/types.d.ts",
+          "locator": "SessionStartEvent, lines 626-628",
+          "quote": "reason: \"startup\" | \"reload\" | \"new\" | \"resume\" | \"fork\";\n    /** Previously active session file. Present for \"new\", \"resume\", and \"fork\". */\n    previousSessionFile?: string;"
+        }
+      ],
+      "limits": "",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:45:00Z"
+    },
+    {
+      "id": "PI-11",
+      "claim": "before_agent_start has `messageType` 'user' (prompt or sendUserMessage) or 'custom' (sendMessage with triggerTurn while idle). `systemPromptOptions.sections` is a Record<string,string>; Pi copies it per run and later handlers see in-place mutations. `contextFiles` is Array<{path, content}>. A returned `{message:{customType, content, display}}` is injected into both kinds of run.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/extensions/types.d.ts",
+          "locator": "BeforeAgentStartEventBase, lines 775-776",
+          "quote": "/** Mutable prompt sections. Later handlers observe mutations made by earlier handlers. */\n    systemPromptOptions: NormalizedBuildSystemPromptOptions;"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/system-prompt.d.ts",
+          "locator": "NormalizedBuildSystemPromptOptions, lines 55-56",
+          "quote": "sections: Record<string, string>;\n    contextFiles: Array<{"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/extensions/runner.js",
+          "locator": "emitBeforeAgentStart, lines 1159-1160",
+          "quote": "if (result.message)\n                            messages.push(result.message);"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "docs/extensions.md",
+          "locator": "before_agent_start",
+          "quote": "A returned `message` is added to either kind of run; check `messageType` to skip runs started by custom messages."
+        }
+      ],
+      "limits": "`messageType` exists only from Pi 1.2.0. Sections are rebuilt from base options each run (system-prompt.js:19 copies them), so a section is not sticky across runs.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:45:00Z"
+    },
+    {
+      "id": "PI-12",
+      "claim": "The input event has `text`, `images`, `source` ('interactive'|'rpc'|'extension') and `streamingBehavior` ('steer'|'followUp'|undefined). Returning `{action:'handled'}` short-circuits and the prompt is dropped. Input fires before skill and template expansion. It does not fire for extension commands (`/name`). It does fire for steer and follow-up messages typed during streaming.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/extensions/types.d.ts",
+          "locator": "InputSource/InputEvent, line 959",
+          "quote": "export type InputSource = \"interactive\" | \"rpc\" | \"extension\";"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/agent-session.js",
+          "locator": "_runInputHandlers, lines 1735-1738",
+          "quote": "const inputResult = await this._extensionRunner.emitInput(text, images, source, streamingBehavior);\n        if (inputResult.action === \"handled\") {\n            return undefined;\n        }"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "docs/extensions.md",
+          "locator": "Lifecycle Overview, line 315",
+          "quote": "Extension commands (`/name`) run their handler. The `input` event does not fire."
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "docs/prompt-templates.md",
+          "locator": "line 36",
+          "quote": "Pi expands the template before the resulting text enters the agent. Extensions receive the raw input first through the `input` event unless an extension command with the same name handles it."
+        }
+      ],
+      "limits": "",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:45:00Z"
+    },
+    {
+      "id": "PI-13",
+      "claim": "In tool_call, event.input is the validated argument object that executes: `validateToolArguments` returns a structuredClone, that same object is passed as `input`, and it is then passed to `tool.execute`. Mutating it in place rewrites the executed call. Later handlers see the mutation. There is no re-validation, and the transcript keeps the model's original arguments. `{block:true, reason}` stops at the first blocking handler and turns the call into an error result. emitToolCall does not catch handler exceptions, so a throwing handler blocks the call with the error message and skips later handlers.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/agent-session.js",
+          "locator": "_beforeToolCall, lines 434-440",
+          "quote": "return await runner.emitToolCall({\n                type: \"tool_call\",\n                toolName: toolCall.name,\n                toolCallId: toolCall.id,\n                ...(parentToolCallId ? { parentToolCallId } : {}),\n                input: args,\n            });"
+        },
+        {
+          "artifact": "pi-agent-core-npm",
+          "file": "dist/agent-loop.js",
+          "locator": "prepareToolCall, line 574; executePreparedToolCall line 574",
+          "quote": "const result = await prepared.tool.execute(prepared.toolCall.id, prepared.args, signal, (partialResult) => {"
+        },
+        {
+          "artifact": "pi-ai-npm",
+          "file": "dist/utils/validation.js",
+          "locator": "validateToolArguments, lines 53-54",
+          "quote": "// A copy, so tools that modify their arguments never modify the tool call in the transcript.\n    const result = getValidator(tool.parameters).parse(structuredClone(toolCall.arguments));"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/extensions/runner.js",
+          "locator": "emitToolCall, lines 977-982",
+          "quote": "const handlerResult = await handler(event, ctx);\n                if (handlerResult) {\n                    result = handlerResult;\n                    if (result.block) {\n                        return result;\n                    }"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "docs/extensions.md",
+          "locator": "tool_call, lines 984-986",
+          "quote": "- Mutations to `event.input` affect the actual tool execution\n- Later `tool_call` handlers see mutations made by earlier handlers\n- No re-validation is performed after your mutation"
+        }
+      ],
+      "limits": "This is static reading of 1.7.0, 1.10.0 and 1.11.0 dist; the relevant code is identical in all three. tool_call fires only after preparation and validation succeed: unknown tools and invalid args skip it.",
+      "verification": "test",
+      "reviewedAt": "2026-12-23T15:45:00Z"
+    },
+    {
+      "id": "PI-14",
+      "claim": "tool_result has toolName, toolCallId, parentToolCallId?, input (the executed args), content, details, structuredContent?, isError and usage. Handlers run in extension load order, then registration order, on one shared event object. A handler that returns `content` replaces event.content for later handlers and drops structuredContent unless it returns structuredContent too. details, isError and usage can also be overridden. Per-handler exceptions are caught and reported.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/extensions/runner.js",
+          "locator": "emitToolResult, lines 919-922",
+          "quote": "for (const { ext, handlers } of snapshotEventHandlers(this.extensions, \"tool_result\")) {\n            for (const handler of handlers) {\n                try {\n                    const handlerResult = (await handler(currentEvent, ctx));"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/extensions/runner.js",
+          "locator": "emitToolResult, lines 927-929",
+          "quote": "// Structured content that is not replaced along with the content may no longer match it.\n                        if (handlerResult.structuredContent === undefined)\n                            delete currentEvent.structuredContent;"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "docs/extensions.md",
+          "locator": "Handler Composition, line 420",
+          "quote": "| Chained transformation | Later handlers receive the value returned by earlier `input`, `context`, `context_with_system`, `message_end`, `tool_result`, and `before_provider_request` handlers. |"
+        }
+      ],
+      "limits": "Pi's chaining semantics are confirmed.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:45:00Z"
+    },
+    {
+      "id": "PI-15",
+      "claim": "tool_execution_end has toolCallId, toolName, result, isError, durationMs? and parentToolCallId?. It fires for every finalized call, including blocked, invalid and unknown-tool calls (isError true) and nested codemode calls.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/extensions/types.d.ts",
+          "locator": "ToolExecutionEndEvent, lines 924-928",
+          "quote": "type: \"tool_execution_end\";\n    toolCallId: string;\n    toolName: string;\n    result: any;\n    isError: boolean;"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "docs/extensions.md",
+          "locator": "line 369",
+          "quote": "Each of these still gets `tool_execution_end` with an error result, so use `tool_execution_end` to observe every finalized call."
+        }
+      ],
+      "limits": "",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:45:00Z"
+    },
+    {
+      "id": "PI-16",
+      "claim": "turn_start has turnIndex and timestamp. turn_end has turnIndex, message (the assistant AgentMessage), toolResults, messageEntryId, toolResultEntryIds, plus the boundary fields (entries, continue, context, outcome). turn_end is an actionable boundary dispatched via emitBoundary.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/extensions/types.d.ts",
+          "locator": "TurnStartEvent/TurnEndEvent, lines 879-883",
+          "quote": "export interface TurnEndEvent extends BoundaryState {\n    type: \"turn_end\";\n    turnIndex: number;\n    message: AgentMessage;\n    toolResults: ToolResultMessage[];"
+        }
+      ],
+      "limits": "",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:45:00Z"
+    },
+    {
+      "id": "PI-17",
+      "claim": "agent_before_settle (BoundaryState) has outcome 'completed'|'aborted'|'error', entries, continue, and context.llmMessages, rebuilt from the drafts proposed so far. Handlers chain: each sees the entries and continue values proposed so far, and returned fields replace only themselves. Drafts are committed, and `continue:true` is honored only if the final context can continue: the last LLM message is not the assistant's, which a custom_message draft (user role) satisfies. Aborted runs skip agent_before_settle entirely. Docs say error responses stay hard exits.",
+      "status": "partial",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/extensions/runner.js",
+          "locator": "emitBoundary, lines 782-787",
+          "quote": "const event = {\n                    ...baseEvent,\n                    entries,\n                    continue: shouldContinue,\n                    context,\n                };"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/agent-session.js",
+          "locator": "_runBeforeSettleBoundary, lines 1719-1720",
+          "quote": "const shouldContinue = result.continue || this.agent.hasQueuedMessages();\n            if (shouldContinue && !finalContext.canContinue) {"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/agent-session.js",
+          "locator": "_buildBoundaryContext, line 723",
+          "quote": "const contextCanContinue = hasNonSystemContext && finalRole !== \"assistant\";"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/agent-session.js",
+          "locator": "run loop, line 1598",
+          "quote": "if (this._agentRunAbortRequested || !(await this._runBeforeSettleBoundary()))"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "docs/extensions.md",
+          "locator": "line 748",
+          "quote": "`continue: true` ensures one next provider request for that boundary invocation. If tool results, steering, or a follow-up already cause that request, they satisfy the decision and no additional request is made; otherwise Pi makes one context-only request."
+        }
+      ],
+      "limits": "An 'aborted' outcome can reach agent_before_settle only if a message has stopReason 'aborted' without an abort request. The review did not determine whether that happens.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:45:00Z"
+    },
+    {
+      "id": "PI-18",
+      "claim": "agent_settled carries `aborted: boolean` (since 1.1.0). It is notification-only and fires after any automatic continuation. Session teardown for new, resume, fork and quit calls session.abort() before session_shutdown, so an in-flight run settles as aborted first.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/extensions/types.d.ts",
+          "locator": "AgentSettledEvent, lines 852-856",
+          "quote": "export interface AgentSettledEvent {\n    type: \"agent_settled\";\n    /** Whether the run ended because it was aborted, for example with Escape. */\n    aborted: boolean;\n}"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/agent-session-runtime.js",
+          "locator": "teardownCurrent, lines 126-127",
+          "quote": "await this.session.abort();\n        await emitSessionShutdownEvent(this.session.extensionRunner, {"
+        }
+      ],
+      "limits": "",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:45:00Z"
+    },
+    {
+      "id": "PI-19",
+      "claim": "session_before_compact has reason 'manual'|'threshold'|'overflow', customInstructions?, willRetry, preparation, branchEntries and signal. Returning `{cancel:true}` cancels for any reason, including overflow, because the cancel check does not look at the reason. It can also return a custom `compaction`.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/extensions/types.d.ts",
+          "locator": "SessionBeforeCompactEvent, lines 653-655",
+          "quote": "customInstructions?: string;\n    /** What triggered the compaction: manual /compact, the context threshold, or context overflow recovery */\n    reason: \"manual\" | \"threshold\" | \"overflow\";"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/agent-session.js",
+          "locator": "_runAutoCompaction (offsets +24..+35 from its definition)",
+          "quote": "if (extensionResult?.cancel) {\n                    cancelledByExtension = true;\n                    throw new Error(\"Compaction cancelled\");"
+        }
+      ],
+      "limits": "",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:45:00Z"
+    },
+    {
+      "id": "PI-20",
+      "claim": "session_compact has reason (manual|threshold|overflow), compactionEntry, fromExtension and willRetry. session_shutdown has reason 'quit'|'reload'|'new'|'resume'|'fork' and targetSessionFile?. A separate session_compact_failed event exists.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/extensions/types.d.ts",
+          "locator": "SessionShutdownEvent, line 687",
+          "quote": "reason: \"quit\" | \"reload\" | \"new\" | \"resume\" | \"fork\";"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/extensions/types.d.ts",
+          "locator": "SessionCompactEvent, line 655",
+          "quote": "reason: \"manual\" | \"threshold\" | \"overflow\";"
+        }
+      ],
+      "limits": "",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:45:00Z"
+    },
+    {
+      "id": "PI-21",
+      "claim": "Built-in schemas in 1.11.0: bash {command, timeout? (seconds)}; read {path, offset? (1-indexed), limit?}; edit {path, edits:[{oldText,newText}]}; write {path, content}; grep {pattern, path?, glob?, ignoreCase?, literal?, context?, limit?}; find {pattern, path?, limit?}; ls {path?, limit?}. There is also a `powershell` built-in (Windows, opt-in). edit.prepareArguments folds legacy top-level oldText/newText and string or single-object `edits` into edits[] before validation and tool_call.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/tools/bash.js",
+          "locator": "bashSchema, lines 29-30",
+          "quote": "command: Type.String({ description: \"Shell command to execute\" }),\n    timeout: Type.Optional(Type.Number({ description: \"Timeout in seconds (optional, no default timeout)\" })),"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/tools/read.js",
+          "locator": "readSchema, line 13",
+          "quote": "offset: Type.Optional(Type.Number({ description: \"Line number to start reading from (1-indexed)\" })),"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/tools/grep.js",
+          "locator": "grepSchema, lines 18-19",
+          "quote": "literal: Type.Optional(Type.Boolean({ description: \"Treat pattern as literal string instead of regex (default: false)\" })),\n    context: Type.Optional(Type.Number({ description: \"Number of lines to show before and after each match (default: 0)\" })),"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/tools/edit.js",
+          "locator": "prepareEditArguments, lines 64-66",
+          "quote": "if (typeof legacy.oldText !== \"string\" || typeof legacy.newText !== \"string\") {\n        return args;\n    }"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/tools/index.js",
+          "locator": "allToolNames, lines 20-23",
+          "quote": "\"read\",\n    \"bash\",\n    \"powershell\",\n    \"edit\","
+        }
+      ],
+      "limits": "The `old_string`/`new_string` spelling never reaches tool_call for Pi built-ins, because edits are normalized to oldText/newText before tool_call.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:45:00Z"
+    },
+    {
+      "id": "PI-22",
+      "claim": "Pi built-in tools take only `path`; `file_path` never appears in their input. Pi 1.11.0 resolves the path as written: it expands `~` and `~/` and converts `file://` URLs, and keeps a leading `@` and Unicode spaces. `write` uses that path. `read`, `edit`, `ls`, `grep` and `find` use the first spelling that names an entry: the path as written, its macOS variants (U+202F before AM/PM, NFD, a curly apostrophe), then the path with plain spaces and its variants. tool_result.input holds the raw validated args, not the resolved path.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/tools/path-utils.js",
+          "locator": "resolveToCwd, lines 21-23",
+          "quote": "export function resolveToCwd(filePath, cwd) {\n    return resolvePath(filePath, cwd);\n}"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/tools/path-utils.js",
+          "locator": "forms, lines 75-76",
+          "quote": "function forms(path) {\n    return [...variants(path), ...variants(path.replace(UNICODE_SPACES, \" \"))];"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "CHANGELOG.md",
+          "locator": "[1.11.0] Fixed, line 43",
+          "quote": "Tools now use the path as given; custom tools no longer need to strip a leading `@`"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "CHANGELOG.md",
+          "locator": "[1.11.0] Fixed, line 44",
+          "quote": "`write` takes the path as written; `read`, `edit`, `ls`, `grep` and `find` try it as written first, then the macOS variants (U+202F before AM/PM, NFD, a curly apostrophe), then the path with plain spaces and its variants"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/tools/read.js",
+          "locator": "readSchema, line 12",
+          "quote": "path: Type.String({ description: \"Path to the file to read (relative or absolute)\" }),"
+        }
+      ],
+      "limits": "Custom or extension tools may use `file_path`.",
+      "verification": "test",
+      "reviewedAt": "2026-12-24T10:00:00Z"
+    },
+    {
+      "id": "PI-23",
+      "claim": "ExtensionContext has cwd, sessionManager (getSessionId(), getSessionFile() which may be undefined for in-memory sessions), model?, hasUI, mode ('tui'|'rpc'|'json'|'print'), thinkingLevel?, isIdle(), isProjectTrusted(), abort() and shutdown(). getSystemPromptOptions(), newSession() and waitForIdle() exist only on ExtensionCommandContext.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/extensions/types.d.ts",
+          "locator": "ExtensionContext, line 238",
+          "quote": "export type ExtensionMode = \"tui\" | \"rpc\" | \"json\" | \"print\";"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/extensions/types.d.ts",
+          "locator": "ExtensionCommandContext, line 314",
+          "quote": "getSystemPromptOptions(): BuildSystemPromptOptions;"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/extensions/runner.js",
+          "locator": "createCommandContext, lines 744-747",
+          "quote": "context.getSystemPromptOptions = () => {\n            this.assertActive();\n            return this.getSystemPromptOptionsFn();\n        };"
+        }
+      ],
+      "limits": "Checked types and wiring only. Using a ctx after session replacement throws via assertActive (stale-instance check).",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:45:00Z"
+    },
+    {
+      "id": "PI-24",
+      "claim": "ExtensionUIContext has notify(message, 'info'|'warning'|'error'), confirm(title, message), select(title, options: string[]), setEditorText(text), setStatus(key, text|undefined), setWidget(key, string[]|undefined|factory, options?) and custom<T>(factory(tui, theme, keybindings, done)).",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/extensions/types.d.ts",
+          "locator": "ExtensionUIContext",
+          "quote": "custom<T>(factory: (tui: TUI, theme: Theme, keybindings: KeybindingsManager, done: (result: T) => void) => (Component & {"
+        }
+      ],
+      "limits": "Types only. Behavior in non-TUI modes (rpc, json, print) was not traced.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:45:00Z"
+    },
+    {
+      "id": "PI-25",
+      "claim": "registerCommand(name, {description?, handler(args, ctx), getArgumentCompletions?}). registerTool needs an object `parameters` schema; execute(toolCallId, params, signal, onUpdate, ctx) returns AgentToolResult. sendMessage(msg, {triggerTurn?, deliverAs?: 'steer'|'followUp'|'nextTurn'}). sendUserMessage(content, {deliverAs?: 'steer'|'followUp'}), which during streaming requires deliverAs. setThinkingLevel(level). `events: EventBus`.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/extensions/types.d.ts",
+          "locator": "ExtensionAPI, line 1304, 1319-1329, 1366, 1467",
+          "quote": "registerCommand(name: string, options: Omit<RegisteredCommand, \"name\" | \"sourceInfo\">): void;"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/extensions/loader.js",
+          "locator": "registerTool, line 243",
+          "quote": "if (typeof tool.parameters !== \"object\" || tool.parameters === null || Array.isArray(tool.parameters)) {"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "docs/extensions.md",
+          "locator": "pi.sendUserMessage, line 1679",
+          "quote": "When not streaming, the message is sent immediately and triggers a new turn. When streaming without `deliverAs`, the message is rejected and Pi reports an extension error."
+        }
+      ],
+      "limits": "",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:45:00Z"
+    },
+    {
+      "id": "PI-26",
+      "claim": "ThinkingLevel is 'off'|'minimal'|'low'|'medium'|'high'|'xhigh'|'max' in pi-agent-core 1.11.0, and the same in 0.99.0 and 1.10.0.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-agent-core-npm",
+          "file": "dist/types.d.ts",
+          "locator": "line 306",
+          "quote": "export type ThinkingLevel = \"off\" | \"minimal\" | \"low\" | \"medium\" | \"high\" | \"xhigh\" | \"max\";"
+        }
+      ],
+      "limits": "Pi clamps a requested level to what the current model supports (agent-session.js _clampThinkingLevel), so `/reasoning max` may land on a lower level.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:45:00Z"
+    },
+    {
+      "id": "PI-27",
+      "claim": "pi-tui 1.11.0 defines keybinding ids tui.select.{cancel,confirm,up,down,pageUp,pageDown}, exports truncateToWidth and wrapTextWithAnsi, and has TUI.terminal (with `rows`) and TUI.requestRender(). Theme has bold() and fg(ThemeColor). accent, border and dim are foreground theme tokens.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-tui-npm",
+          "file": "dist/keybindings.d.ts",
+          "locator": "keybinding ids",
+          "quote": "\"tui.select.up\""
+        },
+        {
+          "artifact": "pi-tui-npm",
+          "file": "dist/tui.d.ts",
+          "locator": "TUI, line 332/330",
+          "quote": "requestRender(force?: boolean): void;"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/modes/interactive/theme/theme-tokens.js",
+          "locator": "THEME_TOKENS, line 17",
+          "quote": "accent: { slot: \"foreground\", description: \"Primary accent color (logo, selected items, cursor)\" },"
+        }
+      ],
+      "limits": "Types only. Rendering was not exercised.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:45:00Z"
+    },
+    {
+      "id": "PI-28",
+      "claim": "Ids for new sessions are uuidv7, which matches [A-Za-z0-9._-]+. Ids set explicitly via `--session-id` or newSession options must pass a stricter regex (alphanumeric at both ends). But ids loaded from an existing session file header (resume, /import 'preserving its ID', legacy files) are taken as-is, without validation.",
+      "status": "partial",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/session-manager.js",
+          "locator": "createSessionId / assertValidSessionId, lines 12-16",
+          "quote": "function createSessionId() {\n    return uuidv7();\n}\nexport function assertValidSessionId(id) {\n    if (!/^[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?$/.test(id)) {"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/session-manager.js",
+          "locator": "_loadEntries, lines 742-745",
+          "quote": "const header = entries.find((e) => e.type === \"session\");\n        if (header) {\n            this.fileEntries = entries;\n            this.sessionId = header.id;"
+        }
+      ],
+      "limits": "The review did not check whether any shipped flow writes non-conforming header ids. The gap is only for hand-edited, imported or foreign session files.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:45:00Z"
+    },
+    {
+      "id": "PI-29",
+      "claim": "pi.registerCommand can be called any time while the extension runtime is active; it only calls assertActive and writes extension.commands. Command lookup (getCommand / getRegisteredCommands) reads the maps on each call. In interactive mode, autocomplete is built after bindExtensions has awaited session_start and resources_discover, and rebuilt after reload and session replacement. So commands registered in session_start are invocable and appear in completion.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/extensions/loader.js",
+          "locator": "registerCommand, lines 252-253",
+          "quote": "registerCommand(name, options) {\n            assertActive();"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/extensions/runner.js",
+          "locator": "getCommand, lines 610-611",
+          "quote": "getCommand(name) {\n        return this.resolveRegisteredCommands().find((command) => command.invocationName === name);"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/modes/interactive/interactive-mode.js",
+          "locator": "bindCurrentSessionExtensions, line 1644",
+          "quote": "await this.session.bindExtensions({"
+        }
+      ],
+      "limits": "Traced for interactive mode only; RPC command listing was not traced. Pi has no unregister for commands, so rule commands whose rule disappears stay registered until reload. Every runtime replacement re-instantiates the extension, so that is the effective scope.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:45:00Z"
+    },
+    {
+      "id": "PI-30",
+      "claim": "Extensions can register MCP servers for the current session: pi.registerMcpServer(name, config) takes an mcp.json-shaped entry. pi.getMcpServers() and the mcp_servers_change event also exist. The built-in MCP extension connects registered servers, and an mcp.json server with the same name takes precedence.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/extensions/types.d.ts",
+          "locator": "ExtensionAPI, line 1479",
+          "quote": "registerMcpServer(name: string, config: McpServerConfig): void;"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "docs/extensions.md",
+          "locator": "MCP Servers, line 2840",
+          "quote": "Servers registered while the extension loads connect when the session starts, together with the `mcp.json` servers; servers registered later connect right away, and `pi.unregisterMcpServer()` closes the connection and makes the server's tools unreachable."
+        }
+      ],
+      "limits": "Importing changes behavior (it executes servers) and raises the same trust question as X-11. Field translation (TOML to JSON, VS Code `servers`, OpenCode shapes) follows mcp.md's migration table and is not verified here.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:45:00Z"
+    },
+    {
+      "id": "PI-31",
+      "claim": "Pi 1.11.0 (latest on npm, published 2026-12-21) changes no extension event or dispatch path relative to 1.10.0: runner.js and print-mode.js are unchanged, agent-session.js changes only the error text of a call to a missing tool (ToolDefinition.directCallError through pi-agent-core's missingToolError, hooks still skipped), types.d.ts adds directCallError and ProviderConfig.getDefaultModelId, pi-tui adds an optional `trigger` to autocomplete items, and the built-in file tools resolve paths as written (PI-22).",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/extensions/types.d.ts",
+          "locator": "ToolDefinition, line 552",
+          "quote": "directCallError?: (toolName: string, loadout: ToolLoadout) => string | undefined;"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/agent-session.js",
+          "locator": "_installAgentToolHooks, line 396",
+          "quote": "this.agent.missingToolError = (toolCall) => this._directCallError(toolCall.name);"
+        },
+        {
+          "artifact": "pi-agent-core-npm",
+          "file": "dist/types.d.ts",
+          "locator": "AgentLoopConfig.missingToolError, lines 297-299",
+          "quote": "* The hooks do not run for the call.\n     */\n    missingToolError?: (toolCall: AgentToolCall) => string | undefined;"
+        },
+        {
+          "artifact": "pi-tui-npm",
+          "file": "dist/autocomplete.d.ts",
+          "locator": "AutocompleteItem, line 10",
+          "quote": "trigger?: string;"
+        }
+      ],
+      "limits": "This is a diff of the 1.10.0 and 1.11.0 dist JS, .d.ts and docs. Behavior was not executed.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:45:00Z"
+    },
+    {
+      "id": "PI-32",
+      "claim": "Pi auto-loads project context files (AGENTS.md, CLAUDE.md) without trust, but treats `.agents/skills` in any ancestor as trust-requiring. Other harnesses' rule files (.claude/rules, .agents/rules, GEMINI.md and so on) are in neither of Pi's categories; Pi has no notion of them.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "docs/security.md",
+          "locator": "Resources protected by project trust, lines 39-43",
+          "quote": "- `.pi/settings.json`\n- `.pi/mcp.json`\n- `.pi/extensions`, `.pi/skills`, `.pi/prompts`, or `.pi/themes`\n- `.pi/SYSTEM.md` or `.pi/APPEND_SYSTEM.md`\n- project `.agents/skills` in the current directory or an ancestor directory"
+        }
+      ],
+      "limits": "",
+      "verification": "test",
+      "reviewedAt": "2026-12-23T15:45:00Z"
+    },
+    {
+      "id": "PI-33",
+      "claim": "Pi checks registered extension commands before the input event; a matching command runs its handler and the input event does not fire. Otherwise input handlers see the raw text and may return `transform`, after which skill and prompt-template expansion runs on the transformed text inside the same prompt() call.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "docs/extensions.md",
+          "locator": "input, lines 1117-1118",
+          "quote": "1. Extension commands (`/cmd`) checked first - if found, handler runs and input event is skipped. Messages from `pi.sendUserMessage()` are checked only with `expandPromptTemplates: true`.\n2. `input` event fires - can intercept, transform, or handle"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/agent-session.js",
+          "locator": "_preparePrompt, line 1829",
+          "quote": "const processedInput = await this._runInputHandlers(text, options?.images, options?.source ?? \"interactive\", this.isStreaming ? options?.streamingBehavior : undefined);"
+        }
+      ],
+      "limits": "The input event does not expose `expandPromptTemplates`, so a handler cannot tell whether Pi would expand an extension-sourced message.",
+      "verification": "test",
+      "reviewedAt": "2026-12-23T15:45:00Z"
+    },
+    {
+      "id": "PI-34",
+      "claim": "`isIdle` counts only an active agent run and compaction, not prompt preflight (input handlers, auth checks). `pi.sendUserMessage` starts prompt() without awaiting it, so `ctx.waitForIdle()` called right after it can return before the run starts. Print mode awaits each prompt() and then reads the transcript, with no wait for idle, so after an extension command it reads the transcript as soon as the handler returns, and can read it before a message the handler sent is sent.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/agent-session.js",
+          "locator": "isIdle, line 1179",
+          "quote": "return !this._isAgentRunActive && !this.isCompacting;"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/agent-session.js",
+          "locator": "prompt, line 1795",
+          "quote": "this._promptPreflightCount++;"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/agent-session.js",
+          "locator": "extension runtime sendUserMessage, lines 2965-2966",
+          "quote": "sendUserMessage: (content, options) => {\n                this.sendUserMessage(content, options).catch((err) => {"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/modes/print-mode.js",
+          "locator": "runPrintMode, lines 111-118",
+          "quote": "if (initialMessage) {\n            await session.prompt(initialMessage, { images: initialImages });\n        }\n        for (const message of messages) {\n            await session.prompt(message);\n        }\n        if (mode === \"text\") {\n            const state = session.state;"
+        }
+      ],
+      "limits": "Read from source. The print-mode goal tests show the race only through the old sendUserMessage path failing them.",
+      "verification": "test",
+      "reviewedAt": "2026-12-23T15:45:00Z"
+    },
+    {
+      "id": "PI-35",
+      "claim": "`ctx.ui.addAutocompleteProvider(factory)` wraps the built-in slash-command provider. Interactive mode clears every extension wrapper on reload and session switch, so an extension adds its wrapper again at session_start.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "docs/extensions.md",
+          "locator": "Autocomplete Providers, line 3046",
+          "quote": "Use `ctx.ui.addAutocompleteProvider()` to stack custom autocomplete logic on top of the built-in slash-command and path provider. Set `triggerCharacters` for custom natural triggers such as `$`."
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/modes/interactive/interactive-mode.js",
+          "locator": "extension UI reset, line 2106",
+          "quote": "this.autocompleteProviderWrappers = [];"
+        }
+      ],
+      "limits": "No test drives the TUI editor; the suggestion merge is unverified beyond typechecking.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:45:00Z"
+    },
+    {
+      "id": "PI-36",
+      "claim": "ctx.waitForIdle() in a command is bound to the session in print mode (a no-op when nothing binds it), so a command handler can keep the turn it starts by awaiting it before print mode reads the transcript (PI-34). sendMessage with triggerTurn while idle reaches _startRun, which marks the run active before its first await, so waitForIdle() called right after it waits for that turn.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/modes/print-mode.js",
+          "locator": "runPrintMode, commandContextActions, line 76",
+          "quote": "waitForIdle: () => session.waitForIdle(),"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/agent-session.js",
+          "locator": "sendCustomMessage, lines 2061-2066",
+          "quote": "await this._startRun({ messageType: \"custom\", message: appMessage });"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/agent-session.js",
+          "locator": "_startRun, line 1565",
+          "quote": "this._isAgentRunActive = true;"
+        }
+      ],
+      "limits": "The test session copies print mode's extension binding and returns when session.prompt() does; it does not run the print-mode process itself. A send during agent_settled emission is deferred and not covered.",
+      "verification": "test",
+      "reviewedAt": "2026-12-23T15:45:00Z"
+    },
+    {
+      "id": "X-11@pi",
+      "claim": "ctx.isProjectTrusted() returns SettingsManager.isProjectTrusted(). At startup Pi sets this to `!hasTrustRequiringResources` when there is no CLI override and no saved decision. Trust-requiring resources are only `<cwd>/.pi/{settings.json, mcp.json, extensions, skills, prompts, themes, SYSTEM.md, APPEND_SYSTEM.md}` or a project `.agents/skills` in cwd or an ancestor. So a repo that has only `.claude/`, `.codex/`, `.grok/`, `.agent(s)/rules` or `GEMINI.md` is auto-trusted with no prompt, and isProjectTrusted() is true. The `project_trust` event fires only when trust-requiring resources exist, so an extension cannot use it to force a prompt.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/main.js",
+          "locator": "createRuntime, lines 669-671",
+          "quote": "const projectTrusted = shouldResolveProjectTrust\n            ? false\n            : (cachedProjectTrust ?? parsed.projectTrustOverride ?? trustStore.get(cwd) ?? !hasTrustRequiringResources);"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/trust-manager.js",
+          "locator": "TRUST_REQUIRING_PROJECT_CONFIG_RESOURCES, lines 8-17",
+          "quote": "const TRUST_REQUIRING_PROJECT_CONFIG_RESOURCES = [\n    \"settings.json\",\n    \"mcp.json\",\n    \"extensions\",\n    \"skills\",\n    \"prompts\",\n    \"themes\",\n    \"SYSTEM.md\",\n    \"APPEND_SYSTEM.md\",\n];"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/project-trust.js",
+          "locator": "resolveProjectTrusted, lines 22-24",
+          "quote": "if (!hasTrustRequiringProjectResources(options.cwd)) {\n        return options.trustStore.get(options.cwd) ?? true;\n    }"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/extensions/runner.js",
+          "locator": "line 177",
+          "quote": "isProjectTrustedFn = () => true;"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "docs/security.md",
+          "locator": "Resources protected by project trust, line 45",
+          "quote": "A bare `.pi` directory does not require project trust."
+        }
+      ],
+      "limits": "The point is what `true` means: in Pi it does not mean the user approved this folder. Before host binding, the runner default is `() => true` (relevant for SDK hosts). The review did not trace every mode's binding.",
+      "verification": "test",
+      "reviewedAt": "2026-12-23T15:45:00Z"
+    },
+    {
+      "id": "X-25@pi",
+      "claim": "The Pi events used for hooks exist with these caveats: input fires for steer and follow-up messages during streaming and not for extension commands. tool_call and tool_result also fire for nested calls (codemode scripts, ctx.executeTool) with parentToolCallId and ids `<parent>/<n>`. tool_call is skipped for unknown tools and invalid args, and tool_result is skipped for blocked calls. agent_before_settle is skipped for aborted runs and runs only after retries and compaction are done. session_compact_failed exists.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "docs/extensions.md",
+          "locator": "line 369",
+          "quote": "Calls that do not execute end early. An unknown tool or invalid arguments skip `tool_call`; a blocked or aborted call skips execution and `tool_result`."
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "docs/extensions.md",
+          "locator": "line 336",
+          "quote": "An aborted run skips `agent_before_settle` and goes from `agent_end` to `agent_settled`."
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "docs/extensions.md",
+          "locator": "Calling Other Tools, line 2825",
+          "quote": "Nested calls go through argument validation and the `tool_call` and `tool_result` handlers like model-issued calls, and emit `tool_execution_start`, `tool_execution_update`, and `tool_execution_end`."
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/agent-session.js",
+          "locator": "_executeNestedToolCall, lines 506-507",
+          "quote": "beforeToolCall: (context) => this._beforeToolCall(context, parentId),\n                    afterToolCall: (context) => this._afterToolCall(context, parentId),"
+        }
+      ],
+      "limits": "This row only confirms Pi's side.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:45:00Z"
+    },
+    {
+      "id": "X-26@pi",
+      "claim": "Pi's session_start reasons are exactly startup|reload|new|resume|fork. /resume and /import use 'resume'. /fork and /clone use 'fork'. /reload re-instantiates extensions on the same session. Compaction never emits session_start, so a 'compact' source can only be synthesized from session_compact.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/agent-session-runtime.js",
+          "locator": "line 169",
+          "quote": "sessionStartEvent: { type: \"session_start\", reason: \"resume\", previousSessionFile },"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/agent-session.js",
+          "locator": "reload, line 3226",
+          "quote": "await this._extensionRunner.emit({ type: \"session_start\", reason: \"reload\" });"
+        }
+      ],
+      "limits": "",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:45:00Z"
+    },
+    {
+      "id": "X-27@pi",
+      "claim": "session_shutdown reasons are quit|reload|new|resume|fork. Quit covers Ctrl+C, Ctrl+D, SIGHUP and SIGTERM. Teardown aborts the active run before emitting session_shutdown, so agent_settled{aborted:true} can fire just before session_shutdown. Pi awaits the handlers with no timeout of its own.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "docs/extensions.md",
+          "locator": "Lifecycle, line 393",
+          "quote": "`session_start` carries `reason: \"startup\" | \"reload\" | \"new\" | \"resume\" | \"fork\"`, and `session_shutdown` carries `reason: \"quit\" | \"reload\" | \"new\" | \"resume\" | \"fork\"`."
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/extensions/runner.js",
+          "locator": "emitSessionShutdownEvent, lines 82-85",
+          "quote": "if (extensionRunner.hasHandlers(\"session_shutdown\")) {\n        await extensionRunner.emit(event);\n        return true;\n    }"
+        }
+      ],
+      "limits": "",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:45:00Z"
+    },
+    {
+      "id": "X-28@pi",
+      "claim": "Compaction reasons are manual|threshold|overflow, and willRetry marks overflow recovery. Pi honors `{cancel:true}` for every reason, overflow included.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/extensions/types.d.ts",
+          "locator": "SessionBeforeCompactEvent, lines 656-657",
+          "quote": "/** True when the aborted turn is retried after this compaction (overflow recovery) */\n    willRetry: boolean;"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/agent-session.js",
+          "locator": "_runAutoCompaction",
+          "quote": "if (extensionResult?.cancel) {\n                    cancelledByExtension = true;\n                    throw new Error(\"Compaction cancelled\");"
+        }
+      ],
+      "limits": "",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:45:00Z"
+    },
+    {
+      "id": "X-31@pi",
+      "claim": "Pi's built-in MCP already names tools `mcp__<server>__<tool>`, with every character outside [A-Za-z0-9_] turned into `_`, and a sha256 suffix when the name exceeds 64 chars or collides. So passing Pi names through gives Claude-style `mcp__server__tool` names in most cases, and Claude matchers like `mcp__github__.*` will match. Exceptions: server or tool names with `-`, `.` or other characters, and hashed names. With the default `codemode` exposure, MCP tools run as nested calls inside a `codemode` tool call. Pi also has built-in `codemode`, `tool_search`, MCP resource tools and `powershell`, which all fall through as unknown names.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-mcp-npm",
+          "file": "dist/naming.js",
+          "locator": "createMcpToolName, lines 16-18",
+          "quote": "const name = `mcp__${server}__${tool}`.replace(/[^A-Za-z0-9_]/g, \"_\");\n    if (name.length <= MAX_TOOL_NAME_LENGTH && !isTaken(name))\n        return name;"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "docs/mcp.md",
+          "locator": "Configuration rules, line 80",
+          "quote": "Tools are named `mcp__<server>__<tool>`, with every character other than letters, digits, and `_` replaced by `_`; tools of a server whose names then collide all get a hash suffix."
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "docs/mcp.md",
+          "locator": "Control tool exposure",
+          "quote": "| `codemode` (default) | Callable from [`codemode`](cli.md#tools) scripts, but not declared to the model."
+        }
+      ],
+      "limits": "Claude Code's own MCP name sanitization was not checked here.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:45:00Z"
+    },
+    {
+      "id": "X-32@pi",
+      "claim": "Pi applies no validation after tool_call mutations. The args were validated (and edit's prepareArguments normalization ran) before the handler, and whatever an extension writes into event.input reaches tool.execute unchecked. The transcript keeps the model's original arguments, so the model never sees the rewritten input.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "docs/extensions.md",
+          "locator": "tool_call, line 986",
+          "quote": "- No re-validation is performed after your mutation"
+        },
+        {
+          "artifact": "pi-agent-core-npm",
+          "file": "dist/agent-loop.js",
+          "locator": "prepareToolCall, lines 497-499",
+          "quote": "const preparedToolCall = prepareToolCallArguments(tool, toolCall);\n        const validatedArgs = validateToolArguments(tool, preparedToolCall);\n        if (config.beforeToolCall) {"
+        }
+      ],
+      "limits": "This row only establishes the Pi-side consequence: there is no safety net.",
+      "verification": "test",
+      "reviewedAt": "2026-12-23T15:45:00Z"
+    }
+  ]
+}

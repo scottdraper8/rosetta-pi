@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { OVERRIDES_FILE, overrideRecords, workspaceOverrides } from "./overrides.ts";
 
 const root = process.cwd();
 const failures: string[] = [];
@@ -60,9 +61,13 @@ function checkWorkflows(): void {
     if (/permissions:\s*(?:read-all|write-all)/.test(text))
       failures.push(`${label} grants blanket permissions`);
     if (!/^permissions:/m.test(text)) failures.push(`${label} has no top-level permissions block`);
+    if (/pull_request_target/.test(text)) failures.push(`${label} uses pull_request_target`);
+    if (/continue-on-error:\s*true/.test(text)) failures.push(`${label} lets a step fail silently`);
     for (const job of text.split(/^ {2}[A-Za-z0-9_-]+:\s*$/m).slice(1)) {
       const steps = job.split(/^\s{6}- /m).slice(1);
       if (steps.length === 0) continue;
+      if (!/^\s{4}timeout-minutes:\s*\d+/m.test(job))
+        failures.push(`${label} has a job without timeout-minutes`);
       if (!/uses:\s*step-security\/harden-runner@/.test(steps[0] ?? ""))
         failures.push(`${label} has a job whose first step is not harden-runner`);
       if (!/egress-policy:\s*block/.test(steps[0] ?? ""))
@@ -87,10 +92,56 @@ function checkDependabot(): void {
     .split(/^\s*- package-ecosystem:/m)
     .slice(1);
   if (updates.length === 0) failures.push(`${path} lists no ecosystems`);
+  const ecosystems = new Set<string>();
   for (const update of updates) {
+    const ecosystem = /^\s*(\S+)/.exec(update)?.[1] ?? "";
+    ecosystems.add(ecosystem);
     if (!/open-pull-requests-limit:\s*0\b/.test(update))
       failures.push(`${path} allows routine version pull requests`);
+    if (ecosystem === "npm" && !/versioning-strategy:\s*increase\s*$/m.test(update))
+      failures.push(
+        `${path} npm updates must use versioning-strategy: increase to keep exact pins`,
+      );
   }
+  for (const required of ["npm", "github-actions", "pip"])
+    if (!ecosystems.has(required)) failures.push(`${path} does not cover ${required}`);
+}
+
+function checkOverrides(): void {
+  const overrides = workspaceOverrides(read("pnpm-workspace.yaml"));
+  let records: ReturnType<typeof overrideRecords>;
+  try {
+    records = overrideRecords(root);
+  } catch (error) {
+    failures.push(`${OVERRIDES_FILE} cannot be read: ${String(error)}`);
+    return;
+  }
+  const today = new Date().toISOString().slice(0, 10);
+  const recorded = new Set<string>();
+  for (const record of records) {
+    const label = `${OVERRIDES_FILE} ${record.selector}`;
+    recorded.add(record.selector);
+    if (overrides.get(record.selector) !== record.target)
+      failures.push(
+        `${label} is not the pnpm-workspace.yaml override ${record.selector}: ${record.target}`,
+      );
+    if (!exactVersion.test(record.target)) failures.push(`${label} target is not an exact version`);
+    if (!record.affected?.includes("@")) failures.push(`${label} names no affected version`);
+    if (
+      !record.advisories?.length ||
+      !record.advisories.every((id) => /^GHSA(-[0-9a-z]{4}){3}$/.test(id))
+    )
+      failures.push(`${label} must cite GHSA advisories`);
+    if ((record.reason ?? "").length < 40) failures.push(`${label} needs a reason`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(record.expires ?? "") || record.expires < today)
+      failures.push(`${label} expired on ${record.expires}; re-review or remove it`);
+  }
+  for (const [selector] of overrides)
+    if (!recorded.has(selector))
+      failures.push(`pnpm-workspace.yaml override ${selector} has no record in ${OVERRIDES_FILE}`);
+  const pkg = JSON.parse(read("package.json")) as Record<string, unknown>;
+  if (pkg.pnpm !== undefined)
+    failures.push("package.json must not carry pnpm settings; use pnpm-workspace.yaml");
 }
 
 function checkPreCommit(): void {
@@ -108,7 +159,20 @@ function checkPreCommit(): void {
   }
 }
 
+function checkPiFloor(): void {
+  const floor = /export const PI_FLOOR = "([^"]+)";/.exec(read("src/pi.ts"))?.[1];
+  const ci = join(".github", "workflows", "ci.yml");
+  const matrix = existsSync(join(root, ci))
+    ? /^\s*pi:\s*\["([^"]+)"\]/m.exec(read(ci))?.[1]
+    : undefined;
+  if (!floor) failures.push("src/pi.ts does not declare PI_FLOOR");
+  else if (matrix !== floor)
+    failures.push(`${ci} pi-floor typechecks Pi ${matrix ?? "(none)"}, not PI_FLOOR ${floor}`);
+}
+
 checkPackage();
+checkPiFloor();
+checkOverrides();
 checkWorkflows();
 checkDependabot();
 checkPreCommit();

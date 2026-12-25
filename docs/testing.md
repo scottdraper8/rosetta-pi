@@ -1,0 +1,127 @@
+# Testing policy
+
+Rosetta's tests produce evidence that rosetta behaves inside Pi the way each emulated harness
+behaves upstream. The upstream behavior is recorded as claims in the evidence ledger
+(`docs/maintenance.md`); a test checks rosetta against a claim, and its value lies in the oracle it
+uses and in the wrong implementations it would catch, not in how many tests there are.
+
+The policy follows evidence-governed testing: derive oracles from documented contracts before
+looking at the implementation, keep observations apart from verdicts, state what every substitute
+leaves out, and challenge consequential checks with plausible faults.
+
+## Claims and test titles
+
+Every test title starts with the ids of the claims it supports, followed by a colon, and names its
+oracle:
+
+```text
+CX-33 CX-19: a Codex PreToolUse hook that exits 2 with empty stderr is a failure, not a block
+(oracle: codex-rs/hooks/src/events/pre_tool_use.rs:285-298)
+```
+
+A claim whose `verification` is `test` must be named by at least one test title, and every id a
+title names must exist in the ledger. `scripts/check-evidence.ts` enforces both, and also checks
+the ids in `tests/sensitivity/mutants.ts`. A test that supports no claim needs a consequential
+reason to exist; the reason belongs in its title.
+
+## Oracles independent of the implementation
+
+Expected values come from the ledger's quoted upstream evidence or from upstream's own artifacts,
+never from rosetta's code:
+
+- Upstream artifacts live under `tests/fixtures/upstream/<system>/` with a `provenance.json` that
+  records the source URL, the revision or version, and a sha256 (plus the git blob sha for git
+  sources). Copied files are byte-for-byte copies; when a repository hook normalized one (a final
+  newline), the provenance records both hashes. Transcribed vectors name the file and line range
+  they came from.
+- Proprietary upstream files are not vendored. Where only a field list matters, the fixture holds
+  the names the ledger quotes and its provenance points at the artifact and its hash.
+- When a check needs an upstream algorithm, the tests carry their own port, checked against
+  upstream's test vector before anything relies on it (the Codex trust hash in
+  `tests/support/codex.ts` against `fingerprint_tests.rs`).
+- Relational oracles are preferred where an absolute value is not published: two declarations
+  Codex hashes equally must both be admitted by one trusted hash.
+
+Tests reach rosetta only through its public surfaces: the extension's default export loaded into
+real Pi, and the `Harness` objects exported by `src/harnesses/<id>/index.ts` with the contract in
+`src/harnesses/types.ts`. They do not import engine internals.
+
+## Observation and verdict
+
+A test records what happened before it judges it. Hook scripts written by
+`tests/support/recorder.ts` save their stdin, environment, working directory, argv and completion
+order to files; the session helper records model requests, system prompts and tool results. The
+assertions then compare those observations with the oracle.
+
+Assertion messages say which kind of statement they make. A `precondition:` message checks
+that the experiment is the intended one (Pi reports the folder trusted, the handler under test
+was discovered). A `control:` message checks that the observed absence of an effect is not
+vacuous (a user hook that needs no trust ran in the same session in which a project hook did
+not). A test that can pass because nothing ran at all is not evidence.
+
+## Evidence proportionality
+
+Each layer establishes no more than its setup reaches:
+
+- `tests/e2e/`: real Pi (`createAgentSession`, `SessionManager.inMemory()`, the pi-ai faux
+  provider), real `sh` hook scripts, a temporary `HOME` and real git repositories. One scenario
+  per file, so each file's process keeps its own `HOME`. These establish how rosetta behaves as a
+  Pi extension.
+- `tests/oracle/`: harness objects checked against upstream artifacts (schemas, scenario
+  fixtures, test vectors, migrations, captured binary strings).
+- `tests/unit/`: focused checks of grammars and parsing on real files or synthetic
+  `ExecResult`s, where a full session adds nothing material to the claim.
+
+No test runs an upstream harness binary. What a harness does upstream is established by the
+ledger; the tests establish that rosetta matches the ledger.
+
+## Substitution boundaries
+
+| Substitute | Stands in for | Semantics it omits |
+| --- | --- | --- |
+| pi-ai faux provider | a model provider | real tool-call choices, streaming timing, provider errors |
+| `SessionManager.inMemory()` | session files | persistence and resume across processes |
+| recorder hook scripts | users' hook programs | everything but the recorded observation and the scripted output |
+| temporary `HOME`, `CODEX_HOME`, `GROK_HOME` | the user's homes | existing user configuration and managed settings |
+| synthetic `ExecResult` (unit checks) | a spawned hook | process timing, signals, output limits |
+| captured schema strings, migrations, scenarios | the running harness | behavior the artifact does not encode |
+
+A claim whose truth depends on an omitted semantic is not settled by the substitute; it stays a
+ledger-only claim or needs a different experiment.
+
+## Sensitivity
+
+`tests/sensitivity/mutants.ts` lists mutants, each a plausible wrong implementation tied to a
+claim, and the tests that must fail under it. `node tests/sensitivity/run.ts [mutant ...]`
+applies one mutant at a time to a temporary copy of `src/` (`ROSETTA_SOURCE_ROOT` points the
+tests at the copy) and reports:
+
+- `killed`: every named test failed by assertion.
+- `survived`: a named test still passed; the test does not detect the defect it claims to.
+- `invalid`: the probe shows nothing. The needle did not match exactly once, the wrapped module is
+  missing, the run timed out or crashed, a named test failed for another reason (a hook or import
+  error), or a named test did not pass on the unmutated copy.
+
+Needle mutants replace one exact text in a source file. Wrapper mutants replace a harness
+module's export with a wrapped object, so the registry, `registerRosetta` and the oracle tests all
+see the wrong behavior. An invalid probe is never counted as killed.
+
+## Unknown is a valid result
+
+A claim the evidence cannot settle stays `unknown` or `partial` in the ledger, and tests do not
+assert past it. Where upstream fixes an effect but not its exact form, the assertion checks the
+effect only (a continuation carries the hook's reason, without fixing the wording). A test is not
+written to restate a quote when no local experiment reaches the behavior.
+
+## No coverage or count targets
+
+There is no coverage threshold and no target number of tests, assertions or cases. A new test is
+added for a consequential claim with an independent oracle and a plausible defect it would catch;
+a test that repeats another's oracle and defect is removed rather than kept.
+
+## Running
+
+- `pnpm test` runs every `tests/**/*.test.ts` and `scripts/**/*.test.ts` file.
+- `node --test tests/e2e/<file>.test.ts` runs one scenario.
+- `node tests/sensitivity/run.ts` runs every sensitivity probe; CI runs both in
+  `.github/workflows/test.yml`.

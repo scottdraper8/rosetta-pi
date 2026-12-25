@@ -1,0 +1,1112 @@
+{
+  "GK-1": {
+    "disposition": "conforms",
+    "note": "GROK_HOME is used exactly as written when non-empty (no trimming, ~ expansion or canonicalization, which the ledger cannot see); a home that exists and is not a directory is reported as unusable.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/paths.ts",
+        "symbol": "grokHome"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "HOME"
+      }
+    ]
+  },
+  "GK-2": {
+    "disposition": "diverges",
+    "note": "The six instruction names per directory, $GROK_HOME rules, [paths] extra_rule_dirs and .grok/rules load as Grok loads them, whole and frontmatter included. Grok's Claude and Cursor rule sources (.claude/rules, .cursor/rules, ~/.claude, ~/.cursor, .mdc rules, .cursorrules) are declined under D6 and reported as unsupported diagnostics.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/resources.ts",
+        "symbol": "grokRules"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "RULES"
+      },
+      {
+        "file": "src/harnesses/grok/paths.ts",
+        "symbol": "workspace"
+      }
+    ]
+  },
+  "GK-3": {
+    "disposition": "diverges",
+    "note": "Skill roots .grok/skills and .agents/skills from cwd up to the repo root, then $GROK_HOME/skills, ~/.agents/skills and [skills] paths. The .claude and .cursor skill folders are declined under D6 (unsupported diagnostics); server, bundled and plugin skills are not read.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/resources.ts",
+        "symbol": "grokSkills"
+      },
+      {
+        "file": "src/harnesses/grok/resources.ts",
+        "symbol": "configRoots"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "SKILLS"
+      }
+    ]
+  },
+  "GK-4": {
+    "disposition": "diverges",
+    "note": "Top-level *.md in .grok/commands and .agents/commands at each level and home, named by a valid frontmatter name else the file name, and skipped when a skill of that name sits in the same directory. Grok does not state what makes a name valid; rosetta turns spaces and underscores into hyphens and accepts ^[a-z0-9-]{1,64}$. The .claude and .cursor command folders are declined under D6.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/resources.ts",
+        "symbol": "grokCommands"
+      },
+      {
+        "file": "src/harnesses/grok/resources.ts",
+        "symbol": "commandName"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "COMMANDS"
+      }
+    ]
+  },
+  "GK-5": {
+    "disposition": "diverges",
+    "note": "[mcp_servers.<name>] listings from $GROK_HOME/config.toml and .grok/config.toml from cwd up to the repo root, with enabled = false and disabled_mcp_servers marked disabled. .mcp.json, Claude and Cursor MCP sources are declined under D6 and reported as unsupported.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/resources.ts",
+        "symbol": "grokMcp"
+      },
+      {
+        "file": "src/harnesses/grok/resources.ts",
+        "symbol": "servers"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "MCP"
+      }
+    ]
+  },
+  "GK-6": {
+    "disposition": "diverges",
+    "note": "Config [hooks] layers (both requirements.toml, config.toml, both managed_config.toml), ~/.grok/hooks, hooks-paths targets and .grok/hooks from the repo root down to cwd load, with disabled-hooks and the managed-only pin applied. Not emulated: a signed ~/.grok/requirements.toml (signatures cannot be verified, so it always loads as requirements/user), the per-project form of a disable (Grok's stored format is unknown; names match in every project), the MDM pin, a repository git cannot open, and team_hooks.json, Claude, Cursor, plugin and agent hooks (D4/D6, reported unsupported). The assignment row also names project config.toml [hooks]; the evidence names only ~/.grok/config.toml, so project config files are not read for hooks.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/discover.ts",
+        "symbol": "discover"
+      },
+      {
+        "file": "src/harnesses/grok/discover.ts",
+        "symbol": "Collector"
+      },
+      {
+        "file": "src/harnesses/grok/discover.ts",
+        "symbol": "finish"
+      },
+      {
+        "file": "src/harnesses/grok/discover.ts",
+        "symbol": "managedOnly"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "SOURCES"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "MANAGED_ONLY"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "DECLINED_HOOKS"
+      }
+    ]
+  },
+  "GK-7": {
+    "disposition": "conforms",
+    "note": "Names are <label>:<snake_event>[g].hooks[h] with labels global/<stem>, project/<stem>, project/<package path>/<stem> and the config layer labels; agent and plugin hooks are not read.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/discover.ts",
+        "symbol": "Collector"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "SOURCES"
+      }
+    ]
+  },
+  "GK-8": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/hooks.ts",
+        "symbol": "env"
+      },
+      {
+        "file": "src/harnesses/grok/hooks.ts",
+        "symbol": "runnerVariables"
+      },
+      {
+        "file": "src/harnesses/grok/discover.ts",
+        "symbol": "Collector"
+      },
+      {
+        "file": "src/harnesses/grok/discover.ts",
+        "symbol": "substitute"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "ENV"
+      }
+    ]
+  },
+  "GK-9": {
+    "disposition": "diverges",
+    "note": "PascalCase, snake_case and camelCase spellings, SubagentEnd and the Cursor step names are read; unknown keys are skipped with a diagnostic. PermissionDenied, Notification, SubagentStart and SubagentStop have no Pi moment and are reported unsupported. Cursor step names are read as their Grok event with matcher-group semantics, not Cursor entry semantics (D6).",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/discover.ts",
+        "symbol": "eventOf"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "EVENT_ALIASES"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "EVENTS"
+      },
+      {
+        "file": "src/harnesses/grok/discover.ts",
+        "symbol": "Collector"
+      }
+    ]
+  },
+  "GK-10": {
+    "disposition": "conforms",
+    "note": "JavaScript RegExp stands in for Rust regex and fancy-regex; the look-behind size and backtracking step limits are not enforced.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/hooks.ts",
+        "symbol": "selects"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "MATCHERS"
+      }
+    ]
+  },
+  "GK-11": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "TOOLS"
+      },
+      {
+        "file": "src/harnesses/grok/views.ts",
+        "symbol": "view"
+      }
+    ]
+  },
+  "GK-12": {
+    "disposition": "conforms",
+    "note": "Pi bash shows command and timeout in milliseconds; description, is_background and block_until_ms have no Pi value and are absent.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/views.ts",
+        "symbol": "grokToolViews"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "TOOLS"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "TOOL_INPUTS"
+      }
+    ]
+  },
+  "GK-13": {
+    "disposition": "conforms",
+    "note": "Pi read shows target_file, offset and limit; pages and format have no Pi value.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/views.ts",
+        "symbol": "grokToolViews"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "TOOLS"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "TOOL_INPUTS"
+      }
+    ]
+  },
+  "GK-14": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/views.ts",
+        "symbol": "grokToolViews"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "TOOLS"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "TOOL_INPUTS"
+      }
+    ]
+  },
+  "GK-15": {
+    "disposition": "conforms",
+    "note": "Each edit of a Pi edit call is its own search_replace view with replace_all false.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/views.ts",
+        "symbol": "grokToolViews"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "TOOLS"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "TOOL_INPUTS"
+      }
+    ]
+  },
+  "GK-16": {
+    "disposition": "diverges",
+    "note": "Pi grep shows pattern, path, glob, -i, -C and head_limit. Pi find and ls both show as list_dir with only target_directory, so a find pattern is not visible to hooks.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/views.ts",
+        "symbol": "grokToolViews"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "TOOLS"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "TOOL_INPUTS"
+      }
+    ]
+  },
+  "GK-17": {
+    "disposition": "conforms",
+    "note": "Shell route: no resolvedPath (the evidence says it is absent there, though the assignment row asks for it on file-tool PreToolUse) and cwd is the session's directory. promptId is sent only on UserPromptSubmit, Stop, StopFailure and StopCancelled. permissionMode is always default, as Pi has no permission modes.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/hooks.ts",
+        "symbol": "payload"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "PAYLOAD"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "EVENTS"
+      }
+    ]
+  },
+  "GK-18": {
+    "disposition": "diverges",
+    "note": "toolName, toolUseId, toolInput, toolInputTruncated, toolResult, toolResultTruncated, durationMs, isBackgrounded, error and isInterrupt are sent. Inputs over 128 KiB are not cut, so toolInputTruncated is always false.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/hooks.ts",
+        "symbol": "payload"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "PAYLOAD"
+      }
+    ]
+  },
+  "GK-19": {
+    "disposition": "diverges",
+    "note": "SessionStart source is new or load and modelId carries Pi's model; Stop carries end_turn (session-end Stop: shutdown), stopHookActive, lastAssistantMessage clipped at 32,768, backgroundTasks [] and sessionCrons []; compaction trigger manual or auto. StopCancelled sends reason and cancelledBy but not cancelTrigger or reasonDetails, and only user_interrupt, hook_blocked and hook_stopped occur in Pi. StopFailure classes come from the HTTP status; max_output_tokens is never reported.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/hooks.ts",
+        "symbol": "payload"
+      },
+      {
+        "file": "src/harnesses/grok/hooks.ts",
+        "symbol": "errorClass"
+      },
+      {
+        "file": "src/harnesses/grok/hooks.ts",
+        "symbol": "sessionSource"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "SESSION"
+      }
+    ]
+  },
+  "GK-20": {
+    "disposition": "conforms",
+    "note": "notification_type, agent_id and agent_type belong to events rosetta does not bind.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/hooks.ts",
+        "symbol": "payload"
+      }
+    ]
+  },
+  "GK-21": {
+    "disposition": "diverges",
+    "note": "toolResult is Grok's tagged ToolOutput built from Pi's result: Bash, ReadFile, SearchReplace (edit and write), GrepSearch and ListDir, with error variants chosen from Pi's error text, and the model-facing text with toolResultTruncated true when the JSON passes 128 KiB. Fields Pi does not produce are filled with neutral values (signal null, output_file empty, edits.details []).",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/views.ts",
+        "symbol": "toolResult"
+      },
+      {
+        "file": "src/harnesses/grok/views.ts",
+        "symbol": "taggedResult"
+      },
+      {
+        "file": "src/harnesses/grok/views.ts",
+        "symbol": "bashResult"
+      },
+      {
+        "file": "src/harnesses/grok/views.ts",
+        "symbol": "readResult"
+      },
+      {
+        "file": "src/harnesses/grok/views.ts",
+        "symbol": "editResult"
+      },
+      {
+        "file": "src/harnesses/grok/views.ts",
+        "symbol": "grepResult"
+      },
+      {
+        "file": "src/harnesses/grok/views.ts",
+        "symbol": "listResult"
+      }
+    ]
+  },
+  "GK-22": {
+    "disposition": "conforms",
+    "note": "A PreToolUse ask becomes Pi's confirmation.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/reply.ts",
+        "symbol": "parse"
+      },
+      {
+        "file": "src/harnesses/grok/reply.ts",
+        "symbol": "preToolUse"
+      },
+      {
+        "file": "src/harnesses/grok/reply.ts",
+        "symbol": "userPromptSubmit"
+      },
+      {
+        "file": "src/harnesses/grok/reply.ts",
+        "symbol": "stop"
+      },
+      {
+        "file": "src/harnesses/grok/reply.ts",
+        "symbol": "postToolUse"
+      },
+      {
+        "file": "src/harnesses/grok/reply.ts",
+        "symbol": "observe"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "OUTPUT"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "REPLY"
+      }
+    ]
+  },
+  "GK-23": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/reply.ts",
+        "symbol": "stop"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "CONTINUATION"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "REPLY"
+      }
+    ]
+  },
+  "GK-24": {
+    "disposition": "conforms",
+    "note": "Cursor flat entries (60 s) are not read.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/discover.ts",
+        "symbol": "timeoutMs"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "EVENTS"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "TIMEOUTS"
+      }
+    ]
+  },
+  "GK-25": {
+    "disposition": "conforms",
+    "note": "The Cursor exceptions do not apply: Cursor hooks are not read.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/paths.ts",
+        "symbol": "workspace"
+      },
+      {
+        "file": "src/harnesses/grok/paths.ts",
+        "symbol": "launchSpelling"
+      },
+      {
+        "file": "src/harnesses/grok/hooks.ts",
+        "symbol": "runnerVariables"
+      },
+      {
+        "file": "src/harnesses/grok/hooks.ts",
+        "symbol": "grokHooks"
+      }
+    ]
+  },
+  "GK-26": {
+    "disposition": "conforms",
+    "note": "GROK_HOOK_NAME names the copy that runs when copies are merged. Plugin and Cursor variables do not apply.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/hooks.ts",
+        "symbol": "runnerVariables"
+      },
+      {
+        "file": "src/harnesses/grok/discover.ts",
+        "symbol": "finish"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "ENV"
+      }
+    ]
+  },
+  "GK-27": {
+    "disposition": "diverges",
+    "note": "Unix rules: a bare name runs the file beside the hook file, else an absolute PATH entry; a relative path with / resolves from the hook file's folder; a wholly quoted path is one path started directly; anything else runs via sh -c. Windows shells (PowerShell, Git Bash, cmd) are not emulated, and Claude settings files are not read, so their workspace-relative rule does not arise.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/discover.ts",
+        "symbol": "resolveProgram"
+      },
+      {
+        "file": "src/harnesses/grok/discover.ts",
+        "symbol": "singlePath"
+      },
+      {
+        "file": "src/harnesses/grok/hooks.ts",
+        "symbol": "spawn"
+      }
+    ]
+  },
+  "GK-28": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/goals.ts",
+        "symbol": "readGrokGoal"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "GOALS"
+      }
+    ]
+  },
+  "GK-29": {
+    "disposition": "conforms",
+    "note": "Sessions are matched by the cwd recorded in summary.json, so the folder-name encoding does not matter.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/goals.ts",
+        "symbol": "grokGoals"
+      },
+      {
+        "file": "src/harnesses/grok/goals.ts",
+        "symbol": "readGrokGoal"
+      }
+    ]
+  },
+  "GK-30": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/goals.ts",
+        "symbol": "readGrokGoal"
+      }
+    ]
+  },
+  "GK-31": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/hooks.ts",
+        "symbol": "bindings"
+      },
+      {
+        "file": "src/harnesses/grok/hooks.ts",
+        "symbol": "dispatchFailure"
+      }
+    ]
+  },
+  "GK-32": {
+    "disposition": "conforms",
+    "note": "A replacement is clipped at 65,536 characters beyond the text it replaces, with no marker; the evidence does not settle whether '64 K' means 64,000 and whether Grok marks the clip. One nested past 124 levels withholds the output and fails the run.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/reply.ts",
+        "symbol": "postToolUse"
+      },
+      {
+        "file": "src/harnesses/grok/views.ts",
+        "symbol": "replacementText"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "OUTPUT"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "REPLY"
+      }
+    ]
+  },
+  "GK-33": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/reply.ts",
+        "symbol": "halted"
+      },
+      {
+        "file": "src/harnesses/grok/reply.ts",
+        "symbol": "preToolUse"
+      },
+      {
+        "file": "src/harnesses/grok/reply.ts",
+        "symbol": "postToolUse"
+      },
+      {
+        "file": "src/harnesses/grok/reply.ts",
+        "symbol": "userPromptSubmit"
+      },
+      {
+        "file": "src/harnesses/grok/reply.ts",
+        "symbol": "stop"
+      },
+      {
+        "file": "src/harnesses/grok/hooks.ts",
+        "symbol": "cancelReason"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "SESSION"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "REPLY"
+      }
+    ],
+    "note": "A PreToolUse stop blocks the call and aborts the turn, and a PostToolUse or PostToolUseFailure stop aborts it after the call; either turn then reports StopCancelled hook_stopped. A UserPromptSubmit stop blocks the prompt, reported as hook_blocked. A Stop force-stop ends the turn without a continuation and without StopCancelled."
+  },
+  "GK-34": {
+    "disposition": "unsupported",
+    "note": "Declined: Claude settings are imported once by the Claude harness (D4) and Cursor hooks are not read (D6). When such a file exists and its [compat.<vendor>] hooks cell is not false, discovery reports it as an unsupported diagnostic.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/discover.ts",
+        "symbol": "discover"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "DECLINED_HOOKS"
+      }
+    ]
+  },
+  "GK-35": {
+    "disposition": "conforms",
+    "note": "The module emulates the legacy Grok CLI 1.0.116 (shell route) per D2.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "target"
+      }
+    ]
+  },
+  "GK-36": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/discover.ts",
+        "symbol": "Collector"
+      },
+      {
+        "file": "src/harnesses/grok/discover.ts",
+        "symbol": "finish"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "EVENTS"
+      }
+    ]
+  },
+  "GK-37": {
+    "disposition": "diverges",
+    "note": "D2 targets the shell route. Daemon-route behavior (resolvedPath, a PreToolUse stop that lets the turn go on, ignored PostToolUseFailure replacements, sequential SessionEnd with 60 s, the shared observe pool) is not emulated.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "target"
+      },
+      {
+        "file": "src/harnesses/grok/hooks.ts",
+        "symbol": "policy"
+      }
+    ]
+  },
+  "X-1@grok": {
+    "disposition": "diverges",
+    "note": "A repo rooted at a filesystem root, at or above a shared temp dir, or (for a launch inside $HOME) at or above $HOME counts as no repo; launched in $HOME, / or a temp dir no project hooks load; rules fall back to cwd without a repo or at $HOME or /. Not detected: a repository git cannot open, and core.worktree moving the work tree.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/paths.ts",
+        "symbol": "workspace"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "WORKSPACE"
+      }
+    ]
+  },
+  "X-2@grok": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/paths.ts",
+        "symbol": "workspace"
+      },
+      {
+        "file": "src/harnesses/grok/discover.ts",
+        "symbol": "discover"
+      }
+    ]
+  },
+  "X-8@grok": {
+    "disposition": "conforms",
+    "note": "Nested skills load. The depth limit follows 2bdd1d6's MAX_SKILL_WALK_DEPTH = 5, counted from 0 at the root's children, which is maxDepth 6 in rosetta's count; dot folders are not skipped, as nothing says Grok skips them.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/resources.ts",
+        "symbol": "SCAN"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "SKILLS"
+      }
+    ]
+  },
+  "X-9@grok": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/resources.ts",
+        "symbol": "grokCommands"
+      }
+    ]
+  },
+  "X-10@grok": {
+    "disposition": "conforms",
+    "note": "Plugin root and data variables do not apply.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/resources.ts",
+        "symbol": "renderGrokCommand"
+      },
+      {
+        "file": "src/harnesses/grok/resources.ts",
+        "symbol": "PLACEHOLDER"
+      }
+    ]
+  },
+  "X-11@grok": {
+    "disposition": "diverges",
+    "note": "In interactive sessions every hook outside managed_config.toml and the system requirements.toml needs folder trust, except at $HOME or a filesystem root, unless folder trust is off (GROK_FOLDER_TRUST=0 or [folder_trust] enabled = false, which requirements can lock on); headless runs need it only for project hooks. Rosetta's trust decision stands in for Grok's trusted_folders.toml, and project hooks stay gated by it even when Grok's folder trust is off.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/discover.ts",
+        "symbol": "finish"
+      },
+      {
+        "file": "src/harnesses/grok/discover.ts",
+        "symbol": "folderTrustOn"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "FOLDER_TRUST"
+      }
+    ]
+  },
+  "X-12@grok": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/discover.ts",
+        "symbol": "Collector"
+      }
+    ]
+  },
+  "X-13@grok": {
+    "disposition": "conforms",
+    "note": "url, prompt and model are not read because http and prompt hooks are not run.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/discover.ts",
+        "symbol": "Collector"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "HANDLER"
+      }
+    ]
+  },
+  "X-14@grok": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/hooks.ts",
+        "symbol": "spawn"
+      },
+      {
+        "file": "src/harnesses/grok/discover.ts",
+        "symbol": "substitute"
+      },
+      {
+        "file": "src/harnesses/grok/discover.ts",
+        "symbol": "resolveProgram"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "ENV"
+      }
+    ]
+  },
+  "X-15@grok": {
+    "disposition": "diverges",
+    "note": "The event is written as one JSON line with a trailing newline and replies are read up to 8 MiB; a PreToolUse or UserPromptSubmit reply cut at that limit denies or blocks unless the hook exits 2. The 524,288-value cap and the rule that a longer reply followed only by white space still reads are not modeled: any cut reply counts as past the limit.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "OUTPUT"
+      },
+      {
+        "file": "src/harnesses/grok/reply.ts",
+        "symbol": "preToolUse"
+      },
+      {
+        "file": "src/harnesses/grok/reply.ts",
+        "symbol": "userPromptSubmit"
+      },
+      {
+        "file": "src/harnesses/grok/hooks.ts",
+        "symbol": "grokHooks"
+      }
+    ]
+  },
+  "X-16@grok": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/hooks.ts",
+        "symbol": "runnerVariables"
+      }
+    ]
+  },
+  "X-17@grok": {
+    "disposition": "conforms",
+    "note": "Copies share the highest-authority copy's timeout, precedence and name, and fail closed when any copy sets failClosed.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/discover.ts",
+        "symbol": "Collector"
+      },
+      {
+        "file": "src/harnesses/grok/discover.ts",
+        "symbol": "finish"
+      },
+      {
+        "file": "src/harnesses/grok/hooks.ts",
+        "symbol": "grokHooks"
+      }
+    ]
+  },
+  "X-18@grok": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/hooks.ts",
+        "symbol": "policy"
+      }
+    ]
+  },
+  "X-19@grok": {
+    "disposition": "diverges",
+    "note": "Every handler sees the original input, a deny stops the chain and drops all context, and the highest tier's rewrite wins, later within a tier (PostToolUse replacements: admin tiers above one shared tier). The re-check of a lower-tier rewrite by higher managed-policy PreToolUse hooks is not performed.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/hooks.ts",
+        "symbol": "policy"
+      },
+      {
+        "file": "src/harnesses/grok/discover.ts",
+        "symbol": "precedence"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "SOURCES"
+      }
+    ]
+  },
+  "X-20@grok": {
+    "disposition": "conforms",
+    "note": "A non-object updatedInput and one nested past 124 levels from a successful run block the call. Cursor hooks.json replies do not apply (Cursor hooks are not read).",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/reply.ts",
+        "symbol": "preToolUse"
+      },
+      {
+        "file": "src/harnesses/grok/reply.ts",
+        "symbol": "userPromptSubmit"
+      },
+      {
+        "file": "src/harnesses/grok/discover.ts",
+        "symbol": "Collector"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "REPLY"
+      }
+    ]
+  },
+  "X-21@grok": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/discover.ts",
+        "symbol": "Collector"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "HANDLER"
+      }
+    ]
+  },
+  "X-22@grok": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/discover.ts",
+        "symbol": "timeoutMs"
+      },
+      {
+        "file": "src/harnesses/grok/hooks.ts",
+        "symbol": "policy"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "TIMEOUTS"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "COMBINATION"
+      }
+    ]
+  },
+  "X-23@grok": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/hooks.ts",
+        "symbol": "grokHooks"
+      }
+    ]
+  },
+  "X-24@grok": {
+    "disposition": "diverges",
+    "note": "command hooks run; http and prompt hooks are reported as unsupported diagnostics (D6). With failClosed on PreToolUse or UserPromptSubmit, each selected run of one counts as a failure and blocks, as a failed run does in Grok; rosetta answers no prompt hook, and the guide does not say whether an unanswered one fails, so blocking is the fail-safe reading. Any other type is reported as a hook type this build doesn't know.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/discover.ts",
+        "symbol": "Collector"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "HANDLER"
+      }
+    ]
+  },
+  "X-25@grok": {
+    "disposition": "diverges",
+    "note": "Stop fires on completed turns (end_turn), StopFailure on errors, StopCancelled on interrupts, and an observe-only Stop at session end within 1.5 s. Pi gives no declined-permission, max-turns or no-progress endings, so StopCancelled reports only user_interrupt, hook_blocked and hook_stopped; the session-end Stop always says shutdown.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/hooks.ts",
+        "symbol": "bindings"
+      },
+      {
+        "file": "src/harnesses/grok/hooks.ts",
+        "symbol": "cancelReason"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "SESSION"
+      }
+    ]
+  },
+  "X-26@grok": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/hooks.ts",
+        "symbol": "sessionSource"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "SESSION"
+      }
+    ]
+  },
+  "X-27@grok": {
+    "disposition": "conforms",
+    "note": "SessionEnd always reports shutdown; channel_closed has no Pi counterpart.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/hooks.ts",
+        "symbol": "grokHooks"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "SESSION"
+      }
+    ]
+  },
+  "X-28@grok": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/hooks.ts",
+        "symbol": "bindings"
+      },
+      {
+        "file": "src/harnesses/grok/hooks.ts",
+        "symbol": "compactTrigger"
+      },
+      {
+        "file": "src/harnesses/grok/reply.ts",
+        "symbol": "observe"
+      }
+    ]
+  },
+  "X-29@grok": {
+    "disposition": "conforms",
+    "note": "Cursor loop_limit does not apply.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/hooks.ts",
+        "symbol": "grokHooks"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "CONTINUATION"
+      }
+    ]
+  },
+  "X-30@grok": {
+    "disposition": "conforms",
+    "note": "Notification and subagent matchers belong to events rosetta does not bind.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/hooks.ts",
+        "symbol": "selects"
+      },
+      {
+        "file": "src/harnesses/grok/hooks.ts",
+        "symbol": "matcherValue"
+      },
+      {
+        "file": "src/harnesses/grok/hooks.ts",
+        "symbol": "errorClass"
+      }
+    ]
+  },
+  "X-31@grok": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/views.ts",
+        "symbol": "grokToolViews"
+      },
+      {
+        "file": "src/harnesses/grok/hooks.ts",
+        "symbol": "claudeMcpName"
+      },
+      {
+        "file": "src/harnesses/grok/hooks.ts",
+        "symbol": "selects"
+      }
+    ]
+  },
+  "X-32@grok": {
+    "disposition": "diverges",
+    "note": "A non-object updatedInput fails the run, {} is ignored and the object replaces the input wholesale, mapped back to Pi's arguments. The 124-level nesting denial is not applied; the [truncated] marker rule has nothing to guard because inputs are never cut.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/reply.ts",
+        "symbol": "preToolUse"
+      },
+      {
+        "file": "src/harnesses/grok/views.ts",
+        "symbol": "wholesale"
+      }
+    ]
+  },
+  "X-33@grok": {
+    "disposition": "conforms",
+    "note": "Cursor's trailing-JSON scan does not apply.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/reply.ts",
+        "symbol": "reading"
+      },
+      {
+        "file": "src/harnesses/grok/reply.ts",
+        "symbol": "typeProblem"
+      }
+    ]
+  }
+}

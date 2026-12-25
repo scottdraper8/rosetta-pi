@@ -1,0 +1,2130 @@
+{
+  "system": "claude",
+  "artifacts": {
+    "claude-code-darwin-arm64": {
+      "kind": "binary",
+      "name": "claude",
+      "version": "2.1.357",
+      "platform": "darwin-arm64",
+      "url": "https://registry.npmjs.org/@anthropic-ai/claude-code-darwin-arm64/-/claude-code-darwin-arm64-2.1.357.tgz",
+      "member": "package/claude",
+      "sha256": "c48f67bce7a56f3ee13922cb03cc0e5eaf5ced60bd23b4b367d9c77e6dc9d091",
+      "watch": {
+        "versionUrl": "https://registry.npmjs.org/@anthropic-ai/claude-code-darwin-arm64/latest",
+        "pattern": "\"version\":\"([0-9]+\\.[0-9]+\\.[0-9]+)\""
+      },
+      "reviewedAt": "2026-12-23T15:31:51Z",
+      "reviewNote": "Claude Code native binary from the npm platform package (tarball integrity matches the registry). Quotes are static strings; the binary was never executed."
+    },
+    "claude-code-npm": {
+      "kind": "npm",
+      "package": "@anthropic-ai/claude-code",
+      "version": "2.1.357",
+      "integrity": "sha512-FURqRAJvE7gh6YCTYqwDacKOzvd16MTTddCtRtzD0tkE6zg4Bnpm/NIFAE5XWtiNKXE34LTcsfNLmVXkqTSlhw==",
+      "files": {
+        "sdk-tools.d.ts": "3039a492acc7e9dbe37b4a6234d6a84b316cbaa8ce61107838032ee56b56fc73"
+      },
+      "reviewedAt": "2026-12-23T15:31:51Z",
+      "reviewNote": "Claude Code npm package 2.1.357; sdk-tools.d.ts holds the tool input schemas. Integrity checked against the downloaded tarball. Since 2.1.353 only output types changed (Glob/Grep stoppedByMessage, ScheduleWakeup outsideLoop); the input schemas are unchanged."
+    },
+    "claude-code-repo": {
+      "kind": "git",
+      "repo": "anthropics/claude-code",
+      "revision": "ba980a079a9d82f8c19980d3419eb152b4144442",
+      "tag": "v2.1.357",
+      "files": {
+        "CHANGELOG.md": "9b17a2540a9354f782ae746d528c4bf2b30fda94"
+      },
+      "watch": {
+        "track": "latest-release",
+        "tagPattern": "^v\\d+\\.\\d+\\.\\d+$"
+      },
+      "reviewedAt": "2026-12-23T15:31:51Z",
+      "reviewNote": "CHANGELOG.md at the v2.1.357 release tag, the same version as the npm package and native binary reviewed here."
+    },
+    "claude-docs-claude-directory": {
+      "kind": "docs",
+      "url": "https://code.claude.com/docs/en/claude-directory.md",
+      "retrieved": "2026-12-23",
+      "normalization": "markdown-v1",
+      "sha256": "1446ea1ec95ec9083535976e05a2f88aef18fd1c0b9e77374be59dced4b3e866",
+      "reviewedAt": "2026-12-23T15:31:51Z",
+      "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
+    },
+    "claude-docs-env-vars": {
+      "kind": "docs",
+      "url": "https://code.claude.com/docs/en/env-vars.md",
+      "retrieved": "2026-12-23",
+      "normalization": "markdown-v1",
+      "sha256": "3778dc8526d646f5e3ba59b396eb6903956de056421bda73dc4878e738097753",
+      "reviewedAt": "2026-12-23T15:31:51Z",
+      "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
+    },
+    "claude-docs-goal": {
+      "kind": "docs",
+      "url": "https://code.claude.com/docs/en/goal.md",
+      "retrieved": "2026-12-23",
+      "normalization": "markdown-v1",
+      "sha256": "3d396460373a1019454a61f559be043f650aaf86cb79ecaf053a1a81c60dab4a",
+      "reviewedAt": "2026-12-23T15:31:51Z",
+      "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
+    },
+    "claude-docs-hooks": {
+      "kind": "docs",
+      "url": "https://code.claude.com/docs/en/hooks.md",
+      "retrieved": "2026-12-23",
+      "normalization": "markdown-v1",
+      "sha256": "f5dee278129a78283263fdd8115914ac9d0b2a3a5f70093a2f34e1d347f69055",
+      "reviewedAt": "2026-12-23T15:31:51Z",
+      "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
+    },
+    "claude-docs-hooks-guide": {
+      "kind": "docs",
+      "url": "https://code.claude.com/docs/en/hooks-guide.md",
+      "retrieved": "2026-12-23",
+      "normalization": "markdown-v1",
+      "sha256": "5bfb719d9888387e0eac9440ccc94a733c8f4fbf3cab34a5845cad9502383340",
+      "reviewedAt": "2026-12-23T15:31:51Z",
+      "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
+    },
+    "claude-docs-managed-settings": {
+      "kind": "docs",
+      "url": "https://code.claude.com/docs/en/managed-settings.md",
+      "retrieved": "2026-12-23",
+      "normalization": "markdown-v1",
+      "sha256": "e906676b88b5849d3a1b14d6fc9102987bce82384597042e9f0b5bbbbfe2d2e5",
+      "reviewedAt": "2026-12-23T15:31:51Z",
+      "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
+    },
+    "claude-docs-mcp": {
+      "kind": "docs",
+      "url": "https://code.claude.com/docs/en/mcp.md",
+      "retrieved": "2026-12-23",
+      "normalization": "markdown-v1",
+      "sha256": "b751131fc9e1525de33a9a43650be09287921fac8bdfd8e2822cc798e30fc758",
+      "reviewedAt": "2026-12-23T15:31:51Z",
+      "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
+    },
+    "claude-docs-memory": {
+      "kind": "docs",
+      "url": "https://code.claude.com/docs/en/memory.md",
+      "retrieved": "2026-12-21",
+      "normalization": "markdown-v1",
+      "sha256": "2656c9974f6c015a67e828d6b44e14378d19e0ddf03629b9bb277370d97a686c",
+      "reviewedAt": "2026-12-21T12:00:00Z",
+      "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
+    },
+    "claude-docs-permissions": {
+      "kind": "docs",
+      "url": "https://code.claude.com/docs/en/permissions.md",
+      "retrieved": "2026-12-23",
+      "normalization": "markdown-v1",
+      "sha256": "7a09d826de9e800e314912667c608cf29618318142df09a105090c8c94d394f4",
+      "reviewedAt": "2026-12-23T15:31:51Z",
+      "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
+    },
+    "claude-docs-sessions": {
+      "kind": "docs",
+      "url": "https://code.claude.com/docs/en/sessions.md",
+      "retrieved": "2026-12-23",
+      "normalization": "markdown-v1",
+      "sha256": "1ec35747015850f94a7361f2efb6bb5f5ce6a098359fe9e5b40c1dab5ad82181",
+      "reviewedAt": "2026-12-23T15:31:51Z",
+      "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
+    },
+    "claude-docs-settings": {
+      "kind": "docs",
+      "url": "https://code.claude.com/docs/en/settings.md",
+      "retrieved": "2026-12-23",
+      "normalization": "markdown-v1",
+      "sha256": "0f94eb4bb232af7a56e53e1cdc85a41a3bb6ab0d2178c7e2c778029b9ade8720",
+      "reviewedAt": "2026-12-23T15:31:51Z",
+      "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
+    },
+    "claude-docs-skills": {
+      "kind": "docs",
+      "url": "https://code.claude.com/docs/en/skills.md",
+      "retrieved": "2026-12-21",
+      "normalization": "markdown-v1",
+      "sha256": "d6488dd722900ad86c403c8e276a272e35220aab835ab2060ca97d9398c1a999",
+      "reviewedAt": "2026-12-21T12:00:00Z",
+      "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
+    },
+    "claude-docs-tools-reference": {
+      "kind": "docs",
+      "url": "https://code.claude.com/docs/en/tools-reference.md",
+      "retrieved": "2026-12-23",
+      "normalization": "markdown-v1",
+      "sha256": "de1a6433e061ed1cd7fb0e5ae48c2083b087713e3082aa753c5a3d8d498f8d08",
+      "reviewedAt": "2026-12-23T15:31:51Z",
+      "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
+    }
+  },
+  "claims": [
+    {
+      "id": "CC-1",
+      "claim": "Claude Code honours CLAUDE_CONFIG_DIR: settings, session history (projects/), plugins, user CLAUDE.md, user rules and the .claude.json file all move under it. Since v2.1.347, setting it stops ~/.claude instructions from loading at all.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-env-vars",
+          "locator": "Variables table, CLAUDE_CONFIG_DIR row (line 489)",
+          "quote": "Override the configuration directory (default: `~/.claude`). All settings, session history, and plugins are stored under this path."
+        },
+        {
+          "artifact": "claude-docs-claude-directory",
+          "locator": "line 227",
+          "quote": "To have Claude Code use a different directory for your personal settings, session history, plugins, and `.claude.json` file, set the [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/en/env-vars) environment variable."
+        },
+        {
+          "artifact": "claude-docs-memory",
+          "locator": "Choose where to put CLAUDE.md files, User instructions row",
+          "quote": "`~/.claude/CLAUDE.md`, or `CLAUDE.md` in the directory you set as [`CLAUDE_CONFIG_DIR`]"
+        },
+        {
+          "artifact": "claude-docs-memory",
+          "locator": "User-level rules",
+          "quote": "If you set [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/en/env-vars#variables), keep them in the `$CLAUDE_CONFIG_DIR/rules/` folder instead."
+        },
+        {
+          "artifact": "claude-code-repo",
+          "file": "CHANGELOG.md",
+          "locator": "CHANGELOG.md:701",
+          "quote": "- Changed (breaking) `CLAUDE_CONFIG_DIR`: when it's set, `~/.claude` instructions stop loading. To keep them, add `@~/.claude/CLAUDE.md` to its `CLAUDE.md` and link its `rules` to `~/.claude/rules`"
+        },
+        {
+          "artifact": "claude-code-repo",
+          "file": "CHANGELOG.md",
+          "locator": "CHANGELOG.md:328",
+          "quote": "- Added a warning at startup when `CLAUDE_CONFIG_DIR` starts with `~`: it isn't expanded, so each project gets its own config folder"
+        }
+      ],
+      "limits": "The docs say the variable can also be set in the `env` block of user or managed settings, which a process-env check would miss. The evidence does not show whether skills/ and commands/ move too, beyond 'all settings, session history, and plugins'.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-2",
+      "claim": "~/.claude/CLAUDE.md (or $CLAUDE_CONFIG_DIR/CLAUDE.md) holds user instructions that load in every project, before project instructions. Block-level HTML comments are stripped and @imports are expanded before it is injected.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-memory",
+          "locator": "Choose where to put CLAUDE.md files",
+          "quote": "CLAUDE.md files can live in several locations, each with a different scope. The table below lists them in load order, from broadest scope to most specific, so a project instruction appears in context after a user instruction."
+        },
+        {
+          "artifact": "claude-docs-memory",
+          "locator": "How CLAUDE.md files load",
+          "quote": "Block-level HTML comments (`<!-- maintainer notes -->`) in CLAUDE.md files are stripped before the content is injected into Claude's context."
+        }
+      ],
+      "limits": "The docs do not say whether YAML frontmatter in a CLAUDE.md is stripped.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "CC-3",
+      "claim": "User-level rules live in ~/.claude/rules/ (or $CLAUDE_CONFIG_DIR/rules/) and load before project rules. For project rules the docs say .md files are discovered recursively, and the user-rules section describes the same mechanism.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-memory",
+          "locator": "User-level rules",
+          "quote": "Personal rules in `~/.claude/rules/` apply to every project on your machine."
+        },
+        {
+          "artifact": "claude-docs-memory",
+          "locator": "Set up rules",
+          "quote": "All `.md` files are discovered recursively, so you can organize rules into subdirectories like `frontend/` or `backend/`"
+        }
+      ],
+      "limits": "The recursion sentence appears under project rules, and the docs do not repeat it for ~/.claude/rules. Symlinked rule dirs are supported upstream.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "CC-4",
+      "claim": "Claude loads CLAUDE.md and CLAUDE.local.md (and .claude/CLAUDE.md) from the working directory and every directory above it, skipping the filesystem root. It does not stop at the repo root. Order runs from the highest dir down, with CLAUDE.local.md after CLAUDE.md in each dir. AGENTS.md is read instead when no CLAUDE.md, .claude/CLAUDE.md or CLAUDE.local.md exists (v2.1.277+). CLAUDE.md and CLAUDE.local.md in subdirectories load once Claude reads, writes or edits another file in that subdirectory, including a Bash view of one file with cat, nl, bat, batcat, head, tail, sed -n 'X,Yp', grep, egrep, fgrep or rg and no pipes or redirects. A subdirectory's AGENTS.md loads through the Read tool when AGENTS.md is in use and that subdirectory has none of the three CLAUDE.md files. An on-demand file over 40,000 characters (200K window; 150,000 at 1M on later models) reaches Claude cut to its start with a note to read the rest.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-memory",
+          "locator": "How CLAUDE.md files load",
+          "quote": "Claude Code loads `CLAUDE.md` and `CLAUDE.local.md` from your current working directory and the directories above it. If you start in `/app`, put your instructions in `/app/CLAUDE.md` instead of `/CLAUDE.md`, because Claude Code skips the filesystem root when it checks parent directories."
+        },
+        {
+          "artifact": "claude-docs-memory",
+          "locator": "How CLAUDE.md files load",
+          "quote": "Within each directory, `CLAUDE.local.md` is appended after `CLAUDE.md`, so your personal notes are the last thing Claude reads at that level."
+        },
+        {
+          "artifact": "claude-docs-memory",
+          "locator": "When Claude Code reads AGENTS.md",
+          "quote": "a `CLAUDE.md`, `.claude/CLAUDE.md`, or `CLAUDE.local.md` in your working directory or a directory above it"
+        },
+        {
+          "artifact": "claude-docs-memory",
+          "locator": "How CLAUDE.md files load",
+          "quote": "Instead of loading them at launch, Claude Code loads each one once Claude reads, writes, or edits another file in that subdirectory."
+        },
+        {
+          "artifact": "claude-docs-memory",
+          "locator": "When Claude Code reads AGENTS.md",
+          "quote": "a subdirectory's `AGENTS.md`, when Claude opens a file there with the Read tool and that subdirectory has none of the three `CLAUDE.md` files of its own"
+        },
+        {
+          "artifact": "claude-docs-memory",
+          "locator": "Claude ignores the end of my subdirectory CLAUDE.md",
+          "quote": "**200K context window**: 40,000 characters"
+        },
+        {
+          "artifact": "claude-docs-tools-reference",
+          "locator": "Edit tool behavior",
+          "quote": "Those commands are `cat`, `nl`, `bat`, `batcat`, `head`, `tail`, `sed -n 'X,Yp'`, `grep`, `egrep`, `fgrep`, and `rg`, each run on one file with no pipes or redirects."
+        },
+        {
+          "artifact": "claude-docs-tools-reference",
+          "locator": "Edit tool behavior",
+          "quote": "When Claude views a file this way, Claude Code also loads any"
+        }
+      ],
+      "limits": "The docs do not fix where .claude/CLAUDE.md sits relative to CLAUDE.local.md within one directory, whether a subdirectory's .claude/CLAUDE.md loads on demand, whether a file deep in a subdirectory loads the CLAUDE.md of every directory above it (read here as yes, top directory first), the wording of the size note, or how the note's limit applies to models other than those named. The Claude Code binary is compiled bytecode, so the nested-memory code could not be read.",
+      "verification": "test",
+      "reviewedAt": "2026-12-23T12:00:00Z"
+    },
+    {
+      "id": "CC-5",
+      "claim": "Project rules are every .md file under .claude/rules/, found recursively (symlinks allowed). paths patterns are relative to the directory that contains that .claude folder.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-memory",
+          "locator": "Set up rules",
+          "quote": "All `.md` files are discovered recursively, so you can organize rules into subdirectories like `frontend/` or `backend/`"
+        },
+        {
+          "artifact": "claude-docs-memory",
+          "locator": "Path-specific rules",
+          "quote": "**Project rules**: the directory that contains the rule's `.claude` folder"
+        }
+      ],
+      "limits": "The docs do not say how rules in a parent dir's .claude/rules are ordered against the cwd's. They do say nested .claude/rules dirs load on demand.",
+      "verification": "test",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "CC-6",
+      "claim": "paths is a YAML list or a comma-separated string. A rule with paths loads when Read/Write/Edit touch a matching file. A rule without paths loads at launch.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-memory",
+          "locator": "Rule frontmatter reference",
+          "quote": "| `paths` | No | Glob patterns that [scope the rule to matching files](#path-specific-rules). Accepts a YAML list or a comma-separated string |"
+        },
+        {
+          "artifact": "claude-docs-memory",
+          "locator": "Set up rules",
+          "quote": "Rules without [`paths` frontmatter](#path-specific-rules) are loaded at launch with the same priority as `.claude/CLAUDE.md`."
+        }
+      ],
+      "limits": "Glob semantics are covered under X-4@claude. Invalid YAML makes Claude ignore the frontmatter and treat the rule as always-on.",
+      "verification": "test",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "CC-7",
+      "claim": "Claude Code reads only `paths` from rule frontmatter and ignores every other field. Rule names and descriptions are not an upstream concept.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-memory",
+          "locator": "Rule frontmatter reference",
+          "quote": "`paths` is the only field Claude Code reads from a rule; any other field is ignored without an error. Claude Code removes the frontmatter before loading the rule into context."
+        }
+      ],
+      "limits": "Rule descriptions have no upstream meaning.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "CC-8",
+      "claim": "Claude expands @path imports in CLAUDE.md (and AGENTS.md). Paths resolve relative to the importing file, imports recurse up to 4 hops, and code spans and fences are skipped. An import outside the working directory needs approval.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-memory",
+          "locator": "Import additional files",
+          "quote": "CLAUDE.md files can import additional files using `@path/to/import` syntax. Imported files are expanded and loaded into context alongside the CLAUDE.md that references them."
+        },
+        {
+          "artifact": "claude-docs-memory",
+          "locator": "Import additional files",
+          "quote": "Relative paths resolve relative to the file containing the import, not the working directory. Imported files can recursively import other files, with a maximum depth of four hops."
+        }
+      ],
+      "limits": "The external-import approval flow has no Pi equivalent.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "CC-9",
+      "claim": "Project skills load from .claude/skills/<name>/SKILL.md in the start dir and every parent up to the repo root (worktree root in a linked worktree). Personal skills load from ~/.claude/skills. On a name clash, enterprise beats personal and personal beats project. Nested skills below cwd load lazily. Plugin skills are namespaced.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-skills",
+          "locator": "Load skills in monorepos and subdirectories",
+          "quote": "Claude Code loads project skills from `.claude/skills/` in the directory where you start it and in every parent directory up to the repository root, so starting in `packages/frontend/` still picks up skills defined at the root."
+        },
+        {
+          "artifact": "claude-docs-skills",
+          "locator": "Resolve skills that share a name",
+          "quote": "| Two of enterprise, personal, and project | Enterprise over personal, and personal over project. With `deploy` in both `~/.claude/skills/` and the project's `.claude/skills/`, `/deploy` runs the personal one |"
+        }
+      ],
+      "limits": "On a name clash Claude runs the personal skill over the project skill. Not checked: how Pi itself names skills.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "CC-10",
+      "claim": "Command files in subdirectories of .claude/commands are loaded and namespaced: .claude/commands/frontend/component.md becomes /frontend:component. Commands are the legacy form of skills and accept the same frontmatter except name and paths. A skill beats a command of the same name.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-skills",
+          "locator": "How a skill gets its command name",
+          "quote": "| File in a subdirectory of `.claude/commands/` | Subdirectory path relative to `commands/` with each `/` replaced by `:`, then the file name without extension | `.claude/commands/frontend/component.md` \u2192 `/frontend:component` |"
+        },
+        {
+          "artifact": "claude-docs-skills",
+          "locator": "Choose where skills load",
+          "quote": "a Markdown file in `.claude/commands/` is the older format and still works. It supports the same [frontmatter](#frontmatter-reference) except `name` and `paths`."
+        }
+      ],
+      "limits": "The docs do not say whether .claude/commands in parent dirs up to the repo root are scanned, as they are for skills.",
+      "verification": "test",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "CC-11",
+      "claim": "Project-scope MCP servers live in .mcp.json at the project root under the key `mcpServers`.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-mcp",
+          "locator": "Project scope",
+          "quote": "Project-scoped servers enable team collaboration by storing configurations in a `.mcp.json` file at your project's root directory."
+        },
+        {
+          "artifact": "claude-docs-mcp",
+          "locator": "Project scope (example)",
+          "quote": "\"mcpServers\": {\n    \"shared-server\": {"
+        }
+      ],
+      "limits": "The docs say 'project root', not 'git root'. The `servers` key is not a Claude key; it comes from VS Code. managed-mcp.json, plugin .mcp.json and --mcp-config are further Claude sources.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-12",
+      "claim": "~/.claude.json holds user-scope servers at top-level `mcpServers` and local-scope servers at `projects[<project path>].mcpServers`. Local scope exists outside git repos too. With CLAUDE_CONFIG_DIR set, the file is $CLAUDE_CONFIG_DIR/.claude.json.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-mcp",
+          "locator": "Local scope",
+          "quote": "Local scope is the default. A local-scoped server loads only in the project where you added it and stays private to you. Claude Code stores it in `~/.claude.json` under that project's path."
+        },
+        {
+          "artifact": "claude-docs-mcp",
+          "locator": "Local scope (example)",
+          "quote": "\"projects\": {\n    \"/path/to/your/project\": {\n      \"mcpServers\": {"
+        },
+        {
+          "artifact": "claude-docs-mcp",
+          "locator": "User scope",
+          "quote": "User-scoped servers are stored in `~/.claude.json` and provide cross-project accessibility"
+        },
+        {
+          "artifact": "claude-code-repo",
+          "file": "CHANGELOG.md",
+          "locator": "CHANGELOG.md:4625",
+          "quote": "- Fixed `claude mcp add`, `claude mcp remove` and `/mcp` naming the current folder instead of the project entry in `~/.claude.json` that holds a local-scope server when run below a repository root"
+        }
+      ],
+      "limits": "The changelog entry implies the project entry can be the repo root when Claude runs below it. The exact key derivation (realpath, a git-root versus cwd fallback, '/' on Windows per CHANGELOG:821) is not documented.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-13",
+      "claim": "Claude reads the shared .claude/settings.json only from the session's primary working directory, not from every dir between the repo root and cwd. In a git repo it reads .claude/settings.local.json at the repo root, with exceptions, plus any legacy copy in the start dir. Hooks also come from managed settings (managed-settings.json, managed-settings.d/*.json), enabled plugins' hooks/hooks.json, and skill and subagent frontmatter.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-settings",
+          "locator": "Where Claude Code keeps the local file in a git repository",
+          "quote": "Claude Code reads the shared `.claude/settings.json` from the session's [primary working directory](https://code.claude.com/docs/en/permissions.md#working-directories), so to use a file committed at the repository root, start Claude Code there."
+        },
+        {
+          "artifact": "claude-docs-settings",
+          "locator": "Where Claude Code keeps the local file in a git repository",
+          "quote": "If you start Claude Code in a subdirectory of a git repository, it reads and writes that file at the repository root and applies the approval across the whole repository."
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Hook locations",
+          "quote": "| Managed policy settings | Organization-wide | Yes, admin-controlled |\n| [Plugin](https://code.claude.com/docs/en/plugins/overview.md) `hooks/hooks.json` | When plugin is enabled | Yes, bundled with the plugin |"
+        },
+        {
+          "artifact": "claude-docs-managed-settings",
+          "locator": "line 115",
+          "quote": "**File-based**: `managed-settings.json`, an optional `managed-settings.d/` directory, and `managed-mcp.json` in the system directory: `/Library/Application Support/ClaudeCode/` on macOS, `/etc/claude-code/` on Linux and WSL"
+        }
+      ],
+      "limits": "The local file stays next to .claude/settings.json outside git, when the repo root is $HOME, on Windows, or when ownership differs. MDM and server-managed settings cannot be read from disk portably.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-14",
+      "claim": "disableAllHooks takes the value left after settings precedence: managed > --settings > project local > shared project > user. Outside managed settings it cannot disable managed hooks.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Disable or remove hooks",
+          "quote": "Claude Code reads the value left after [settings precedence](https://code.claude.com/docs/en/settings.md#settings-precedence) applies, so a `\"disableAllHooks\": false` in a project's `.claude/settings.json` overrides a `true` in your user settings."
+        },
+        {
+          "artifact": "claude-docs-settings",
+          "locator": "Settings precedence",
+          "quote": "Settings precedence, highest first: managed settings, command line, project local, shared project, user."
+        }
+      ],
+      "limits": "With the CC-13 file set (user, cwd project, root local) a plain last-wins order would match.",
+      "verification": "test",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-15",
+      "claim": "The hooks.{Event}[] \u2192 {matcher, hooks[]} schema matches. Handler `type` is required. Command handlers also accept args, shell, statusMessage, once (skill frontmatter only), onFailure and asyncRewake.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Common fields",
+          "quote": "| `type` | yes | `\"command\"`, `\"http\"`, `\"mcp_tool\"`, `\"prompt\"`, or `\"agent\"` |"
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Command hook fields",
+          "quote": "| `onFailure` | no | Whether the action that triggered the hook goes ahead when the hook fails: `\"continue\"` or `\"block\"`."
+        }
+      ],
+      "limits": "Defaulting a missing type to command is lenient. The docs do not show how Claude treats a handler with no type.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-16",
+      "claim": "All 11 mapped names are current Claude Code events. Claude has many more (Setup, InstructionsLoaded, UserPromptExpansion, PreSkillShellCommand, MessageDisplay, PermissionRequest, PermissionDenied, PostToolBatch, Notification, SubagentStart/Stop, TaskCreated/Completed, TeammateIdle, ConfigChange, CwdChanged, DirectoryAdded, FileChanged, WorktreeCreate/Remove, PreModelSwitch, PostModelSwitch, Elicitation, ElicitationResult).",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Hook lifecycle, event table",
+          "quote": "| `PostToolUseFailure` | After a tool call fails |\n| `PostToolBatch` | After a full batch of parallel tool calls resolves, before the next model call |"
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Hook lifecycle",
+          "quote": "* per turn: `UserPromptSubmit`, `Stop`, `StopFailure`, and `Interrupt`"
+        }
+      ],
+      "limits": "PostToolBatch and PostModelSwitch have plausible Pi analogues (turn_end, model change) that are not checked here.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-17",
+      "claim": "StopFailure (added v2.1.78) and Interrupt (added v2.1.335) are Claude Code hook events.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Hook lifecycle, event table",
+          "quote": "| `StopFailure` | When the turn ends due to an API error |"
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Hook lifecycle, event table",
+          "quote": "| `Interrupt` | When an interrupt ends the main conversation's turn |"
+        },
+        {
+          "artifact": "claude-code-repo",
+          "file": "CHANGELOG.md",
+          "locator": "CHANGELOG.md:11817",
+          "quote": "- Added `StopFailure` hook event that fires when the turn ends due to an API error (rate limit, auth failure, etc.)"
+        },
+        {
+          "artifact": "claude-code-repo",
+          "file": "CHANGELOG.md",
+          "locator": "CHANGELOG.md:1561",
+          "quote": "- Added an `Interrupt` hook event that fires when a turn is interrupted and says whether a person, another session or the system stopped it"
+        }
+      ],
+      "limits": "Users on Claude Code older than 2.1.335 have no Interrupt event. Both events ignore hook output except terminalSequence.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-18",
+      "claim": "\"*\", \"\" or a missing matcher matches everything. A matcher made only of letters, digits, _, -, spaces, `,` and `|` is an exact name or a list split on `|` or `,`. Anything else is an unanchored JS regex (RegExp.test). FileChanged and StopFailure use a narrower exact set (letters, digits, _, | only).",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Matcher patterns",
+          "quote": "| Only letters, digits, `_`, `-`, spaces, `,`, and `\\|` | Exact string, or list of exact strings separated by `\\|` or `,` with optional surrounding whitespace |"
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Matcher patterns",
+          "quote": "`FileChanged` and `StopFailure` use a narrower exact-match set of letters, digits, `_`, and `|` only. A hyphen, space, or comma in a matcher for those two events keeps it on the regular-expression path, and only `|` separates alternatives."
+        }
+      ],
+      "limits": "Upstream, a Bash matcher also matches Monitor commands on PreToolUse, which has no Pi analogue.",
+      "verification": "test",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-19",
+      "claim": "MultiEdit is no longer a Claude Code tool. The 2.1.357 tool input schemas and the tools reference have no MultiEdit, and the permissions docs call it 'legacy'. The binary keeps the name only in legacy file-tool lists. Hooks never see tool_name MultiEdit.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-code-npm",
+          "file": "sdk-tools.d.ts",
+          "locator": "package/sdk-tools.d.ts:11-54 (ToolInputSchemas union)",
+          "quote": "export type ToolInputSchemas =\n  | AgentInput\n  | BashInput\n  | ExitPlanModeInput\n  | FileEditInput\n  | FileReadInput\n  | FileWriteInput\n  | GlobInput\n  | GrepInput"
+        },
+        {
+          "artifact": "claude-docs-permissions",
+          "locator": "Write(path), Glob(path), and Grep(path) rules don't match",
+          "quote": "* **`Write`, `NotebookEdit`, or legacy `MultiEdit`**: use `Edit(docs/**)` in place of `Write(docs/**)`."
+        },
+        {
+          "artifact": "claude-code-darwin-arm64",
+          "locator": "package/claude byte offset 81283519",
+          "quote": "Read|Write|Edit|MultiEdit|NotebookEdit|Grep|Glob"
+        }
+      ],
+      "limits": "The CHANGELOG does not record when MultiEdit was removed. The binary string shows the name is still recognised somewhere (probably permission-rule aliasing), not that a tool exists.",
+      "verification": "test",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-20",
+      "claim": "`if` holds one permission rule. Bash/PowerShell/Monitor patterns match the command, checking each subcommand (with leading VAR= stripped) and commands inside $() and backticks. Read/Edit/Write/NotebookEdit patterns match the file path. Grep and Glob patterns match the `pattern` argument. `Bash(ls *)` also matches bare `ls`. When the command can't be split, the hook runs. `if` is evaluated only on tool events (and PreSkillShellCommand), and a hook with `if` on any other event does not run.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks-guide",
+          "locator": "Filter by tool name and arguments with the if field",
+          "quote": "* **`Grep`, `Glob`**: matches the call's `pattern` argument"
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Common fields, if row",
+          "quote": "Only evaluated on `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `PermissionRequest`, `PermissionDenied`, and `PreSkillShellCommand`. On other events, a hook with `if` set doesn't run"
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "How if patterns match Bash commands",
+          "quote": "| `Bash(git *)` | `FOO=bar git push` | yes | leading assignments are stripped; `git push` matches |"
+        },
+        {
+          "artifact": "claude-docs-permissions",
+          "locator": "line 237",
+          "quote": "* **A `*` at the end, with a space before it, also matches the bare command.** `Bash(ls *)` matches `ls`, and `Bash(git log *)` matches `git log`."
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "How if patterns match Bash commands",
+          "quote": "When Claude Code can't split the Bash input into subcommands, it runs your hook without applying the pattern."
+        }
+      ],
+      "limits": "Claude's full permission-rule grammar (gitignore-style paths, ~ expansion, path anchoring at the working dir) is not reproduced here. The docs call the filter best-effort.",
+      "verification": "test",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-21",
+      "claim": "The Bash tool input has command and an optional timeout in milliseconds, plus optional description, run_in_background and dangerouslyDisableSandbox.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-code-npm",
+          "file": "sdk-tools.d.ts",
+          "locator": "package/sdk-tools.d.ts:827-836 (BashInput)",
+          "quote": "command: string;\n  /**\n   * Optional timeout in milliseconds (max 600000 for a foreground command)\n   */\n  timeout?: number;"
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "PreToolUse input > Bash",
+          "quote": "| `timeout` | number | `120000` | Optional timeout in milliseconds."
+        }
+      ],
+      "limits": "Pi seconds are converted to ms correctly (PI-21). Claude caps values above the maximum instead of rejecting them.",
+      "verification": "test",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-22",
+      "claim": "Read takes file_path, offset and limit (plus pages and allow_large). In hook input, file_path for Read/Write/Edit is always absolute, because Claude expands ~ and relative paths before hooks run.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "PreToolUse input",
+          "quote": "For the file tools `Write`, `Edit`, and `Read`, `tool_input.file_path` is always absolute:"
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "PreToolUse input",
+          "quote": "* Claude Code expands `~` and relative paths before hooks run, so a hook that matches on paths can't be bypassed via `~` or a relative spelling of the same path"
+        },
+        {
+          "artifact": "claude-code-npm",
+          "file": "sdk-tools.d.ts",
+          "locator": "package/sdk-tools.d.ts:895-903 (FileReadInput)",
+          "quote": "file_path: string;\n  /**\n   * The line number to start reading from. Only provide if the file is too large to read at once\n   */\n  offset?: number;"
+        }
+      ],
+      "limits": "Field names match. Passing Pi's relative path breaks path-matching hooks and lets a relative spelling bypass them.",
+      "verification": "test",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-23",
+      "claim": "Edit has file_path, old_string, new_string and replace_all. No MultiEdit tool exists (CC-19), so Claude makes several edits as separate Edit calls, each firing its own PreToolUse.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-code-npm",
+          "file": "sdk-tools.d.ts",
+          "locator": "package/sdk-tools.d.ts:877-893 (FileEditInput)",
+          "quote": "file_path: string;\n  /**\n   * The text to replace\n   */\n  old_string: string;"
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "PreToolUse input > Edit",
+          "quote": "| `replace_all` | boolean | `false` | Whether to replace all occurrences |"
+        }
+      ],
+      "limits": "The single-edit mapping is right. Only the multi-edit (and zero-edit) branch uses an obsolete shape.",
+      "verification": "test",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-24",
+      "claim": "Write has file_path (absolute) and content.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-code-npm",
+          "file": "sdk-tools.d.ts",
+          "locator": "package/sdk-tools.d.ts:917-926 (FileWriteInput)",
+          "quote": "The absolute path to the file to write (must be absolute, not relative)"
+        }
+      ],
+      "limits": "Paths must be absolute (CC-22).",
+      "verification": "test",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-25",
+      "claim": "Grep has pattern, path, glob, output_mode, -B/-A/-C/context, -n, -i, -o, type, head_limit, offset and multiline. On macOS, Linux and WSL native builds, Glob and Grep are absent by default and searches reach hooks as Bash calls (embedded bfs/ugrep).",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-code-npm",
+          "file": "sdk-tools.d.ts",
+          "locator": "package/sdk-tools.d.ts:937-998 (GrepInput)",
+          "quote": "Number of lines to show before and after each match (rg -C). Requires output_mode: \"content\", ignored otherwise."
+        },
+        {
+          "artifact": "claude-code-npm",
+          "file": "sdk-tools.d.ts",
+          "locator": "package/sdk-tools.d.ts:937-998 (GrepInput)",
+          "quote": "Limit output to first N lines/entries, equivalent to \"| head -N\"."
+        },
+        {
+          "artifact": "claude-docs-tools-reference",
+          "locator": "Glob tool behavior",
+          "quote": "On macOS, Linux, and WSL, Claude Code leaves Glob and [Grep](#grep-tool-behavior) out of the default tool set, and Claude searches with `find` and `grep` through the Bash tool instead."
+        }
+      ],
+      "limits": "There is no Claude counterpart to Pi's `literal`. On most Unix setups a Claude-native hook author never sees Grep/Glob, so hooks that match Bash for searches won't fire on Pi grep/find.",
+      "verification": "test",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-26",
+      "claim": "find\u2192Glob {pattern, path} matches the current Glob tool (absent by default on Unix native builds). There is no LS tool: Claude lists directories with Bash `ls`, and Read does not read directories.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-code-npm",
+          "file": "sdk-tools.d.ts",
+          "locator": "package/sdk-tools.d.ts:927-936 (GlobInput)",
+          "quote": "export interface GlobInput {\n  /**\n   * The glob pattern to match files against\n   */\n  pattern: string;"
+        },
+        {
+          "artifact": "claude-docs-tools-reference",
+          "locator": "Read tool behavior (line 581)",
+          "quote": "Read only reads files, not directories. Claude lists directory contents with a shell command such as `ls`."
+        },
+        {
+          "artifact": "claude-code-repo",
+          "file": "CHANGELOG.md",
+          "locator": "CHANGELOG.md:14056",
+          "quote": "- Renamed tools for consistency: LSTool -> LS, View -> Read, etc."
+        }
+      ],
+      "limits": "The current tool list (tools-reference table and sdk-tools.d.ts) has no LS. The CHANGELOG does not record when it was removed.",
+      "verification": "test",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-27",
+      "claim": "Common input fields are session_id, prompt_id (absent until the first input), transcript_path (always a path), cwd, scratchpad_dir (optional), permission_mode, effort ({level}, on tool-context events), model and context_window (on tool-context events, CC-28) and hook_event_name. permission_mode is not sent on every event: the SessionStart, PreCompact, PostCompact, StopFailure and SessionEnd examples omit it.",
+      "status": "partial",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Common input fields",
+          "quote": "| `permission_mode` | Current [permission mode](https://code.claude.com/docs/en/permissions.md#permission-modes): `\"default\"`, `\"plan\"`, `\"acceptEdits\"`, `\"auto\"`, `\"dontAsk\"`, or `\"bypassPermissions\"`."
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Common input fields",
+          "quote": "Not all events receive this field. Check the JSON example in each [hook event](#hook-events) section"
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Common input fields",
+          "quote": "| `prompt_id` | UUID identifying the user prompt currently being processed."
+        }
+      ],
+      "limits": "The docs do not list exactly which events get permission_mode. A null transcript_path is outside Claude's contract.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-28",
+      "claim": "Since v2.1.345, events with a tool-use context such as PreToolUse, PostToolUse, PermissionRequest, Stop and SubagentStop receive `model` (inside a subagent, the subagent's model) and `context_window` ({context_window_size}, in tokens). SessionStart can also receive `model` and may omit it, e.g. after /clear. Model-switch events get from_model/to_model instead.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Common input fields, model row",
+          "quote": "| `model` | ID of the model in use, such as `\"claude-opus-4-8\"` or `\"claude-opus-4-6[1m]\"`. Inside a subagent, the subagent's model. Present for events such as `PreToolUse`, `PostToolUse`, `PermissionRequest`, `Stop`, and `SubagentStop` on Claude Code v2.1.345 or later. |"
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Common input fields, context_window row",
+          "quote": "| `context_window` | Object whose `context_window_size` field is the model's context window in tokens, such as `200000` or `1000000`."
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Common input fields",
+          "quote": "[SessionStart](#sessionstart-input) hooks can also receive a `model` field. [PreModelSwitch](#premodelswitch) and [PostModelSwitch](#postmodelswitch) hooks receive `from_model` and `to_model` instead"
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "SessionStart input, model row",
+          "quote": "It can be omitted, for example after `/clear` or when a session is restored through conversation recovery"
+        }
+      ],
+      "limits": "The docs name examples ('events such as'), not the full list: whether PostToolUseFailure, UserPromptSubmit, StopFailure, Interrupt, PreCompact, PostCompact or SessionEnd input carries model or context_window is unknown. The JSON examples in the event sections omit both fields. SessionStart may also carry agent_type, session_title and resume-cost fields, which are optional.",
+      "verification": "test",
+      "reviewedAt": "2026-12-23T18:00:00Z"
+    },
+    {
+      "id": "CC-29",
+      "claim": "Tool events carry tool_name, tool_input and tool_use_id. MCP tools add an mcp_server object. PostToolUse and PostToolUseFailure add an optional duration_ms.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "PreToolUse input",
+          "quote": "In addition to the [common input fields](#common-input-fields), PreToolUse hooks receive `tool_name`, `tool_input`, and `tool_use_id`."
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "PostToolUse input",
+          "quote": "| `duration_ms` | Optional. Tool execution time in milliseconds. Excludes time spent in permission prompts and PreToolUse hooks |"
+        }
+      ],
+      "limits": "Pi toolCallIds are not toolu_-prefixed. The docs do not state the format.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-30",
+      "claim": "PostToolUse tool_response is the tool's own result object, so its shape varies per tool. Write returns {filePath, type:\"create\", ...}, Bash returns {stdout, stderr, interrupted, isImage, ...}, Edit returns {filePath, oldString, newString, ...}, Read returns {type:\"text\", file:{filePath, content, numLines, startLine, totalLines}}. There is no generic {output, success, filePath}.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "PostToolUse input",
+          "quote": "The input includes both `tool_input`, the arguments sent to the tool, and `tool_response`, the result it returned. The exact schema for both depends on the tool."
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "PostToolUse input (example)",
+          "quote": "\"tool_response\": {\n    \"filePath\": \"/path/to/file.txt\",\n    \"type\": \"create\"\n  },"
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "PostToolUse decision control",
+          "quote": "For example, the `Bash` tool returns an object with `stdout`, `stderr`, `interrupted`, and `isImage` fields."
+        },
+        {
+          "artifact": "claude-code-npm",
+          "file": "sdk-tools.d.ts",
+          "locator": "package/sdk-tools.d.ts:3429 (BashOutput), 3574 (FileEditOutput), 3626 (FileWriteOutput)",
+          "quote": "export interface BashOutput {\n  /**\n   * The standard output of the command\n   */"
+        },
+        {
+          "artifact": "claude-code-npm",
+          "file": "sdk-tools.d.ts",
+          "locator": "package/sdk-tools.d.ts:3626",
+          "quote": "export interface FileWriteOutput {\n  /**\n   * Whether a new file was created or an existing file was updated\n   */\n  type: \"create\" | \"update\";"
+        }
+      ],
+      "limits": "Pi cannot reproduce every field (structuredPatch, gitDiff). The common fields can be synthesised.",
+      "verification": "test",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-31",
+      "claim": "PostToolUseFailure gets tool_name, tool_input, tool_use_id, error (a string, usually the text Claude received; for Bash the first line is `Exit code N`), an optional is_interrupt, and an optional duration_ms. It does not fire for validation rejections or permission denials.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "PostToolUseFailure input",
+          "quote": "| `error` | String describing what went wrong. The format depends on the tool that failed |"
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "PostToolUseFailure",
+          "quote": "This event doesn't fire for tool calls rejected before execution: an unknown tool name, input that fails schema or tool-specific validation, or a permission denial."
+        }
+      ],
+      "limits": "Pi's error text for bash may not start with 'Exit code N'.",
+      "verification": "test",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-32",
+      "claim": "prompt, source, reason, trigger, stop_hook_active and last_assistant_message are real fields, but several details differ. PreCompact custom_instructions is null for auto runs or when /compact gets no text, not \"\". PostCompact gets compact_summary, not custom_instructions. StopFailure requires `error` (plus optional error_details), and its last_assistant_message holds the API error string. Interrupt gets source, reason and an optional via. Stop also gets background_tasks and session_crons.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "PreCompact input",
+          "quote": "For `manual`, `custom_instructions` contains what the user passes into `/compact` and is `null` when they pass nothing. For `auto`, `custom_instructions` is `null`."
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "PostCompact input",
+          "quote": "In addition to the [common input fields](#common-input-fields), PostCompact hooks receive `trigger` and `compact_summary`."
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "StopFailure input",
+          "quote": "In addition to the [common input fields](#common-input-fields), StopFailure hooks receive `error`, optional `error_details`, and optional `last_assistant_message`. The `error` field identifies the error type and is used for matcher filtering."
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Interrupt input",
+          "quote": "In addition to the [common input fields](#common-input-fields), Interrupt hooks receive `source`, `reason`, and optional `via`."
+        }
+      ],
+      "limits": "Pi may not expose the compaction summary or the API error class directly. Mapping a Pi error to the Claude error vocabulary is a heuristic.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-33",
+      "claim": "Exit 2 blocks on events that can block, with stderr as the reason. If the hook also printed JSON with a blocking decision, that decision's reason wins. Any other non-zero exit with valid JSON counts as success, and the JSON fields decide; without valid JSON it is a non-blocking error. Exceptions: onFailure:\"block\", and Windows without Git Bash.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Exit code 2",
+          "quote": "The message that comes with the block is your hook's stderr. If your hook also printed JSON that makes a blocking decision, Claude Code uses that decision's reason instead."
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Exit code output (table)",
+          "quote": "| JSON object that passes [schema validation](#json-output) | Success. The fields apply | Blocking error. Claude Code still reads the fields, but a `PreToolUse` call stays blocked even if you return `\"allow\"` or `continue: false`."
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Exit code output",
+          "quote": "For example, when a `PreToolUse` hook exits 1 but prints JSON that passes validation, that JSON can still decide what happens."
+        }
+      ],
+      "limits": "Exit 2 on a non-blocking event (SessionStart, PostCompact, SessionEnd) only shows stderr to the user, and on StopFailure or Interrupt it is ignored.",
+      "verification": "test",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-34",
+      "claim": "Plain-text stdout on exit 0 becomes context for UserPromptSubmit, UserPromptExpansion, SessionStart and PostModelSwitch. PreCompact stdout becomes the compaction-summary instructions. Stdout counts as JSON only if it starts with `{` and ends with `}`. Text that starts with `{` and ends with `}` but doesn't parse is a parse failure and is not added as context.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Exit code 0",
+          "quote": "* **`UserPromptSubmit`, `UserPromptExpansion`, `SessionStart`, and `PostModelSwitch`**: Claude Code adds plain-text stdout as context that Claude can see and act on. It doesn't add stdout it failed to parse."
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Exit code 0",
+          "quote": "* **`PreCompact`**: your stdout becomes [instructions for the compaction summary](#precompact-output)"
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Exit code 0",
+          "quote": "* **Anything else that starts with `{` and ends with `}` but isn't valid JSON**: a parse failure."
+        }
+      ],
+      "limits": "Mapping PreCompact stdout onto Pi's customInstructions is not checked against Pi's API here.",
+      "verification": "test",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-35",
+      "claim": "PreToolUse decisions live in hookSpecificOutput.permissionDecision: allow, deny, ask, or defer (-p only). Precedence is deny > defer > ask > allow. The deprecated top-level `decision` accepts only \"approve\" (\u2192 allow) and \"block\" (\u2192 deny), not deny or ask. hookSpecificOutput requires hookEventName, and the binary has explicit missing-field and event-mismatch errors.",
+      "status": "partial",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "PreToolUse decision control (deprecation note)",
+          "quote": "| `decision: \"approve\"` | `permissionDecision: \"allow\"` |\n> | `decision: \"block\"` | `permissionDecision: \"deny\"` |"
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "JSON output",
+          "quote": "* **`hookSpecificOutput`** is a nested object for events that need richer control. It requires a `hookEventName` field set to the event name."
+        },
+        {
+          "artifact": "claude-code-darwin-arm64",
+          "locator": "package/claude byte offset 86528541",
+          "quote": "hookSpecificOutput is missing required field \"hookEventName\" (top-level decision is the legacy approve|block field; for \"ask\" use hookSpecificOutput.permissionDecision in a PreToolUse hook)"
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "PreToolUse decision control",
+          "quote": "When multiple PreToolUse hooks return different decisions, precedence is `deny` > `defer` > `ask` > `allow`."
+        }
+      ],
+      "limits": "The binary strings show the validation messages exist. Without running the binary they do not show whether a mismatched hookEventName drops the whole object or only hookSpecificOutput.",
+      "verification": "test",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-36",
+      "claim": "hookSpecificOutput.updatedInput replaces the whole tool input (no merge). It works with allow (auto-approve) or ask (shows the modified input), and is ignored for defer.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "PreToolUse decision control",
+          "quote": "Replaces the entire input object, so include unchanged fields alongside modified ones. Claude Code evaluates permission rules against the input your hook returns. Combine with `\"allow\"` to auto-approve, or `\"ask\"` to show the modified input to the user. For `\"defer\"`, ignored."
+        }
+      ],
+      "limits": "The docs do not say how several hooks' updatedInput values combine. They say nothing either way about updatedInput alongside deny, so ignoring it then is safe.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-37",
+      "claim": "additionalContext is delivered as a system reminder, continue:false plus stopReason ends the turn, and systemMessage warns the user. Exceptions: PreCompact and PostCompact discard systemMessage and continue. SessionEnd discards its JSON. StopFailure and Interrupt ignore everything but terminalSequence. On PreToolUse, continue:false does not block the call but does end the turn.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "JSON output",
+          "quote": "| `continue` | `true` | If `false`, Claude ends its [turn](https://code.claude.com/docs/en/glossary.md#turn) after the hook runs. It doesn't block a `PreToolUse` tool call, so to do that, also return `permissionDecision: \"deny\"`."
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "PreCompact",
+          "quote": "Claude Code discards a PreCompact hook's `systemMessage` and `continue` fields."
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "SessionEnd input",
+          "quote": "Claude Code discards their [JSON output fields](#json-output), such as `systemMessage`."
+        }
+      ],
+      "limits": "terminalSequence has no Pi analogue.",
+      "verification": "test",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-38",
+      "claim": "hookSpecificOutput.updatedToolOutput replaces the result for every tool (v2.1.121+), but it must match the tool's output shape, which is an object for built-in tools (Bash: {stdout, stderr, interrupted, isImage}). updatedMCPToolOutput applies only to MCP tools and takes a string or an array of content blocks.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "PostToolUse decision control",
+          "quote": "| `updatedToolOutput` | Replaces the tool's output with the provided value before it is sent to Claude. The value must match the tool's output shape."
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "PostToolUse decision control",
+          "quote": "| `updatedMCPToolOutput` | Replaces the output for [MCP tools](#match-mcp-tools) only. Prefer `updatedToolOutput`, which also works for built-in tools |"
+        },
+        {
+          "artifact": "claude-code-repo",
+          "file": "CHANGELOG.md",
+          "locator": "CHANGELOG.md:10839",
+          "quote": "- PostToolUse hooks can now replace tool output for all tools via `hookSpecificOutput.updatedToolOutput` (previously MCP-only)"
+        }
+      ],
+      "limits": "The object form must match the tool's output shape (e.g. a Bash {stdout: \"[redacted]\"} redaction).",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-39",
+      "claim": "A PostToolUse decision:\"block\" adds the reason next to the tool result while Claude still sees the original output. continue:false ends the turn.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "PostToolUse decision control",
+          "quote": "| `decision` | `\"block\"` adds the `reason` next to the tool result. Claude still sees the original output; to replace it, use `updatedToolOutput` |"
+        }
+      ],
+      "limits": "ctx.abort() is an approximation of 'ends its turn after the hook runs'.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-40",
+      "claim": "On Stop, decision:block or exit 2 keeps Claude working with the reason, and continue:false takes precedence and ends the turn. hookSpecificOutput.additionalContext without a block also keeps Claude working. The cap is 8 consecutive continuations, reset whenever Claude calls a tool, and CLAUDE_CODE_STOP_HOOK_BLOCK_CAP changes it.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Stop decision control",
+          "quote": "| `hookSpecificOutput.additionalContext` | Non-error feedback for Claude. The conversation continues so Claude can act on it |"
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Exit code 2",
+          "quote": "* **JSON that sets `continue: false`**: on events such as `Stop` and `SubagentStop`, the field takes precedence over exit code 2, so Claude or the subagent ends its turn."
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Stop input",
+          "quote": "Claude Code applies an 8-consecutive-continuation cap: after stop hooks have continued the turn eight times in a row, Claude Code overrides the next block and ends the turn. The count of consecutive continuations resets each time Claude calls a tool."
+        }
+      ],
+      "limits": "Stop does not run on user interrupts. On structured-output completion Stop runs, but the turn can end even if the hook blocks or returns additionalContext; Pi has no structured-output completion.",
+      "verification": "test",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-41",
+      "claim": "A UserPromptSubmit decision:block or exit 2 rejects the prompt. reason (or stderr) is shown to the user and not added to context. continue:false ends the turn.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "UserPromptSubmit decision control",
+          "quote": "| `decision` | `\"block\"` rejects the prompt. Omit to allow the prompt to proceed |"
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "UserPromptSubmit decision control",
+          "quote": "| `reason` | Shown to the user when `decision` is `\"block\"`. Not added to context"
+        }
+      ],
+      "limits": "The docs say nothing specific about whether continue:false on UserPromptSubmit drops the prompt, beyond 'ends its turn'. suppressOriginalPrompt and sessionTitle have no Pi analogue.",
+      "verification": "test",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-42",
+      "claim": "PreCompact exit 2 or decision:block blocks compaction. PreCompact discards continue, so continue:false does not cancel. Blocking a proactive auto compaction skips it. Blocking one that recovers from a context-limit error makes the request fail.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "PreCompact",
+          "quote": "Exit with code 2 to block compaction. For a manual `/compact`, the stderr message is shown to the user. You can also block by returning JSON with `\"decision\": \"block\"`."
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "PreCompact",
+          "quote": "Claude Code discards a PreCompact hook's `systemMessage` and `continue` fields."
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "PreCompact",
+          "quote": "If compaction was triggered to recover from a context-limit error already returned by the API, the underlying error surfaces and the current request fails."
+        }
+      ],
+      "limits": "Never cancelling overflow compaction is a reasonable Pi-side safety choice, but it is not Claude's behaviour.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-43",
+      "claim": "Default timeouts: command/http/mcp_tool 600 s, prompt 30 s, agent 60 s. UserPromptSubmit, Interrupt, PreModelSwitch and PostModelSwitch get 30 s and MessageDisplay 10 s. SessionEnd hooks share a 1.5 s budget, which per-hook timeouts raise up to 60 s, or CLAUDE_CODE_SESSIONEND_HOOKS_TIMEOUT_MS sets.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Timeouts",
+          "quote": "* **Command, HTTP, and MCP tool hooks**: 600 seconds\n* **Prompt hooks**: 30 seconds\n* **Agent hooks**: 60 seconds"
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Timeouts",
+          "quote": "* [`UserPromptSubmit`](#userpromptsubmit), [`Interrupt`](#interrupt), [`PreModelSwitch`](#premodelswitch), and [`PostModelSwitch`](#postmodelswitch): 30 seconds"
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "SessionEnd",
+          "quote": "SessionEnd hooks have a default timeout of 1.5 seconds."
+        },
+        {
+          "artifact": "claude-code-darwin-arm64",
+          "locator": "package/claude byte offset 78110198",
+          "quote": "CLAUDE_CODE_SESSIONEND_HOOKS_TIMEOUT_MS"
+        }
+      ],
+      "limits": "See X-22@claude for the SessionEnd budget.",
+      "verification": "test",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-44",
+      "claim": "Hooks run in the current directory. CLAUDE_PROJECT_DIR is the directory the session started in (the worktree with --worktree), not the git root. SessionStart hooks get CLAUDE_ENV_FILE. Claude also removes some variables from the hook environment (OTEL_* exporter vars, CLAUDE_CODE_OAUTH_TOKEN).",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Reference scripts by path",
+          "quote": "* `${CLAUDE_PROJECT_DIR}`: the directory the session started in, which is the worktree when you start with the [`--worktree` flag]"
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Hook handler fields",
+          "quote": "Handlers run in the current directory with Claude Code's environment."
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Persist environment variables",
+          "quote": "SessionStart hooks have access to the `CLAUDE_ENV_FILE` environment variable, which provides a file path where you can persist environment variables for the shell commands Claude runs later in the session."
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Environment variables a hook inherits",
+          "quote": "A hook process inherits the parent environment. Claude Code removes variables from it, including these:"
+        }
+      ],
+      "limits": "Pi has no built-in mechanism to apply CLAUDE_ENV_FILE exports to later bash calls.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-45",
+      "claim": "Transcripts are ~/.claude/projects/<project>/<session-id>.jsonl, where <project> is the working-directory path with non-alphanumeric chars replaced by `-`. Names over 200 chars are truncated to 200 and a hash of the full path is appended. CLAUDE_CONFIG_DIR moves the root, and CLAUDE_CODE_PROJECT_DIR_NAME (only with CLAUDE_CONFIG_DIR) overrides the name. The entry format is internal and changes between versions.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-sessions",
+          "locator": "Where transcripts are stored",
+          "quote": "By default, Claude Code stores transcripts as JSONL at `~/.claude/projects/<project>/<session-id>.jsonl`, where `<project>` is your working directory path with non-alphanumeric characters replaced by `-`."
+        },
+        {
+          "artifact": "claude-docs-sessions",
+          "locator": "Where transcripts are stored",
+          "quote": "For a working directory whose converted name exceeds 200 characters, Claude Code truncates the name to 200 characters and appends a hash of the full path"
+        },
+        {
+          "artifact": "claude-docs-sessions",
+          "locator": "Where transcripts are stored",
+          "quote": "The entry format is internal to Claude Code and changes between versions, so scripts that parse these files directly can break on any release."
+        }
+      ],
+      "limits": "The hash algorithm for long names is undocumented. `-` also encodes `/`, `.` and `_`, so /a/b-c and /a/b/c map to the same directory name.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-46",
+      "claim": "Claude deletes transcripts after 30 days by default (cleanupPeriodDays).",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-sessions",
+          "locator": "Where transcripts are stored",
+          "quote": "| Change the 30-day retention | [`cleanupPeriodDays`](https://code.claude.com/docs/en/settings-reference#cleanupperioddays) | `settings.json` |"
+        }
+      ],
+      "limits": "",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-47",
+      "claim": "The docs do not document transcript record fields and call the format internal. The 2.1.357 binary holds parsing regexes that are consistent with a top-level \"timestamp\" field and user content strings that start with <command-name>.",
+      "status": "unknown",
+      "evidence": [
+        {
+          "artifact": "claude-docs-sessions",
+          "locator": "Where transcripts are stored",
+          "quote": "Each line is a JSON object: a message, a tool use or result, a record of a request Claude Code sent the model, or a metadata entry. The entry format is internal to Claude Code and changes between versions"
+        },
+        {
+          "artifact": "claude-code-darwin-arm64",
+          "locator": "package/claude (static string)",
+          "quote": "\"isMeta\": true\"timestamp\":\"([^\"]+)\"\"nestedSession\":true\"userType\":"
+        }
+      ],
+      "limits": "No primary source establishes sessionId, cwd, type:\"user\" or message.content. Static strings show the names exist in the binary, not how records are written.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-48",
+      "claim": "Strings in the binary show slash commands serialised in user message content as <command-name>/name</command-name> with <command-args>\u2026</command-args>. The /goal docs say a met goal is cleared and recorded in the transcript as achieved or, when only a limit in its own condition (such as `or stop after 20 turns`) ended it, as ended by its own stop rule, with the work possibly unfinished. An impossible goal is cleared with a failed entry. The binary holds the strings `Goal achieved` and `Goal ended by its own stop rule`.",
+      "status": "partial",
+      "evidence": [
+        {
+          "artifact": "claude-code-darwin-arm64",
+          "locator": "package/claude (static string)",
+          "quote": "\"content\":\"<command-name>/"
+        },
+        {
+          "artifact": "claude-code-darwin-arm64",
+          "locator": "package/claude (static string)",
+          "quote": "<command-name>/loop</command-name>"
+        },
+        {
+          "artifact": "claude-code-darwin-arm64",
+          "locator": "package/claude (static string)",
+          "quote": "<command-args>([\\s\\S]*)</command-args>\\s*$"
+        },
+        {
+          "artifact": "claude-code-darwin-arm64",
+          "locator": "package/claude byte offset 82516651",
+          "quote": "Goal ended by its own stop rule"
+        },
+        {
+          "artifact": "claude-code-darwin-arm64",
+          "locator": "package/claude byte offset 82516873",
+          "quote": "Goal achieved"
+        },
+        {
+          "artifact": "claude-docs-goal",
+          "locator": "How evaluation works",
+          "quote": "* **Met**: Claude Code clears the goal and records in the transcript that the goal was achieved or that it [ended at a limit in its condition](#when-a-goal-ends-at-a-limit-in-its-condition)."
+        },
+        {
+          "artifact": "claude-docs-goal",
+          "locator": "How evaluation works",
+          "quote": "Claude Code clears the goal and records a failed entry in the transcript along with the reason."
+        },
+        {
+          "artifact": "claude-docs-goal",
+          "locator": "When a goal ends at a limit in its condition",
+          "quote": "If you see `Goal ended by its own stop rule` in your terminal, the goal reached a limit or exit in its [condition](#write-an-effective-condition), such as `or stop after 20 turns`."
+        },
+        {
+          "artifact": "claude-code-repo",
+          "file": "CHANGELOG.md",
+          "locator": "CHANGELOG.md:129",
+          "quote": "- Improved `/goal`: it takes up to 8,000 characters, up from 4,000, Claude stops sooner once the goal is met, and it says when only a limit such as \"or stop after 20 turns\" ended the goal"
+        }
+      ],
+      "limits": "No source checked here shows /goal itself recorded with <command-name>/goal</command-name>, or the shape of the achieved, stop-rule and failed entries; the two strings sit in the binary's UI text, so their presence in transcript records is inferred. The binary holds no `Goal failed` string, so the wording of a failed entry is unknown.",
+      "verification": "test",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-49",
+      "claim": "/goal <condition> sets a session-scoped goal (up to 8,000 chars since v2.1.354) and replaces any active one. /goal alone shows status. /goal clear (aliases stop, off, reset, none, cancel) clears it. /clear also removes the goal, and the goal clears itself when met, judged impossible, or hit by an unrecoverable error. It is restored on --resume/--continue.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-goal",
+          "locator": "Clear a goal",
+          "quote": "`stop`, `off`, `reset`, `none`, and `cancel` are accepted as aliases for `clear`. Running `/clear` to start a new conversation also removes any active goal."
+        },
+        {
+          "artifact": "claude-docs-goal",
+          "locator": "Set a goal",
+          "quote": "Run `/goal` followed by the condition you want satisfied. If a goal is already active, the new one replaces it."
+        },
+        {
+          "artifact": "claude-docs-goal",
+          "locator": "How evaluation works",
+          "quote": "`/goal` is a wrapper around a session-scoped [prompt-based Stop hook](https://code.claude.com/docs/en/hooks.md#prompt-based-hooks)."
+        },
+        {
+          "artifact": "claude-code-repo",
+          "file": "CHANGELOG.md",
+          "locator": "CHANGELOG.md:129",
+          "quote": "- Improved `/goal`: it takes up to 8,000 characters, up from 4,000, Claude stops sooner once the goal is met"
+        }
+      ],
+      "limits": "The goal docs still say the condition can be up to 4,000 characters; the 2.1.354 CHANGELOG entry is newer. Whether the alias match is case-insensitive is not documented.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-50",
+      "claim": "Claude shows goal elapsed time in its own status view, and the timer resets on resume. The docs describe no elapsed-time field in transcripts.",
+      "status": "unknown",
+      "evidence": [
+        {
+          "artifact": "claude-docs-goal",
+          "locator": "Resume with an active goal",
+          "quote": "The goal's turn count and timer reset."
+        }
+      ],
+      "limits": "Whether every achieved/failed goal record contains the string 'goal' is unverified.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-51",
+      "claim": "On a Claude Stop hook, hookSpecificOutput.additionalContext without a block keeps Claude working and delivers the text.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Stop decision control",
+          "quote": "To give Claude one more instruction before it stops, such as running the tests, return the instruction in the `additionalContext` field. Claude keeps working and receives your text."
+        }
+      ],
+      "limits": "This counts toward the 8-continuation cap under the same rules.",
+      "verification": "test",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-52",
+      "claim": "On PreToolUse, continue:false (plus stopReason) does not block the tool call, but it does end Claude's turn after the hook runs.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "JSON output",
+          "quote": "| `continue` | `true` | If `false`, Claude ends its [turn](https://code.claude.com/docs/en/glossary.md#turn) after the hook runs. It doesn't block a `PreToolUse` tool call, so to do that, also return `permissionDecision: \"deny\"`."
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "JSON output",
+          "quote": "For `PreToolUse` and `PostToolUse` hooks, the stop applies even when the tool call fails or completes while Claude is still streaming a response."
+        }
+      ],
+      "limits": "The exact moment of the stop (after the tool runs versus before) is described only loosely.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-53",
+      "claim": "A handler with `if` set runs only on tool events (and PreSkillShellCommand). On any other event it does not run.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Common fields, if row",
+          "quote": "On other events, a hook with `if` set doesn't run"
+        }
+      ],
+      "limits": "",
+      "verification": "test",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-54",
+      "claim": "StopFailure input must include `error` (the error type that matchers filter on) and may carry error_details. Its last_assistant_message is the rendered API error string.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "StopFailure input",
+          "quote": "| `last_assistant_message` | The rendered error text shown in the conversation. Unlike `Stop` and `SubagentStop`, where this field holds Claude's conversational output, for `StopFailure` it contains the API error string itself"
+        }
+      ],
+      "limits": "Pi's error details for the settle event are not checked here.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-55",
+      "claim": "Interrupt input carries source (user|session|system), reason (stop|permission_denied|rewind|other) and an optional via (terminal|client).",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Interrupt input (example)",
+          "quote": "\"hook_event_name\": \"Interrupt\",\n  \"source\": \"user\",\n  \"reason\": \"stop\",\n  \"via\": \"terminal\""
+        }
+      ],
+      "limits": "Pi does not say who aborted, so \"user\"/\"stop\" is an approximation.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-56",
+      "claim": "PreCompact plain stdout on exit 0 (without a block) becomes instructions for the compaction summary, capped at 10,000 chars. PostCompact receives compact_summary.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "PreCompact output",
+          "quote": "When a PreCompact hook exits 0 and doesn't block, Claude Code uses its stdout as instructions for the compaction summary."
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "PostCompact input",
+          "quote": "The `compact_summary` field contains the conversation summary generated by the compact operation."
+        }
+      ],
+      "limits": "Whether Pi lets an extension add compaction instructions or read the summary is not checked here.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-57",
+      "claim": "Claude also loads hooks from enabled plugins (hooks/hooks.json, with ${CLAUDE_PLUGIN_ROOT}/${CLAUDE_PLUGIN_DATA}), from skill frontmatter (while the skill is active) and from subagent frontmatter (while the subagent runs). Plugins also contribute skills, commands and MCP servers.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Hook locations",
+          "quote": "| [Skill](https://code.claude.com/docs/en/skills.md) frontmatter | See [Hooks in skills and agents](#hooks-in-skills-and-agents) | Yes, defined in the skill file |"
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Reference scripts by path (Plugin scripts)",
+          "quote": "When a plugin is enabled, its hooks merge with your user and project hooks."
+        }
+      ],
+      "limits": "The plugin install layout and enabledPlugins resolution were not verified in this pass. Emulating skill-scoped hooks would need Pi skill activation events.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "CC-58",
+      "claim": "Claude Code v2.1.277+ reads AGENTS.md (and .claude/AGENTS.md) from cwd and its ancestors when no CLAUDE.md, .claude/CLAUDE.md or CLAUDE.local.md exists there. It never reads AGENTS.override.md or anything under .agents/.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-memory",
+          "locator": "When Claude Code reads AGENTS.md",
+          "quote": "* **Not read**: `AGENTS.local.md`, `AGENTS.override.md`, or anything under a `.agents/` directory"
+        }
+      ],
+      "limits": "Pi's own loader decides AGENTS.md handling.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "CC-59",
+      "claim": "Claude's matcher and if grammar treat Monitor shell commands as Bash. On Windows the PowerShell tool replaces Bash, and documentation tells hook authors to match `Bash|PowerShell`.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "PreToolUse input > PowerShell",
+          "quote": "Match `Bash|PowerShell` in hooks that inspect shell commands, so they cover both tools:"
+        }
+      ],
+      "limits": "",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "X-1@claude",
+      "claim": "Claude bounds project-skill discovery at the repository root, or the worktree root in a linked worktree (a .git file). It puts settings.local.json at the repo root, except when that root is $HOME, on Windows, or under foreign ownership. CLAUDE.md discovery is not bounded by the repo at all.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-skills",
+          "locator": "Load skills in monorepos and subdirectories",
+          "quote": "In a session running in a linked [git worktree](https://code.claude.com/docs/en/worktrees.md) that you created with `--worktree` or `git worktree add`, Claude Code searches parent directories only up to the worktree root."
+        },
+        {
+          "artifact": "claude-docs-settings",
+          "locator": "Where Claude Code keeps the local file in a git repository",
+          "quote": "**When the file stays with `.claude/settings.json` instead**: outside a git repository, when the repository root is your home directory, on Windows, or when the repository root or its `.git` or `.claude` entry isn't owned by your user."
+        }
+      ],
+      "limits": "The docs do not say whether Claude finds the root by a .git entry or by running git. Nearest-.git-entry agrees with worktree behaviour.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "X-2@claude",
+      "claim": "Claude uses no single root\u2192cwd rule. CLAUDE.md/CLAUDE.local.md/.claude/CLAUDE.md come from cwd and every ancestor (minus the filesystem root). .claude/settings.json comes only from the primary working directory. settings.local.json sits at the repo root. Skills come from cwd up to the repo root. .mcp.json sits at the project root.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-memory",
+          "locator": "How CLAUDE.md files load",
+          "quote": "Claude Code loads `CLAUDE.md` and `CLAUDE.local.md` from your current working directory and the directories above it."
+        },
+        {
+          "artifact": "claude-docs-settings",
+          "locator": "Where Claude Code keeps the local file in a git repository",
+          "quote": "Claude Code reads the shared `.claude/settings.json` from the session's [primary working directory](https://code.claude.com/docs/en/permissions.md#working-directories), so to use a file committed at the repository root, start Claude Code there."
+        },
+        {
+          "artifact": "claude-docs-skills",
+          "locator": "Load skills in monorepos and subdirectories",
+          "quote": "Claude Code loads project skills from `.claude/skills/` in the directory where you start it and in every parent directory up to the repository root"
+        }
+      ],
+      "limits": "Commands' parent-dir scanning is undocumented.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "X-3@claude",
+      "claim": "Claude parses frontmatter as real YAML. Skills use nested maps (hooks, metadata) and lists. If parsing fails, the frontmatter is ignored. For rules, only `paths` (a list or comma string) matters.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-skills",
+          "locator": "Frontmatter reference",
+          "quote": "| `hooks` | No | Hook definitions as a YAML map keyed by event name, such as `PreToolUse`."
+        },
+        {
+          "artifact": "claude-docs-memory",
+          "locator": "Rule frontmatter reference",
+          "quote": "If the YAML between the markers doesn't parse, Claude Code ignores the frontmatter and loads the rule as if it had no `paths`."
+        }
+      ],
+      "limits": "The minimal parser is enough for rules. It is not enough for skill hooks or block-scalar descriptions, but those are passed raw to Pi.",
+      "verification": "test",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "X-4@claude",
+      "claim": "Claude resolves `paths` globs against the rule's base dir: the dir containing the rule's .claude folder for project rules, the primary working directory for user rules. `*.md` matches at any depth and `/x` anchors at the base. Brace expansion has a budget of 1,000 patterns, and [..] bracket expressions are supported.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-memory",
+          "locator": "Path-specific rules",
+          "quote": "Each pattern in `paths` is relative to the rule's base directory:"
+        },
+        {
+          "artifact": "claude-docs-memory",
+          "locator": "Path-specific rules",
+          "quote": "| `*.md` | `.md` files anywhere under the base directory |\n| `/*.md` | `.md` files directly in the base directory, not in subfolders |"
+        },
+        {
+          "artifact": "claude-docs-memory",
+          "locator": "Path-specific rules",
+          "quote": "Glob syntax treats `[` as the start of a bracket expression such as `[abc]`."
+        }
+      ],
+      "limits": "The docs don't say how `src/components/*.tsx` is anchored beyond 'directly in the base directory's src/components/'.",
+      "verification": "test",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "X-5@claude",
+      "claim": "Within Claude, user rules load before project rules, and CLAUDE.md content runs from the highest directory down to cwd.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-memory",
+          "locator": "User-level rules",
+          "quote": "Claude Code loads user-level rules before project rules, so a project rule appears later in Claude's context than a user rule."
+        },
+        {
+          "artifact": "claude-docs-memory",
+          "locator": "How CLAUDE.md files load",
+          "quote": "Across the directory tree, content is ordered from the highest directory down to your working directory, so instructions closer to where you launched Claude are read last."
+        }
+      ],
+      "limits": "",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "X-8@claude",
+      "claim": "A Claude skill is `.claude/skills/<skill-name>/SKILL.md` (one level), or a symlinked folder. Nested `<subdir>/.claude/skills` load lazily. Plugin skills sit under `<plugin>/skills/`.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-skills",
+          "locator": "Choose where skills load",
+          "quote": "| Personal | `~/.claude/skills/<skill-name>/SKILL.md` | All your projects on this machine"
+        }
+      ],
+      "limits": "Recursing to depth 4 can pick up SKILL.md files deeper than Claude would.",
+      "verification": "test",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "X-9@claude",
+      "claim": "Claude command files in subdirectories of .claude/commands are loaded and namespaced (dir:name).",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-skills",
+          "locator": "How a skill gets its command name",
+          "quote": "| File in a subdirectory of `.claude/commands/` | Subdirectory path relative to `commands/` with each `/` replaced by `:`, then the file name without extension |"
+        }
+      ],
+      "limits": "This applies to Claude only. Other harnesses are verified separately.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "X-10@claude",
+      "claim": "Claude skills and commands depend on Claude-specific frontmatter (allowed-tools, disable-model-invocation, arguments, context: fork, hooks, paths, model, effort) and substitutions: $ARGUMENTS, 0-based $ARGUMENTS[N] / $N, $name, ${CLAUDE_SKILL_DIR}, ${CLAUDE_SESSION_ID}, ${CLAUDE_PROJECT_DIR}, and !`cmd` injection.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-skills",
+          "locator": "Available string substitutions",
+          "quote": "| `$N` | Shorthand for `$ARGUMENTS[N]`, such as `$0` for the first argument or `$1` for the second. |"
+        },
+        {
+          "artifact": "claude-docs-skills",
+          "locator": "Available string substitutions",
+          "quote": "| `$ARGUMENTS` | All arguments passed when invoking the skill. When no placeholder receives an argument, Claude Code appends them as `ARGUMENTS: <value>`."
+        }
+      ],
+      "limits": "Pi's own template semantics are not checked here. If Pi numbers positional args from $1, Claude's 0-based $0/$1 would shift.",
+      "verification": "test",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "X-11@claude",
+      "claim": "In interactive sessions Claude withholds hooks from every settings file, including ~/.claude/settings.json, until the folder is trusted. In -p and SDK sessions the folder counts as trusted.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Workspace trust",
+          "quote": "* **Interactive session**: Claude Code holds back hooks from every settings file, including your own `~/.claude/settings.json`, until you accept the [workspace trust dialog]"
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Workspace trust",
+          "quote": "* **`-p` or SDK session**: Claude Code never shows the dialog and treats the folder as trusted"
+        }
+      ],
+      "limits": "Pi's trust model differs. Gating only project files is a defensible policy, but it is not Claude's.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "X-12@claude",
+      "claim": "Claude settings use hooks.{Event}[] \u2192 {matcher?, hooks:[handler]}. A plugin hooks/hooks.json uses the same shape plus an optional top-level description. The docs show no flat handler-in-place-of-group form.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Configuration",
+          "quote": "The configuration has three levels of nesting:"
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Reference scripts by path (Plugin scripts)",
+          "quote": "Define plugin hooks in `hooks/hooks.json` with an optional top-level `description` field."
+        }
+      ],
+      "limits": "The docs do not say whether Claude rejects or ignores a flat entry.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "X-13@claude",
+      "claim": "Claude handler keys: type (required), if, timeout, statusMessage, once, plus command, args, async, asyncRewake, shell (bash|powershell) and onFailure for command hooks. Windows is handled with `shell`. The docs have no commandWindows or command_windows.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Command hook fields",
+          "quote": "| `shell` | no | Shell to use for this hook. The value `\"bash\"` runs the command in Git Bash on Windows and in `sh` on macOS and Linux, and `\"powershell\"` runs it in PowerShell."
+        }
+      ],
+      "limits": "commandWindows may come from another harness. This entry verifies only that Claude doesn't define it.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "X-14@claude",
+      "claim": "Exec form (args present) resolves command on PATH and spawns it without a shell. Shell form uses `sh -c` on macOS and Linux, and Git Bash (or PowerShell without it) on Windows. Only the path placeholders ${CLAUDE_PROJECT_DIR}, ${CLAUDE_PLUGIN_ROOT}, ${CLAUDE_PLUGIN_DATA} (and plugin ${user_config.*}) are substituted into command and args. Hooks run in their own session without a controlling terminal.",
+      "status": "partial",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Exec form and shell form",
+          "quote": "There is no shell, so each `args` element is one argument exactly as written, and path placeholders like `${CLAUDE_PLUGIN_ROOT}` are substituted into `command` and into each `args` element as plain strings."
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Exec form and shell form",
+          "quote": "**Shell form** runs when `args` is absent. The `command` string is passed to a shell: `sh -c` on macOS and Linux, Git Bash on Windows, or PowerShell when Git Bash isn't installed."
+        }
+      ],
+      "limits": "The docs list three placeholders by name. Whether other ${VAR} are left literal in exec form is implied but not stated outright.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "X-15@claude",
+      "claim": "Input JSON arrives on stdin, and a timed-out hook is cancelled with its output discarded. Each additionalContext, systemMessage and plain stdout is capped at 10,000 chars: anything longer is saved to a file and replaced by a 2,000-char preview.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "JSON output",
+          "quote": "A hook's `additionalContext`, `systemMessage`, and `initialUserMessage` strings, and its plain stdout, are capped at 10,000 characters:"
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Timeouts",
+          "quote": "When a command, HTTP, or MCP tool hook times out, Claude Code cancels it and discards its output"
+        }
+      ],
+      "limits": "The kill signal and process-group handling are not documented.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "X-16@claude",
+      "claim": "CLAUDE_PROJECT_DIR is the directory the session started in (the worktree when started with --worktree). It does not follow cd into a worktree, and after /cd (v2.1.345+) it is the new dir only for hooks defined there.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Reference scripts by path",
+          "quote": "* `${CLAUDE_PROJECT_DIR}`: the directory the session started in, which is the worktree when you start with the [`--worktree` flag]"
+        }
+      ],
+      "limits": "Using the git root agrees with Claude only when launched at the root.",
+      "verification": "test",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "X-17@claude",
+      "claim": "The same handler defined in more than one Claude settings file runs once. Plugin and skill copies stay separate.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Hook handler fields",
+          "quote": "If you define the same handler in more than one settings file, it runs once. A plugin's or skill's copy of the same handler stays separate."
+        }
+      ],
+      "limits": "The docs don't say whether 'same handler' means command+args only or the whole object (matcher, timeout, if).",
+      "verification": "test",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "X-18@claude",
+      "claim": "Matching hooks for an event run in parallel. More than 12 prompt/agent hooks are throttled.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Hook handler fields",
+          "quote": "When an event fires, its matching hooks run in parallel."
+        }
+      ],
+      "limits": "PreModelSwitch is described as sequential, but it is not mapped.",
+      "verification": "test",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "X-19@claude",
+      "claim": "Precedence is deny > defer > ask > allow. With no one to answer (-p), an ask is denied and the reason goes into the tool result. All additionalContext values are delivered. The docs do not define how several updatedInput values combine.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "PreToolUse decision control",
+          "quote": "When multiple PreToolUse hooks return different decisions, precedence is `deny` > `defer` > `ask` > `allow`."
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "PreToolUse decision control",
+          "quote": "When Claude Code [denies the call](https://code.claude.com/docs/en/headless.md#turn-off-permission-prompts-in-unattended-runs) in a `-p` run where no one can answer that prompt, Claude reads the reason in the tool result instead."
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Add context for Claude",
+          "quote": "When several hooks return `additionalContext` for the same event, Claude receives all of the values."
+        }
+      ],
+      "limits": "",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "X-20@claude",
+      "claim": "By default a failed or timed-out hook is non-blocking. onFailure:\"block\" makes a failure act like exit 2 (deny on PermissionRequest). Stop-type events ignore it. On Windows without Git Bash, a failing PreToolUse/PermissionRequest/PreSkillShellCommand shell-form hook can block.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Block the action when a hook fails",
+          "quote": "To block the action instead, set `\"onFailure\": \"block\"` on a `command`, `http`, or `mcp_tool` hook. Requires Claude Code v2.1.295 or later."
+        },
+        {
+          "artifact": "claude-code-repo",
+          "file": "CHANGELOG.md",
+          "locator": "CHANGELOG.md:5481",
+          "quote": "- Added `onFailure: \"block\"` for command and HTTP hooks: a hook that can't start, times out, or exits with an unexpected code blocks the action instead of letting it through"
+        }
+      ],
+      "limits": "",
+      "verification": "test",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "X-21@claude",
+      "claim": "Async hooks don't block. After they exit, their additionalContext and systemMessage are delivered to Claude on the next turn. Timeout is not enforced on them. asyncRewake wakes Claude on exit 2. async is ignored on Interrupt.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "How async hooks execute",
+          "quote": "After the background process exits, Claude Code delivers the `additionalContext` and `systemMessage` fields from the hook's JSON response to Claude on the next conversation turn"
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Configure an async hook",
+          "quote": "Once an async hook is running in the background, Claude Code doesn't enforce `timeout` on it."
+        }
+      ],
+      "limits": "",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "X-22@claude",
+      "claim": "Claude SessionEnd hooks share a 1.5 s budget by default. Per-hook timeouts raise it up to 60 s (plugin timeouts excepted), and CLAUDE_CODE_SESSIONEND_HOOKS_TIMEOUT_MS overrides it.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "SessionEnd",
+          "quote": "**Per-hook `timeout`**: set `timeout` in that hook's configuration. The overall budget rises automatically to match the highest per-hook `timeout` in your settings files, up to 60 seconds."
+        }
+      ],
+      "limits": "Pi's shutdown latency tolerance is not checked here.",
+      "verification": "test",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "X-23@claude",
+      "claim": "Claude picks up edits to hooks in settings files during a session through a file watcher, so config is not frozen at startup.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Disable or remove hooks",
+          "quote": "Direct edits to hooks in settings files are normally picked up automatically by the file watcher."
+        }
+      ],
+      "limits": "",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "X-24@claude",
+      "claim": "Claude has five handler types: command, http, mcp_tool, prompt and agent. SessionStart supports only command and mcp_tool.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Common fields",
+          "quote": "| `type` | yes | `\"command\"`, `\"http\"`, `\"mcp_tool\"`, `\"prompt\"`, or `\"agent\"` |"
+        }
+      ],
+      "limits": "",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "X-25@claude",
+      "claim": "The event names exist, with different triggers. Stop doesn't fire on interrupts. StopFailure fires only on API errors. Interrupt fires when an interrupt ends the main turn, but not while exiting or on Ctrl+Enter queue sends. UserPromptSubmit also fires on scheduled tasks and background-agent reports.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Stop",
+          "quote": "Does not run if\nthe stoppage occurred due to a user interrupt. For that case, use\n[Interrupt](#interrupt). API errors fire [StopFailure](#stopfailure) instead of Stop."
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Interrupt",
+          "quote": "The hook doesn't run while Claude Code is exiting, or when you interrupt the turn by [sending queued messages](https://code.claude.com/docs/en/interactive-mode.md#when-claude-code-sends-what-you-queued) with `Ctrl+Enter`."
+        }
+      ],
+      "limits": "Pi's 'error' outcome may include non-API failures. Pi's 'aborted' may include aborts during shutdown.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "X-26@claude",
+      "claim": "Claude SessionStart sources are startup, resume, clear, compact (after any compaction) and fork.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "SessionStart input",
+          "quote": "| `source` | How the session started, with the same values as the [matcher](#sessionstart): `\"startup\"`, `\"resume\"`, `\"clear\"`, `\"compact\"`, or `\"fork\"` |"
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "SessionStart matcher values",
+          "quote": "| `compact` | Auto or manual compaction |"
+        }
+      ],
+      "limits": "Pi reload\u2192resume is a judgement call.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "X-27@claude",
+      "claim": "Claude SessionEnd reasons are clear, resume, logout, prompt_input_exit and other.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "SessionEnd",
+          "quote": "| `prompt_input_exit` | User exited while prompt input was visible |"
+        }
+      ],
+      "limits": "Pi has no logout. Mapping quit to prompt_input_exit is plausible but approximate.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "X-28@claude",
+      "claim": "Claude compaction triggers are manual and auto, where auto covers threshold and idle compaction. Blocking a recovery compaction (after a context-limit error) makes the request fail.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "PreCompact",
+          "quote": "| `auto` | Auto-compact when the conversation reaches the [auto-compact window](https://code.claude.com/docs/en/model-config.md#set-the-auto-compact-window), and [idle compaction](https://code.claude.com/docs/en/settings-reference.md#idlecompaction) |"
+        }
+      ],
+      "limits": "Never cancelling overflow is a safety divergence (CC-42).",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "X-29@claude",
+      "claim": "The cap is 8 consecutive Stop continuations. The count resets whenever Claude calls a tool, and CLAUDE_CODE_STOP_HOOK_BLOCK_CAP changes it.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Stop input",
+          "quote": "The count of consecutive continuations resets each time Claude calls a tool. To raise the cap, set [`CLAUDE_CODE_STOP_HOOK_BLOCK_CAP`](https://code.claude.com/docs/en/env-vars)."
+        }
+      ],
+      "limits": "",
+      "verification": "test",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "X-30@claude",
+      "claim": "Matcher fields per event: SessionStart\u2192source, SessionEnd\u2192reason, Pre/PostCompact\u2192trigger, Interrupt\u2192source (user/session/system), StopFailure\u2192error type. Events without matcher support silently ignore a matcher.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Matcher patterns (table)",
+          "quote": "| `StopFailure` | error type | `rate_limit`, `authentication_failed`, `oauth_org_not_allowed`, `account_on_hold`, `billing_error`, `invalid_request`, `model_not_found`, `server_error`, `max_output_tokens`, `cloud_credential_error`, `unknown` |"
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Matcher patterns",
+          "quote": "If you add a `matcher` field to an event without matcher support, it is silently ignored."
+        }
+      ],
+      "limits": "A fixed 'unknown' error type means rate_limit and other matchers never fire.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "X-31@claude",
+      "claim": "Claude names MCP tools mcp__<server>__<tool> (plugin servers: mcp__plugin_<plugin>_<server>__<tool>), and tool events carry an mcp_server {name, source} object.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Match MCP tools",
+          "quote": "MCP tools follow the naming pattern `mcp__<server>__<tool>`, for example:"
+        }
+      ],
+      "limits": "Pi may not expose which server an extension tool came from.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "X-32@claude",
+      "claim": "Claude's updatedInput replaces the whole tool input, including fields such as Bash timeout and run_in_background, Edit replace_all and Grep options.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "PreToolUse decision control",
+          "quote": "Replaces the entire input object, so include unchanged fields alongside modified ones."
+        }
+      ],
+      "limits": "Some Claude fields have no Pi equivalent.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    },
+    {
+      "id": "X-33@claude",
+      "claim": "Claude treats stdout as JSON only when it is one object that starts with `{` and ends with `}` (whitespace aside). JSON-lines with a field-setting object are a parse failure, and non-JSON {\u2026} is a parse failure, not plain text.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Exit code 0",
+          "quote": "* **Output that isn't wrapped in `{` and `}`**: plain text. A JSON array and a quoted JSON string are plain text by this rule."
+        }
+      ],
+      "limits": "These rules are documented only for Claude. Async hooks follow separate one-line rules.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:31:51Z"
+    }
+  ]
+}

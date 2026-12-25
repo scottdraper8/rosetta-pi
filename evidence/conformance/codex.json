@@ -1,0 +1,999 @@
+{
+  "CX-1": {
+    "disposition": "conforms",
+    "note": "An unusable CODEX_HOME (missing, not a directory) yields no Codex layers, rules, skills or MCP servers and an invalid diagnostic, where Codex would refuse to start.",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/config.ts",
+        "symbol": "codexHome"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "HOME"
+      }
+    ]
+  },
+  "CX-2": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/resources.ts",
+        "symbol": "codexRules"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "RULES"
+      }
+    ]
+  },
+  "CX-3": {
+    "disposition": "diverges",
+    "note": "Project instructions are left to Pi, which loads AGENTS.override.md or AGENTS.md from cwd and every ancestor (PI-4). Codex's project-root bound, project_doc_fallback_filenames, project_doc_max_bytes and project-trust gating therefore do not apply; rosetta imports only the global CODEX_HOME file.",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/resources.ts",
+        "symbol": "codexRules"
+      }
+    ]
+  },
+  "CX-4": {
+    "disposition": "diverges",
+    "note": "Roots imported: <trusted project .codex layer>/skills (nearest first), $CODEX_HOME/skills and /etc/codex/skills. ~/.agents/skills and <dir>/.agents/skills are left to Pi, which searches them natively (PI-5). Bundled $CODEX_HOME/skills/.system skills (pruned as hidden) and plugin skill roots (D6) are not imported.",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/resources.ts",
+        "symbol": "codexSkills"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "SKILLS"
+      },
+      {
+        "file": "src/harnesses/codex/config.ts",
+        "symbol": "configStack"
+      }
+    ]
+  },
+  "CX-5": {
+    "disposition": "conforms",
+    "note": "No commands are imported; an existing $CODEX_HOME/prompts folder gets a skipped diagnostic.",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/resources.ts",
+        "symbol": "codexCommands"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "DECLINED"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "PROMPTS"
+      }
+    ]
+  },
+  "CX-6": {
+    "disposition": "diverges",
+    "note": "mcp_servers is read from the system, user and trusted project layers with enabled=false listed as disabled. Selected profiles and -c overrides are not read, since they exist only on a Codex command line.",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/resources.ts",
+        "symbol": "codexMcp"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "MCP"
+      },
+      {
+        "file": "src/harnesses/codex/config.ts",
+        "symbol": "configStack"
+      }
+    ]
+  },
+  "CX-7": {
+    "disposition": "diverges",
+    "note": "hooks.json and [hooks] are both read from every enabled layer (untrusted project layers contribute none), worktree project hooks come from the main checkout, and /etc/codex/requirements.toml managed hooks are read. Plugin-bundled hooks are not imported (D6); the both-present warning is not repeated.",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "discover"
+      },
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "jsonSource"
+      },
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "tomlSource"
+      },
+      {
+        "file": "src/harnesses/codex/config.ts",
+        "symbol": "configStack"
+      },
+      {
+        "file": "src/harnesses/codex/config.ts",
+        "symbol": "enabledLayers"
+      }
+    ]
+  },
+  "CX-8": {
+    "disposition": "conforms",
+    "note": "Merged from the system, user and trusted project layers; profiles and -c overrides are command-line only and not read. With the feature off no hooks run and one disabled diagnostic names the key; plugin hooks are not imported at all.",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/config.ts",
+        "symbol": "hooksFeature"
+      },
+      {
+        "file": "src/harnesses/codex/config.ts",
+        "symbol": "mergedConfig"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "FEATURES"
+      }
+    ]
+  },
+  "CX-9": {
+    "disposition": "conforms",
+    "note": "A file that does not deserialize (missing type, a flat handler, a wrong value type) contributes no hooks and gets an invalid diagnostic, as Codex's strict serde rejects the whole file.",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "readEntry"
+      },
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "readEvents"
+      },
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "jsonSource"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "HANDLER"
+      }
+    ]
+  },
+  "CX-10": {
+    "disposition": "conforms",
+    "note": "PermissionRequest, SubagentStart and SubagentStop hooks are read but reported unsupported (no Pi moment). Pre/PostModelRequest run once per Pi turn, as Pi does not expose request attempts.",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "EVENTS"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "UNBOUND_EVENTS"
+      },
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "readEvents"
+      },
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "bindings"
+      }
+    ]
+  },
+  "CX-11": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "bindings"
+      }
+    ]
+  },
+  "CX-12": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "MATCHER"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "EVENTS"
+      },
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "selects"
+      },
+      {
+        "file": "src/harnesses/codex/trust.ts",
+        "symbol": "usesMatcher"
+      }
+    ]
+  },
+  "CX-13": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/views.ts",
+        "symbol": "codexToolViews"
+      },
+      {
+        "file": "src/harnesses/codex/views.ts",
+        "symbol": "commandOf"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "TOOLS"
+      }
+    ]
+  },
+  "CX-14": {
+    "disposition": "conforms",
+    "note": "Pi write renders as an Add File patch and Pi edit as an Update File patch of the edited lines with context.",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/views.ts",
+        "symbol": "codexToolViews"
+      },
+      {
+        "file": "src/harnesses/codex/patch.ts",
+        "symbol": "addFilePatch"
+      },
+      {
+        "file": "src/harnesses/codex/patch.ts",
+        "symbol": "updateFilePatch"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "TOOLS"
+      }
+    ]
+  },
+  "CX-15": {
+    "disposition": "diverges",
+    "note": "Pi read, grep, find and ls reach Codex hooks as Bash with an equivalent shell command (cat/sed, rg, rg --files, ls), so Bash matchers see them; a rewritten command for these views is refused, because the Pi tool cannot run a shell command.",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/views.ts",
+        "symbol": "codexToolViews"
+      },
+      {
+        "file": "src/harnesses/codex/views.ts",
+        "symbol": "shellEquivalent"
+      }
+    ]
+  },
+  "CX-16": {
+    "disposition": "diverges",
+    "note": "A rewritten patch is re-parsed with the ported grammar. One Add File maps back to Pi write and one Update File (on an edit call) maps back to Pi edit edits computed with Codex's seek rules; Delete File, Move to, several files, or a patch that changes operation is refused.",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/views.ts",
+        "symbol": "patchBack"
+      },
+      {
+        "file": "src/harnesses/codex/patch.ts",
+        "symbol": "parsePatch"
+      },
+      {
+        "file": "src/harnesses/codex/patch.ts",
+        "symbol": "computeReplacements"
+      },
+      {
+        "file": "src/harnesses/codex/patch.ts",
+        "symbol": "seekSequence"
+      },
+      {
+        "file": "src/harnesses/codex/patch.ts",
+        "symbol": "editsFor"
+      }
+    ]
+  },
+  "CX-17": {
+    "disposition": "diverges",
+    "note": "Fields and presence follow the 0.180 input schemas. Values Pi cannot supply: turn_id is the Pi prompt or turn id, transcript_path is Pi's session file (null when in memory), permission_mode is always bypassPermissions (Pi has no approvals), Pre/PostModelRequest kind is sampling with attempt_number 1, and PostModelRequest error, token_usage and response_id are null.",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "payload"
+      },
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "turnId"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "PAYLOAD"
+      }
+    ]
+  },
+  "CX-18": {
+    "disposition": "conforms",
+    "note": "Built-in tools send Pi's text result as a JSON string; MCP calls send {content, isError}.",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/views.ts",
+        "symbol": "toolResponse"
+      }
+    ]
+  },
+  "CX-19": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/output.ts",
+        "symbol": "parseCodexOutput"
+      },
+      {
+        "file": "src/harnesses/codex/output.ts",
+        "symbol": "readJson"
+      },
+      {
+        "file": "src/harnesses/codex/output.ts",
+        "symbol": "preToolUseInvalid"
+      },
+      {
+        "file": "src/harnesses/codex/output.ts",
+        "symbol": "checkWire"
+      }
+    ]
+  },
+  "CX-20": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/trust.ts",
+        "symbol": "timeoutSeconds"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "TIMEOUTS"
+      }
+    ]
+  },
+  "CX-21": {
+    "disposition": "conforms",
+    "note": "cwd is the Pi session cwd; the environment is Pi's minus Codex's non-inheritable variables. Plugin variables never apply since plugin hooks are not imported.",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "env"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "SPAWN"
+      }
+    ]
+  },
+  "CX-22": {
+    "disposition": "diverges",
+    "note": "sqlite_home is read from the system and user config.toml with a top-level string scan (GoalScope offers no TOML parser), so a trusted project layer's sqlite_home is not honoured.",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/goals.ts",
+        "symbol": "sqliteHome"
+      },
+      {
+        "file": "src/harnesses/codex/goals.ts",
+        "symbol": "configuredHome"
+      },
+      {
+        "file": "src/harnesses/codex/goals.ts",
+        "symbol": "find"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "GOALS"
+      }
+    ]
+  },
+  "CX-23": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/goals.ts",
+        "symbol": "find"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "GOALS"
+      }
+    ]
+  },
+  "CX-24": {
+    "disposition": "diverges",
+    "note": "Both databases are opened read-only and any failure yields no candidates without throwing; no diagnostic is reported because GoalImporter has no diagnostics channel.",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/goals.ts",
+        "symbol": "find"
+      }
+    ]
+  },
+  "CX-25": {
+    "disposition": "conforms",
+    "note": "active imports as active (Pi warns and imports it paused), paused, blocked and usage_limited as paused, budget_limited (terminal) as cancelled, and complete as complete; an unknown status imports as unknown with the Codex status shown.",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/goals.ts",
+        "symbol": "find"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "GOALS"
+      }
+    ]
+  },
+  "CX-26": {
+    "disposition": "conforms",
+    "note": "Untrusted or changed hooks get an untrusted diagnostic asking the user to review them in Codex; enabled=false hooks get a disabled diagnostic.",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "discover"
+      },
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "hookStates"
+      },
+      {
+        "file": "src/harnesses/codex/trust.ts",
+        "symbol": "hookHash"
+      },
+      {
+        "file": "src/harnesses/codex/trust.ts",
+        "symbol": "hookKey"
+      },
+      {
+        "file": "src/harnesses/codex/trust.ts",
+        "symbol": "versionForToml"
+      }
+    ]
+  },
+  "CX-27": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "tomlSource"
+      },
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "readEvents"
+      },
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "discover"
+      }
+    ]
+  },
+  "CX-28": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/config.ts",
+        "symbol": "configStack"
+      },
+      {
+        "file": "src/harnesses/codex/config.ts",
+        "symbol": "disabledReason"
+      },
+      {
+        "file": "src/harnesses/codex/config.ts",
+        "symbol": "repoRootOf"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "LAYERS"
+      }
+    ]
+  },
+  "CX-29": {
+    "disposition": "diverges",
+    "note": "/etc/codex/requirements.toml managed hooks and allow_managed_hooks_only are honoured, and linked worktrees read the main checkout's project hooks. MDM and cloud requirements cannot be read statically and plugin hooks are declined (D6); both get an unsupported diagnostic.",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/config.ts",
+        "symbol": "requirements"
+      },
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "discover"
+      },
+      {
+        "file": "src/harnesses/codex/config.ts",
+        "symbol": "configStack"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "DECLINED"
+      }
+    ]
+  },
+  "CX-30": {
+    "disposition": "diverges",
+    "note": "PreCompact continue:false cancels Pi's compaction (an overflow-recovery compaction still runs); exit 2 and decision are failures and the payload has no custom_instructions. PostCompact continue:false is parsed as a halt but the engine applies no halt after compaction.",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/output.ts",
+        "symbol": "readJson"
+      },
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "payload"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "EVENTS"
+      }
+    ]
+  },
+  "CX-31": {
+    "disposition": "diverges",
+    "note": "Same resolution as CX-22: config sqlite_home (system and user layers only), else CODEX_SQLITE_HOME trimmed and resolved against the session cwd, else CODEX_HOME.",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/goals.ts",
+        "symbol": "sqliteHome"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "GOALS"
+      }
+    ]
+  },
+  "CX-32": {
+    "disposition": "diverges",
+    "note": "status maps Pi's turn outcome (completed, aborted to cancelled, error to failed); kind is always sampling, and error, token_usage and response_id are null because Pi's turn_end does not carry them. Output is diagnostic only.",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "payload"
+      },
+      {
+        "file": "src/harnesses/codex/output.ts",
+        "symbol": "readJson"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "PAYLOAD"
+      }
+    ]
+  },
+  "CX-33": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/output.ts",
+        "symbol": "parseCodexOutput"
+      },
+      {
+        "file": "src/harnesses/codex/output.ts",
+        "symbol": "readJson"
+      }
+    ]
+  },
+  "CX-34": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/resources.ts",
+        "symbol": "codexSkills"
+      }
+    ]
+  },
+  "X-1@codex": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/config.ts",
+        "symbol": "projectRootOf"
+      },
+      {
+        "file": "src/harnesses/codex/config.ts",
+        "symbol": "configStack"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "LAYERS"
+      }
+    ]
+  },
+  "X-2@codex": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/config.ts",
+        "symbol": "configStack"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "LAYERS"
+      }
+    ]
+  },
+  "X-8@codex": {
+    "disposition": "conforms",
+    "note": "Bundled system skills are not imported, so their depth-1 walk does not apply.",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/resources.ts",
+        "symbol": "codexSkills"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "SKILLS"
+      }
+    ]
+  },
+  "X-9@codex": {
+    "disposition": "not-applicable",
+    "note": "Codex prompts are not imported (D5, CX-5).",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/resources.ts",
+        "symbol": "codexCommands"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "PROMPTS"
+      }
+    ]
+  },
+  "X-10@codex": {
+    "disposition": "not-applicable",
+    "note": "Codex prompts are not imported (D5, CX-5); skills are passed to Pi as SKILL.md roots.",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/resources.ts",
+        "symbol": "codexCommands"
+      }
+    ]
+  },
+  "X-11@codex": {
+    "disposition": "conforms",
+    "note": "--dangerously-bypass-hook-trust is a Codex command-line flag and has no equivalent.",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/config.ts",
+        "symbol": "configStack"
+      },
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "discover"
+      },
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "hookStates"
+      },
+      {
+        "file": "src/harnesses/codex/trust.ts",
+        "symbol": "hookHash"
+      }
+    ]
+  },
+  "X-12@codex": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "readEvents"
+      },
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "readEntry"
+      },
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "tomlSource"
+      }
+    ]
+  },
+  "X-13@codex": {
+    "disposition": "conforms",
+    "note": "args, if and shell are ignored with a skipped diagnostic; onFailure:block sets failClosed; type has no default. mcp_tool handlers are reported unsupported.",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "readEntry"
+      },
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "discover"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "HANDLER"
+      }
+    ]
+  },
+  "X-14@codex": {
+    "disposition": "diverges",
+    "note": "Commands run as [$SHELL or /bin/sh, -lc, command] (COMSPEC or cmd.exe /C on Windows). Codex's alternative of the session shell's derived arguments has no Pi equivalent.",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "spawn"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "SPAWN"
+      },
+      {
+        "file": "src/hooks/exec.ts",
+        "symbol": "execHook"
+      }
+    ]
+  },
+  "X-15@codex": {
+    "disposition": "diverges",
+    "note": "The JSON payload is written to stdin and closed, the timeout covers the whole run and the process group is killed on timeout. Output is bounded at 64 MiB to protect memory, and additionalContext is delivered whole instead of being spilled to a file above ~2,500 tokens.",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "codexHooks"
+      },
+      {
+        "file": "src/hooks/exec.ts",
+        "symbol": "execHook"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "SPAWN"
+      }
+    ]
+  },
+  "X-16@codex": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "env"
+      }
+    ]
+  },
+  "X-17@codex": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "codexHooks"
+      }
+    ]
+  },
+  "X-18@codex": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "policy"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "SPAWN"
+      }
+    ]
+  },
+  "X-19@codex": {
+    "disposition": "conforms",
+    "note": "When several PostToolUse handlers give feedback, only the last to finish replaces the result.",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "policy"
+      },
+      {
+        "file": "src/harnesses/codex/output.ts",
+        "symbol": "preToolUseInvalid"
+      }
+    ]
+  },
+  "X-20@codex": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "discover"
+      },
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "parse"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "EVENTS"
+      }
+    ]
+  },
+  "X-21@codex": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "discover"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "HANDLER"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "SPAWN"
+      }
+    ]
+  },
+  "X-22@codex": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/trust.ts",
+        "symbol": "timeoutSeconds"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "TIMEOUTS"
+      }
+    ]
+  },
+  "X-23@codex": {
+    "disposition": "conforms",
+    "note": "Hooks are discovered once per Pi session.",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "codexHooks"
+      }
+    ]
+  },
+  "X-24@codex": {
+    "disposition": "diverges",
+    "note": "prompt and agent handlers are skipped with an unsupported diagnostic as Codex does. mcp_tool handlers get the same trust, enable and SessionEnd checks as in Codex but are not run by rosetta: with onFailure block on an event that can block, each selected run counts as a failure and blocks; otherwise they gate nothing in Pi. Empty commands are skipped with a diagnostic.",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "discover"
+      },
+      {
+        "file": "src/harnesses/codex/trust.ts",
+        "symbol": "hookHash"
+      }
+    ]
+  },
+  "X-25@codex": {
+    "disposition": "diverges",
+    "note": "Interrupt fires on a user abort. Pre/PostModelRequest fire once per Pi turn (turn_start/turn_end), with PostModelRequest on completed, aborted and failed turns; compaction model requests and retry attempts are not visible to Pi. PermissionRequest, SubagentStart and SubagentStop are reported unsupported.",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "bindings"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "EVENTS"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "UNBOUND_EVENTS"
+      }
+    ]
+  },
+  "X-26@codex": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "bindings"
+      },
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "startSource"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "PAYLOAD"
+      }
+    ]
+  },
+  "X-27@codex": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "selects"
+      },
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "payload"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "PAYLOAD"
+      }
+    ]
+  },
+  "X-28@codex": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "trigger"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "PAYLOAD"
+      }
+    ]
+  },
+  "X-29@codex": {
+    "disposition": "diverges",
+    "note": "The harness sets no cap, but the engine stops after 8 consecutive Stop continuations as a safety bound.",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "codexHooks"
+      },
+      {
+        "file": "src/harnesses/codex/output.ts",
+        "symbol": "readJson"
+      }
+    ]
+  },
+  "X-30@codex": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "selects"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "EVENTS"
+      }
+    ]
+  },
+  "X-31@codex": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/views.ts",
+        "symbol": "codexToolViews"
+      },
+      {
+        "file": "src/harnesses/codex/views.ts",
+        "symbol": "wholeObject"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "TOOLS"
+      }
+    ]
+  },
+  "X-32@codex": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/views.ts",
+        "symbol": "codexToolViews"
+      },
+      {
+        "file": "src/harnesses/codex/views.ts",
+        "symbol": "patchBack"
+      },
+      {
+        "file": "src/harnesses/codex/output.ts",
+        "symbol": "preToolUseInvalid"
+      }
+    ]
+  },
+  "X-33@codex": {
+    "disposition": "conforms",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/output.ts",
+        "symbol": "readJson"
+      },
+      {
+        "file": "src/harnesses/codex/output.ts",
+        "symbol": "looksLikeJson"
+      }
+    ]
+  }
+}

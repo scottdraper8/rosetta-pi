@@ -74,6 +74,10 @@ jobs:
           cache: false
       - name: Check policy
         run: pnpm run check:policy
+      - name: Audit locked dependencies
+        run: pnpm run audit
+      - name: Probe security overrides for staleness
+        run: pnpm run check:overrides
       - name: Lint
         run: pnpm run lint
       - name: Typecheck
@@ -84,3 +88,61 @@ jobs:
         env:
           SKIP: unstale-advisories
         run: pre-commit run --all-files --show-diff-on-failure
+
+  pi-floor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        pi: ["1.11.0"]
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          disable-sudo: true
+          egress-policy: block
+          allowed-endpoints: >-
+            api.github.com:443
+            github.com:443
+            objects.githubusercontent.com:443
+            raw.githubusercontent.com:443
+            release-assets.githubusercontent.com:443
+            codeload.github.com:443
+            *.actions.githubusercontent.com:443
+            *.blob.core.windows.net:443
+            *.stepsecurity.io:443
+            registry.npmjs.org:443
+            nodejs.org:443
+      - name: Require hardener service
+        run: /usr/bin/systemctl is-active --quiet agent.service
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24.23.0"
+          check-latest: false
+          package-manager-cache: false
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: "12.18.0"
+          run_install: false
+          cache: false
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Install the Pi floor version
+        env:
+          PI_VERSION: ${{ matrix.pi }}
+        run: >-
+          pnpm add -D --save-exact --config.strict-dep-builds=false
+          "@earendil-works/pi-coding-agent@$PI_VERSION"
+          "@earendil-works/pi-tui@$PI_VERSION"
+          "@earendil-works/pi-ai@$PI_VERSION"
+      - name: Typecheck the extension against the Pi floor
+        run: |
+          printf '{"extends":"./tsconfig.json","include":["src/**/*.ts"]}\n' > tsconfig.floor.json
+          node_modules/.bin/tsc -p tsconfig.floor.json

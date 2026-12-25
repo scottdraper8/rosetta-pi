@@ -1,0 +1,38 @@
+{
+  "transcribed": [
+    {
+      "fixture": "tool-input-fields.json",
+      "note": "Field names only, as the ledger records them; sdk-tools.d.ts is proprietary and is not vendored.",
+      "from": [
+        {
+          "ledger": "evidence/claude.json#artifacts/claude-code-npm",
+          "package": "@anthropic-ai/claude-code",
+          "version": "2.1.357",
+          "url": "https://registry.npmjs.org/@anthropic-ai/claude-code/-/claude-code-2.1.357.tgz",
+          "integrity": "sha512-FURqRAJvE7gh6YCTYqwDacKOzvd16MTTddCtRtzD0tkE6zg4Bnpm/NIFAE5XWtiNKXE34LTcsfNLmVXkqTSlhw==",
+          "file": "package/sdk-tools.d.ts",
+          "sha256": "3039a492acc7e9dbe37b4a6234d6a84b316cbaa8ce61107838032ee56b56fc73",
+          "lines": {
+            "ToolInputSchemas": "11-54",
+            "BashInput": "827-836",
+            "FileEditInput": "877-893",
+            "FileReadInput": "895-903",
+            "FileWriteInput": "917-926",
+            "GlobInput": "927-936",
+            "GrepInput": "937-998"
+          },
+          "claims": ["CC-19", "CC-21", "CC-22", "CC-23", "CC-24", "CC-25", "CC-26"]
+        },
+        {
+          "ledger": "evidence/claude.json#artifacts/claude-docs-tools-reference",
+          "locator": "Read tool behavior",
+          "note": "no LS tool; directories are listed with Bash ls (CC-26)",
+          "url": "https://code.claude.com/docs/en/tools-reference.md",
+          "retrieved": "2026-12-23",
+          "normalization": "markdown-v1",
+          "sha256": "de1a6433e061ed1cd7fb0e5ae48c2083b087713e3082aa753c5a3d8d498f8d08"
+        }
+      ]
+    }
+  ]
+}

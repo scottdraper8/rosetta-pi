@@ -4,8 +4,9 @@ import type {
   ExtensionContext,
 } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
+import type { GoalCandidate, Harness } from "../harnesses/types.js";
 import { errorMessage, formatElapsed, previewLine } from "../shared.js";
-import { antigravityGoals, claudeGoals, codexGoals, type GoalCandidate } from "./importers.js";
+import { findGoalCandidates, importedStatus } from "./import.js";
 import {
   createGoal,
   deleteGoal,
@@ -61,17 +62,20 @@ const goalParameters = Type.Object({
   ),
 });
 
-function describe(goal: Goal | null): string {
+function describe(goal: Goal | null, harnesses: readonly Harness[]): string {
   if (!goal) return "No goal is set for this session.";
   const time = formatElapsed(elapsedSeconds(goal));
   const lines = [`Goal ${label(goal.status)} (${time}): ${goal.objective}`];
   if (goal.reason) lines.push(`Reason: ${goal.reason}`);
-  if (goal.source.provider !== "pi")
+  if (goal.source.provider !== "pi") {
+    const provider = goal.source.provider;
+    const from = harnesses.find((harness) => harness.id === provider)?.label ?? provider;
     lines.push(
       goal.source.transcriptPath
-        ? `Imported from ${goal.source.provider}. Its history is at ${goal.source.transcriptPath}.`
-        : `Imported from ${goal.source.provider}.`,
+        ? `Imported from ${from}. Its history is at ${goal.source.transcriptPath}.`
+        : `Imported from ${from}.`,
     );
+  }
   return lines.join("\n");
 }
 
@@ -103,15 +107,17 @@ function unwrapQuotes(value: string): string {
   return value;
 }
 
-function candidateLine(candidate: GoalCandidate): string {
+function candidateLine(candidate: GoalCandidate, harnesses: readonly Harness[]): string {
+  const provider =
+    harnesses.find((harness) => harness.id === candidate.harness)?.label ?? candidate.harness;
   const time =
     candidate.usedSeconds !== undefined
       ? `${candidate.timeIsEstimate ? "~" : ""}${formatElapsed(candidate.usedSeconds)}`
       : "time unknown";
-  return `${candidate.provider}  ${candidate.providerStatus}  ${time}  ${previewLine(candidate.objective, 70)}`;
+  return `${provider}  ${candidate.providerStatus}  ${time}  ${previewLine(candidate.objective, 70)}`;
 }
 
-export function registerGoals(pi: ExtensionAPI): void {
+export function registerGoals(pi: ExtensionAPI, harnesses: readonly Harness[]): void {
   let sessionId = "";
   let goal: Goal | null = null;
   let lastCtx: ExtensionContext | undefined;
@@ -208,11 +214,13 @@ export function registerGoals(pi: ExtensionAPI): void {
     save(createGoal({ sessionId, cwd, objective }));
   };
 
-  const startWork = (text: string) => {
+  // Print and JSON modes exit once the command returns, so without a UI the command waits for the turn.
+  const startWork = async (text: string, ctx: ExtensionCommandContext) => {
     pi.sendMessage(
       { customType: "rosetta-goal", content: text, display: true },
       { triggerTurn: true, deliverAs: "followUp" },
     );
+    if (!ctx.hasUI) await ctx.waitForIdle();
   };
 
   pi.events.on(GOAL_REQUEST_CHANNEL, () => publish());
@@ -220,13 +228,27 @@ export function registerGoals(pi: ExtensionAPI): void {
   pi.on("session_start", (_event, ctx) => {
     lastCtx = ctx;
     sessionId = ctx.sessionManager.getSessionId();
-    const stored = sessionId ? readGoal(sessionId) : null;
+    let stored: Goal | null = null;
+    try {
+      stored = sessionId ? readGoal(sessionId) : null;
+    } catch (error) {
+      ctx.ui.notify(
+        `The goal for this session could not be read: ${errorMessage(error)}`,
+        "warning",
+      );
+    }
     goal = stored ? recoverClock(stored) : null;
     if (goal?.status === "active") {
       goal = transition(goal, "paused", "The session was reopened.");
       ctx.ui.notify("Goal paused when the session reopened. Use /goal resume to continue.", "info");
     }
-    if (goal) writeGoal(goal);
+    if (goal) {
+      try {
+        writeGoal(goal);
+      } catch (error) {
+        ctx.ui.notify(`The goal could not be saved: ${errorMessage(error)}`, "warning");
+      }
+    }
     resetContinuations();
     syncHeartbeat();
     publish();
@@ -343,7 +365,7 @@ export function registerGoals(pi: ExtensionAPI): void {
         isError,
       });
       try {
-        if (params.action === "get") return respond(describe(goal));
+        if (params.action === "get") return respond(describe(goal, harnesses));
         if (params.action === "set") {
           const objective = params.objective?.trim();
           if (!objective) return respond("set requires an objective.", true);
@@ -364,7 +386,7 @@ export function registerGoals(pi: ExtensionAPI): void {
             `Goal paused${params.reason ? `: ${previewLine(params.reason, 100)}` : "."}`,
             "warning",
           );
-        return respond(describe(goal));
+        return respond(describe(goal, harnesses));
       } catch (error) {
         return respond(errorMessage(error), true);
       }
@@ -372,48 +394,52 @@ export function registerGoals(pi: ExtensionAPI): void {
   });
 
   const importGoal = async (ctx: ExtensionCommandContext) => {
-    const candidates: GoalCandidate[] = [];
-    const failures: string[] = [];
-    for (const [name, load] of [
-      ["codex", () => codexGoals(ctx.cwd)],
-      ["claude", () => claudeGoals(ctx.cwd)],
-      ["antigravity", async () => antigravityGoals(ctx.cwd)],
-    ] as const) {
-      try {
-        candidates.push(...(await load()));
-      } catch (error) {
-        failures.push(`${name}: ${errorMessage(error)}`);
-      }
-    }
+    const { candidates, failures } = await findGoalCandidates(harnesses, ctx.cwd);
     if (failures.length)
       ctx.ui.notify(`Some goal sources could not be read. ${failures.join("; ")}`, "warning");
     if (candidates.length === 0) {
+      const names = harnesses.map((harness) => harness.label).join(", ");
       ctx.ui.notify(
-        "No Codex, Claude Code, or Antigravity goal was found for this repository.",
+        names
+          ? `No ${names} goal was found for this repository.`
+          : "No harness goal importers are available.",
         "warning",
       );
       return;
     }
-    candidates.sort((a, b) => b.updatedMs - a.updatedMs);
     let chosen = candidates[0];
     if (!chosen) return;
     if (candidates.length > 1) {
       const labels = candidates.map(
-        (candidate, index) => `${index + 1}. ${candidateLine(candidate)}`,
+        (candidate, index) => `${index + 1}. ${candidateLine(candidate, harnesses)}`,
       );
       const picked = await ctx.ui.select("Which goal should Pi continue?", labels);
       if (!picked) return ctx.ui.notify("Import cancelled.", "info");
       chosen = candidates[labels.indexOf(picked)] ?? chosen;
     }
+    const from =
+      harnesses.find((harness) => harness.id === chosen.harness)?.label ?? chosen.harness;
     const warnings: string[] = [];
-    if (chosen.providerStatus === "active")
+    if (chosen.status === "active")
       warnings.push(
-        `It is still active in ${chosen.provider}. Pause it there first so two agents do not work on it at once.`,
+        `It is still active in ${from}. Pause it there first so two agents do not work on it at once.`,
       );
+    if (chosen.status === "unknown")
+      warnings.push(
+        `${from} reports the status "${chosen.providerStatus}", which Pi has no match for; it is imported paused.`,
+      );
+    if (chosen.heuristic)
+      warnings.push(`The objective was inferred from files ${from} does not define as goal state.`);
     if (chosen.timeIsEstimate) warnings.push("The elapsed time is estimated from file timestamps.");
     const confirmed = await ctx.ui.confirm(
       "Continue this goal in Pi?",
-      [candidateLine(chosen), "", previewLine(chosen.objective, 400), "", ...warnings].join("\n"),
+      [
+        candidateLine(chosen, harnesses),
+        "",
+        previewLine(chosen.objective, 400),
+        "",
+        ...warnings,
+      ].join("\n"),
     );
     if (!confirmed) return ctx.ui.notify("Import cancelled.", "info");
     save(
@@ -421,10 +447,10 @@ export function registerGoals(pi: ExtensionAPI): void {
         sessionId,
         cwd: ctx.cwd,
         objective: chosen.objective,
-        status: chosen.status === "active" ? "paused" : chosen.status,
+        status: importedStatus(chosen),
         usedSeconds: chosen.usedSeconds,
         source: {
-          provider: chosen.provider,
+          provider: chosen.harness,
           threadId: chosen.threadId,
           goalId: chosen.goalId,
           transcriptPath: chosen.transcriptPath,
@@ -432,30 +458,30 @@ export function registerGoals(pi: ExtensionAPI): void {
       }),
     );
     resetContinuations();
-    ctx.ui.notify(`Imported the ${chosen.provider} goal into this session.`, "info");
+    ctx.ui.notify(`Imported the ${from} goal into this session.`, "info");
   };
 
   const handleCommand = async (args: string, ctx: ExtensionCommandContext) => {
     lastCtx = ctx;
     const { name, rest } = commandParts(args);
     if (!name || name === "status") {
-      ctx.ui.notify(describe(goal), "info");
+      ctx.ui.notify(describe(goal, harnesses), "info");
       return;
     }
     if (name === "set") {
       const objective = unwrapQuotes(rest);
       if (!objective) {
-        const request =
-          "Choose the single goal this session should pursue until it is met, based on the conversation so far. Call the goal tool with action set and that objective, then start working on it.";
-        if (ctx.isIdle()) pi.sendUserMessage(request);
-        else pi.sendUserMessage(request, { deliverAs: "followUp" });
         ctx.ui.notify("Asked the model to set the goal.", "info");
+        await startWork(
+          "Choose the single goal this session should pursue until it is met, based on the conversation so far. Call the goal tool with action set and that objective, then start working on it.",
+          ctx,
+        );
         return;
       }
       setObjective(objective, ctx.cwd);
       resetContinuations();
       ctx.ui.notify("Goal set. Timer started.", "info");
-      startWork(`Goal set: ${goal?.objective}\nStart working on it.`);
+      await startWork(`Goal set: ${goal?.objective}\nStart working on it.`, ctx);
       return;
     }
     if (name === "pause") {
@@ -467,7 +493,7 @@ export function registerGoals(pi: ExtensionAPI): void {
       save(transition(requireGoal(), "active"));
       resetContinuations();
       ctx.ui.notify("Goal resumed.", "info");
-      startWork(`Goal resumed: ${goal?.objective}\nContinue working on it.`);
+      await startWork(`Goal resumed: ${goal?.objective}\nContinue working on it.`, ctx);
       return;
     }
     if (name === "cancel") {

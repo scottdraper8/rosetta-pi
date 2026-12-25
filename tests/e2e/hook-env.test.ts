@@ -1,0 +1,100 @@
+import assert from "node:assert/strict";
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
+import { after, before, test } from "node:test";
+import { writeCodexUserHooks } from "../support/codex.ts";
+import { createTestEnv, json } from "../support/env.ts";
+import {
+  claudeSettings,
+  disableGrokClaudeCompat,
+  grokHookFile,
+  saveTrust,
+} from "../support/files.ts";
+import { type HookRun, Recorder } from "../support/recorder.ts";
+import { reply, startSession } from "../support/session.ts";
+
+const env = createTestEnv();
+after(() => env.dispose());
+disableGrokClaudeCompat(env);
+saveTrust(env, env.repo, true);
+const recorder = new Recorder(join(env.root, "hooks"));
+const launch = join(env.repo, "packages", "app");
+mkdirSync(launch, { recursive: true });
+
+const GROK_CREDENTIALS = {
+  XAI_API_KEY: "xai-test-secret",
+  GROK_AUTH_PATH: join(env.home, "grok-auth.json"),
+  OTEL_EXPORTER_OTLP_HEADERS: "authorization=secret",
+};
+const GROK_RUNNER = ["GROK_HOOK_EVENT", "GROK_HOOK_NAME", "GROK_SESSION_ID", "GROK_WORKSPACE_ROOT"];
+
+const claude = recorder.script("claude-env");
+const codex = recorder.script("codex-env");
+const grok = recorder.script("grok-env");
+const antigravity = recorder.script("antigravity-env");
+const antigravityDir = join(env.home, ".gemini", "config");
+
+const runs: Record<string, HookRun> = {};
+
+before(async () => {
+  Object.assign(process.env, GROK_CREDENTIALS);
+  claudeSettings(env, join(env.home, ".claude", "settings.json"), {
+    SessionStart: [{ hooks: [{ command: claude.command }] }],
+  });
+  writeCodexUserHooks(env, { SessionStart: [{ hooks: [{ command: codex.command }] }] });
+  grokHookFile(env, "env", { SessionStart: [{ hooks: [{ command: grok.command }] }] });
+  env.write(
+    join(antigravityDir, "hooks.json"),
+    json({ dump: { SessionStart: [{ type: "command", command: antigravity.command }] } }),
+  );
+  const session = await startSession({ env, cwd: launch, responses: [reply("hello")] });
+  await session.prompt("hello");
+  await session.end();
+  for (const hook of [claude, codex, grok, antigravity]) {
+    const [run] = hook.runs();
+    assert.ok(run, `precondition: the ${hook.name} SessionStart hook ran`);
+    runs[hook.name] = run;
+  }
+});
+
+const run = (name: string): HookRun => runs[name] as HookRun;
+
+test("X-16@claude CC-44: Claude hooks get CLAUDE_PROJECT_DIR = the launch directory, not the repository root (oracle: Claude hooks docs, Reference scripts by path)", () => {
+  assert.equal(run("claude-env").env.CLAUDE_PROJECT_DIR, launch);
+});
+
+test("CX-21: Codex hooks run in the session cwd with the Pi process environment and no CLAUDE_PROJECT_DIR (oracle: codex-rs/hooks/src/engine/command_runner.rs:290, registry.rs:110)", () => {
+  const codexRun = run("codex-env");
+  assert.equal(codexRun.cwd, launch);
+  assert.equal(codexRun.env.CLAUDE_PROJECT_DIR, undefined);
+  assert.equal(codexRun.env.XAI_API_KEY, GROK_CREDENTIALS.XAI_API_KEY, "inherited unchanged");
+});
+
+test("AG-44 AG-35 X-16@antigravity: Antigravity hooks get ANTIGRAVITY_CONVERSATION_ID, no CLAUDE_PROJECT_DIR, and run in the directory holding hooks.json (oracle: agy 1.6.3 jsonhook.runCommandHook and embedded hooks reference)", () => {
+  const agRun = run("antigravity-env");
+  assert.ok(agRun.env.ANTIGRAVITY_CONVERSATION_ID);
+  assert.equal(agRun.env.CLAUDE_PROJECT_DIR, undefined);
+  assert.equal(agRun.cwd, antigravityDir);
+});
+
+test("GK-8 GK-25 GK-26: Grok hooks get the runner variables, run in the workspace root, and do not inherit Grok's credentials (oracle: Grok 1.0.116 user guide, Environment Variables and Quick Start)", () => {
+  const grokRun = run("grok-env");
+  assert.equal(grokRun.env.GROK_HOOK_EVENT, "session_start");
+  assert.ok(grokRun.env.GROK_HOOK_NAME);
+  assert.ok(grokRun.env.GROK_SESSION_ID);
+  assert.equal(grokRun.env.GROK_WORKSPACE_ROOT, env.repo);
+  assert.equal(grokRun.env.CLAUDE_PROJECT_DIR, env.repo);
+  assert.equal(grokRun.cwd, env.repo);
+  for (const name of Object.keys(GROK_CREDENTIALS))
+    assert.equal(grokRun.env[name], undefined, name);
+});
+
+test("CX-21 X-16@claude AG-44 GK-26: no harness's hook receives another harness's runner variables (oracle: D7 and each harness's evidence)", () => {
+  for (const name of ["claude-env", "codex-env", "antigravity-env"]) {
+    for (const variable of GROK_RUNNER)
+      assert.equal(run(name).env[variable], undefined, `${name} ${variable}`);
+  }
+  for (const name of ["claude-env", "codex-env", "grok-env"]) {
+    assert.equal(run(name).env.ANTIGRAVITY_CONVERSATION_ID, undefined, name);
+  }
+});

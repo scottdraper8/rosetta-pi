@@ -1,0 +1,105 @@
+{
+  "tool": [
+    { "matcher": null, "name": "Bash", "matches": true, "source": "events/common.rs:207-210" },
+    { "matcher": null, "name": "Write", "matches": true, "source": "events/common.rs:207-210" },
+    { "matcher": "*", "name": "Bash", "matches": true, "source": "events/common.rs:213-223" },
+    { "matcher": "*", "name": "Edit", "matches": true, "source": "events/common.rs:213-223" },
+    { "matcher": "", "name": "Bash", "matches": true, "source": "events/common.rs:226-236" },
+    {
+      "matcher": "Edit|Write",
+      "name": "Edit",
+      "matches": true,
+      "source": "events/common.rs:239-253"
+    },
+    {
+      "matcher": "Edit|Write",
+      "name": "Write",
+      "matches": true,
+      "source": "events/common.rs:239-253"
+    },
+    {
+      "matcher": "Edit|Write",
+      "name": "Bash",
+      "matches": false,
+      "source": "events/common.rs:239-253"
+    },
+    { "matcher": "Bash", "name": "Bash", "matches": true, "source": "events/common.rs:256-274" },
+    {
+      "matcher": "Bash",
+      "name": "BashOutput",
+      "matches": false,
+      "source": "events/common.rs:256-274"
+    },
+    {
+      "matcher": "mcp__memory__create_entities",
+      "name": "mcp__memory__create_entities",
+      "matches": true,
+      "source": "events/common.rs:256-274"
+    },
+    {
+      "matcher": "mcp__memory",
+      "name": "mcp__memory__create_entities",
+      "matches": false,
+      "source": "events/common.rs:256-274"
+    },
+    {
+      "matcher": "^Bash",
+      "name": "BashOutput",
+      "matches": true,
+      "source": "events/common.rs:277-283"
+    },
+    {
+      "matcher": "mcp__memory__.*",
+      "name": "mcp__memory__create_entities",
+      "matches": true,
+      "source": "events/common.rs:286-300"
+    },
+    {
+      "matcher": "mcp__.*__write.*",
+      "name": "mcp__filesystem__write_file",
+      "matches": true,
+      "source": "events/common.rs:286-300"
+    },
+    {
+      "matcher": "mcp__.*__write.*",
+      "name": "mcp__filesystem__read_file",
+      "matches": false,
+      "source": "events/common.rs:286-300"
+    },
+    { "matcher": "^Bash$", "name": "Bash", "matches": true, "source": "events/common.rs:303-313" },
+    {
+      "matcher": "^Bash$",
+      "name": "BashOutput",
+      "matches": false,
+      "source": "events/common.rs:303-313"
+    },
+    {
+      "matcher": "Edit, Write",
+      "name": "Edit",
+      "matches": false,
+      "source": "engine/matcher.rs:13-22 (derived: ',' and ' ' make the pattern an unanchored regex)"
+    },
+    {
+      "matcher": " Bash",
+      "name": "Bash",
+      "matches": false,
+      "source": "engine/matcher.rs:13-22 (derived: no trimming)"
+    }
+  ],
+  "ignored": [
+    { "event": "UserPromptSubmit", "matcher": "^hello", "source": "events/common.rs:321-334" },
+    { "event": "Stop", "matcher": "^done$", "source": "events/common.rs:321-334" }
+  ],
+  "sessionEnd": [
+    {
+      "matcher": "other",
+      "matches": true,
+      "source": "events/session_end.rs:24 (SESSION_END_REASON)"
+    },
+    {
+      "matcher": "quit",
+      "matches": false,
+      "source": "events/session_end.rs:24 (SESSION_END_REASON)"
+    }
+  ]
+}

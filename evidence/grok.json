@@ -1,0 +1,1421 @@
+{
+  "system": "grok",
+  "artifacts": {
+    "grok-agent-host-macos-aarch64": {
+      "kind": "binary",
+      "name": "agent-host",
+      "version": "2.0.25",
+      "platform": "macos-aarch64",
+      "url": "https://x.ai/cli/unified/agent-host-2.0.25-macos-aarch64",
+      "sha256": "56a61d1d2a0636ef581fa187f9e1eaf13d707576035c8bfb06453c6737428ad6",
+      "watch": {
+        "versionUrl": "https://x.ai/cli/unified/latest",
+        "pattern": "^([0-9]+\\.[0-9]+\\.[0-9]+)\\s*$"
+      },
+      "reviewedAt": "2026-12-21T12:00:00Z",
+      "reviewNote": "Grok Build 2.0 unified build from x.ai/cli/unified/install.sh; sha256 equals the published .sha256 file. Cited only for daemon-route differences."
+    },
+    "grok-build-repo": {
+      "kind": "git",
+      "repo": "xai-org/grok-build",
+      "revision": "2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8",
+      "files": {
+        "crates/codegen/xai-grok-hooks/src/event.rs": "5a992d4a685272d20706cd32bb21b31e225e959c",
+        "crates/codegen/xai-grok-pager/docs/user-guide/10-hooks.md": "c8782649d28bbf8c307e7fc296615a2e6dd68373"
+      },
+      "watch": {
+        "track": "branch",
+        "branch": "main"
+      },
+      "reviewedAt": "2026-12-21T12:00:00Z",
+      "reviewNote": "Grok Build public source snapshot (one commit, 'Synced from monorepo'). Per the shipped-route decision, cited only where the shipped 1.0.116 binary still agrees."
+    },
+    "grok-cli-macos-aarch64": {
+      "kind": "binary",
+      "name": "grok",
+      "version": "1.0.116",
+      "platform": "macos-aarch64",
+      "url": "https://x.ai/cli/grok-1.0.116-macos-aarch64",
+      "sha256": "f9a61bb280d4f9995055986ff31d7f802fd4877d65fd4082e12a98c87d6e080f",
+      "watch": {
+        "versionUrl": "https://x.ai/cli/stable",
+        "pattern": "^([0-9]+\\.[0-9]+\\.[0-9]+)\\s*$"
+      },
+      "reviewedAt": "2026-12-21T12:00:00Z",
+      "reviewNote": "Shipped Grok CLI 1.0.116 (shell route), the stable channel of x.ai/cli/install.sh. No checksum is published; integrity rests on TLS and the Apple code signature. Quotes are static strings, including the embedded user guide."
+    },
+    "grok-docs-overview": {
+      "kind": "docs",
+      "url": "https://docs.grok.com/build/overview.md",
+      "retrieved": "2026-12-21",
+      "normalization": "markdown-v1",
+      "sha256": "937f71810639d93914ae00b5c212e8a13543103e25e055b855a3af684ceec858",
+      "reviewedAt": "2026-12-21T12:00:00Z",
+      "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
+    },
+    "grok-unified-installer": {
+      "kind": "docs",
+      "url": "https://x.ai/cli/unified/install.sh",
+      "retrieved": "2026-12-23",
+      "normalization": "markdown-v1",
+      "sha256": "c944cdde8b1882cc471005469f270c45e55a269b8a9aa47adc38ed1c0db4ad19",
+      "reviewedAt": "2026-12-23T15:40:00Z",
+      "reviewNote": "Grok unified installer, read as text and not run; its comment states what the unified build installs. The only change since the previous review is the message shown when a Cursor CLI handover file is left behind. x.ai/cli/stable still names 1.0.116 and x.ai/cli/unified/latest 2.0.25."
+    }
+  },
+  "claims": [
+    {
+      "id": "GK-1",
+      "claim": "GROK_HOME still overrides the config directory (default ~/.grok). Whether it is trimmed, ~-expanded or canonicalized cannot be seen in strings or the shipped guide.",
+      "status": "partial",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 05-configuration.md, Paths (file offset 0x8a6c5e3)",
+          "quote": "| `GROK_HOME` | Override config directory (default: `~/.grok`) |"
+        }
+      ],
+      "limits": "Path normalization is code-level behavior not recoverable statically from strings. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "GK-2",
+      "claim": "Instruction file names are unchanged (Agents.md, Claude.md, CLAUDE.md, CLAUDE.local.md, AGENT.md, AGENTS.md, all loaded per dir from repo root to cwd). Rules: *.md in <dir>/.grok/rules (plus .claude/rules, .cursor/rules with compat) at each level, $GROK_HOME/rules, ~/.claude/rules, ~/.cursor/rules and [paths] extra_rule_dirs. New: Cursor .cursor/rules/*.mdc load by frontmatter (alwaysApply / globs+description as a pointer), and .cursorrules at the repo root with compat.cursor.rules. A *.md rule loads whole regardless of frontmatter.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 12-project-rules.md '## Supported File Names' (file offset 0x8ab81c9)",
+          "quote": "Grok checks for these filenames (in this order) within each directory:\n\n- `Agents.md`\n- `Claude.md`\n- `CLAUDE.md`\n- `CLAUDE.local.md`\n- `AGENT.md`\n- `AGENTS.md`"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 12-project-rules.md '### Rules Directories' (file offset 0x8ab8c19)",
+          "quote": "| `$GROK_HOME/rules/` (default `~/.grok/rules/`) | Always scanned; applies to all projects |"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 12-project-rules.md '### Rules Directories' (file offset 0x8ab8786)",
+          "quote": "In a `.cursor/rules/` directory, a project's or your home's, Grok also loads the Cursor `*.mdc` rules directly inside it, each by its frontmatter:"
+        }
+      ],
+      "limits": "Whether $GROK_HOME itself is still a named-files root (~/.grok/AGENTS.md) and whether rule frontmatter is stripped are not stated in the shipped guide. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "GK-3",
+      "claim": "Skills: each folder with SKILL.md (nested folders included) under skills/ in .grok/, .agents/, .claude/ and .cursor/ at cwd, each parent up to the repo root, and home (~/.grok = $GROK_HOME, ~/.agents, ~/.claude, ~/.cursor); then [skills] paths, server, bundled, plugins. Outside a repo only cwd and home. Higher-priority name wins.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 08-skills.md discovery (file offset 0x8a7c516)",
+          "quote": "Grok looks in four config directories, `.grok/`, `.agents/`, `.claude/`, and `.cursor/`, at each of these levels, in priority order:"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 08-skills.md discovery (file offset 0x8a7c7c8)",
+          "quote": "- `skills/`: each folder with a `SKILL.md`, including nested folders."
+        }
+      ],
+      "limits": "Discovery order is doc-stated; not traced. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "GK-4",
+      "claim": "Commands: each *.md directly in commands/ (not recursive) in the same .grok/.agents/.claude/.cursor dirs at every level and home. New: the command is named after the file OR after a valid 'name' in its frontmatter; a skills/ entry beats a same-named commands/ file in one directory.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 08-skills.md discovery (file offset 0x8a7c80e)",
+          "quote": "- `commands/`: each `*.md` file directly inside it (subfolders are not searched). Each file becomes a slash command named after the file (or after a valid `name` in its frontmatter),"
+        }
+      ],
+      "limits": "What makes a frontmatter name 'valid' is not stated. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "test",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "GK-5",
+      "claim": "MCP servers still come from [mcp_servers.<name>] in ~/.grok/config.toml and .grok/config.toml at each level from cwd up to the git root (deepest wins), plus .mcp.json, Claude and Cursor (~/.cursor/mcp.json, .cursor/mcp.json) sources; disabled_mcp_servers and per-server enabled=false still apply.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 07-mcp-servers.md '## Project-Scoped MCP Servers' (file offset 0x8a74f9f)",
+          "quote": "Grok walks from the current directory up to the git repo root, loading `.grok/config.toml` at each level:"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 07-mcp-servers.md (file offset 0x8a74987)",
+          "quote": "`grok mcp enable` / `disable` persist the personal on/off state to user `~/.grok/config.toml` (`disabled_mcp_servers`, and `[mcp_servers.<name>].enabled` when that entry exists)."
+        }
+      ],
+      "limits": "TOML-parser details are code-level; the shipped guide is consistent with 2bdd1d6. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "GK-6",
+      "claim": "Shipped 1.0.116 loads ~/.grok/hooks/*.json, the absolute targets in ~/.grok/hooks-paths, [hooks] in ~/.grok/config.toml, managed_config.toml, requirements.toml (signed or not), team_hooks.json, Claude/Cursor files and plugins. Project hooks now load from <dir>/.grok/hooks/*.json for the repo root and EVERY dir below it down to cwd (named project/<package path>/...), not only the git root as at 2bdd1d6. No project hooks when launched in $HOME, a filesystem root or /tmp, or outside a repo only cwd is read. ~/.grok/disabled-hooks still skips named hooks (now per-project for project hooks); allow_managed_hooks_only still skips non-enforced hooks.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '## Hook Locations' (file offset 0x8a8b886)",
+          "quote": "| Project | `<project>/.grok/hooks/*.json` | Requires trust | Per-repo automation |"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '## Hook Locations' (file offset 0x8a8bd8e)",
+          "quote": "`<project>` is the repository root and each directory below it down to the one Grok was launched in. A monorepo package's own hook files load alongside the root's. A package's hooks are named `project/<package path>/"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '## Hook Locations' (file offset 0x8a8c30b)",
+          "quote": "Launched in your home directory, at a filesystem or drive root, or in a shared temporary directory such as `/tmp`, Grok loads no project hooks."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "hook loader code string (file offset 0x95e5cb6)",
+          "quote": "cannot read the disabled-hooks file; skipping every hook outside managed policy"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 18-sandbox.md, Grok's own files (file offset 0x8af35e8)",
+          "quote": "- `~/.grok/hooks-paths` (registry file; not loaded as hook JSON"
+        }
+      ],
+      "limits": "Project-dir walk is stated by the embedded doc, not traced in code. Code strings confirm hooks-paths/disabled-hooks handling exists but not the exact parsing rules (sorting, dotfile/editor-temp filtering) claimed at 2bdd1d6. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "GK-7",
+      "claim": "Hook files are still Claude-shaped (event -> [{matcher?, hooks:[handler]}]). Handler names are still structured spec names, not file basenames: code holds the 'project/' prefix and '].hooks[' index fragments, agent hooks are named 'agent:<name>:<event>[i].hooks[j]', package hooks 'project/<package path>/...'. /hooks rows show the file stem as the source label.",
+      "status": "partial",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Per-Hook Enable/Disable' (file offset 0x8ab13b0)",
+          "quote": "Hooks from an agent definition are named after the whole agent name, as `agent:<name>:<event>[i].hooks[j]`."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "hook naming code strings (file offset 0x95ea640)",
+          "quote": "project/].hooks["
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### The Hooks Tab' (file offset 0x8ab0c28)",
+          "quote": "The source is the hook file's name without `.json` (`session-notify · Prompt Submit`)"
+        }
+      ],
+      "limits": "The exact global/project name template ('global/<stem>:<snake_event>[g].hooks[h]') is inferred from string fragments plus the 2bdd1d6 source; the full format string is not visible in the binary. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "GK-8",
+      "claim": "A handler's env map is still passed to the hook process; the reserved runner variables (GROK_HOOK_EVENT, GROK_HOOK_NAME, GROK_SESSION_ID, GROK_WORKSPACE_ROOT, CLAUDE_PROJECT_DIR) are stripped from it at load. New in shipped: hooks no longer inherit Grok's own credentials (XAI_API_KEY, GROK_AUTH_PATH, OTEL_EXPORTER_OTLP_HEADERS); $NAME in command is still filled from Grok's environment at load; with args, only env/plugin/runner variables are substituted.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '#### Runner-injected variables' (file offset 0x8aaee37)",
+          "quote": "These variables are **reserved**. Any values you attempt to set for them via the `env` field in your hook JSON are stripped at load time (a warning is logged), and the runner always injects the real values at spawn time."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Environment Variables' (file offset 0x8aae6cc)",
+          "quote": "A hook's environment holds none of Grok's own credentials, such as `XAI_API_KEY`, `GROK_AUTH_PATH` and `OTEL_EXPORTER_OTLP_HEADERS`."
+        }
+      ],
+      "limits": "Doc-level only for the credential scrub. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "test",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "GK-9",
+      "claim": "Shipped event set: SessionStart, UserPromptSubmit, PreToolUse, PostToolUse, PostToolUseFailure, PermissionDenied, Stop, StopFailure, StopCancelled, Notification, SubagentStart, SubagentStop (alias SubagentEnd), PreCompact, PostCompact, SessionEnd. Cursor camelCase names map onto them (now also afterShellExecution/afterMCPExecution/afterFileEdit/afterAgentThought -> PostToolUse, afterAgentResponse -> Stop). Unknown event keys are skipped with a logged warning. The internal snake_case names remain in code.",
+      "status": "partial",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "hook event enum code strings (file offset 0x8ed6e64)",
+          "quote": "session_startuser_prompt_submitpre_tool_usepost_tool_usepost_tool_use_failurepermission_deniedstop_failurestop_cancellednotificationsubagent_startsubagent_stopsubagent_endpre_compactpost_compactsession_end"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Cursor Hook Compatibility' event table (file offset 0x8a978bf)",
+          "quote": "| `afterShellExecution`, `afterMCPExecution`, `afterFileEdit` | `PostToolUse` |"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "hook loader code string (file offset 0x95e617d)",
+          "quote": "hooks: skipped unrecognized event names (check for typos)"
+        }
+      ],
+      "limits": "Acceptance of snake_case/camelCase spellings for Grok's own files is inferred from the enum strings and doc; not traced. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "GK-10",
+      "claim": "Changed since 2bdd1d6: '*', '' or omitted matches all. A matcher made only of letters, digits, '_', '-', spaces, ',' and '|' is a list of exact names separated by '|' or ',' (spaces around names ignored); anything else is an unanchored regex tested against every name of the tool (Grok, Claude and client aliases). Lookaround/backreferences use fancy-regex against one name only. StopFailure lists accept only '|'.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Matcher Syntax' (file offset 0x8a9afa7)",
+          "quote": "| Only letters, digits, `_`, `-`, spaces, `,`, and `\\|` | One name, or a list of names separated by `\\|` or `,`. Spaces around a name are ignored. Every name is compared exactly."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Matcher Syntax' (file offset 0x8a9b451)",
+          "quote": "A regular expression with lookaround (`(?=`, `(?!`, `(?<=`, `(?<!`) or a numbered backreference (`\\1`) is compiled with fancy-regex and tested against one name only:"
+        }
+      ],
+      "limits": "Matcher classification is doc-stated; the regex engine strings were not traced. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "test",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "GK-11",
+      "claim": "Shipped alias table (code): Read->read_file/hashline_read, Write->write and search_replace/hashline_edit, Edit/MultiEdit/NotebookEdit->search_replace/hashline_edit (also StrReplace, EditNotebook), Bash->run_terminal_command (also Shell/PowerShell), Grep->grep/hashline_grep, Glob and LS->list_dir (LS is now an alias; 2bdd1d6's doc said ListDir), WebSearch->web_search, Task/Agent->spawn_subagent. A matcher containing mcp__ is also tested against mcp__server__tool.",
+      "status": "partial",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Tool Name Aliases' (file offset 0x8a9c3ea)",
+          "quote": "- `Glob` and `LS` → `list_dir`"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "matcher alias table code strings (file offset 0x95e5905)",
+          "quote": "read_filehashline_readWritewritesearch_replacehashline_editStrReplaceEditNotebookMultiEditNotebookEditrun_terminal_commandPowerShellhashline_grepLSLSPls"
+        },
+        {
+          "artifact": "grok-build-repo",
+          "file": "crates/codegen/xai-grok-pager/docs/user-guide/10-hooks.md",
+          "locator": "crates/codegen/xai-grok-pager/docs/user-guide/10-hooks.md:176",
+          "quote": "- `Glob` and `ListDir` → `list_dir`"
+        }
+      ],
+      "limits": "The pairing of each Claude name to Grok names is inferred from adjacent string literals plus the doc; the table layout is not recoverable from strings. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "GK-12",
+      "claim": "run_terminal_command is still Grok's shell tool; its input struct still has 5 fields (command, timeout, description, is_background, block_until_ms), matching 2bdd1d6. Background runs are documented via block_until_ms: 0.",
+      "status": "partial",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "serde struct-name string (file offset 0x8b821b5)",
+          "quote": "struct BashToolInput with 5 elements"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 20-background-tasks.md (file offset 0x8b05a77)",
+          "quote": "Set `block_until_ms` to `0` on the `run_terminal_command` tool to run a command in the background."
+        }
+      ],
+      "limits": "Field names other than block_until_ms are inferred from the unchanged field count plus 2bdd1d6 source; individual names not each located. On the daemon route (2.0.25) the model's shell tool is Cursor's 'Shell', though matcher-group hooks still see run_terminal_command. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "GK-13",
+      "claim": "read_file is still a tool and hook name; ReadFileInput still has 5 fields, matching {target_file, offset, limit, pages, format} at 2bdd1d6.",
+      "status": "partial",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "serde struct-name string (file offset 0x8bbe077)",
+          "quote": "struct ReadFileInput with 5 elements"
+        }
+      ],
+      "limits": "Field names inferred from the unchanged count; not individually located. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "GK-14",
+      "claim": "Unchanged: features.write_file defaults to true, so the full-file write tool 'write' (WriteInput, 2 fields: file_path, content) exists next to search_replace; Write is a Claude alias for it. On the daemon route hook events name file tools read_file, grep, search_replace or write.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 26-config-reference.md (file offset 0x8b4e79f)",
+          "quote": "| `features.write_file` | `boolean` | `pin` | `user` | Enable or disable `write_file`. Default true. Also `GROK_WRITE_FILE`."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Tool Name Aliases' (file offset 0x8a9c9cd)",
+          "quote": "On the daemon route, a file tool's event names `read_file`, `grep`, `search_replace` or `write` under either file toolset."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "serde struct-name string (file offset 0x8bbdfb6)",
+          "quote": "struct WriteInput with 2 elements"
+        }
+      ],
+      "limits": "The doc's alias list still says Write -> search_replace; the code alias table also lists 'write'. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "GK-15",
+      "claim": "search_replace still takes one edit per call: SearchReplaceInput has 4 fields (file_path, old_string, new_string, replace_all), as at 2bdd1d6.",
+      "status": "partial",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "serde struct-name string (file offset 0x8bbde15)",
+          "quote": "struct SearchReplaceInput with 4 elements"
+        }
+      ],
+      "limits": "Field names inferred from the unchanged count. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "GK-16",
+      "claim": "grep input still has 12 fields (pattern, path, glob, output_mode, -n, -B, -A, -C, -i, type, head_limit, multiline per serde strings) and list_dir input 1 field (target_directory).",
+      "status": "partial",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "serde field-name strings (file offset 0x8b7ee87)",
+          "quote": "GrepSearchInputpatternoutput_mode-n-B-A-C-ihead_limitmultilineOutputModefiles_with_matchescount"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "serde struct-name string (file offset 0x8bbdfd7)",
+          "quote": "struct ListDirInput with 1 element"
+        }
+      ],
+      "limits": "Some field names (path, glob, type) are short strings the linker may have merged elsewhere; the count matches 2bdd1d6 (12). Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "GK-17",
+      "claim": "Envelope keys in code: hookEventName (snake_case value), sessionId, cwd, workspaceRoot, timestamp, transcriptPath, permissionMode (default/auto/plan/bypassPermissions), plus promptId (absent for session-scoped events and tool events). New since 2bdd1d6: on the daemon route a PreToolUse for a file tool carries resolvedPath, and when an external runtime runs tools a tool event's cwd is the step's directory.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "hook envelope serde field strings (file offset 0x8ed7030)",
+          "quote": "hookEventNamesessionIdcwdworkspaceRoottimestamptranscriptPathpermissionModesourcemodelIdreasonturnCounttoolCallCountsubagentTypestopHookActivelastAssistantMessagebackgroundTaskssessionCronserrorerrorDetailscancelledBycancelTriggerreasonDetailstoolUseIdtoolInputtoolInputTruncatedresolvedPath"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Input' (file offset 0x8aa066f)",
+          "quote": "and `promptId` (the turn the event belongs to; absent for session-scoped events and for tool events)"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Input' (file offset 0x8aa0abe)",
+          "quote": "On the daemon route, a `PreToolUse` event for a file tool also carries `resolvedPath`: the absolute path the tool opens."
+        }
+      ],
+      "limits": "Timestamp format not re-verified. resolvedPath is absent at 2bdd1d6 (no match in the source tree). Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "GK-18",
+      "claim": "Tool payload keys are unchanged: toolName, toolUseId, toolInput, toolInputTruncated; PostToolUse adds toolResult, toolResultTruncated, durationMs, isBackgrounded; PostToolUseFailure adds error, isInterrupt, durationMs. Inputs over 128 KiB are cut per string (>4 KiB strings) with toolInputTruncated:true; a top-level command and MCP arguments are never cut.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "hook envelope serde field strings (file offset 0x8ed7123)",
+          "quote": "toolUseIdtoolInputtoolInputTruncatedresolvedPathtoolResulttoolResultTruncateddurationMsisBackgroundedisInterrupt"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Input' (file offset 0x8aa1254)",
+          "quote": "A tool input whose JSON passes 128 KiB keeps every key."
+        }
+      ],
+      "limits": "Whether durationMs is populated is not visible in strings (doc lists duration_ms among sent aliases). Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "GK-19",
+      "claim": "SessionStart source is new/load (documented). modelId is still an envelope field in code, but whether it is populated is unknown (undocumented). Stop carries reason end_turn (session-end Stop: channel_closed/shutdown), stopHookActive, lastAssistantMessage (clipped at 32,768 chars), backgroundTasks[] and sessionCrons[]. StopCancelled reasons now add hook_blocked and hook_stopped, with cancelledBy, cancelTrigger, reasonDetails. StopFailure error classes unchanged. Compaction trigger manual/auto.",
+      "status": "partial",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "hook enum code strings (file offset 0x8ed6fb9)",
+          "quote": "max_output_tokensunknownuser_interruptpermission_rejectedpermission_cancelledmax_turnsno_progresshook_stoppednewruntime"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Stop Decision Control' (file offset 0x8aac3f4)",
+          "quote": "`Stop` input also carries `backgroundTasks` and `sessionCrons`,"
+        },
+        {
+          "artifact": "grok-build-repo",
+          "file": "crates/codegen/xai-grok-hooks/src/event.rs",
+          "locator": "crates/codegen/xai-grok-hooks/src/event.rs:329",
+          "quote": "pub enum StopCancelledReason {"
+        }
+      ],
+      "limits": "modelId population cannot be determined from strings. SessionEnd reason values not documented (see X-27). Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "GK-20",
+      "claim": "Shipped snake_case aliases are a superset of 2bdd1d6's: session_id, transcript_path, permission_mode, tool_name, tool_input, tool_response (copy of toolResult), tool_use_id, duration_ms, is_interrupt, and NEW stop_hook_active, last_assistant_message, error_details, notification_type, agent_id (subagentId), agent_type (subagentType). hook_event_name carries Claude's PascalCase name. Nested backgroundTasks/sessionCrons keys stay camelCase.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Stop Decision Control', porting list (file offset 0x8aaca2f)",
+          "quote": "`session_id`, `transcript_path`, `permission_mode`, `tool_name`, `tool_input`, `tool_response`, `tool_use_id`, `duration_ms`, `is_interrupt`, `stop_hook_active`, `last_assistant_message`, `error_details`, and `notification_type`, plus `agent_id` for `subagentId` and `agent_type` for `subagentType`"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "alias code strings (file offset 0x95e5452)",
+          "quote": "hook_event_namesession_idtranscript_pathpermission_modetool_inputtool_responsetool_use_idis_interruptlast_assistant_messageerror_detailsnotification_typeagent_type"
+        }
+      ],
+      "limits": "Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "GK-21",
+      "claim": "toolResult is still grok's internally tagged ToolOutput (tag 'type'): e.g. GrepSearch {stdout, stderr, match_count, file_matches}, ListDir Content {content, absolute_root_path}, SearchReplace EditsApplied {old_string, new_string, tool_output_for_prompt, ..., edits}, Bash {output_for_prompt, current_dir, total_bytes, ...}. New: a toolResult whose JSON exceeds 128 KiB is replaced by the model-facing text as a JSON string with toolResultTruncated:true.",
+      "status": "partial",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "ToolOutput serde strings (file offset 0x8b8abcb)",
+          "quote": "internally tagged enum ToolOutputstdoutstderrmatch_countfile_matches"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### PostToolUse Output' (file offset 0x8aa45be)",
+          "quote": "The typed `toolResult` is sent while its JSON fits in 128 KiB. A larger one is replaced by the tool's whole model-facing text as a JSON string, and `toolResultTruncated` is `true`."
+        }
+      ],
+      "limits": "Exact variant/field layout is inferred from serde strings; per-variant field lists were not all reconstructed. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "GK-22",
+      "claim": "Shipped output rules: PreToolUse decision via top-level decision or hookSpecificOutput.permissionDecision (allow/deny/ask/defer; approve/block legacy); permissionDecision wins. JSON deny/continue:false honoured at any exit code; at exit 2 a deny reply's reason replaces stderr, otherwise the first stderr line. A non-zero exit drops updatedInput/additionalContext. UserPromptSubmit: exit 2, decision 'block' or continue:false blocks; allowing stdout/additionalContext discarded. Stop: a readable reply decides at any exit code. PostToolUse: exit 2 now feeds stderr to the model. Observe events read only a top-level systemMessage. A '{'-reply that fails to parse fails the run (fail-open).",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Output (Blocking Hooks)' (file offset 0x8aa1fbf)",
+          "quote": "At exit 2, a `deny` reply's reason replaces stderr as the deny message."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Exit Codes' (file offset 0x8aa5dae)",
+          "quote": "**`PostToolUse` exit 2 is a behavior change.** It used to be an ordinary recorded failure that changed nothing; it now feeds the hook's stderr to the model."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Reading a Hook's Reply' (file offset 0x8aa7f6a)",
+          "quote": "Observe-only events, such as `SessionStart`, `Notification` and `PreCompact`, read only a top-level `systemMessage` from the reply."
+        }
+      ],
+      "limits": "Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "test",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "GK-23",
+      "claim": "Unchanged: on Stop/SubagentStop, hookSpecificOutput.additionalContext with no block keeps the agent working as non-error feedback and counts toward the 8-continuation cap.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Stop Decision Control' (file offset 0x8aa8b23)",
+          "quote": "**Non-error feedback**: `{\"hookSpecificOutput\": {\"hookEventName\": \"Stop\", \"additionalContext\": \"Run the linter before finishing\"}}`. Also keeps the agent working, but is surfaced as hook feedback rather than a hook error."
+        }
+      ],
+      "limits": "Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "GK-24",
+      "claim": "Defaults: 5 s; 600 s for Stop, SubagentStop, PostToolUse and (per doc) PostToolUseFailure; 30 s UserPromptSubmit and prompt hooks; 60 s for Cursor flat entries; SessionEnd 1.5 s (GROK_SESSION_END_HOOKS_TIMEOUT_MS, capped at 60 s). timeout 0 keeps the default; fractional seconds (e.g. 1.5) are now accepted.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Key Fields' (file offset 0x8a994c3)",
+          "quote": "- **timeout**: Seconds before killing the hook, any non-negative number such as `1.5` (default: 5, or 600 for `Stop`/`SubagentStop`/`PostToolUse`)."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### PostToolUse Output', When it fires (PostToolUseFailure) (file offset 0x8aa543e)",
+          "quote": "The hook inherits the 600-second gate default (it commonly runs a linter or test);"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "env var code string (file offset 0x8aabf5f)",
+          "quote": "GROK_SESSION_END_HOOKS_TIMEOUT_MS"
+        }
+      ],
+      "limits": "Whether PostToolUseFailure's 600 s default is new or was already true at 2bdd1d6 is not established here. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "test",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "GK-25",
+      "claim": "Hooks still run in the workspace root (repo/worktree root, else launch dir), with symlinks resolved at load; CLAUDE_PROJECT_DIR is that resolved dir, while GROK_WORKSPACE_ROOT and the event cwd keep the launch spelling. Exceptions: entries of ~/.cursor/hooks.json run in ~/.cursor; admin-tier Cursor entries run in their tier file's folder.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '## Quick Start' (file offset 0x8a8b586)",
+          "quote": "A hook runs in that directory with symlinks resolved when the hooks loaded."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '#### Runner-injected variables' (file offset 0x8aaebca)",
+          "quote": "| `GROK_WORKSPACE_ROOT` | Absolute path to the root of the current workspace. It keeps the spelling of the event's `cwd`, with symlinks unresolved and no trailing slash. |"
+        }
+      ],
+      "limits": "Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "test",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "GK-26",
+      "claim": "Every hook still gets GROK_HOOK_EVENT (snake_case event), GROK_HOOK_NAME (the configured spec name, with plugin prefix), GROK_SESSION_ID, GROK_WORKSPACE_ROOT and CLAUDE_PROJECT_DIR. Plugin hooks add GROK_PLUGIN_ROOT/GROK_PLUGIN_DATA (+ Claude aliases); Cursor flat entries add CURSOR_PROJECT_DIR and CURSOR_VERSION.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '#### Runner-injected variables' (file offset 0x8aaeafd)",
+          "quote": "| `GROK_HOOK_NAME`      | The configured name of this specific hook (includes the plugin prefix for plugin-provided hooks). |"
+        }
+      ],
+      "limits": "Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "test",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "GK-27",
+      "claim": "Changed since 2bdd1d6: a bare name such as my-guard runs the file of that name beside the hook JSON, else the one on PATH (2bdd1d6 failed with 'command not found'); relative PATH entries are ignored. A relative path with '/' in a Claude settings file resolves from the workspace root. A whole-command quoted path is one path and is started directly. Commands with arguments or shell syntax run via sh -c.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Key Fields', command (file offset 0x8a98654)",
+          "quote": "A bare name such as `my-guard` runs the file of that name beside the JSON file, or the `my-guard` on `PATH` when there is none."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Key Fields', command (file offset 0x8a987fa)",
+          "quote": "Quotes around a whole command that is one path only group it, spaces and apostrophes included."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "hook runner code string (file offset 0x95e5c49)",
+          "quote": "command not found on PATH: "
+        }
+      ],
+      "limits": "Exact metacharacter set that triggers sh -c not visible. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "GK-28",
+      "claim": "The session-relative path 'goal/state.json' is still in code next to the other session files, and GoalOrchestration still serializes goal_id, objective, phase, token_budget, elapsed_ms, created_at, history, ... (40 fields). The status values in code still include user_paused, back_off_paused, no_progress_paused, infra_paused, blocked, budget_limited.",
+      "status": "partial",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "session file-name code strings (file offset 0x8f4a218)",
+          "quote": "rewind_points.jsonlgoal/state.jsonplan_mode.jsonannouncement_state.json"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "serde field-name strings (file offset 0x8f19e06)",
+          "quote": "GoalOrchestrationgoal_idobjectivephasetoken_budgetelapsed_mscreated_at"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "serde struct-name string (file offset 0x8edd312)",
+          "quote": "struct GoalOrchestration with 40 elements"
+        }
+      ],
+      "limits": "'active' and 'complete' status strings are short and likely linker-merged; not located next to the enum. Deletion on clear not verified. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "GK-29",
+      "claim": "The sessions layout ~/.grok/sessions/<encoded-cwd>/<session-id>/ is unchanged in the shipped guide; the encoding (URL vs slug-hash) and .cwd fallback cannot be confirmed from strings.",
+      "status": "partial",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 17-sessions.md (file offset 0x8ae161b)",
+          "quote": "~/.grok/sessions/<encoded-cwd>/<session-id>/"
+        }
+      ],
+      "limits": "Encoding algorithm is code-level. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "GK-30",
+      "claim": "updates.jsonl is still the per-session conversation log next to chat_history.jsonl in the session dir.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 17-sessions.md (file offset 0x8ae1b23)",
+          "quote": "`updates.jsonl` is the authoritative conversation log that drives `/resume` and session restore."
+        }
+      ],
+      "limits": "Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "GK-31",
+      "claim": "Unchanged: PostToolUse fires for every tool that ran, including built-in logical errors such as a non-zero run_terminal_command exit; PostToolUseFailure only for dispatch failures and MCP error results.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '## Hook Events' (file offset 0x8a8d1b4)",
+          "quote": "| `PostToolUse` | A tool finishes running (including a built-in logical error such as a non-zero `run_terminal_command` exit; a dispatch failure or an MCP error result fires `PostToolUseFailure` instead)."
+        }
+      ],
+      "limits": "Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "test",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "GK-32",
+      "claim": "Changed since 2bdd1d6: on ANY tool a JSON string updatedToolOutput becomes the model-facing text verbatim. On a built-in tool any other value must be grok's tagged ToolOutput, else it is ignored and the run recorded Failed. updatedMCPToolOutput is MCP-only. Highest tier wins, then the later hook in a tier; echoes change nothing. A non-zero exit drops the replacement. A replacement may be up to 64 K characters longer than the text it replaces and is clipped past that; one nested past 124 levels withholds the output (the model reads 'Tool output withheld: ...') and fails the run, keeping its block reason and additionalContext.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### PostToolUse Output' (file offset 0x8aa3fd9)",
+          "quote": "On any tool, a JSON string becomes the model-facing text verbatim. A redaction hook masks the secrets in the text and sends it back as a string."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### PostToolUse Output' (file offset 0x8aa376e)",
+          "quote": "| `updatedMCPToolOutput` | MCP-only alias for `updatedToolOutput`. Ignored on a built-in tool. |"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### PostToolUse Output', Caps (file offset 0x8aa4977)",
+          "quote": "A replacement may be up to 64 K characters longer than the model-facing text it replaces."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### PostToolUse Output', Caps (file offset 0x8aa4a05)",
+          "quote": "Caps are measured on the rendered model-facing text and applied once the replacement has rendered, so a long `updatedToolOutput` is clipped like a string, not dropped for its size."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Reading a Hook's Reply', nesting (file offset 0x8aa886a)",
+          "quote": "A deeper output replacement from a hook that succeeded withholds the tool's output."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Reading a Hook's Reply', nesting (file offset 0x8aa88c0)",
+          "quote": "The model reads ``Tool output withheld: `updatedToolOutput` nests more than 124 levels deep`` (or `updatedMCPToolOutput`) in its place."
+        }
+      ],
+      "limits": "Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected. Whether '64 K' is 64,000 or 65,536 characters, and whether a clipped replacement carries a marker, is not stated.",
+      "verification": "test",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "GK-33",
+      "claim": "Changed since 2bdd1d6: continue:false (+stopReason) is now honoured on PreToolUse (the call does not run and the turn ends, whatever the decision), PostToolUse and PostToolUseFailure (turn ends after the call's hooks) and UserPromptSubmit (blocks the prompt), and still force-stops on Stop. A tool hook's stop then reports StopCancelled reason hook_stopped; a blocked prompt reports hook_blocked; a Stop force-stop ends the turn as end_turn, so no StopCancelled follows.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Output (Blocking Hooks)' (file offset 0x8aa1968)",
+          "quote": "- **Stop the agent**: `{\"continue\": false, \"stopReason\": \"The build is red\"}`. The call doesn't run and the turn ends, whatever the decision says."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### UserPromptSubmit Decision Control' (file offset 0x8a8def3)",
+          "quote": "`{\"continue\": false, \"stopReason\": \"...\"}` blocks it too, whatever the decision says."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md 'StopCancelled' input fields (file offset 0x8aaaa53)",
+          "quote": "`hook_stopped` (a `PreToolUse`, `PostToolUse` or `PostToolUseFailure` hook's `continue: false`)"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Stop Decision Control' (file offset 0x8aa8c05)",
+          "quote": "Force stop**: `{\"continue\": false, \"stopReason\": \"Budget exhausted\"}`. Ends the turn, overriding any blocks. In `grok -p` the turn still ends `end_turn` with exit 0."
+        }
+      ],
+      "limits": "When an external runtime runs the tools (daemon route), a PreToolUse stop denies the call but the turn goes on. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "test",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "GK-34",
+      "claim": "Grok still reads Claude settings (~/.claude/settings*.json, <project>/.claude/settings*.json) and Cursor hooks.json by default ([compat.<vendor>] hooks = false disables). Now also: a Claude-settings relative path with '/' resolves from the workspace root; Cursor flat entries run only with [features] cursor_hook_entries on (default off); copies found in both a Cursor file and another source are read both ways and the stricter result wins.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Cursor Hook Compatibility' (file offset 0x8a91901)",
+          "quote": "The entries of `~/.cursor/hooks.json` and the project root's `.cursor/hooks.json` run only while `[features] cursor_hook_entries` is on. It is off by default,"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '## Hook Locations' (file offset 0x8a8b7a4)",
+          "quote": "| Global | `~/.claude/settings.json` (and `settings.local.json`) | After folder trust | Claude Code compatibility (configurable) |"
+        }
+      ],
+      "limits": "Whether a completed Claude import turns off Claude hook scanning was not established. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "GK-35",
+      "claim": "Two Grok Build CLI lines ship (checked 2026-12-23). docs.grok.com/build installs the 'unified' build (Grok Build 2.0, binary agent-host) via x.ai/cli/unified/install.sh; latest 2.0.25, version string '2.0.25 (d45bc0d81417, public 1.0.116)'. The legacy Grok CLI (stock installer x.ai/cli/install.sh) is at stable 1.0.116 '1.0.116 (d45bc0d81417)', alpha 1.0.119. Both are built from the same commit d45bc0d81417, 71 patch versions after the public source (1.0.45 at 2bdd1d6). Unified artifacts publish a .sha256 (verified: match); legacy artifacts publish none (<artifact>.sha256 returns 404; stock installer only runs --version). Both are Developer ID-signed by X.AI Corporation (5Y6N3AJ54S), and codesign --verify passes.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-docs-overview",
+          "locator": "install section",
+          "quote": "curl -fsSL https://x.ai/cli/unified/install.sh | bash"
+        },
+        {
+          "artifact": "grok-unified-installer",
+          "locator": "install.sh line 5, 573-579",
+          "quote": "# Installs the unified build (agent-host, grok with its agent-host daemon embedded) from a public"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "version string (file offset 0x89d0c5f)",
+          "quote": "folder not trusted1.0.116 (d45bc0d81417)"
+        },
+        {
+          "artifact": "grok-agent-host-macos-aarch64",
+          "locator": "version string (file offset 0x9f70e07)",
+          "quote": "2.0.25 (d45bc0d81417, public 1.0.116)"
+        }
+      ],
+      "limits": "Legacy 1.0.116 integrity rests only on TLS + Apple code signature (no published checksum). Neither binary was executed. The unified build's agent harness bundle (GROK_AGENT_HOST_BUNDLE) is downloaded separately and was not obtained. The grok.com changelog page cited at capture (HTML, over the watch's 512 KiB response cap) and the published agent-host .sha256 file are not ledger artifacts; the agent-host artifact's sha256 equals that published checksum.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-23T15:40:00Z"
+    },
+    {
+      "id": "GK-36",
+      "claim": "New handler key failClosed (also fail_closed; Claude's onFailure:'block' also read), default false. On PreToolUse and UserPromptSubmit (and Cursor beforeReadFile/subagentStart entries) a failed run (timeout, crash, spawn failure, unreadable '{' reply or unknown decision) then denies the call or blocks the prompt with a reason naming the hook, and later handlers do not run. On other events it is ignored with a warning.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Key Fields' (file offset 0x8a99784)",
+          "quote": "- **failClosed** (optional, default `false`; `fail_closed` is also read): A handler with `\"failClosed\": true` blocks when its run fails."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Key Fields' (file offset 0x8a99f24)",
+          "quote": "Only `PreToolUse`, `UserPromptSubmit`, and Cursor `beforeReadFile` and `subagentStart` entries support it; on any other event the field is ignored with a logged warning."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "serde field-name strings (file offset 0x89bb935)",
+          "quote": "managedConfigfailClosedmanaged_config"
+        }
+      ],
+      "limits": "Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "test",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "GK-37",
+      "claim": "Grok's hook engine documents a 'shell route' (Grok's own agent, the legacy 1.0.x CLI) and a 'daemon route' (the agent-host daemon, which the unified 2.0 build embeds). They differ for hooks. On the daemon route: file tools hook as read_file/grep/search_replace/write and hashline_* matchers never fire; file-tool PreToolUse carries resolvedPath; a PreToolUse continue:false denies the call but the turn goes on; PostToolUseFailure output replacements are ignored; SessionEnd hooks run one after another (60 s total); observe hooks share a 32-running/64-queued pool. Matcher groups still see Grok's tool names (shell = run_terminal_command).",
+      "status": "partial",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### PostToolUse Output' (file offset 0x8aa537c)",
+          "quote": "On the daemon route a `PostToolUseFailure` replacement is ignored, as in Claude Code 2.1.316, and the model reads the tool's own error."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Output (Blocking Hooks)' (file offset 0x8aa1b26)",
+          "quote": "When an external runtime runs the tools, the call is denied but the turn goes on."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Cursor Hook Compatibility' (file offset 0x8a96573)",
+          "quote": "A matcher group gets Grok's input instead, where a shell call is `run_terminal_command`, and neither variable."
+        },
+        {
+          "artifact": "grok-agent-host-macos-aarch64",
+          "locator": "unified env var string (file offset 0x9f78b93)",
+          "quote": "GROK_AGENT_HOST_BUNDLE"
+        }
+      ],
+      "limits": "That the unified build runs sessions on the daemon route by default comes from the installer comment ('agent-host daemon embedded'), not from code. The daemon itself lives in a separately downloaded bundle that was not inspected, so which events it raises is unknown. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "X-1@grok",
+      "claim": "Shipped hook discovery treats as 'no repository' a repo rooted at a filesystem root, at or above a shared temp dir, or at $HOME or one of its parents (launch inside $HOME); a repo git can't open (e.g. safe.directory refusal) loads no project hooks. Rules fall back to cwd when there is no repo, core.worktree moves the work tree, or the repo folder is $HOME or /.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '## Hook Locations' (file offset 0x8a8c21f)",
+          "quote": "For a launch inside your home directory, so is a repository rooted at your home directory or one of its parents. A repository git can't open, such as one a `safe.directory` check refuses, loads no project hooks."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 12-project-rules.md (file offset 0x8ab99ee)",
+          "quote": "Grok uses the current working directory instead when there is no repository, when a `core.worktree` setting moves the work tree away from the folder that holds its `.git`, or when that folder is your home folder or the filesystem root."
+        }
+      ],
+      "limits": "Repo discovery mechanism (git2 discover) not re-verified in the binary. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "X-2@grok",
+      "claim": "Shipped hooks now follow the same walk as rules/skills/MCP: repo root down to cwd (cwd only outside a repo). Extra exclusions: a repo rooted at a filesystem root, at/above a shared temp dir, or (for a launch inside $HOME) at $HOME or a parent is treated as no repo; launched in $HOME, / or /tmp no project hooks load.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '## Hook Locations' (file offset 0x8a8c15a)",
+          "quote": "Outside a repository, only the launch directory is read. So is a repository rooted at a filesystem or drive root. So is a repository rooted at or above a shared temporary directory such as `/tmp`."
+        },
+        {
+          "artifact": "grok-agent-host-macos-aarch64",
+          "locator": "unified-only hook code string (file offset 0xfec04f8)",
+          "quote": "it resolves to your home folder, a filesystem root or a shared temporary folder"
+        }
+      ],
+      "limits": "Rules use a related but different fallback (home/root/core.worktree, per 12-project-rules.md). Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "X-8@grok",
+      "claim": "Shipped skill discovery takes 'each folder with a SKILL.md, including nested folders', so a skill nested inside another skill still loads. Depth limit and dot-dir handling are not stated.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 08-skills.md discovery (file offset 0x8a7c7c8)",
+          "quote": "- `skills/`: each folder with a `SKILL.md`, including nested folders."
+        }
+      ],
+      "limits": "Depth (5 at 2bdd1d6) is not visible in the shipped guide or strings. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "test",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "X-9@grok",
+      "claim": "Commands are the *.md files directly in commands/, subfolders not searched (name override via frontmatter: see GK-4).",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 08-skills.md discovery (file offset 0x8a7c80e)",
+          "quote": "- `commands/`: each `*.md` file directly inside it (subfolders are not searched)."
+        }
+      ],
+      "limits": "Sort order not stated. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "X-10@grok",
+      "claim": "Now documented in the shipped guide (shell route): $ARGUMENTS/${ARGUMENTS} = all args; $ARGUMENTS[N] and $N zero-based ($0 = first word); ${SKILL_DIR}/${CLAUDE_SKILL_DIR}; ${SESSION_ID}/${CLAUDE_SESSION_ID}; plugin root/data vars; no placeholder -> '**ARGUMENTS:** <args>' appended; ${N} left literal; inline !`cmd` is not run. The daemon route fills only $ARGUMENTS and $N reliably.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 08-skills.md '### Arguments and Variables' (file offset 0x8a7ec20)",
+          "quote": "| `$N` | Shorthand for `$ARGUMENTS[N]` (`$0` is `fix`). |"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 08-skills.md '### Arguments and Variables' (file offset 0x8a7f116)",
+          "quote": "- If the body has no argument placeholder, Grok appends the arguments after the body as `**ARGUMENTS:** fix the build`."
+        }
+      ],
+      "limits": "Whether Pi's prompt-template placeholders behave the same (the actual X-10 assumption) is outside this evidence; Grok's side is now established by the shipped doc. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "test",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "X-11@grok",
+      "claim": "Changed since 2bdd1d6: an untrusted folder now also holds back the user's OWN hooks (~/.grok/hooks, hooks-paths, ~/.grok/config.toml, unsigned ~/.grok/requirements.toml, ~/.claude/settings.json, ~/.cursor/hooks.json, agent and plugin hooks) in interactive sessions; only managed_config.toml/requirements.toml hooks run before trust. $HOME and filesystem roots count as trusted. Headless runs (grok -p) treat the folder as trusted for own hooks but not project hooks.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '## Hook Locations', Trusting a project (file offset 0x8a8c6c3)",
+          "quote": "As in Claude Code, a folder that isn't trusted also holds back your own hooks: those in `~/.grok/hooks/`, `hooks-paths`, `~/.grok/config.toml`, an unsigned `~/.grok/requirements.toml`, `~/.claude/settings.json` and `~/.cursor/hooks.json`,"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '## Hook Locations' (file offset 0x8a8b75a)",
+          "quote": "| Global | `~/.grok/hooks/*.json` | After folder trust | Personal hooks |"
+        },
+        {
+          "artifact": "grok-build-repo",
+          "file": "crates/codegen/xai-grok-pager/docs/user-guide/10-hooks.md",
+          "locator": "crates/codegen/xai-grok-pager/docs/user-guide/10-hooks.md:66",
+          "quote": "| Global | `~/.grok/hooks/*.json` | Always | Personal hooks |"
+        }
+      ],
+      "limits": "Trust gating of global hooks is stated by the embedded doc; not traced in code. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "X-12@grok",
+      "claim": "Grok hook files, Claude settings, plugin hooks.json and config.toml read only matcher groups; an entry without a 'hooks' list is a load error and never runs (the doc now says per entry, the rest of the file still loads, where 2bdd1d6 failed the whole file). Exception: flat Cursor entries ({command, matcher, timeout}) under Cursor camelCase steps in ~/.cursor/hooks.json, .cursor/hooks.json and admin-tier [hooks] tables run as Cursor entries.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Cursor Hook Compatibility' (file offset 0x8a9762d)",
+          "quote": "Every other hook source (Claude settings, plugin `hooks.json`, Grok hook files, `config.toml` and an unsigned `$GROK_HOME/requirements.toml`) reads only matcher groups and ignores `permission`."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Cursor Hook Compatibility' (file offset 0x8a976ef)",
+          "quote": "An entry there without a `hooks` list is a load error and never runs."
+        }
+      ],
+      "limits": "Whether a flat entry fails only itself or the whole file is not fully explicit for Grok's own files. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "X-13@grok",
+      "claim": "Shipped handler keys: type ('command' | 'http' | 'prompt'), command, args (string array; present => no shell), url, prompt, model, timeout (non-negative seconds, fractional allowed, 0 = default), failClosed (also fail_closed; Claude's onFailure:'block' also read) and env. 'if' makes the handler skip (load error) except enforced hooks; async, asyncRewake, shell, statusMessage, headers, continueOnBlock are reported and ignored. No commandWindows key (string absent from the binary).",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Unsupported Handler Fields' (file offset 0x8a9baa6)",
+          "quote": "Grok reads only `type`, `command`, `args`, `url`, `prompt`, `model`, `timeout`, `failClosed`, `onFailure`, and `env` from a handler."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "hook loader code strings (file offset 0x95e683e)",
+          "quote": "prompt handler requires a 'prompt' fieldprompt handler has an empty 'model' fieldprompt handler's 'model' must be a stringprompt handler has an empty 'prompt' fieldprompt handler's 'prompt' must be a stringifasyncasyncRewakestatusMessageheaderscontinueOnBlock"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Unsupported Handler Fields' (file offset 0x8a9bf1a)",
+          "quote": "| `if` | Skips the handler. An [enforced hook](#enforced-hooks) still runs."
+        }
+      ],
+      "limits": "Whether a missing 'type' defaults to command is not established. 'commandWindows' was searched and is absent from the legacy binary. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "X-14@grok",
+      "claim": "Changed since 2bdd1d6: a handler with an 'args' array runs 'command' as one program with no shell; each arg is passed verbatim except $NAME/${NAME} filled only from the handler env, plugin variables and runner variables (GROK_HOOK_*, GROK_SESSION_ID, GROK_WORKSPACE_ROOT, CLAUDE_PROJECT_DIR, CURSOR_PROJECT_DIR); $HOME, unset names and ${X:-d} stay literal. Without args, a single (bare, relative, absolute or quoted) path is started directly; anything else runs via sh -c on Unix.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Key Fields' (file offset 0x8a990c6)",
+          "quote": "**args** (optional): A present `args` array, including `[]`, makes `command` one program. The elements are its arguments. The runner starts no shell."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Key Fields' (file offset 0x8a9942f)",
+          "quote": "Any other name stays as written. That includes `$HOME`, an unset name, `${NAME:-default}`, `~`, quotes and globs."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Unsupported Handler Fields' (file offset 0x8a9c09e)",
+          "quote": "A command without `args` runs as `sh -c` on Unix"
+        }
+      ],
+      "limits": "Rules for when a no-args command is exec'd directly vs via sh -c are spread across doc passages (bare name, quoted path); code not traced. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "X-15@grok",
+      "claim": "The event is written to stdin as one line of JSON ending in a newline. The reply is now read up to 8 MiB (max 524,288 values); a PreToolUse/UserPromptSubmit reply past that limit denies/blocks. Process-group kill on timeout is not stated in the shipped guide.",
+      "status": "partial",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Input' (file offset 0x8aa0394)",
+          "quote": "The event is sent as one line of JSON, ending in a newline, on **stdin**"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Reading a Hook's Reply' (file offset 0x8aa8063)",
+          "quote": "- **Read limits.** A reply is read up to 8 MiB, building at most 524,288 values and keys, at any depth."
+        }
+      ],
+      "limits": "Stdin closing, stderr cap and process-group kill are unknown from strings/doc. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "X-16@grok",
+      "claim": "CLAUDE_PROJECT_DIR is set for every hook to the workspace root (symlink-resolved at load); for an entry of the project root's .cursor/hooks.json it is that file's checkout. Grok's own credentials are not in the hook environment.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '#### Runner-injected variables' (file offset 0x8aaec76)",
+          "quote": "| `CLAUDE_PROJECT_DIR`  | The workspace root, the directory every hook runs in except a Cursor entry of `~/.cursor/hooks.json` or an admin tier, with symlinks resolved when the hooks loaded."
+        }
+      ],
+      "limits": "Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "X-17@grok",
+      "claim": "Changed since 2bdd1d6: two handlers are the same when they run the same thing with the same arguments and the same env (same URL, or same command resolved the same way with the same args; relative commands resolve against their own hook dir). The matcher is NOT part of the key: a handler named by several selected groups runs once per pass even when their matchers differ. The first copy in config order runs unless a later copy has higher authority; if any copy sets failClosed the run fails closed.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '## How a Hook Resolves' (file offset 0x8a9cd3d)",
+          "quote": "a handler that several selected groups name runs once per pass, even when their matchers differ. Two handlers are the same when they run the same thing with the same arguments and the same `env`:"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '## How a Hook Resolves' (file offset 0x8a9d1a6)",
+          "quote": "When copies differ in `failClosed`, the run fails closed if any copy set it, whichever copy runs."
+        }
+      ],
+      "limits": "Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "X-18@grok",
+      "claim": "Unchanged: handlers in the selected groups run in config order, each receiving the event, until one returns deny (stops the chain); a failClosed failure on PreToolUse/UserPromptSubmit also stops it. PostToolUse runs every hook. On the daemon route SessionEnd hooks run one after another.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '## How a Hook Resolves' (file offset 0x8a9cc3a)",
+          "quote": "**Run the handlers in order.** Handlers in the selected groups run in config order, each receiving the event as JSON on stdin, until one returns `deny` (which stops the chain)."
+        }
+      ],
+      "limits": "Sequential execution is doc-stated; not traced in code. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "test",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "X-19@grok",
+      "claim": "Changed since 2bdd1d6: the first deny wins; every hook sees the model's original input; updatedInput is applied after all run and the HIGHEST TIER's rewrite wins (system managed > requirements/team > ~/.grok managed > unsigned requirements > config.toml > hook files/agents/plugins), later within a tier; higher managed-policy PreToolUse hooks re-check a lower-tier rewrite. defer ignores its updatedInput/additionalContext. additionalContext from every hook is delivered in run order with the batch's results; a deny drops all of it. ask ranks above defer.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Output (Blocking Hooks)' (file offset 0x8aa2aa6)",
+          "quote": "A `deny` discards any `updatedInput`. When several hooks return one, the rewrite from the highest tier wins, whatever order the hooks ran in:"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Output (Blocking Hooks)' (file offset 0x8aa2ca6)",
+          "quote": "Within one tier the later rewrite wins, and a rewrite that loses to a higher tier is dropped with a logged warning."
+        }
+      ],
+      "limits": "Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "X-20@grok",
+      "claim": "Default is still fail-open (timeout, crash, malformed output). Exceptions now: handlers with failClosed:true (PreToolUse, UserPromptSubmit, Cursor beforeReadFile/subagentStart) block on failure; a PreToolUse/UserPromptSubmit reply past a read limit denies; an updatedInput failing the schema or nested >124 levels denies; a malformed Cursor hooks.json reply denies.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Key Fields', timeout (file offset 0x8a99581)",
+          "quote": "All hook failures (timeouts, crashes, malformed output) are fail-open: the failure is recorded for the UI scrollback but the tool call is not blocked."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Key Fields', timeout (file offset 0x8a9961a)",
+          "quote": "Only an explicit `deny` decision, a reply past a read limit, an `updatedInput` that can't be applied, or a malformed Cursor reply (see [Cursor Hook Compatibility](#cursor-hook-compatibility)) blocks a tool call."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### How a Hook Resolves', step 4 (file offset 0x8a9df6c)",
+          "quote": "A `PreToolUse` `updatedInput` that fails the tool's schema cannot run safely."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### How a Hook Resolves', step 4 (file offset 0x8a9dfbd)",
+          "quote": "Grok blocks the call and reports it as an invalid-input error."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Reading a Hook's Reply', nesting (file offset 0x8aa8697)",
+          "quote": "A deeper `updatedInput` on an allow, an ask or a reply with no decision, from a hook that succeeded (exit 0, or a 2xx status), denies the tool call with ``hook reply was not read: `updatedInput` nests more than 124 levels deep``"
+        }
+      ],
+      "limits": "Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "test",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "X-21@grok",
+      "claim": "Grok still ignores 'async' (and asyncRewake): the handler loads with a reported load error and runs in the foreground, awaited.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Unsupported Handler Fields' (file offset 0x8a9bff6)",
+          "quote": "| `async`, `asyncRewake`, `shell`, `statusMessage`, `headers`, `continueOnBlock` | Loads the handler and runs it without the field. The handler runs in the foreground."
+        }
+      ],
+      "limits": "Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "X-22@grok",
+      "claim": "Unchanged: SessionEnd hooks default to 1.5 s (GROK_SESSION_END_HOOKS_TIMEOUT_MS overrides, capped at 60 s); a plugin's SessionEnd hook gets at most that default; exit waits at most 10 s on the shell route, 60 s on the daemon route.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Stop Decision Control' (file offset 0x8aabf5a)",
+          "quote": "set `GROK_SESSION_END_HOOKS_TIMEOUT_MS`, in milliseconds, to change that"
+        }
+      ],
+      "limits": "Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "test",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "X-23@grok",
+      "claim": "Unchanged: hooks load per session; changes are picked up by '/hooks' Reload ('r') or the next session. A hook file that turns blank during a session keeps its last-loaded hooks. Policy pins written after startup apply to the next session and to Reload.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Mid-Session Reload' (file offset 0x8ab179c)",
+          "quote": "Press `r` in the Hooks tab to reload all hooks from disk. Grok re-reads every hook source, so this picks up changes you made to hook files during the session."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Allow only managed hooks' (file offset 0x8a9fe1f)",
+          "quote": "so a pin the deployment sync writes after startup applies to the next session and to `/hooks` Reload."
+        }
+      ],
+      "limits": "No file watcher for hook files was looked for in code. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "X-24@grok",
+      "claim": "Shipped handler types are 'command', 'http' and 'prompt'. A prompt hook asks a model (session model unless 'model' is set) and runs only on PreToolUse, PostToolUse, PostToolUseFailure, UserPromptSubmit, Stop and SubagentStop, in sessions whose client answers them. Another type is reported 'not run: a hook type this build doesn't know' (Cursor files: load error).",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Key Fields' (file offset 0x8a9855e)",
+          "quote": "- **type**: `\"command\"` (run a script or shell one-liner), `\"http\"` (POST the event to a URL), or `\"prompt\"` (ask a model, see [Prompt Hooks](#prompt-hooks))."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "hook loader code string (file offset 0x95e65a9)",
+          "quote": "not run: a hook type this build doesn't know"
+        }
+      ],
+      "limits": "Prompt-hook availability depends on the client; not exercised. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "X-25@grok",
+      "claim": "Unchanged shape: Stop fires only on a genuine completion (reason end_turn); StopFailure on API errors; StopCancelled for non-completions, now also when a UserPromptSubmit hook blocked the prompt (hook_blocked) or a tool hook returned continue:false (hook_stopped). A separate observe-only Stop fires at session end (channel_closed/shutdown), at most 1.5 s. PreCompact/PostCompact are passive.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '## Hook Events' (file offset 0x8a8d4d7)",
+          "quote": "| `StopCancelled` | Runs instead of `Stop` when a turn ends without completing: a user interrupt (Ctrl+C / a client stop), a declined permission prompt, the `--max-turns` limit, a no-progress bail-out, a prompt a `UserPromptSubmit` hook blocked, or a tool hook's `continue: false`. | No |"
+        }
+      ],
+      "limits": "Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "test",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "X-26@grok",
+      "claim": "Unchanged: SessionStart source is 'new' (fresh session, including /new and /clear) or 'load' (--resume, --continue, /resume). Claude's startup/resume/clear/compact never match.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Key Fields' (file offset 0x8a9802b)",
+          "quote": "the start source on `SessionStart` (`new` for a fresh session, including one from `/new` or `/clear`, or `load` for a saved session reopened with `--resume`, `--continue`, or the `/resume` picker; Claude Code's `startup`, `resume`, `clear`, and `compact` never match)"
+        }
+      ],
+      "limits": "Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "X-27@grok",
+      "claim": "The SessionEnd reason values are not documented in the shipped guide. 'channel_closed' sits directly after the hook event-name enum in code, and the guide says the session-end Stop carries reason 'channel_closed' or 'shutdown'. Claude's values (e.g. prompt_input_exit) do not occur in the binary.",
+      "status": "partial",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "hook enum code strings (file offset 0x8ed6f0f)",
+          "quote": "pre_compactpost_compactsession_endchannel_closedmanualobserve"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Stop Decision Control' (file offset 0x8aa9487)",
+          "quote": "A separate Stop also fires at session end (`reason: \"channel_closed\"` or `\"shutdown\"`)."
+        }
+      ],
+      "limits": "That SessionEnd itself uses exactly shutdown/channel_closed is inferred (2bdd1d6 source + adjacent strings); 'shutdown' was not located next to the enum. A search for 'prompt_input_exit' in the legacy binary found 0 hits. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "X-28@grok",
+      "claim": "Unchanged: compaction trigger is 'manual' or 'auto'; PreCompact/PostCompact are observe-only (only a top-level systemMessage is read, and for PreCompact/PostCompact it is dropped). A Cursor preCompact entry also only observes.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '## Hook Events' (file offset 0x8a8d7e3)",
+          "quote": "| `PreCompact` | Conversation compaction is about to run. A `systemMessage` from its hooks is not shown. | No |"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Key Fields' (file offset 0x8a98158)",
+          "quote": "the compaction trigger on `PreCompact`/`PostCompact` (`manual` or `auto`)"
+        }
+      ],
+      "limits": "Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "X-29@grok",
+      "claim": "Unchanged: after 8 Stop continuations (blocks or non-error feedback) in one turn the gate is overridden. Cursor stop/subagentStop entries additionally obey loop_limit (default 5) under the same cap of 8.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Stop Decision Control' (file offset 0x8aa9079)",
+          "quote": "After **8 continuations** (blocks or non-error feedback) in one turn the gate is overridden and the turn ends;"
+        }
+      ],
+      "limits": "Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "X-30@grok",
+      "claim": "Matchers test: tool name (tool events and PermissionDenied), notification type (Notification), subagent type (SubagentStart/Stop), SessionStart source (new/load), SessionEnd reason, compaction trigger (manual/auto), StopFailure error class (rate_limit, authentication_failed, invalid_request, server_error, max_output_tokens, unknown) and StopCancelled reason (now incl. hook_blocked, hook_stopped). Matchers on Stop and UserPromptSubmit are ignored with a warning.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Key Fields' (file offset 0x8a98232)",
+          "quote": "and the reason on `StopCancelled` (`user_interrupt`, `permission_rejected`, `permission_cancelled`, `max_turns`, `no_progress`, `hook_blocked`, `hook_stopped`, or `unknown`). A matcher on `Stop` or `UserPromptSubmit` is ignored with a warning (those events always fire)."
+        }
+      ],
+      "limits": "Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "X-31@grok",
+      "claim": "MCP calls via use_tool (or the daemon's CallMcpTool) still appear to hooks as 'server__tool'. A matcher containing 'mcp__' is also tested against Claude's 'mcp__server__tool' name, so imported Claude matchers work.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Key Fields' (file offset 0x8a98455)",
+          "quote": "MCP calls routed through the internal `use_tool` / Cursor `CallMcpTool` dispatchers appear as the qualified `server__tool` name (e.g. `linear__save_issue`)."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Matcher Syntax' (file offset 0x8a9b8d8)",
+          "quote": "Grok also tests a matcher that contains `mcp__` against the Claude Code name."
+        }
+      ],
+      "limits": "Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "X-32@grok",
+      "claim": "updatedInput must be a JSON object; a non-object fails the hook; {} is ignored; it replaces the input wholesale; schema failure blocks the call; it cannot retarget a use_tool call; nesting >124 levels denies; a cut string still marked ' [truncated]' that was changed or moved is refused.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Output (Blocking Hooks)' (file offset 0x8aa28a3)",
+          "quote": "The value must be a JSON object; a non-object fails the hook, and an empty object (`{}`) is ignored as no rewrite."
+        }
+      ],
+      "limits": "Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "X-33@grok",
+      "claim": "A reply starting with '{' is parsed like JSON.parse (BOM dropped, last duplicate key wins); anything else is plain text. A '{' reply that does not parse or has wrong field types fails the run at exit 0 (fail-open). Only Cursor hooks.json hooks scan for a trailing JSON object after log lines.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Reading a Hook's Reply' (file offset 0x8aa7ce4)",
+          "quote": "Grok reads a reply that starts with `{` the way JavaScript's `JSON.parse` does."
+        }
+      ],
+      "limits": "Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-21T12:00:00Z"
+    }
+  ]
+}

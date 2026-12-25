@@ -16,7 +16,15 @@ Fixes target the latest release.
 - The npm package contains only its TypeScript source, README, and license. It has no runtime
   dependencies; the Pi packages it uses are peer dependencies supplied by Pi.
 - Development dependencies, GitHub Actions, and pre-commit hooks are pinned to exact versions or
-  full commit SHAs, and CI installs Python tooling from hash-pinned requirements.
+  full commit SHAs, and CI installs Python tooling from hash-pinned requirements. pnpm installs only
+  releases at least a day old and runs no dependency build scripts.
+- Dependabot opens security-update pull requests only, and an npm update replaces an exact pin
+  with another exact pin. Nothing merges automatically.
+- A vulnerable transitive dependency is fixed with an exact pnpm override in
+  `pnpm-workspace.yaml`, recorded in `.github/security-overrides.json` with its advisory, reason
+  and expiry date. CI audits the lockfile, fails on any moderate or higher advisory, and fails when
+  an override has expired or no longer changes what resolves, so it is removed once upstream ships
+  the fix. A weekly run repeats the audit and the override check on `main`.
 - Every workflow job starts with StepSecurity Harden-Runner and blocks unlisted network egress.
 - Releases publish from a `vX.Y.Z` tag on `main` through the `npm` environment, which requires the
   maintainer's approval, with npm provenance.

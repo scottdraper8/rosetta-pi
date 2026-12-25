@@ -59,3 +59,28 @@ test("CC-5 CC-6 X-4@claude: a nested .claude/rules/sub rule with paths attaches 
     "attached to the matching read",
   );
 });
+
+test("CC-6: a rule with paths does not load when a shell command changes a matching file with sed -i, and loads when the file is read (oracle: Claude memory docs, Path-specific rules)", async () => {
+  const pkg = join(env.repo, "packages", "shell");
+  env.write(
+    join(pkg, ".claude", "rules", "typescript.md"),
+    '---\npaths:\n  - "src/*.ts"\n---\nMarker RULE-SED-5b2e: use strict types.\n',
+  );
+  const file = env.write(join(pkg, "src", "app.ts"), "export const app = 1;\n");
+  const session = await startSession({
+    env,
+    cwd: pkg,
+    responses: [
+      toolTurn("bash", { command: "sed -i.bak 's/1/2/w /dev/stdout' src/app.ts" }),
+      toolTurn("read", { path: file }),
+      reply("done"),
+    ],
+  });
+  await session.prompt("edit then read");
+  await session.end();
+  const results = session.observed.requests.at(-1)?.filter((m) => m.role === "toolResult") ?? [];
+  assert.equal(results.length, 2);
+  assert.match(results[0]?.text ?? "", /app = 2/, "control: sed changed the file and printed");
+  assert.equal(occurrences(results[0]?.text ?? "", "RULE-SED-5b2e"), 0);
+  assert.equal(occurrences(results[1]?.text ?? "", "RULE-SED-5b2e"), 1);
+});

@@ -108,6 +108,38 @@ export const mutants: readonly Mutant[] = [
     mustFail: [{ file: "tests/unit/rules.test.ts", title: "AG-54: a global file stays" }],
   },
   {
+    name: "agy-skip-ignores-nested-workspace",
+    claims: ["AG-54"],
+    change: {
+      kind: "needle",
+      file: "harnesses/antigravity/rules.ts",
+      find: "if (inHome(real) && !inNested) continue;",
+      replace: "if (inHome(real)) continue;",
+    },
+    mustFail: [
+      {
+        file: "tests/unit/rules.test.ts",
+        title: "AG-54: a global file that resolves to an always-on rule of a working directory",
+      },
+    ],
+  },
+  {
+    name: "claude-sed-edit-is-view",
+    claims: ["CC-6"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/nested.ts",
+      find: "if (!quiet || script === undefined || !views.sedScript.test(script)) return undefined;",
+      replace: "if (script === undefined) return undefined;",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/rules.test.ts",
+        title: "CC-6: a rule with paths does not load when a shell command changes",
+      },
+    ],
+  },
+  {
     name: "codex-exit2-empty-blocks",
     claims: ["CX-33"],
     change: { kind: "wrap", harnesses: ["codex"] },

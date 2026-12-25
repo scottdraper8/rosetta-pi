@@ -236,7 +236,8 @@ function declinedDiagnostics(home: string, levels: readonly string[]): Diagnosti
 
 /**
  * A global context file whose real path is that of an always-on project rule that lives in its own
- * level and outside the home and config folders is skipped, so the project copy loads.
+ * level and outside the home and config folders is skipped, so the project copy loads. A rule inside
+ * a working directory that itself lies in those folders counts as outside them.
  */
 export function antigravityRules(ctx: DiscoveryContext): Discovery<RuleSource> {
   const home = antigravityHome(ctx).path;
@@ -270,12 +271,15 @@ export function antigravityRules(ctx: DiscoveryContext): Discovery<RuleSource> {
         push(ruleSource(file, "project", ctx.parse, diagnostics));
   }
   const homeRoots = [home, realOrResolved(home), realOrResolved(join(home, HOME.configDir))];
+  const inHome = (path: string) => homeRoots.some((root) => isWithin(root, path));
+  const nested = [ctx.cwd, realOrResolved(ctx.cwd)].filter(inHome);
   const skipped = new Set<string>();
   for (const { source, level } of project) {
     if (source?.trigger.kind !== "always") continue;
     const real = realOrResolved(source.path);
     if (!isWithin(realOrResolved(level), real)) continue;
-    if (homeRoots.some((root) => isWithin(root, real))) continue;
+    const inNested = nested.some((root) => isWithin(root, source.path) || isWithin(root, real));
+    if (inHome(real) && !inNested) continue;
     skipped.add(real);
   }
   for (const file of CONTEXT.userFiles) {

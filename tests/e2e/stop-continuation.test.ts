@@ -69,7 +69,7 @@ test("CC-51 CC-40: Claude Stop additionalContext without a block continues the r
   );
 });
 
-test("X-29@antigravity AG-32: an Antigravity Stop hook returning continue is capped at 10 consecutive continuations (oracle: agy 1.6.3 changelog, stop-hook continuation limit default 10)", async () => {
+test("X-29@antigravity AG-32: an Antigravity Stop hook returning continue is capped at 10 consecutive continuations (oracle: agy 1.6.4 changelog, stop-hook continuation limit default 10)", async () => {
   const stop = recorder.script("antigravity-stop", {
     stdout: JSON.stringify({ decision: "continue", reason: "not done yet" }),
   });

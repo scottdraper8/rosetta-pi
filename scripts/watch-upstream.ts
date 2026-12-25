@@ -127,6 +127,11 @@ export function httpFetcher(
   };
 }
 
+/** Text safe inside one Markdown table cell. */
+function tableCell(text: string): string {
+  return text.replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
+}
+
 function record(value: unknown, what: string): Record<string, unknown> {
   if (typeof value !== "object" || value === null || Array.isArray(value))
     throw new Unrecognized(`${what} is not an object`);
@@ -507,7 +512,7 @@ export function summary(results: readonly Result[], code: number): string {
     "| System | Artifact | Outcome | Detail |",
     "| --- | --- | --- | --- |",
     ...results.map(
-      (r) => `| ${r.system} | ${r.artifact} | ${r.outcome} | ${r.detail.replace(/\|/g, "\\|")} |`,
+      (r) => `| ${r.system} | ${r.artifact} | ${r.outcome} | ${tableCell(r.detail)} |`,
     ),
   ];
   for (const r of results.filter((item) => item.outcome !== "unchanged")) {

@@ -429,7 +429,7 @@ function checkFull(root: string, ledgers: Ledger[]): string[] {
           continue;
         }
         const declaration = new RegExp(
-          `(export )?(async )?(function|const|let|class|interface|type) ${site.symbol.replace(/\$/g, "\\$")}\\b`,
+          `(export )?(async )?(function|const|let|class|interface|type) ${site.symbol.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`,
         );
         if (!declaration.test(readFileSync(path, "utf8")))
           failures.push(`${label}: ${id} site ${site.file} does not declare ${site.symbol}`);

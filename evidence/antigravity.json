@@ -1663,7 +1663,7 @@
     },
     {
       "id": "AG-54",
-      "claim": "Since agy 1.6.2, a global context file (GEMINI.md or AGENTS.md in ~/.gemini/config or ~/.gemini) is skipped when its fully resolved path, symlinks in any component included, is that of an always-on workspace rule: a workspace AGENTS.md or GEMINI.md, or a rule file with trigger always_on, whose resolved path lies inside its own root and outside the global folders (~/.gemini and the resolved config folder). Since agy 1.6.4 a rule inside a workspace that itself lies in a global folder counts as outside them. The workspace copy then loads. Being a symlink is not itself tested: a global file reached through a linked folder is skipped too, while a global file linked to a workspace file that is no always-on rule, a plain copy, or a link into a config folder that itself resolves into the workspace is kept. Files in the global rules folder are not subject to this skip.",
+      "claim": "Since agy 1.6.2, a global context file (GEMINI.md or AGENTS.md in ~/.gemini/config or ~/.gemini) is skipped when its fully resolved path, symlinks in any component included, is that of an always-on workspace rule: a workspace AGENTS.md or GEMINI.md, or a rule file with trigger always_on, whose resolved path lies inside its workspace's root and outside the global folders (~/.gemini and the resolved config folder). A workspace's root is the root of the repository containing its folder (X-1), or the folder itself outside a repository; the CLI's workspace folders are the working directory and each --add-dir folder. Since agy 1.6.4 a rule inside a nested workspace counts as outside the global folders: a workspace whose folder or root, lexically or resolved, lies inside or equals a global folder. The workspace copy then loads. Being a symlink is not itself tested: a global file reached through a linked folder is skipped too, while a global file linked to a workspace file that is no always-on rule, a plain copy, or a link into a config folder that itself resolves into the workspace is kept. Files in the global rules folder are not subject to this skip.",
       "status": "supported",
       "evidence": [
         {
@@ -1712,11 +1712,65 @@
           "view": "disassembly",
           "locator": "customizations.(*Manager).isNestedWorkspaceDir @0x101a502f0; instruction 0x101a5036c (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (nestedWorkspaceRoots keeps the workspace roots that lie in the resolved config folder, ~/.gemini or a global folder; the path is then tested with IsRelativeTo against each, lexically and after resolving symlinks)",
           "quote": "101a5036c: bl\t0x101a4fd30 ; customizations/customizations.(*Manager).nestedWorkspaceRoots"
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "view": "disassembly",
+          "locator": "customizations.(*Manager).nestedWorkspaceRoots @0x101a4fd30; instruction 0x101a501b4 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (the workspace roots are read from Manager.workspaceInfos, field +0x10 of customizations.Manager in its Go type descriptor; for each WorkspaceInfoEntry the inlined GetCustomizationRootDir (CustomizationRootDir, else Repository.RepoInfo.RootFolder, else WorkspaceFolder; 0x101a50254-0x101a5029c) and then WorkspaceFolder (0x101a501ec) go to func3, which also resolves each with resolveSymlinkCached)",
+          "quote": "101a501b4: ldp\tx0, x1, [x0, #0x10]"
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "view": "disassembly",
+          "locator": "customizations.(*Manager).nestedWorkspaceRoots.func2.1 @0x101a84fb0; instruction 0x101a85034 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (a root is nested when root.IsRelativeTo(global folder) holds: the workspace root, lexical or resolved, is the receiver (x0-x3) and the lexical global folder the argument (x4-x7); the resolved global folder is tested at 0x101a85070)",
+          "quote": "101a85034: bl\t0x100b83510 ; google3/third_party/oneharness/internal/fs/fs.Path.IsRelativeTo"
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "view": "disassembly",
+          "locator": "oneharness/internal/fs.Path.IsRelativeTo @0x100b83510; instruction 0x100b83538 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (p.IsRelativeTo(base) returns the ok result of p.RelativeTo(base), which calls fs.Rel(base, p))",
+          "quote": "100b83538: bl\t0x100b833f0 ; google3/third_party/oneharness/internal/fs/fs.Path.RelativeTo"
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "view": "disassembly",
+          "locator": "oneharness/internal/fs.Path.RelativeTo @0x100b833f0; instruction 0x100b834bc (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (ok is false only when Rel fails or the relative path is \"..\" (0x100b83454) or starts with \"../\" (0x100b83470); any other result, \".\" included, returns true)",
+          "quote": "100b834bc: orr\tx2, xzr, #0x1"
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "view": "disassembly",
+          "locator": "oneharness/internal/fs.ComputeRelativePath @0x100b814b0; instruction 0x100b817ac (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (once the common components of base and target are dropped, nothing remains for equal paths and the result is \".\" (length 1), so a workspace root equal to a global folder is nested)",
+          "quote": "100b817ac: add\tx0, x0, #0xb38 ; 0x10660db38 ."
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "view": "disassembly",
+          "locator": "cli/entrypoints.MaybeLaunchCLI @0x104c54930; instruction 0x104c54968 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (an empty launchparams.Config.WorkingDir (+0x230) is set to the process working directory)",
+          "quote": "104c54968: bl\t0x10010e050 ; os.Getwd"
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "view": "disassembly",
+          "locator": "cli/entrypoints.launchCLI @0x104c4daf0; instruction 0x104c4e384 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (WorkingDir, read from launchparams.Config+0x230 at 0x104c4de20, followed by the resolved --add-dir paths (0x104c4e1cc-0x104c4e2dc) is passed in x4-x6 and stored as ServerBackendConfig.WorkspaceDirs (+0x18) at 0x104c56204)",
+          "quote": "104c4e384: bl\t0x104c55ed0 ; google3/third_party/jetski/cli/entrypoints/entrypoints.newServerBackendConfig"
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "view": "disassembly",
+          "locator": "fs/workspace_manager.workspaceInfoForPathCached @0x10146bdf0; instruction 0x10146be74 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (a workspace folder's WorkspaceInfo takes its Repository from the VCS walk up from the folder; getDefaultCustomizationRootDirForRepository sets CustomizationRootDir only for Vcs 6 (Cog in vcs.Vcs.String); registerWorkspace builds the same fields for registered folders)",
+          "quote": "10146be74: bl\t0x10144f7a0 ; google3/third_party/jetski/vcs/vcs.(*VcsCache).GetRepositoryForDir"
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "view": "disassembly",
+          "locator": "customizations.WorkspaceFoldersConfigurer.func1 @0x101a8f0a0; instruction 0x101a8f148 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (each workspace's working-directory context takes its baseDir (+0x20, stored at 0x101a8f300) from resolveWorkspaceDirs: CustomizationRootDir, else Repository.RepoInfo.RootFolder, else WorkspaceFolder; the CLI backend and DiscoverTurn both pass this configurer (funcval 0x10fb5c190) to NewManager)",
+          "quote": "101a8f148: bl\t0x101a049b0 ; customizations/customizations.resolveWorkspaceDirs"
         }
       ],
-      "limits": "The owning root of a workspace AGENTS.md or GEMINI.md is the working-directory context's base directory; whether that is the working directory or the repository root was not decoded, so rosetta confines each rule to the level it was found in. Rules loaded from the global rules folder or from plugins also feed the skip set upstream; rosetta reads neither as a skip source. The global rules folder has a separate resolved-path dedupe in getRules whose winner was not decoded. On case-insensitive filesystems MapKey lowercases the key. matchAppDataSubpath (the cache and plugin_data exclusion) and categorizeRule were not read. For the nested-workspace exception rosetta takes the working directory as the only workspace root; whether a workspace equal to a global folder counts as nested (IsRelativeTo on equal paths) was not decoded, and rosetta counts it.",
+      "limits": "Rules loaded from the global rules folder or from plugins also feed the skip set upstream; rosetta reads neither as a skip source. The global rules folder has a separate resolved-path dedupe in getRules whose winner was not decoded. On case-insensitive filesystems MapKey lowercases the key. matchAppDataSubpath (the cache and plugin_data exclusion) and categorizeRule were not read. Rosetta models one workspace, the working directory, so --add-dir folders are neither roots nor nested workspaces. It finds the repository root from the resolved working directory with its X-1 markers; agy walks the lexical folder at most 20 levels up, requires HEAD in a .git directory and also recognizes .hg and .repo, so the root can differ for a symlinked working directory or those layouts.",
       "verification": "test",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-25T12:00:00Z"
     },
     {
       "id": "X-1@antigravity",

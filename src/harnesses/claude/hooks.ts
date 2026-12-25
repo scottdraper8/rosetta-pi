@@ -1,9 +1,9 @@
 import { existsSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { asRecord, realOrResolved } from "../../shared.js";
 import { matcherSelects } from "../common/matcher.js";
 import { capText, type HookReply, type ReplyRules, readReply } from "../common/output.js";
+import { privateSessionDir } from "../common/private-dir.js";
 import { envNumber } from "../common/values.js";
 import type {
   CombinationPolicy,
@@ -540,17 +540,22 @@ function payload(
   return out;
 }
 
-function envFile(sessionId: string): string {
-  const path = join(tmpdir(), `rosetta-claude-env-${sessionId.replace(/[^\w-]/g, "_")}.sh`);
+function envFile(sessionId: string): string | undefined {
+  const dir = privateSessionDir("rosetta-claude-env", sessionId);
+  if (dir === undefined) return undefined;
+  const path = join(dir, "env.sh");
   try {
-    writeFileSync(path, "", { flag: "a" });
-  } catch {}
-  return path;
+    writeFileSync(path, "", { flag: "a", mode: 0o600 });
+    return path;
+  } catch {
+    return undefined;
+  }
 }
 
 function env(handler: HookHandler, data: EventData) {
   const set: Record<string, string> = { [ENV.projectDir]: data.session.launchCwd };
-  if (handler.nativeEvent === "SessionStart") set[ENV.envFile] = envFile(data.session.id);
+  const file = handler.nativeEvent === "SessionStart" ? envFile(data.session.id) : undefined;
+  if (file !== undefined) set[ENV.envFile] = file;
   const unset = [
     ...ENV.removed,
     ...Object.keys(process.env).filter((name) => ENV.removedPattern.test(name)),

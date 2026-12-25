@@ -610,7 +610,7 @@
   },
   "CC-44": {
     "disposition": "diverges",
-    "note": "CLAUDE_ENV_FILE is provided to SessionStart hooks, but what they write to it is not applied to later commands.",
+    "note": "CLAUDE_ENV_FILE is provided to SessionStart hooks as a file in a per-session folder private to the user, removed when Pi exits, but what they write to it is not applied to later commands.",
     "sites": [
       {
         "file": "src/harnesses/claude/hooks.ts",
@@ -619,6 +619,10 @@
       {
         "file": "src/harnesses/claude/hooks.ts",
         "symbol": "envFile"
+      },
+      {
+        "file": "src/harnesses/common/private-dir.ts",
+        "symbol": "privateSessionDir"
       }
     ]
   },

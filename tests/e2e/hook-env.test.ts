@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
-import { mkdirSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, lstatSync, mkdirSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 import { after, before, test } from "node:test";
 import { writeCodexUserHooks } from "../support/codex.ts";
 import { createTestEnv, json } from "../support/env.ts";
@@ -58,6 +59,17 @@ before(async () => {
 });
 
 const run = (name: string): HookRun => runs[name] as HookRun;
+
+test("CC-44: a Claude SessionStart hook gets CLAUDE_ENV_FILE naming an existing file in a folder only the user can enter (oracle: Claude hooks docs, SessionStart CLAUDE_ENV_FILE; reason: rosetta keeps it under the shared temp directory)", () => {
+  const file = run("claude-env").env.CLAUDE_ENV_FILE;
+  assert.ok(file, "precondition: CLAUDE_ENV_FILE is set");
+  assert.ok(existsSync(file), "the file exists while Pi runs");
+  const folder = lstatSync(dirname(file));
+  assert.notEqual(dirname(file), tmpdir(), "not loose in the temp directory");
+  assert.ok(folder.isDirectory(), "its folder is a real folder, not a link");
+  assert.equal(folder.mode & 0o777, 0o700);
+  assert.equal(lstatSync(file).mode & 0o777, 0o600);
+});
 
 test("X-16@claude CC-44: Claude hooks get CLAUDE_PROJECT_DIR = the launch directory, not the repository root (oracle: Claude hooks docs, Reference scripts by path)", () => {
   assert.equal(run("claude-env").env.CLAUDE_PROJECT_DIR, launch);

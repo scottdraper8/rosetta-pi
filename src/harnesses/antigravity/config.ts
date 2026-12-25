@@ -19,10 +19,8 @@ import {
   TIMEOUTS,
 } from "./profile.js";
 
-/** What rosetta keeps about each discovered handler beyond the shared fields. */
 export interface AntigravityHandler {
   event: AntigravityEvent;
-  /** The named hook (the hooks.json key) the handler belongs to. */
   hookName: string;
   homeDir: string;
 }
@@ -42,7 +40,6 @@ function isEvent(name: string): name is AntigravityEvent {
   return Object.hasOwn(EVENTS, name);
 }
 
-/** `~/.gemini/config/hooks.json`, then every customization folder's hooks.json from the repository root to cwd. */
 export function hookFiles(ctx: HookDiscoveryContext): Array<{ path: string; scope: Scope }> {
   const files = [{ path: join(antigravityHome(ctx).path, HOOKS.userFile), scope: "user" as Scope }];
   for (const level of projectLevels(ctx.cwd))
@@ -97,7 +94,6 @@ function readHandler(value: unknown, where: string, matcher: string | undefined)
   return { where, value: record, matcher };
 }
 
-/** Decodes one hooks.json the way json.Unmarshal into map[string]JSONHookSpec would; throws on what upstream rejects. */
 function parseSpecs(data: unknown, diagnostics: Diagnostic[], path: string): ParsedSpec[] {
   const root = asRecord(data);
   if (!root) throw new FileError("hooks.json is not an object of named hooks");
@@ -173,7 +169,6 @@ function readFile(path: string): { data: unknown } | { error: string } {
   }
 }
 
-/** Seconds as configured, 30 when absent, zero or negative; undefined when outside int32 (rejected). */
 function timeoutMs(value: unknown): number | undefined {
   const seconds = typeof value === "number" ? value : 0;
   if (seconds < HOOKS.int32.min || seconds > HOOKS.int32.max) return undefined;
@@ -184,10 +179,6 @@ function byteOrder(a: string, b: string): number {
   return Buffer.compare(Buffer.from(a, "utf8"), Buffer.from(b, "utf8"));
 }
 
-/**
- * Handlers from every hooks.json, ordered as Antigravity runs them: by hook name (byte order) across
- * all files, then file order, then array order. A file upstream would fail to decode yields nothing.
- */
 export function discoverAntigravityHooks(ctx: HookDiscoveryContext): HookDiscovery {
   const diagnostics: Diagnostic[] = [];
   const pending: Array<{
@@ -314,7 +305,6 @@ export function discoverAntigravityHooks(ctx: HookDiscoveryContext): HookDiscove
   return { handlers, diagnostics };
 }
 
-/** The directory holding the handler's hooks.json, where Antigravity runs it. */
 export function hookDir(handler: HookHandler): string {
   return dirname(handler.source);
 }

@@ -23,10 +23,6 @@ export function diagnostic(
   return { harness: "codex", kind, path, subject, message };
 }
 
-/**
- * `$CODEX_HOME` as written (only an empty value counts as unset), resolved against the working
- * directory and canonicalized; it must be an existing directory. Otherwise `~/.codex`, unchecked.
- */
 export function codexHome(ctx: { env: Env; homeDir: string; cwd: string }): HomeResolution {
   const value = ctx.env[HOME.variable];
   if (value === undefined || value === "")
@@ -80,14 +76,12 @@ export type LayerKind = "system" | "user" | "project";
 
 export interface ConfigLayer {
   kind: LayerKind;
-  /** The layer's config folder: /etc/codex, $CODEX_HOME, or a project `.codex`. */
   folder: string;
   configPath: string;
   /** Where the layer's hooks.json is read; a linked worktree reads its main checkout's. */
   hooksFolder: string;
   config: Record<string, unknown>;
   error: string | undefined;
-  /** Set for a project layer Codex does not trust; such a layer contributes nothing. */
   disabledReason: string | undefined;
   managed: boolean;
 }
@@ -107,7 +101,6 @@ export function systemDir(ctx: Pick<DiscoveryContext, "env" | "platform">): stri
   return join(ctx.env.ProgramData || LAYERS.windowsProgramData, ...LAYERS.windowsSystemDir);
 }
 
-/** Merges `overlay` into `base`: tables merge key by key, anything else replaces. */
 export function mergeToml(
   base: Record<string, unknown>,
   overlay: Record<string, unknown>,
@@ -125,7 +118,6 @@ export function enabledLayers(stack: ConfigStack): ConfigLayer[] {
   return stack.layers.filter((layer) => layer.disabledReason === undefined);
 }
 
-/** The effective config: every enabled layer merged in precedence order. */
 export function mergedConfig(stack: ConfigStack): Record<string, unknown> {
   return enabledLayers(stack).reduce<Record<string, unknown>>(
     (merged, layer) => mergeToml(merged, layer.config),
@@ -158,7 +150,6 @@ function isGitMarker(dir: string): boolean {
   }
 }
 
-/** The nearest ancestor of `cwd` holding a marker (a `.git` directory only with HEAD); undefined when none. */
 export function projectRootOf(cwd: string, markers: readonly string[]): string | undefined {
   if (markers.length === 0) return undefined;
   for (const dir of ancestorDirs({ from: cwd, to: undefined, filesystemRoot: true })) {
@@ -170,7 +161,6 @@ export function projectRootOf(cwd: string, markers: readonly string[]): string |
   return undefined;
 }
 
-/** The nearest ancestor holding `.git` as a file or as a directory with HEAD. */
 function checkoutRootOf(cwd: string): string | undefined {
   for (const dir of ancestorDirs({ from: cwd, to: undefined, filesystemRoot: true }))
     if (isGitMarker(dir)) return dir;
@@ -195,7 +185,6 @@ function realOf(path: string): string | undefined {
   }
 }
 
-/** The main checkout of a linked worktree, or the checkout itself; undefined outside a repository. */
 function repoRootOf(cwd: string): string | undefined {
   const checkout = checkoutRootOf(cwd);
   if (!checkout) return undefined;
@@ -267,7 +256,6 @@ interface TrustContext {
   platform: NodeJS.Platform;
 }
 
-/** Why Codex disables the project layer at `dir`, or undefined when it trusts it. */
 function disabledReason(dir: string, trust: TrustContext): string | undefined {
   const keys = [...trustKeys(dir, trust.platform), ...trust.rootKeys, ...trust.repoKeys];
   for (const key of keys) {
@@ -279,12 +267,10 @@ function disabledReason(dir: string, trust: TrustContext): string | undefined {
   return `Codex loads project config, hooks and skills only after ${trust.fallbackKey} is added as a trusted project in ${trust.userConfig}`;
 }
 
-/** The managed hooks and hook switch of `/etc/codex/requirements.toml`. */
 export interface Requirements {
   path: string;
   managedOnly: boolean;
   hooks: Record<string, unknown> | undefined;
-  /** The `[hooks.state]` key source of the managed hooks. */
   hooksSource: string;
   error: string | undefined;
 }
@@ -304,7 +290,6 @@ export function requirements(ctx: Ctx): Requirements {
   };
 }
 
-/** The config layers Codex builds for a session in `ctx.cwd`. */
 export function configStack(ctx: Ctx): ConfigStack {
   const home = codexHome(ctx);
   const diagnostics: Diagnostic[] = [];
@@ -380,7 +365,6 @@ export function configStack(ctx: Ctx): ConfigStack {
   return { home, layers, projectRoot, diagnostics };
 }
 
-/** Whether Codex hooks are switched on: `features.hooks`, else the legacy `features.codex_hooks`. */
 export function hooksFeature(stack: ConfigStack): { enabled: boolean; key: string | undefined } {
   const features = asRecord(mergedConfig(stack)[FEATURES.table]) ?? {};
   let enabled: boolean = FEATURES.defaultEnabled;

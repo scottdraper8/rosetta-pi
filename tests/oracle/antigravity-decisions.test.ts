@@ -23,7 +23,6 @@ const preToolUse = JSON.parse(
   proceed: string[];
 };
 
-/** The enum values of the schema string whose field description starts with `description`. */
 function enumOf(description: string): string[] {
   const line = schemaStrings.split("\n").find((l) => l.includes(description));
   assert.ok(line, `schema string with ${description}`);

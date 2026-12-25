@@ -37,7 +37,6 @@ describe("Claude tool views against Claude Code 2.1.357 tool input fields", () =
       resolvePath: (raw) => (isAbsolute(raw) ? raw : resolve(env.repo, raw)),
     });
 
-  /** The single view of a call, checked against the quoted field list of its tool. */
   function only(c: PiToolCall, tool: string): ToolView {
     const found = views(c);
     assert.equal(found.length, 1, `one view of Pi ${c.name}`);

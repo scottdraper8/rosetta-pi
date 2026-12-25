@@ -17,7 +17,6 @@ const TOML_ESCAPES: Readonly<Record<string, string>> = {
   "\\": "\\",
 };
 
-/** A TOML string value as written on one line, without a trailing comment. */
 function tomlString(raw: string): string | undefined {
   const literal = /^'([^']*)'\s*(?:#.*)?$/.exec(raw);
   if (literal) return literal[1];
@@ -56,7 +55,6 @@ function configuredHome(path: string): string | undefined {
   return undefined;
 }
 
-/** Codex's sqlite home: the `sqlite_home` config key, else `$CODEX_SQLITE_HOME` (trimmed, resolved against cwd), else CODEX_HOME. */
 export function sqliteHome(scope: GoalScope): string | undefined {
   const home = codexHome({ env: scope.env, homeDir: scope.homeDir, cwd: scope.sessionCwd });
   if (!home.usable) return undefined;
@@ -86,7 +84,6 @@ interface GoalRow {
   updatedMs: number;
 }
 
-/** Goals from goals_1.sqlite joined to their threads in state_5.sqlite, read-only; unreadable files give none. */
 async function find(scope: GoalScope): Promise<readonly GoalCandidate[]> {
   const dir = sqliteHome(scope);
   if (!dir) return [];

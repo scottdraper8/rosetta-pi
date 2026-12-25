@@ -5,7 +5,6 @@ import { agentDir } from "../pi.js";
 import { asNumber, asRecord, asString } from "../shared.js";
 
 export type GoalStatus = "active" | "paused" | "complete" | "cancelled";
-/** `pi`, or the id of the harness a goal was imported from. */
 export type GoalProvider = string;
 
 export interface GoalSource {

@@ -37,7 +37,6 @@ import { readTrust, type TrustDecision } from "../trust.js";
 import { checkToolInput, normalizeRewrite, replaceInput } from "./apply.js";
 import { applyEnv, execHook } from "./exec.js";
 
-/** Rosetta's own Stop continuation cap for harnesses that set none. */
 export const SAFETY_CONTINUATION_CAP = 8;
 
 const SECTION = "rosetta-hooks";
@@ -45,9 +44,7 @@ const GATE_ROLES = new Set<BindingRole>(["prompt-gate", "tool-gate", "compact-ga
 
 export interface HarnessHooks {
   harness: Harness;
-  /** Handlers rosetta runs. */
   handlers: HookHandler[];
-  /** Handlers held back until the project is trusted. */
   withheld: HookHandler[];
   diagnostics: Diagnostic[];
 }
@@ -65,7 +62,6 @@ export function needsTrust(handler: HookHandler): boolean {
   return handler.scope === "project" || handler.folderTrust === "required";
 }
 
-/** Runs every harness's hook discovery; a harness that throws reports a diagnostic instead. */
 export function discoverHooks(
   harnesses: readonly Harness[],
   cwd: string,
@@ -97,15 +93,10 @@ export function discoverHooks(
   return { trust, harnesses: results };
 }
 
-/**
- * What makes two handlers from different harnesses the same hook: the same command, run the same
- * way. A copy that waits for its result, or blocks on failure, is never replaced by one that does not.
- */
 function crossIdentity(handler: HookHandler): string {
   return `${handler.identity}\0${handler.execution}\0${handler.failClosed ? "closed" : "open"}`;
 }
 
-/** Pairs of handlers from different harnesses that run the same thing at the same moment; the later copy is dropped. */
 export function crossHarnessDuplicates(
   found: readonly HarnessHooks[],
 ): Array<{ kept: HookHandler; dropped: HookHandler }> {
@@ -181,9 +172,7 @@ interface GroupResult {
   messages: string[];
   rewrites: Array<{ viewIndex: number; run: Run }>;
   replaceOutput: string | undefined;
-  /** Views the group ran against, after any chained rewrites. */
   views: Array<ToolView | undefined>;
-  /** Pi input after a sequential chain applied each rewrite; undefined when no rewrite was chained. */
   chainedInput: Record<string, unknown> | undefined;
 }
 
@@ -193,11 +182,8 @@ interface MomentState {
 }
 
 export interface HookEngine {
-  /** Re-reads trust and re-discovers every harness's hooks for the current session. */
   refresh(ctx: ExtensionContext): void;
-  /** Handlers withheld for trust in the current session, by harness and source file. */
   withheld(ctx: ExtensionContext): HookHandler[];
-  /** Problems seen while running hooks in this session. */
   runtimeDiagnostics(): readonly Diagnostic[];
 }
 
@@ -221,7 +207,6 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
   const asyncQueue = new Map<HarnessId, Array<() => void>>();
   let interruptCause: "hook-halt" | undefined;
   let shuttingDown = false;
-  /** Aborted when the session shuts down, killing async hooks still running from it. */
   let lifetime = new AbortController();
   let pendingInterrupt: Promise<void> | undefined;
 
@@ -571,11 +556,6 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
     };
   };
 
-  /**
-   * Selects and runs every harness's handlers bound at `moment`. Gate groups run one harness at a
-   * time in registry order, each seeing the input left by earlier groups; `onGate` applies a gate
-   * group's result and returns false to stop later groups. Other groups run concurrently.
-   */
   const dispatch = async (
     ctx: ExtensionContext,
     moment: Moment,

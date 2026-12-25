@@ -60,7 +60,6 @@ const call = (name: string, input: Record<string, unknown>): PiToolCall => ({
   pathExisted: undefined,
 });
 
-/** A current Pi call on the scenario's first file whose own change differs from the patch. */
 function currentCall(scenario: string): PiToolCall {
   const patch = readFileSync(join(SCENARIOS, scenario, "patch.txt"), "utf8");
   const header = /^\*\*\* (Add|Update|Delete) File: (.+)$/m.exec(patch);

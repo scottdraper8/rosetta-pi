@@ -22,40 +22,26 @@ import { importSource } from "./source.ts";
 
 export { fauxAssistantMessage, fauxToolCall };
 
-/** One assistant message that calls a tool. */
 export const toolTurn = (name: string, args: Parameters<typeof fauxToolCall>[1]) =>
   fauxAssistantMessage(fauxToolCall(name, args), { stopReason: "toolUse" });
 
-/** One assistant message with text and no tool call. */
 export const reply = (text: string) => fauxAssistantMessage(text);
 
 export interface PiObservation {
-  /** `ctx.isProjectTrusted()` at session_start, as Pi reports it to extensions. */
   projectTrusted: boolean | undefined;
-  /** Every tool_result Pi emitted, in order. */
   toolResults: { toolName: string; isError: boolean; text: string }[];
-  /** The system prompt of each model request. */
   systemPrompts: string[];
-  /** Messages sent to the model, per request, flattened to role and text. */
   requests: { role: string; text: string }[][];
 }
 
 export interface StartOptions {
   env: TestEnv;
-  /** Session working directory; defaults to the repository root. */
   cwd?: string;
   responses?: FauxResponseStep[];
-  /** Replaces rosetta's default export, as the sensitivity runner does for interface-level mutants. */
   extension?: ExtensionFactory;
-  /** Other installed extensions, loaded before rosetta. */
   extensions?: ExtensionFactory[];
-  /** Answer to every `ctx.ui.confirm`; absent means the session has no UI. */
   confirm?: boolean;
   tools?: string[];
-  /**
-   * `print` binds extensions the way Pi's print mode does (mode `print`, a real `waitForIdle` for
-   * commands) and makes `prompt` return when `session.prompt` does, without waiting for idle.
-   */
   mode?: "print";
 }
 
@@ -65,7 +51,6 @@ export interface TestSession {
   observed: PiObservation;
   confirms: { title: string; message: string }[];
   prompt(text: string): Promise<void>;
-  /** Emits session_shutdown (reason quit) and disposes the session. */
   end(): Promise<void>;
 }
 
@@ -87,12 +72,6 @@ export async function loadRosetta(): Promise<ExtensionFactory> {
   return module.default;
 }
 
-/**
- * A real Pi session: `createAgentSession` with an in-memory session manager, a
- * `DefaultResourceLoader` that loads rosetta through `extensionFactories`, and the pi-ai faux
- * provider. Project trust is resolved the way Pi's CLI resolves it without a CLI override (saved
- * decision, else trusted unless Pi's own trust-requiring resources exist; evidence X-11@pi).
- */
 export async function startSession(options: StartOptions): Promise<TestSession> {
   const { env } = options;
   const cwd = options.cwd ?? env.repo;
@@ -249,7 +228,6 @@ function uiContext(
   }) as unknown as ExtensionUIContext;
 }
 
-/** Tool text the model received for each tool result, in order. */
 export function toolResultTexts(observed: PiObservation): string[] {
   return (
     observed.requests

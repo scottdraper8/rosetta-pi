@@ -16,7 +16,6 @@ interface Layout {
   projectHooks?: boolean;
 }
 
-/** User hooks (and optionally project hooks), all trusted by hash, under the given config layers. */
 async function discovered(layout: Layout): Promise<string[]> {
   const env: TestEnv = createTestEnv();
   try {

@@ -6,7 +6,6 @@ import { createTestEnv } from "../support/env.ts";
 import { disableGrokClaudeCompat } from "../support/files.ts";
 import { discoveryContext, loadHarness } from "../support/harness.ts";
 
-/** A literal `${`, built so placeholders in plain strings are not mistaken for template slots. */
 const BRACE = "$" + "{";
 const env = createTestEnv();
 after(() => env.dispose());

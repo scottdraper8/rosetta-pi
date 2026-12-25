@@ -1,8 +1,3 @@
-/**
- * Probes each pnpm override for staleness: in a temporary copy of the manifests and lockfile it
- * removes that one override, relocks without running scripts, and fails when the affected version
- * no longer resolves, since the override then protects nothing. Needs the npm registry.
- */
 import { execFileSync } from "node:child_process";
 import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

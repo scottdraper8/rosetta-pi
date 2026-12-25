@@ -1,11 +1,8 @@
 import type { Parsers } from "../types.js";
 
 export interface ReadFrontmatter {
-  /** Undefined when the text has no frontmatter or it did not parse. */
   data: Record<string, unknown> | undefined;
-  /** The parse error, when the frontmatter did not parse. */
   error: string | undefined;
-  /** Text after the closing fence, or the whole text when there is no fence. */
   body: string;
 }
 
@@ -26,7 +23,6 @@ function typeName(value: unknown): string {
   return Array.isArray(value) ? "list" : value === null ? "null" : typeof value;
 }
 
-/** A string field; `null` counts as absent, as YAML writes an empty value. */
 export function fmString(
   data: Record<string, unknown> | undefined,
   key: string,
@@ -38,10 +34,6 @@ export function fmString(
     : { kind: "wrong-type", actual: typeName(value) };
 }
 
-/**
- * A list of strings, given as a YAML list or as one string split by `split` (items trimmed, empty
- * items dropped). With `split` undefined a string is not accepted.
- */
 export function fmStringList(
   data: Record<string, unknown> | undefined,
   key: string,

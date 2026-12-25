@@ -15,7 +15,6 @@ import {
 } from "../support/harness.ts";
 import { repoRoot } from "../support/source.ts";
 
-/** Proto fields marked internal, which user hooks.json payloads never carry (AG-41). */
 const INTERNAL = [
   "modelOutput",
   "modelThinking",

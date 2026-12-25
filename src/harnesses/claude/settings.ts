@@ -25,7 +25,6 @@ export function claudeHome(ctx: Pick<DiscoveryContext, "env" | "homeDir">): Home
   };
 }
 
-/** `$CLAUDE_CONFIG_DIR/.claude.json` when the variable is set, else `~/.claude.json`. */
 export function claudeConfigFile(ctx: Pick<DiscoveryContext, "env" | "homeDir">): string {
   const home = claudeHome(ctx);
   return home.source === "env"
@@ -33,7 +32,6 @@ export function claudeConfigFile(ctx: Pick<DiscoveryContext, "env" | "homeDir">)
     : join(ctx.homeDir, HOME.configFile);
 }
 
-/** The nearest ancestor of cwd holding a `.git` entry (a linked worktree's own root included). */
 export function repoRoot(cwd: string): string | undefined {
   return findRoot(cwd, [{ name: SKILLS.repoMarker, dirMustContain: undefined }]);
 }
@@ -41,7 +39,6 @@ export function repoRoot(cwd: string): string | undefined {
 export interface SettingsFile {
   path: string;
   layer: SettingsLayer;
-  /** Undefined when the file is missing; a parse error is reported in `error`. */
   data: Record<string, unknown> | undefined;
   error: string | undefined;
 }
@@ -76,10 +73,6 @@ function managedFiles(platform: NodeJS.Platform): string[] {
   return files;
 }
 
-/**
- * Where `.claude/settings.local.json` is read: the repository root (and a legacy copy in cwd), or cwd
- * outside a repository, when the root is the home directory, or on Windows.
- */
 export function localSettingsFiles(ctx: DiscoveryContext): string[] {
   const cwd = realOrResolved(ctx.cwd);
   const root = repoRoot(cwd);
@@ -91,7 +84,6 @@ export function localSettingsFiles(ctx: DiscoveryContext): string[] {
     : [join(root, SETTINGS.localFile), join(cwd, SETTINGS.localFile)];
 }
 
-/** Every settings file Claude Code reads for this session, lowest precedence first within a layer. */
 export function settingsFiles(ctx: DiscoveryContext): SettingsFile[] {
   const home = claudeHome(ctx).path;
   const specs: Array<[string, SettingsLayer]> = [
@@ -103,7 +95,6 @@ export function settingsFiles(ctx: DiscoveryContext): SettingsFile[] {
   return specs.flatMap(([path, layer]) => readSettings(path, layer) ?? []);
 }
 
-/** The value of a boolean key after settings precedence (managed, local, project, user), with its layer. */
 export function resolvedBoolean(
   files: readonly SettingsFile[],
   key: string,
@@ -120,7 +111,6 @@ export function resolvedBoolean(
   return undefined;
 }
 
-/** Array values of `key` merged across every layer. */
 export function mergedStrings(files: readonly SettingsFile[], key: string): string[] {
   return files.flatMap((file) => {
     const value = file.data?.[key];

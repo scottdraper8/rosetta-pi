@@ -40,7 +40,6 @@ export function realOrResolved(path: string): string {
   }
 }
 
-/** Nearest ancestor of the real path of `cwd` (inclusive) that contains a `.git` entry. */
 export function gitRoot(cwd: string): string | undefined {
   let directory = realOrResolved(cwd);
   for (;;) {

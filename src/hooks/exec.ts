@@ -8,11 +8,9 @@ export interface ExecOptions {
   stdin: string;
   timeoutMs: number | undefined;
   outputLimitBytes: number;
-  /** Aborting kills the process as a timeout: a shared group budget ran out, Pi aborted the run, or the session ended. */
   signal: AbortSignal | undefined;
 }
 
-/** `process.env` minus `unset`, plus `set`; nothing else. */
 export function applyEnv(plan: EnvPlan): Record<string, string | undefined> {
   const env: Record<string, string | undefined> = { ...process.env };
   for (const name of plan.unset) delete env[name];

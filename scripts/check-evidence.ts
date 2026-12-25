@@ -70,7 +70,6 @@ function typeMatches(type: Json, value: Json): boolean {
   }
 }
 
-/** Validates against the JSON Schema 2020-12 keywords the evidence schemas use; any other keyword is a schema error. */
 export function validate(root: Schema, value: Json, label: string): string[] {
   const errors: string[] = [];
   const resolve = (ref: string): Schema => {
@@ -247,7 +246,6 @@ function readJson(path: string): Json {
   return JSON.parse(readFileSync(path, "utf8")) as Json;
 }
 
-/** Schema and cross-reference checks for one ledger file; returns failures (empty when valid). */
 export function checkLedger(schema: Schema, value: Json, system: System): string[] {
   const label = `evidence/${system}.json`;
   const failures = validate(schema, value, label);
@@ -294,7 +292,6 @@ export function checkLedger(schema: Schema, value: Json, system: System): string
   return failures;
 }
 
-/** Loads and checks every ledger file under root. */
 export function loadLedgers(root: string): { ledgers: Ledger[]; failures: string[] } {
   const failures: string[] = [];
   const ledgers: Ledger[] = [];
@@ -338,7 +335,6 @@ function walkFiles(dir: string, accept: (path: string) => boolean): string[] {
   return out;
 }
 
-/** Claim ids that lead a test title, e.g. "CX-33 CX-19: exit 2 ..." gives both ids. */
 export function titleIds(title: string): string[] {
   const colon = title.indexOf(":");
   if (colon < 0) return [];
@@ -354,10 +350,6 @@ export function testTitles(source: string): string[] {
   return titles;
 }
 
-/**
- * A harness profile's `target` must name what its ledger reviewed: a version or revision of one of the
- * ledger's binary, npm or git artifacts, and as `docsRetrieved` the latest date a vendor page was read.
- */
 export function checkTarget(profile: string, ledger: Ledger, label: string): string[] {
   const block = /export const target = \{([\s\S]*?)\}/.exec(profile)?.[1];
   if (block === undefined) return [`${label}: no exported target`];

@@ -36,7 +36,6 @@ function diagnostic(
   return { harness: "claude", kind, path, subject, message };
 }
 
-/** cwd and each parent up to the repository (or worktree) root; cwd alone outside a repository. */
 function projectDirs(cwd: string): string[] {
   const real = realOrResolved(cwd);
   return ancestorDirs({ from: real, to: repoRoot(real) ?? real, filesystemRoot: true });
@@ -54,7 +53,6 @@ function skillPaths(ctx: DiscoveryContext): Array<{ scope: Scope; paths: string[
   return groups;
 }
 
-/** Personal skills first, so they win a name clash with project skills. */
 export function claudeSkills(ctx: DiscoveryContext): Discovery<SkillRoot> {
   const seen = new Set<string>();
   const items = skillPaths(ctx).flatMap((group) =>
@@ -77,7 +75,6 @@ function readText(path: string): string | undefined {
   }
 }
 
-/** The names a skill answers to: its folder name and its frontmatter `name`. */
 function skillNames(roots: readonly SkillRoot[], parse: Parsers): Set<string> {
   const names = new Set<string>();
   for (const root of roots) {
@@ -130,7 +127,6 @@ function commandFiles(dir: string, visited = new Set<string>()): string[] {
   return files;
 }
 
-/** `frontend/component.md` under the commands folder is `frontend:component`. */
 export function commandName(root: string, file: string): string {
   return relative(root, file)
     .slice(0, -COMMANDS.extension.length)
@@ -152,7 +148,6 @@ function syntax(names: readonly string[], variables: Record<string, string>): Ar
   };
 }
 
-/** Renders the command file as it reads now, the way Claude Code expands it. */
 function renderer(path: string, parse: Parsers): NonNullable<CommandFile["render"]> {
   return (args, context) => {
     const text = readText(path);
@@ -172,7 +167,6 @@ function renderer(path: string, parse: Parsers): NonNullable<CommandFile["render
   };
 }
 
-/** Command files, personal before project, every one rendered so Claude's placeholders apply. */
 export function claudeCommands(ctx: DiscoveryContext): Discovery<CommandFile> {
   const home = claudeHome(ctx).path;
   const roots: Array<{ scope: Scope; path: string }> = [
@@ -257,7 +251,6 @@ function stringSet(value: unknown): Set<string> {
   return new Set(Array.isArray(value) ? value.filter((item) => typeof item === "string") : []);
 }
 
-/** `.mcp.json` `mcpServers` in cwd and the repository root, then `.claude.json` user and local scope. */
 export function claudeMcp(ctx: DiscoveryContext): Discovery<McpListing> {
   const items: McpListing[] = [];
   const diagnostics: Diagnostic[] = [];

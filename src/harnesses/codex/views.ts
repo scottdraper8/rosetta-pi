@@ -29,7 +29,6 @@ function view(
   return { name, input, matchNames, part: undefined, mapBack };
 }
 
-/** Codex accepts a shell rewrite only as an object with a string `command`. */
 function commandOf(updated: unknown): string | MapBack {
   const command = asRecord(updated)?.command;
   return typeof command === "string"
@@ -42,7 +41,6 @@ function wholeObject(updated: unknown): MapBack {
   return record ? ok({ ...record }) : fail("updatedInput is not an object");
 }
 
-/** The shell command a Codex model would run for a Pi read, grep, find or ls call. */
 function shellEquivalent(call: PiToolCall): string {
   const input = call.input;
   const path = str(input.path);
@@ -107,7 +105,6 @@ function piEdits(input: Input): TextEdit[] {
     : listed;
 }
 
-/** Each Pi edit as the whole lines it touches, before and after, in file order. */
 function lineRuns(content: string | undefined, edits: readonly TextEdit[]): TextEdit[] {
   if (content === undefined) return [...edits];
   const text = content.replace(/\r\n?/g, "\n");
@@ -128,7 +125,6 @@ function lineRuns(content: string | undefined, edits: readonly TextEdit[]): Text
   return placed.sort((a, b) => a.at - b.at).map((entry) => entry.run);
 }
 
-/** The single Pi edit or write call an apply_patch rewrite stands for, when one call can express it. */
 function patchBack(updated: unknown, tool: "edit" | "write", ctx: ToolViewContext): MapBack {
   const command = commandOf(updated);
   if (typeof command !== "string") return command;
@@ -169,7 +165,6 @@ function patchBack(updated: unknown, tool: "edit" | "write", ctx: ToolViewContex
   }
 }
 
-/** The Codex tool call a Pi tool call is shown to Codex hooks as. */
 export function codexToolViews(call: PiToolCall, ctx: ToolViewContext): ToolView[] {
   const input = call.input;
   if (call.mcp) {
@@ -223,7 +218,6 @@ export function codexToolViews(call: PiToolCall, ctx: ToolViewContext): ToolView
   }
 }
 
-/** PostToolUse `tool_response`: the model-facing text, or the MCP call result for MCP tools. */
 export function toolResponse(call: PiToolCall, result: PiToolResult): unknown {
   if (!call.mcp) return result.text;
   const content = asRecord(result.details)?.content;

@@ -73,7 +73,6 @@ const sortKeys = (value: unknown): unknown => {
   return value;
 };
 
-/** version_for_toml over a TOML value already converted to JSON (TOML has no null). */
 export function versionForToml(value: unknown): string {
   return `sha256:${createHash("sha256")
     .update(JSON.stringify(sortKeys(value)))
@@ -86,7 +85,6 @@ function normalizedTimeout(event: string, timeout: number | undefined): number {
   return Math.max(timeout ?? 600, 1);
 }
 
-/** The trusted_hash Codex computes for one handler of a matcher group. */
 export function codexHookHash(event: string, matcher: string | undefined, hook: CodexHook): string {
   const handler: Record<string, unknown> =
     "server" in hook
@@ -142,16 +140,11 @@ export interface CodexGroup {
 export interface CodexHookState {
   trusted?: boolean;
   enabled?: boolean;
-  /** Overrides the computed trusted_hash. */
   hash?: string;
 }
 
 const tomlString = (value: string) => JSON.stringify(value);
 
-/**
- * Writes a Codex hooks.json at `source` and returns the `[hooks.state]` TOML that trusts every
- * handler (unless `state` says otherwise), the way Codex's review flow persists it.
- */
 export function writeCodexHooksFile(
   env: TestEnv,
   source: string,
@@ -192,7 +185,6 @@ export function writeCodexHooksFile(
   return toml.join("\n");
 }
 
-/** Writes `$CODEX_HOME/hooks.json` and a `config.toml` holding `extraConfig` and the trust state. */
 export function writeCodexUserHooks(
   env: TestEnv,
   events: Record<string, CodexGroup[]>,

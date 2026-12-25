@@ -1,26 +1,15 @@
-/** A harness's command-argument placeholders. */
 export interface ArgumentSyntax {
-  /** Spellings that expand to the whole argument string, such as `$ARGUMENTS`. */
   whole: readonly string[];
-  /** `$ARGUMENTS[N]` expands to argument N. */
   indexed: boolean;
-  /** `$N` expands to argument N. */
   positional: boolean;
-  /** Index of the first argument in `$ARGUMENTS[N]` and `$N`. */
   base: 0 | 1;
-  /** `$name` placeholders, mapped to argument positions in order; a missing argument expands to "". */
   names: readonly string[];
-  /** `${NAME}` variables substituted after the arguments, also inside inserted argument text. */
   variables: Readonly<Record<string, string>>;
-  /** A single backslash before an argument placeholder keeps the placeholder literal and is removed. */
   backslashEscape: boolean;
-  /** Appended, followed by the argument string, when arguments were given and no placeholder received one. */
   appendUnused: string | undefined;
-  /** How the argument string splits into indexed arguments. */
   split: "shell" | "whitespace";
 }
 
-/** Splits like a POSIX shell word list: single quotes literal, double quotes and backslashes escape. */
 export function shellWords(text: string): string[] {
   const words: string[] = [];
   let current = "";
@@ -59,7 +48,6 @@ function escapeRegex(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-/** Renders a command template with `args` under `syntax`. */
 export function renderArguments(template: string, args: string, syntax: ArgumentSyntax): string {
   const trimmed = args.trim();
   const words =

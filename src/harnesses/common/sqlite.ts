@@ -1,7 +1,6 @@
 import type { DatabaseSync, SQLInputValue } from "node:sqlite";
 import type { ParseResult } from "../types.js";
 
-/** Read-only queries on an open database. */
 export interface ReadonlyDb {
   all(sql: string, ...params: SQLInputValue[]): Record<string, unknown>[];
   get(sql: string, ...params: SQLInputValue[]): Record<string, unknown> | undefined;
@@ -31,7 +30,6 @@ function wrap(db: DatabaseSync): ReadonlyDb {
   };
 }
 
-/** Opens `path` read-only, runs `read`, and closes it; any failure is returned, never thrown. */
 export async function readSqlite<T>(
   path: string,
   read: (db: ReadonlyDb) => T,

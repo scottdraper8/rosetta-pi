@@ -5,15 +5,11 @@ import type {
   Parsers,
 } from "../../src/harnesses/types.ts";
 
-/** A test that must fail, by assertion, while the mutant is applied. */
 export interface Expectation {
-  /** Path from the repository root. */
   file: string;
-  /** Start of the test title. */
   title: string;
 }
 
-/** Replaces `find`, which must occur exactly once, in a file under `src/`. */
 export interface Needle {
   kind: "needle";
   file: string;
@@ -21,10 +17,6 @@ export interface Needle {
   replace: string;
 }
 
-/**
- * Wraps harness objects at the module seam: the mutated copy's `harnesses/<id>/index.ts` exports the
- * wrapped object, so the registry (and through it `registerRosetta`) and the oracle tests both see it.
- */
 export interface Wrap {
   kind: "wrap";
   harnesses: readonly HarnessId[] | "all";
@@ -177,7 +169,6 @@ export const mutants: readonly Mutant[] = [
   },
 ];
 
-/** Every `[hooks.state."<key>"]` table without its `enabled` key. */
 function withoutEnableState(parse: Parsers): Parsers {
   return {
     ...parse,
@@ -249,7 +240,6 @@ export function wrappedHarnesses(mutant: Mutant): readonly HarnessId[] {
   return mutant.change.harnesses === "all" ? ALL_HARNESSES : mutant.change.harnesses;
 }
 
-/** Applies the named wrapper mutant to one harness object; used by the mutated copy's index modules. */
 export function wrapHarness(name: string, harness: Harness): Harness {
   const wrapper = WRAPPERS[name];
   if (!wrapper) throw new Error(`no wrapper for mutant ${name}`);

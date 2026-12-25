@@ -23,7 +23,6 @@ function str(value: unknown): string | undefined {
   return typeof value === "string" && value.length > 0 ? value : undefined;
 }
 
-/** How the run ended, before its stdout is read. */
 function ended(result: ExecResult): string | undefined {
   if (result.spawnError !== undefined) return `could not start: ${result.spawnError}`;
   if (result.timedOut) return "timed out";
@@ -71,7 +70,6 @@ function reading(result: ExecResult): Reading {
   };
 }
 
-/** Levels of arrays and objects in `value`: 0 for a scalar, 1 for a flat object. */
 function depth(value: unknown): number {
   if (typeof value !== "object" || value === null) return 0;
   let deepest = 0;
@@ -279,7 +277,6 @@ function postToolUse(
   return outcome({ ...out, context, ...(failures.length ? { failure: failures.join("; ") } : {}) });
 }
 
-/** Observe-only events read only a top-level `systemMessage` on exit 0. */
 function observe(event: GrokEvent, binding: EventBinding, result: ExecResult): HookOutcome {
   const failed = ended(result);
   if (failed) return outcome({ failure: failed });

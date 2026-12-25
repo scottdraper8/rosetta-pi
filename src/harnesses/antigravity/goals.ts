@@ -5,7 +5,6 @@ import type { GoalCandidate, GoalImporter, GoalScope } from "../types.js";
 import { antigravityHome, repoRoot } from "./paths.js";
 import { GOALS } from "./profile.js";
 
-/** Conversation folders `<app_data_dir>/brain/<conversationId>` of the App, CLI and IDE. */
 export function brainDirs(scope: Pick<GoalScope, "homeDir">): string[] {
   const home = antigravityHome(scope).path;
   const dirs: string[] = [];
@@ -28,7 +27,6 @@ function readIfFile(path: string): string {
   }
 }
 
-/** Whether the artifacts mention an absolute path inside the session's repository (rosetta's heuristic). */
 function referencesScope(text: string, root: string, scope: GoalScope): boolean {
   for (const match of text.matchAll(/(?:file:\/\/\/?)?((?:[A-Za-z]:)?[\\/][^\s)"'\]>`]+)/g)) {
     let path = match[1];

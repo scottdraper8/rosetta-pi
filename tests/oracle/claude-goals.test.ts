@@ -15,7 +15,6 @@ const scope: GoalScope = {
   inScope: (path) => path === env.repo || (path?.startsWith(`${env.repo}${sep}`) ?? false),
 };
 
-/** A transcript in Claude Code's project folder for the repository: a `/goal`, then `later` records. */
 function transcript(sessionId: string, objective: string, later: string[]) {
   const dir = join(env.home, ".claude", "projects", env.repo.replace(/[^A-Za-z0-9]/g, "-"));
   const record = (minute: number, fields: Record<string, unknown>) =>

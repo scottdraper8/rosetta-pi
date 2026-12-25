@@ -36,7 +36,6 @@ const SCOPE: Readonly<Record<ConfigLayer["kind"], Scope>> = {
   project: "project",
 };
 
-/** The enabled layers project content may come from, and the diagnostics that apply. */
 function visible(ctx: DiscoveryContext): {
   stack: ConfigStack;
   layers: ConfigLayer[];
@@ -47,7 +46,6 @@ function visible(ctx: DiscoveryContext): {
   return { stack, layers, diagnostics: [...stack.diagnostics] };
 }
 
-/** `$CODEX_HOME/AGENTS.override.md`, else `$CODEX_HOME/AGENTS.md`: the first with non-empty text, used whole. */
 export function codexRules(ctx: DiscoveryContext): Discovery<RuleSource> {
   const home = codexHome(ctx);
   if (!home.usable)
@@ -86,7 +84,6 @@ export function codexRules(ctx: DiscoveryContext): Discovery<RuleSource> {
   return { items: [], diagnostics: [] };
 }
 
-/** Project `.codex/skills` (nearest the working directory first), then `$CODEX_HOME/skills`, then the system folder's. */
 export function codexSkills(ctx: DiscoveryContext): Discovery<SkillRoot> {
   const { layers, diagnostics } = visible(ctx);
   const seen = new Set<string>();
@@ -117,7 +114,6 @@ export function codexCommands(ctx: DiscoveryContext): Discovery<CommandFile> {
   };
 }
 
-/** The `mcp_servers` table of each enabled config layer. */
 export function codexMcp(ctx: DiscoveryContext): Discovery<McpListing> {
   const { layers, diagnostics } = visible(ctx);
   const items: McpListing[] = [];

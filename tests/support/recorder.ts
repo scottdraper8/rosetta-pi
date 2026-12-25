@@ -2,12 +2,9 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { join } from "node:path";
 
 export interface HookRun {
-  /** Raw stdin text. */
   raw: string;
-  /** stdin parsed as JSON, or undefined when it is not JSON. */
   input: Record<string, unknown> | undefined;
   env: Record<string, string>;
-  /** `pwd -P` inside the hook process. */
   cwd: string;
   argv: string[];
 }
@@ -17,25 +14,18 @@ export interface HookScriptOptions {
   stdout?: string;
   stderr?: string;
   sleepSeconds?: number;
-  /** Kill the script's own shell with this signal after recording (a crash). */
   signal?: "KILL" | "SEGV";
 }
 
 export interface HookScript {
   name: string;
   path: string;
-  /** The script path for a `command` field, shell-quoted only when it needs quoting. */
   command: string;
   runs(): HookRun[];
 }
 
 export const shellQuote = (value: string): string => `'${value.replaceAll("'", `'\\''`)}'`;
 
-/**
- * Real `sh` hook scripts. Each run records stdin, environment, working directory and argv under
- * `<dir>/records/<name>/<n>/`, then sleeps, prints the configured stdout and stderr, and exits.
- * Completed runs append their name to `<dir>/records/order`, so completion order is observable.
- */
 export class Recorder {
   readonly dir: string;
   readonly records: string;
@@ -79,7 +69,6 @@ export class Recorder {
     return { name, path, command, runs: () => readRuns(runs) };
   }
 
-  /** Names of scripts in the order their runs completed. */
   completionOrder(): string[] {
     const file = join(this.records, "order");
     return existsSync(file) ? readFileSync(file, "utf8").split("\n").filter(Boolean) : [];

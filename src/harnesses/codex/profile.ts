@@ -1,7 +1,6 @@
 import type { MatcherGrammar } from "../common/matcher.js";
 import type { BindingRole, ImportedGoalStatus, Moment } from "../types.js";
 
-/** The upstream this module follows; the ledger artifacts carry the same identity. */
 export const target = {
   product: "Codex CLI",
   version: "rust-v0.180.0, cc8ab2ea5654c15673ca3095fee461c88429a0c3",
@@ -19,14 +18,12 @@ export const HOME = {
 export const LAYERS = {
   claims: ["CX-7", "CX-27", "CX-28", "X-1@codex", "X-2@codex", "X-11@codex"],
   systemDir: "/etc/codex",
-  /** Under %ProgramData% on Windows. */
   windowsSystemDir: ["OpenAI", "Codex"],
   windowsProgramData: "C:\\ProgramData",
   projectDir: ".codex",
   requirementsFile: "requirements.toml",
   rootMarkersKey: "project_root_markers",
   defaultRootMarkers: [".git"],
-  /** A `.git` directory counts as a marker only when it holds this entry. */
   gitMarker: ".git",
   gitHead: "HEAD",
   projectsKey: "projects",
@@ -53,7 +50,6 @@ export const REQUIREMENTS = {
 
 export const RULES = {
   claims: ["CX-2", "CX-3"],
-  /** Tried in order; the first whose trimmed text is non-empty is used. */
   globalFiles: ["AGENTS.override.md", "AGENTS.md"],
 } as const;
 
@@ -112,15 +108,10 @@ export interface EventFacts {
   label: string;
   moment: Moment;
   role: BindingRole;
-  /** What the matcher is tested against; `none` when Codex ignores the matcher. */
   matcher: "tool" | "source" | "reason" | "trigger" | "none";
-  /** Exit 2 with non-empty stderr blocks, stops or continues. */
   exit2: boolean;
-  /** Plain (non-JSON) stdout on exit 0: model context, ignored, or a failure. */
   plain: "context" | "ignore" | "failure";
-  /** onFailure: "block" is accepted for this event. */
   failClosed: boolean;
-  /** The event carries additionalContext, so additionalContextLimit stays in the trust hash. */
   contextLimit: boolean;
 }
 
@@ -248,16 +239,13 @@ export const HANDLER = {
   fileKeys: ["description", "hooks"],
   runnableType: "command",
   mcpToolType: "mcp_tool",
-  /** Types Codex parses and then skips as "not supported yet". */
   skippedTypes: ["prompt", "agent"],
   failurePolicies: ["continue", "block"],
   blockPolicy: "block",
   defaultContextLimit: 2500,
   /** An mcp_tool limit outside 1..10000 becomes 10000. */
   mcpContextLimitMax: 10000,
-  /** Async SessionEnd hooks run synchronously. */
   syncOnlyEvents: ["SessionEnd"],
-  /** Handler keys other harnesses define that Codex ignores. */
   ignoredKeys: ["args", "if", "shell"],
 } as const;
 
@@ -265,7 +253,6 @@ export const TIMEOUTS = {
   claims: ["CX-20", "X-22@codex"],
   defaultSeconds: 600,
   minSeconds: 1,
-  /** Default 1 s, clamped to 1..3 s. */
   shortEvents: ["SessionEnd", "Interrupt"],
   shortDefaultSeconds: 1,
   shortMaxSeconds: 3,
@@ -282,7 +269,6 @@ export const TOOLS = {
   claims: ["CX-13", "CX-14", "CX-15", "X-31@codex"],
   bash: "Bash",
   applyPatch: "apply_patch",
-  /** Matcher aliases of apply_patch, after its own name. */
   applyPatchAliases: ["Write", "Edit"],
   mcpPrefix: "mcp__",
   mcpSeparator: "__",
@@ -309,7 +295,6 @@ export const SPAWN = {
   windowsShellEnv: "COMSPEC",
   windowsShellFallback: "cmd.exe",
   windowsShellArgs: ["/C"],
-  /** Never passed to hooks; matched case-insensitively. */
   nonInheritable: [
     "CODEX_EXEC_SERVER_NOISE_AUTH_TOKEN",
     "NODE_REPL_AUTH_TOKEN",

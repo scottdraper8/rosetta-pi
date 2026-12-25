@@ -8,10 +8,6 @@ function isEdit(value: unknown): boolean {
   return typeof record?.oldText === "string" && typeof record.newText === "string";
 }
 
-/**
- * Brings a rewritten `edit` input to the shape Pi's own argument preparation produces
- * (`edits: [{ oldText, newText }]`), since that preparation already ran before `tool_call`.
- */
 export function normalizeRewrite(
   toolName: string,
   input: Record<string, unknown>,
@@ -29,7 +25,6 @@ export function normalizeRewrite(
   return next;
 }
 
-/** Undefined when `input` satisfies the Pi tool's parameter schema; otherwise the reason. */
 export function checkToolInput(
   pi: ExtensionAPI,
   toolName: string,
@@ -53,7 +48,6 @@ export function checkToolInput(
   }
 }
 
-/** Replaces Pi's validated input object in place, which is how a `tool_call` handler rewrites a call. */
 export function replaceInput(target: Record<string, unknown>, next: Record<string, unknown>): void {
   for (const key of Object.keys(target)) if (!(key in next)) delete target[key];
   Object.assign(target, next);

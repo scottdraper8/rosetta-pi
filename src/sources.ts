@@ -84,11 +84,6 @@ export interface RuleSet {
   diagnostics: Diagnostic[];
 }
 
-/**
- * Every harness's rules in scope order (managed, user, project), then registry order, then the
- * harness's own order; a rule Pi already loads as a context file, or an earlier rule with the same
- * file or text, is dropped.
- */
 export function collectRules(
   harnesses: readonly Harness[],
   cwd: string,
@@ -220,10 +215,6 @@ export interface Resources {
   diagnostics: Diagnostic[];
 }
 
-/**
- * Harness skills and commands for Pi, after the files Pi itself loaded. Project-scope ones are
- * withheld until the project is trusted.
- */
 export function discoverResources(
   harnesses: readonly Harness[],
   cwd: string,
@@ -301,7 +292,6 @@ function mcpReport(
   return { listings, inPi, diagnostics };
 }
 
-/** Adds rendered harness commands to Pi's slash-command suggestions; Pi does not list them itself. */
 function commandCompletions(
   current: AutocompleteProvider,
   commands: ReadonlyMap<string, CommandFile>,
@@ -332,7 +322,6 @@ function commandCompletions(
 }
 
 export interface SourcesState {
-  /** Project skills and commands withheld for trust, described for the trust prompt. */
   withheld(ctx: ExtensionContext): string[];
 }
 

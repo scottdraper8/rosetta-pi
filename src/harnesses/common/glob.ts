@@ -1,17 +1,11 @@
 import { basename, isAbsolute, relative } from "node:path";
 
 export interface GlobOptions {
-  /** Relative patterns are matched against the path relative to this directory; undefined matches the absolute path. */
   base: string | undefined;
-  /** A pattern without `/` (apart from a leading one) matches at any depth. */
   slashlessAnyDepth: boolean;
-  /** A leading `/` anchors the pattern at the base directory. */
   leadingSlashAnchors: boolean;
-  /** `{a,b}` expands, sharing this budget of expanded patterns across one list; undefined keeps braces literal. */
   braceBudget: number | undefined;
-  /** `[...]` is a bracket expression; an unterminated one makes the pattern invalid. Otherwise `[` is literal. */
   brackets: boolean;
-  /** The pattern is also tested against the file's base name. */
   basename: boolean;
 }
 
@@ -59,7 +53,6 @@ function escapeRegex(char: string): string {
   return char.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
 }
 
-/** A RegExp for one glob (no braces), or undefined when the glob is invalid. */
 export function globRegex(pattern: string, brackets: boolean): RegExp | undefined {
   let source = "";
   for (let i = 0; i < pattern.length; i++) {
@@ -100,7 +93,6 @@ export function globRegex(pattern: string, brackets: boolean): RegExp | undefine
   }
 }
 
-/** A predicate over absolute paths that is true when any pattern matches; invalid patterns match nothing. */
 export function globMatcher(
   patterns: readonly string[],
   options: GlobOptions,

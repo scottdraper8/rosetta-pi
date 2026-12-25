@@ -21,7 +21,6 @@ const failure = (error: unknown) => ({
   error: error instanceof Error ? error.message : String(error),
 });
 
-/** Real parsers for discovery contexts, independent of the engine's own. */
 export const parsers: Parsers = {
   toml(text) {
     try {
@@ -102,7 +101,6 @@ export function eventData(env: TestEnv, overrides: Partial<EventData> = {}): Eve
   };
 }
 
-/** A view with the given match names, for matcher grammar checks. */
 export function namedView(name: string, input: Record<string, unknown> = {}): ToolView {
   return {
     name,
@@ -127,7 +125,6 @@ export function execResult(overrides: Partial<ExecResult> = {}): ExecResult {
   };
 }
 
-/** The handlers a harness discovers, failing with its diagnostics when there are none. */
 export function handlersOf(harness: Harness, ctx: HookDiscoveryContext): readonly HookHandler[] {
   const found = harness.hooks.discover(ctx);
   if (found.handlers.length === 0) {
@@ -147,12 +144,10 @@ export function piCall(name: string, input: Record<string, unknown> = {}): PiToo
   };
 }
 
-/** Event data for a tool_call moment of one Pi call. */
 export function toolCallData(env: TestEnv, call: PiToolCall): EventData {
   return eventData(env, { moment: "tool_call", tool: { call } });
 }
 
-/** A harness's views of one Pi call, resolving paths against the env's repo as Pi does. */
 export function viewsOf(harness: Harness, env: TestEnv, call: PiToolCall): readonly ToolView[] {
   return harness.hooks.toolViews(call, {
     cwd: env.repo,
@@ -162,7 +157,6 @@ export function viewsOf(harness: Harness, env: TestEnv, call: PiToolCall): reado
   });
 }
 
-/** Handlers keyed by command, so a test can name the handler it wrote. */
 export function handlersByCommand(
   harness: Harness,
   ctx: HookDiscoveryContext,

@@ -9,14 +9,10 @@ const sourceRoot = (): string => process.env.ROSETTA_SOURCE_ROOT ?? join(repoRoo
 
 let registered = false;
 
-/**
- * Imports a module under `src/` (or under ROSETTA_SOURCE_ROOT, which the sensitivity runner points
- * at a mutated copy). Rosetta's sources use `.js` specifiers for `.ts` files, which Pi's loader
- * resolves and plain Node does not, so relative `.js` imports fall back to the `.ts` file.
- */
 export async function importSource<T>(path: string): Promise<T> {
   if (!registered) {
     registered = true;
+    // Rosetta's sources import `.ts` files with `.js` specifiers: Pi's loader resolves them, plain Node does not.
     registerHooks({
       resolve(specifier, context, next) {
         if (

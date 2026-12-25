@@ -70,7 +70,6 @@ function dataFor(event: string): EventData {
   }
 }
 
-/** Parses one synthetic run of the harness's handler for `event`. */
 function parser(harness: () => Harness, handlers: () => Map<string, HookHandler>, prefix: string) {
   return (event: string, result: Partial<ExecResult>): HookOutcome => {
     const handler = handlers().get(`/bin/true ${prefix}-${event}`);
@@ -279,7 +278,6 @@ describe("Grok updatedInput and output replacement limits", () => {
     "gl",
   );
 
-  /** A value with `levels` levels of objects, `levels` counting the outermost. */
   const nested = (levels: number): Record<string, unknown> => {
     let value: Record<string, unknown> = { leaf: true };
     for (let i = 1; i < levels; i++) value = { inner: value };

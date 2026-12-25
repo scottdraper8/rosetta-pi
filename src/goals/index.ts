@@ -214,10 +214,7 @@ export function registerGoals(pi: ExtensionAPI, harnesses: readonly Harness[]): 
     save(createGoal({ sessionId, cwd, objective }));
   };
 
-  /**
-   * Starts a turn from a command. Print and JSON modes exit once the command returns, so without a
-   * UI the command waits for that turn; a triggered message marks the run active before it returns.
-   */
+  // Print and JSON modes exit once the command returns, so without a UI the command waits for the turn.
   const startWork = async (text: string, ctx: ExtensionCommandContext) => {
     pi.sendMessage(
       { customType: "rosetta-goal", content: text, display: true },

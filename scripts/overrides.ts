@@ -20,7 +20,6 @@ export function overrideRecords(root: string): OverrideRecord[] {
   return data.overrides ?? [];
 }
 
-/** The `overrides:` block of pnpm-workspace.yaml, as selector to target. */
 export function workspaceOverrides(text: string): Map<string, string> {
   const out = new Map<string, string>();
   const block = /^overrides:\n((?:[ \t]+[^\n]*\n?)*)/m.exec(text)?.[1] ?? "";

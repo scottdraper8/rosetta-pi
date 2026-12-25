@@ -43,7 +43,6 @@ function readFile(path: string): string | undefined {
   }
 }
 
-/** `~/`-relative or absolute directory entries from config; anything else loads nothing. */
 function configDirs(value: unknown, homeDir: string): string[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((entry) => {
@@ -160,7 +159,6 @@ export function grokRules(ctx: DiscoveryContext): Discovery<RuleSource> {
   return { items, diagnostics };
 }
 
-/** Config directories in Grok's priority order: cwd up to the repo root, then home. */
 function configRoots(
   ctx: DiscoveryContext,
   project: readonly string[],
@@ -208,7 +206,6 @@ export function grokSkills(ctx: DiscoveryContext): Discovery<SkillRoot> {
   return { items, diagnostics: declinedDirs(ctx, SKILLS.declined, "skills") };
 }
 
-/** Grok's argument placeholders, filled in one pass. */
 const PLACEHOLDER =
   /\$\{ARGUMENTS\[(0|[1-9]\d*)\]\}|\$ARGUMENTS\[(0|[1-9]\d*)\]|\$\{ARGUMENTS\}|\$ARGUMENTS(?![A-Za-z0-9_])|\$(0|[1-9]\d*)(?!\d)|\$\{([A-Z_]+)\}/g;
 

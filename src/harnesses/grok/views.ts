@@ -4,7 +4,6 @@ import { OUTPUT, PAYLOAD, TOOL_INPUTS, TOOLS } from "./profile.js";
 
 type Input = Readonly<Record<string, unknown>>;
 
-/** Per Grok input key: writes the Pi argument, or returns why it cannot. */
 type KeyMap = Readonly<
   Record<string, (value: unknown, next: Record<string, unknown>) => string | undefined>
 >;
@@ -19,19 +18,13 @@ function defined(record: Record<string, unknown>): Record<string, unknown> {
   return Object.fromEntries(Object.entries(record).filter(([, value]) => value !== undefined));
 }
 
-/** What the payload needs about a view beyond its input. */
 interface ViewFacts {
-  /** Absolute path the tool works on, for result shapes. */
   absolutePath: string | undefined;
   cwd: string;
 }
 
 const facts = new WeakMap<ToolView, ViewFacts>();
 
-/**
- * `updatedInput` replaces Grok's input wholesale: every Pi argument is rebuilt from the keys present,
- * starting from `base` (arguments Grok does not show).
- */
 function wholesale(
   updated: unknown,
   base: Record<string, unknown>,
@@ -94,12 +87,10 @@ function view(
   return shown;
 }
 
-/** Pi arguments a hook's input never names, kept through a wholesale rewrite. */
 function keep(current: Input, names: readonly string[]): Record<string, unknown> {
   return defined(Object.fromEntries(names.map((name) => [name, current[name]])));
 }
 
-/** The Grok tool call or calls a Pi tool call is shown to Grok hooks as, paths as the model wrote them. */
 export function grokToolViews(call: PiToolCall, ctx: ToolViewContext): ToolView[] {
   const input = call.input;
   const absolute = (raw: unknown) => (typeof raw === "string" ? ctx.resolvePath(raw) : undefined);
@@ -473,7 +464,6 @@ function listResult(result: PiToolResult, path: string | undefined) {
   return { type: "ListDir", Content: { content: result.text, absolute_root_path: path ?? "" } };
 }
 
-/** Grok's internally tagged tool output for a Pi result, before the size rule. */
 function taggedResult(shown: ToolView, call: PiToolCall, result: PiToolResult): unknown {
   const known = facts.get(shown);
   const path = known?.absolutePath;
@@ -496,7 +486,6 @@ function taggedResult(shown: ToolView, call: PiToolCall, result: PiToolResult): 
   }
 }
 
-/** `toolResult` and whether it was replaced by the model-facing text for its size. */
 export function toolResult(
   shown: ToolView,
   call: PiToolCall,
@@ -516,11 +505,6 @@ function decoded(value: unknown): string | undefined {
   return undefined;
 }
 
-/**
- * The model-facing text of a replacement output: a string verbatim; on a built-in tool, a tagged Grok
- * tool output rendered as its text; on an MCP tool any other value serialized. Undefined when Grok
- * would refuse the value.
- */
 export function replacementText(call: PiToolCall, value: unknown): string | undefined {
   if (typeof value === "string") return value;
   if (call.mcp) return JSON.stringify(value);

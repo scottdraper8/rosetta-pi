@@ -51,16 +51,13 @@ import {
 import { claudeHome, resolvedBoolean, type SettingsFile, settingsFiles } from "./settings.js";
 import { claudeToolViews, replacementText, toolResponse } from "./views.js";
 
-/** What rosetta keeps about each discovered handler beyond the shared fields. */
 interface ClaudeHandler {
   event: ClaudeEvent;
-  /** The `command` field as written. */
   command: string;
   homeDir: string;
   condition: string | undefined;
   args: readonly string[] | undefined;
   shell: "bash" | "powershell" | undefined;
-  /** Where a single leading `/` in an `if` path pattern anchors. */
   settingsAnchor: string;
 }
 
@@ -99,7 +96,6 @@ function placeholders(text: string, projectDir: string): string {
   return out;
 }
 
-/** Which layers' hooks are switched off, and why. */
 function disabledLayers(files: readonly SettingsFile[]): {
   layers: ReadonlySet<SettingsLayer>;
   reason: string;
@@ -390,7 +386,6 @@ function compactTrigger(data: EventData): string | undefined {
   return reason === undefined ? undefined : COMPACT_TRIGGERS.map[reason];
 }
 
-/** The value an event's matcher is tested against. */
 function matcherCandidates(
   event: ClaudeEvent,
   binding: EventBinding,
@@ -593,7 +588,6 @@ function spawn(
     : powershell;
 }
 
-/** The handler's `command` field as written (the display form joins exec-form args). */
 function commandOf(handler: HookHandler): string {
   return handlerData.get(handler)?.command ?? handler.command;
 }

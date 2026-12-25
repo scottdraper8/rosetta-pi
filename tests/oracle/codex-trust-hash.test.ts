@@ -28,11 +28,8 @@ interface Case {
   title: string;
   event: string;
   matcher?: string;
-  /** What hooks.json declares. */
   declared: CodexCommandHook;
-  /** The declaration whose hash config.toml trusts, when it differs from `declared`. */
   trustedAs?: CodexCommandHook;
-  /** The matcher of the trusted declaration, when it differs from `matcher`. */
   trustedMatcher?: string;
   enabled?: boolean;
   trusted?: boolean;

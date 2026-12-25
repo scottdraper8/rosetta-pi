@@ -9,7 +9,6 @@ const env = createTestEnv();
 after(() => env.dispose());
 disableGrokClaudeCompat(env);
 
-/** Tool results the model saw in request `index`. */
 const resultsIn = (observed: PiObservation, index: number) =>
   (observed.requests[index] ?? [])
     .filter((message) => message.role === "toolResult")

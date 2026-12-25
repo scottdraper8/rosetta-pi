@@ -3,7 +3,6 @@ import { chmodSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync 
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
-/** Variables any harness or Pi reads to move its home; tests set their own values or none. */
 const HOME_VARIABLES = [
   "CLAUDE_CONFIG_DIR",
   "CLAUDE_PROJECT_DIR",
@@ -19,26 +18,17 @@ const HOME_VARIABLES = [
 ];
 
 export interface TestEnv {
-  /** Real path of the temporary root; every other path is inside it. */
   root: string;
   home: string;
   agentDir: string;
   codexHome: string;
   grokHome: string;
-  /** A real `git init` repository. */
   repo: string;
-  /** Creates another `git init` repository under the root. */
   makeRepo(name: string): string;
-  /** Writes a file (creating parent directories) and returns its path. */
   write(path: string, content: string, mode?: number): string;
   dispose(): void;
 }
 
-/**
- * A temporary HOME with Pi's agent dir, CODEX_HOME and GROK_HOME inside it, and a git repository.
- * Mutates process.env, so use one environment per test file (node --test runs each file in its own
- * process).
- */
 export function createTestEnv(): TestEnv {
   const root = realpathSync(mkdtempSync(join(tmpdir(), "rosetta-test-")));
   const home = join(root, "home");

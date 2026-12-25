@@ -5,7 +5,6 @@ import { TOOLS } from "./profile.js";
 
 type Input = Readonly<Record<string, unknown>>;
 
-/** Per changed native key: applies it to the Pi input, or says why it cannot be applied. */
 type KeyMap = Readonly<
   Record<
     string,
@@ -64,7 +63,6 @@ function positiveInteger(value: unknown): number | undefined {
   return typeof value === "number" && Number.isInteger(value) && value >= 1 ? value : undefined;
 }
 
-/** StartLine/EndLine (1-indexed, inclusive) as Pi's offset/limit. */
 function lineRange(
   _value: unknown,
   next: Record<string, unknown>,
@@ -90,10 +88,6 @@ function lineRange(
   return undefined;
 }
 
-/**
- * The Antigravity tool call a Pi tool call is shown as: `toolCall.name` is the model-facing name and
- * `args` the model's argument object. One `edit_file` view per Pi edit.
- */
 export function antigravityToolViews(call: PiToolCall, ctx: ToolViewContext): ToolView[] {
   const input = call.input;
   const path = (raw: unknown) => (typeof raw === "string" ? ctx.resolvePath(raw) : undefined);

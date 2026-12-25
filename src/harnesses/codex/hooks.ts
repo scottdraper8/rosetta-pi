@@ -66,7 +66,6 @@ function isUnbound(name: string): name is UnboundEvent {
   return Object.hasOwn(UNBOUND_EVENTS, name);
 }
 
-/** One handler entry as Codex's serde types accept it. */
 type Entry =
   | {
       type: "command";
@@ -162,7 +161,6 @@ function readEntry(raw: unknown, where: string): Entry {
   };
 }
 
-/** Values Codex accepts in an mcp_tool input: anything TOML can hold, so no null. */
 function tomlRepresentable(value: unknown): boolean {
   if (value === null || value === undefined) return false;
   if (Array.isArray(value)) return value.every(tomlRepresentable);
@@ -208,7 +206,6 @@ function readEvents(
 }
 
 interface HookSource {
-  /** The file the hooks were read from, which is also the `[hooks.state]` key source. */
   path: string;
   scope: Scope;
   managed: boolean;
@@ -286,7 +283,6 @@ interface HookState {
   trustedHash: string | undefined;
 }
 
-/** `[hooks.state."<key>"]` entries of the user config; an entry of the wrong shape is skipped. */
 function hookStates(layers: readonly ConfigLayer[]): Map<string, HookState> {
   const states = new Map<string, HookState>();
   for (const layer of layers) {

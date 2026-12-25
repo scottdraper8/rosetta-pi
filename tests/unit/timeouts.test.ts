@@ -10,7 +10,6 @@ import { binding, discoveryContext, handlersByCommand, loadHarness } from "../su
 const env = createTestEnv();
 after(() => env.dispose());
 
-/** The deadline a handler gets: its own timeout, or the group budget when that is shorter. */
 function deadlineMs(harness: Harness, handler: HookHandler): number | undefined {
   const budget = harness.hooks.policy(binding(harness, handler.nativeEvent), {
     handlers: [handler],

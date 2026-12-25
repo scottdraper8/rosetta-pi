@@ -12,7 +12,6 @@ import {
 } from "./memory.js";
 import { MEMORY, NESTED_MEMORY, RULES } from "./profile.js";
 
-/** The one file a Bash command views, when it is a command Claude Code counts as a read. */
 export function bashViewedFile(command: string): string | undefined {
   const views = NESTED_MEMORY.bashViews;
   if (views.disqualified.test(command)) return undefined;
@@ -48,7 +47,6 @@ export function bashViewedFile(command: string): string | undefined {
   return files.length === 1 ? files[0] : undefined;
 }
 
-/** Each file a call read or changed, with whether it was a read. */
 function accessed(access: FileAccess): Array<{ path: string; read: boolean }> {
   const raw = access.input.path;
   if ((NESTED_MEMORY.pathTools as readonly string[]).includes(access.toolName))
@@ -76,13 +74,6 @@ function clipped(rule: RuleSource, limit: number): RuleSource {
   };
 }
 
-/**
- * What Claude Code loads when a file below the working directory is read, written or edited: the
- * CLAUDE.md and CLAUDE.local.md of each directory from the working directory's child down to the
- * file's own, their imports, the rules in those directories' `.claude/rules` that apply to the file,
- * and through a read, a directory's AGENTS.md where AGENTS.md is in use. A Bash view also brings the
- * path-scoped rules that match the file, as a Read would.
- */
 export function claudeRulesOnAccess(
   ctx: DiscoveryContext,
   access: FileAccess,
@@ -136,10 +127,6 @@ export function claudeRulesOnAccess(
   };
 }
 
-/**
- * Whether a subdirectory's AGENTS.md can load: always alongside CLAUDE.md in that mode, and in the
- * default mode only when no CLAUDE.md counts in the working directory or above.
- */
 function agentsInUse(setup: MemorySetup): boolean {
   if (setup.mode === MEMORY.andAgentsMode) return true;
   if (setup.mode !== MEMORY.defaultMode) return false;

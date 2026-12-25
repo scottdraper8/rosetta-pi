@@ -23,7 +23,6 @@ function diagnostic(
   return { harness: "antigravity", kind, path, subject, message };
 }
 
-/** `skills/<name>/SKILL.md` one level deep, plus `<package>/<semver>/SKILL.md` resolved to one version. */
 export const SCAN: ScanPolicy = scanPolicy({
   maxDepth: 1,
   descendPastSkill: false,
@@ -33,10 +32,6 @@ export const SCAN: ScanPolicy = scanPolicy({
   versionedPackages: true,
 });
 
-/**
- * Roots in Antigravity's precedence: the CLI roots, the project's customization folders (cwd
- * outward), `~/.gemini/config/skills` and its legacy copy, then `~/.agents/skills`.
- */
 export function antigravitySkills(ctx: DiscoveryContext): Discovery<SkillRoot> {
   const home = antigravityHome(ctx).path;
   const seen = new Set<string>();
@@ -88,7 +83,6 @@ export function antigravityCommands(ctx: DiscoveryContext): Discovery<CommandFil
   return { items: [], diagnostics };
 }
 
-/** HuJSON to JSON as hujson.Standardize does it: comments and trailing commas become spaces. */
 function standardizeHuJson(text: string): string {
   const out = [...text];
   let comma = -1;
@@ -139,7 +133,6 @@ function listing(path: string, label: string, scope: McpListing["scope"]) {
   }
 }
 
-/** `~/.gemini/config/mcp_config.json` and the workspace's `.agents/mcp_config.json`, as HuJSON. */
 export function antigravityMcp(ctx: DiscoveryContext): Discovery<McpListing> {
   const home = antigravityHome(ctx).path;
   const files: Array<{ path: string; label: string; scope: McpListing["scope"] }> = [

@@ -1,6 +1,5 @@
 export type Re2Translation =
   | { ok: true; source: string; flags: string }
-  /** `rejected`: not RE2 syntax, so upstream rejects it too; `untranslatable`: RE2 rosetta cannot express. */
   | { ok: false; error: string; kind: "rejected" | "untranslatable" };
 
 const rejected = (error: string): Re2Translation => ({ ok: false, error, kind: "rejected" });
@@ -34,14 +33,6 @@ function hexEscape(hex: string): string | undefined {
   return `\\u${code.toString(16).padStart(4, "0")}`;
 }
 
-/**
- * The JavaScript RegExp source and flags that match what an RE2-syntax expression (Go `regexp`,
- * Perl flags) matches, or why rosetta cannot run it. Constructs RE2 rejects (lookaround,
- * backreferences, `\Z`, `\C`) are errors, as they are upstream. RE2 constructs with no JavaScript
- * equivalent this translation covers (inline flags after the start, `(?U)`, `\p` classes, code
- * points above U+FFFF) are errors of kind `untranslatable`, reported only when the whole pattern
- * has no construct RE2 rejects.
- */
 export function re2Source(pattern: string): Re2Translation {
   let rest = pattern;
   let flags = "";

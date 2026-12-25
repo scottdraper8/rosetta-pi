@@ -100,7 +100,6 @@ describe("Antigravity global context files that resolve to workspace rules", () 
     antigravity = await loadHarness("antigravity");
   });
 
-  /** A fresh home and repository; returns the rules whose real path is `target`. */
   function scenario(name: string, build: (home: string, repo: string) => string) {
     const home = join(env.root, `home-${name}`);
     const repo = env.makeRepo(`repo-${name}`);

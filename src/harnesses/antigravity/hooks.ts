@@ -97,7 +97,6 @@ function stopFacts(binding: EventBinding, data: EventData): { reason: string; er
   return { reason: STOP_REASONS.completed, error: "" };
 }
 
-/** Every field of the event's hook args with its zero value when unset; internal fields never appear. */
 function payload(
   handler: HookHandler,
   binding: EventBinding,
@@ -213,7 +212,6 @@ type Fields = Record<string, unknown>;
 
 class ReplyError extends Error {}
 
-/** A proto3 string field: absent, null and "" all mean unset. */
 function stringField(fields: Fields, key: string): string | undefined {
   const value = fields[key];
   if (value === undefined || value === null) return undefined;
@@ -239,7 +237,6 @@ function decision<T extends string>(
   return values[value];
 }
 
-/** injectSteps: model-facing messages become context, errorMessage.userMessage a user message. */
 function injected(fields: Fields): { context: string[]; messages: string[] } {
   const s = REPLY.steps;
   const steps = fields[s.injectSteps];

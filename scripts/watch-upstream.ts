@@ -51,14 +51,11 @@ export interface Deps {
   readPackageJson: () => Promise<unknown>;
 }
 
-/** Access failed: network error, timeout, or a non-success status. */
 export class Unavailable extends Error {}
-/** The response or local input is not what the watch knows how to read. */
 export class Unrecognized extends Error {}
 
 type Transport = (url: string, init: RequestInit) => Promise<Response>;
 
-/** GET-only fetcher with the host allowlist, no redirects, no retries, and size and time bounds. */
 export function httpFetcher(
   options: { transport?: Transport; token?: string; signal?: AbortSignal } = {},
 ): Fetch {
@@ -127,7 +124,6 @@ export function httpFetcher(
   };
 }
 
-/** Text safe inside one Markdown table cell. */
 function tableCell(text: string): string {
   return text.replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
 }
@@ -171,7 +167,6 @@ export function sha256(data: Uint8Array | string): string {
   return createHash("sha256").update(data).digest("hex");
 }
 
-/** markdown-v1: UTF-8 without BOM, LF line ends, no trailing spaces or tabs, no trailing blank lines, one final LF. */
 export function normalizeMarkdown(text: string): string {
   const lines = text
     .replace(/^﻿/, "")
@@ -182,7 +177,6 @@ export function normalizeMarkdown(text: string): string {
   return `${lines.join("\n")}\n`;
 }
 
-/** Regular files of a tar archive, keyed by path without the archive's top-level directory. */
 export function untar(archive: Uint8Array): Map<string, Uint8Array> {
   const files = new Map<string, Uint8Array>();
   const text = (from: number, length: number): string => {
@@ -435,7 +429,6 @@ function observe(artifact: Artifact, ledger: Ledger, deps: Deps): Promise<Observ
   }
 }
 
-/** Observes every artifact of the ledgers; never writes anything. */
 export async function check(ledgers: readonly Ledger[], deps: Deps): Promise<Result[]> {
   const jobs = ledgers.flatMap((ledger) =>
     Object.entries(ledger.artifacts).map(([name, artifact]) => ({ ledger, name, artifact })),
@@ -484,7 +477,6 @@ export function exitCode(results: readonly Pick<Result, "outcome">[]): 0 | 1 | 2
   return results.every((r) => r.outcome === "unchanged") ? 0 : 1;
 }
 
-/** Loads the ledgers under root and checks them; an invalid ledger yields one unknown result. */
 export async function run(root: string, deps: Deps): Promise<Result[]> {
   const { ledgers, failures } = loadLedgers(root);
   if (failures.length > 0)

@@ -15,15 +15,6 @@ import { parseArgs } from "node:util";
 import { repoRoot } from "../support/source.ts";
 import { type Expectation, type Mutant, mutants, wrappedHarnesses } from "./mutants.ts";
 
-/**
- * Sensitivity probes (docs/testing.md): applies one mutant at a time to a temporary copy of `src/`,
- * runs the named tests against the copy, and requires each named test to fail by assertion.
- * A mutant that cannot be applied, a run that times out or crashes, and a named test that fails
- * for another reason (a hook or import error) make the probe invalid, never killed. Each probe
- * first runs the same tests on an unmutated copy: a named test that does not pass there makes the
- * probe invalid too, because its failure under the mutant would show nothing.
- */
-
 type Verdict = "killed" | "survived" | "invalid";
 
 interface Report {
@@ -45,7 +36,6 @@ const { values, positionals } = parseArgs({
 });
 const timeoutMs = Number(values.timeout);
 
-/** A disposable copy of `src/` that resolves packages from the repository's node_modules. */
 function copySource(): { root: string; src: string } {
   const root = mkdtempSync(join(tmpdir(), "rosetta-mutant-"));
   cpSync(join(repoRoot, "src"), join(root, "src"), { recursive: true });
@@ -59,7 +49,6 @@ function occurrences(text: string, find: string): number {
   return text.split(find).length - 1;
 }
 
-/** Applies the mutant to the copy; returns why it could not be applied, if so. */
 function apply(mutant: Mutant, src: string): string | undefined {
   const change = mutant.change;
   if (change.kind === "needle") {
@@ -94,7 +83,6 @@ function apply(mutant: Mutant, src: string): string | undefined {
   return undefined;
 }
 
-/** Runs each test file in its own process against a source copy. */
 async function runTests(
   files: readonly string[],
   src: string,
@@ -108,7 +96,6 @@ async function runTests(
   return { results, problem: undefined };
 }
 
-/** Runs one test file against a source copy and reads per-test results from TAP. */
 function runFile(
   file: string,
   src: string,

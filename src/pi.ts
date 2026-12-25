@@ -25,23 +25,19 @@ interface TrustStore {
   get(cwd: string): boolean | null;
 }
 
-/** Pi's saved project trust decisions. */
 export function piTrustStore(): TrustStore {
   return new piModule.ProjectTrustStore(agentDir());
 }
 
-/** The host Pi's version. */
 export function piModuleVersion(): string {
   return piModule.VERSION;
 }
 
-/** The oldest Pi rosetta runs on. */
 export const PI_FLOOR = "1.11.0";
 
 const versionParts = (version: string) =>
   (version.match(/^(\d+)\.(\d+)\.(\d+)/)?.slice(1) ?? []).map(Number);
 
-/** Whether a Pi version is `PI_FLOOR` or later; a prerelease counts as its release. */
 export function supportsPi(version: string): boolean {
   const have = versionParts(version);
   const floor = versionParts(PI_FLOOR);
@@ -50,7 +46,6 @@ export function supportsPi(version: string): boolean {
   return i < 0 || (have[i] as number) > (floor[i] as number);
 }
 
-/** Resolves a tool path argument as written, the way Pi's built-in tools do (`resolveToCwd`). */
 export function resolvePiPath(raw: string, cwd: string): string {
   let path = raw;
   if (raw === "~") path = homedir();
@@ -60,7 +55,6 @@ export function resolvePiPath(raw: string, cwd: string): string {
   return isAbsolute(path) ? resolve(path) : resolve(cwd, path);
 }
 
-/** The project trust Pi itself applies to its own project files (`.pi/mcp.json`). */
 export function piProjectTrusted(ctx: ExtensionContext): boolean {
   try {
     return ctx.isProjectTrusted();
@@ -69,7 +63,6 @@ export function piProjectTrusted(ctx: ExtensionContext): boolean {
   }
 }
 
-/** Skill and prompt template files Pi has loaded, from its command list. */
 export function piCommandFiles(pi: ExtensionAPI): { skills: string[]; prompts: string[] } {
   const skills: string[] = [];
   const prompts: string[] = [];
@@ -104,11 +97,6 @@ function readMcpFile(path: string): Record<string, Record<string, unknown>> {
   return entries;
 }
 
-/**
- * Servers Pi would connect: `<agentDir>/mcp.json`, then `<cwd>/.pi/mcp.json` when Pi trusts the
- * project (an entry without `command`, `url` or `type` only overrides a server defined earlier),
- * then servers other extensions registered.
- */
 export function piMcpServers(
   pi: ExtensionAPI,
   cwd: string,
@@ -141,10 +129,6 @@ function sanitize(name: string): string {
   return name.replace(/[^A-Za-z0-9_]/g, "_");
 }
 
-/**
- * Splits a Pi MCP tool name (`mcp__<server>__<tool>`, non-word characters replaced by `_`) into the
- * server and tool, preferring the tool's own namespace, then known server names (longest first).
- */
 export function mcpToolOf(
   pi: ExtensionAPI,
   toolName: string,

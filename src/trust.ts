@@ -29,11 +29,7 @@ function readStore(): Record<string, unknown> {
   }
 }
 
-/**
- * Rosetta's trust decision for project hooks, skills and commands: Pi's saved decision first, then
- * rosetta's own stored answer. Pi's `isProjectTrusted()` is never consulted, because Pi trusts
- * folders that hold no Pi project files without asking.
- */
+/** Pi's `isProjectTrusted()` is never consulted: Pi trusts folders that hold no Pi project files without asking. */
 export function readTrust(cwd: string): TrustDecision {
   const key = trustKey(cwd);
   let problem: string | undefined;

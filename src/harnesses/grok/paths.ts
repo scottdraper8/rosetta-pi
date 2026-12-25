@@ -41,25 +41,18 @@ function isFsRoot(path: string): boolean {
   return parsePath(path).root === path;
 }
 
-/** Where Grok reads project content from: the repo root down to the real launch directory. */
 export interface Workspace {
-  /** Real launch directory. */
   cwd: string;
-  /** Real workspace root: the repository root, else the launch directory. */
   root: string;
   /** The repository counts as one for hooks (none at `/`, at or above a temp dir, or at or above `$HOME`). */
   repo: boolean;
   /** Launched in `$HOME`, a filesystem root or a temp dir: no project hooks at all. */
   noProjectHooks: boolean;
-  /** Directories from the root down to the launch directory. */
   dirs: string[];
-  /** Root of the rules, skills, commands and MCP walk. */
   rulesRoot: string;
-  /** Directories from the rules root down to the launch directory. */
   rulesDirs: string[];
 }
 
-/** Directories from `top` down to `bottom`; `[bottom]` when `top` is not an ancestor. */
 function downFrom(top: string, bottom: string): string[] {
   if (!isWithin(top, bottom)) return [bottom];
   const dirs = [bottom];

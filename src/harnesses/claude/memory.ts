@@ -18,7 +18,6 @@ function readFile(path: string): string | undefined {
   }
 }
 
-/** Removes HTML comments that start a line outside fenced code blocks. */
 export function stripBlockComments(text: string): string {
   const out: string[] = [];
   let fence: string | undefined;
@@ -54,7 +53,6 @@ export function stripBlockComments(text: string): string {
   return out.join("\n");
 }
 
-/** `@path` imports outside code spans and fenced blocks; `\ ` escapes a space, quoted paths are not imports. */
 export function importPaths(text: string): string[] {
   const paths: string[] = [];
   let fence: string | undefined;
@@ -96,7 +94,6 @@ function diagnostic(
   return { harness: "claude", kind, path, subject: undefined, message };
 }
 
-/** The file itself, then its imports (up to four hops), each real path once. */
 function withImports(
   memory: MemoryContext,
   path: string,
@@ -289,13 +286,10 @@ export interface MemorySetup {
   mode: string;
   userClaude: string;
   userRules: string;
-  /** Whether a project path is the user's own CLAUDE.md, which loads once, as user memory. */
   isUserCopy(path: string): boolean;
-  /** Whether a project rules folder is the user's own rules folder. */
   isUserRules(dir: string): boolean;
 }
 
-/** Settings, excludes and instruction mode shared by launch and on-demand loading. */
 export function memorySetup(ctx: DiscoveryContext): MemorySetup {
   const home = claudeHome(ctx).path;
   const files = settingsFiles(ctx);
@@ -336,7 +330,6 @@ export function memorySetup(ctx: DiscoveryContext): MemorySetup {
   };
 }
 
-/** CLAUDE.md files, rules and AGENTS.md as Claude Code loads them at launch. */
 export function claudeRules(ctx: DiscoveryContext): Discovery<RuleSource> {
   const { memory, mode, userClaude, userRules, isUserCopy, isUserRules } = memorySetup(ctx);
   const { realCwd, diagnostics } = memory;

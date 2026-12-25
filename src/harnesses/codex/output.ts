@@ -2,7 +2,6 @@ import { asRecord } from "../../shared.js";
 import type { ExecResult, HookOutcome } from "../types.js";
 import { type CodexEvent, EVENTS, OUTPUT } from "./profile.js";
 
-/** One key of a Codex output wire type, as serde reads it. */
 type Field =
   | "bool"
   | "string?"
@@ -83,7 +82,6 @@ function checkWire(
   return required.every((key) => record[key] !== undefined && record[key] !== null);
 }
 
-/** The JSON object of trimmed stdout when it fits the event's wire type (unknown keys refused). */
 function readWire(event: CodexEvent, stdout: string): Record<string, unknown> | undefined {
   const wire = WIRES[event];
   if (!wire) return undefined;
@@ -141,7 +139,6 @@ const EXIT2_MISSING: Partial<Record<CodexEvent, string>> = {
   Stop: "a continuation prompt",
 };
 
-/** What a successful run's JSON reply does, applying Codex's per-event validity rules. */
 function readJson(
   event: CodexEvent,
   reply: Record<string, unknown>,
@@ -285,10 +282,6 @@ function preToolUseInvalid(
   return reply.reason != null ? "PreToolUse hook returned reason without decision" : undefined;
 }
 
-/**
- * Reads one Codex hook run the way Codex's per-event parser does. `sync` is false for async
- * handlers, which Codex lets deliver only context and messages.
- */
 export function parseCodexOutput(
   event: CodexEvent,
   result: ExecResult,

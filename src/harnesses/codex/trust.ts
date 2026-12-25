@@ -9,14 +9,12 @@ interface SharedDeclaration {
   additionalContextLimit: number | undefined;
 }
 
-/** A command handler as Codex normalizes it before hashing. */
 export interface CommandDeclaration extends SharedDeclaration {
   type: "command";
   command: string;
   async: boolean;
 }
 
-/** An mcp_tool handler as Codex normalizes it before hashing. */
 export interface McpToolDeclaration extends SharedDeclaration {
   type: "mcp_tool";
   server: string;
@@ -34,14 +32,12 @@ export function eventLabel(event: string): string {
   );
 }
 
-/** Whether Codex tests (and hashes) the matcher of this event. */
 export function usesMatcher(event: string): boolean {
   const bound = EVENTS[event as keyof typeof EVENTS];
   if (bound) return bound.matcher !== "none";
   return UNBOUND_EVENTS[event as keyof typeof UNBOUND_EVENTS]?.matcher ?? false;
 }
 
-/** Codex's timeout in seconds: 600 by default with a 1 s floor, or 1..3 s for SessionEnd and Interrupt. */
 export function timeoutSeconds(event: string, timeout: number | undefined): number {
   if ((TIMEOUTS.shortEvents as readonly string[]).includes(event))
     return Math.min(
@@ -62,14 +58,12 @@ function sortKeys(value: unknown): unknown {
   return value;
 }
 
-/** Codex's `version_for_toml`: sha256 of the value as JSON with every object's keys sorted. */
 export function versionForToml(value: unknown): string {
   return `sha256:${createHash("sha256")
     .update(JSON.stringify(sortKeys(value)))
     .digest("hex")}`;
 }
 
-/** Codex's `additionalContextLimit` after normalization, or undefined when it is not kept. */
 function contextLimit(event: string, declaration: Declaration): number | undefined {
   const keeps = EVENTS[event as keyof typeof EVENTS]?.contextLimit ?? event === "SubagentStart";
   const limit = declaration.additionalContextLimit;
@@ -81,7 +75,6 @@ function contextLimit(event: string, declaration: Declaration): number | undefin
   return clamped === HANDLER.defaultContextLimit ? undefined : clamped;
 }
 
-/** The `trusted_hash` Codex expects for one handler of a matcher group. */
 export function hookHash(
   event: string,
   matcher: string | undefined,
@@ -107,7 +100,6 @@ export function hookHash(
   return versionForToml(identity);
 }
 
-/** The `[hooks.state]` key of a handler: `<source>:<event label>:<group>:<handler>`. */
 export function hookKey(source: string, event: string, group: number, handler: number): string {
   return `${source}:${eventLabel(event)}:${group}:${handler}`;
 }

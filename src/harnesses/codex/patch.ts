@@ -1,6 +1,5 @@
 import type { ParseResult } from "../types.js";
 
-/** One file operation of an apply_patch patch. */
 export type Hunk =
   | { kind: "add"; path: string; contents: string }
   | { kind: "delete"; path: string }
@@ -10,7 +9,6 @@ export interface Chunk {
   context: string | undefined;
   oldLines: string[];
   newLines: string[];
-  /** Index pairs (old, new) of lines written as context, not changed lines. */
   contextPairs: Array<[number, number]>;
   endOfFile: boolean;
 }
@@ -37,7 +35,6 @@ function boundariesOk(lines: readonly string[]): string | undefined {
   return "The last line of the patch must be '*** End Patch'";
 }
 
-/** The patch lines inside the markers, accepting a `<<'EOF'` heredoc wrapper as Codex does. */
 function patchLines(text: string): string[] {
   const lines = text
     .trim()
@@ -58,7 +55,6 @@ function patchLines(text: string): string[] {
 
 type Mode = "start" | "patch" | "add" | "delete" | "update" | "ended";
 
-/** Codex's apply_patch parser (lenient mode). */
 export function parsePatch(text: string): ParseResult<Hunk[]> {
   try {
     return { ok: true, value: parseLines(patchLines(text)) };
@@ -240,7 +236,6 @@ function normalise(line: string): string {
     .replace(/[\u00A0\u2002-\u200A\u202F\u205F\u3000]/g, " ");
 }
 
-/** Codex's seek_sequence: exact, then ignoring trailing, then surrounding whitespace, then punctuation look-alikes. */
 function seekSequence(
   lines: readonly string[],
   pattern: readonly string[],
@@ -262,10 +257,8 @@ function seekSequence(
   return undefined;
 }
 
-/** `[start, oldLength, newLines]` in original line indices, sorted by start. */
 export type Replacement = [number, number, string[]];
 
-/** Codex's compute_replacements: where each chunk applies in `lines`, or why it does not. */
 export function computeReplacements(
   lines: readonly string[],
   path: string,
@@ -318,10 +311,8 @@ export function computeReplacements(
   return { ok: true, value: replacements };
 }
 
-/** A file split as Codex's SourceFile does (LF, CRLF and CR end lines), with Pi's LF view of it. */
 export interface SourceLines {
   texts: string[];
-  /** Whether each line had a line ending. */
   ended: boolean[];
 }
 
@@ -342,7 +333,6 @@ export function sourceLines(contents: string): SourceLines {
   return { texts, ended };
 }
 
-/** Pi's fuzzy comparison form, under which an edit's oldText must occur exactly once. */
 function fuzzyForm(text: string): string {
   return text
     .normalize("NFKC")
@@ -364,10 +354,6 @@ export interface TextEdit {
   newText: string;
 }
 
-/**
- * Pi edits over the LF form of `source` that produce what Codex's replacements produce: each
- * changed run of lines becomes one edit, widened by whole lines until Pi would find it only there.
- */
 export function editsFor(
   source: SourceLines,
   replacements: readonly Replacement[],
@@ -446,12 +432,10 @@ function minusLines(text: string): string {
   return lines.map((line) => `-${line}\n`).join("");
 }
 
-/** The apply_patch text a model would write to create (or overwrite) `path` with `content`. */
 export function addFilePatch(path: string, content: string): string {
   return `${BEGIN}\n${ADD}${path}\n${plusLines(content)}${END}\n`;
 }
 
-/** The apply_patch text for replacing each `(old, new)` pair of whole-line runs in `path`. */
 export function updateFilePatch(path: string, runs: readonly TextEdit[]): string {
   const chunks = runs
     .map((run) => `${EMPTY_CONTEXT}\n${minusLines(run.oldText)}${plusLines(run.newText)}`)

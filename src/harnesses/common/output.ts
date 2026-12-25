@@ -3,13 +3,9 @@ import type { ExecResult } from "../types.js";
 
 export type FieldPath = readonly string[];
 
-/** When trimmed stdout counts as a JSON reply. */
 export interface StdoutRule {
-  /** Trimmed stdout starting with one of these is a JSON reply. */
   opens: readonly string[];
-  /** A reply that opens like JSON but does not end with `}` is plain text instead. */
   mustClose: boolean;
-  /** What non-empty stdout that is not a JSON reply is. */
   plain: "text" | "failure";
 }
 
@@ -19,64 +15,42 @@ export type StdoutReading =
   | { kind: "json"; value: Record<string, unknown> }
   | { kind: "invalid"; error: string };
 
-/** What the exit code of a run means. */
 export interface ExitRule {
-  /** The exit code that blocks with a reason; undefined when every non-zero exit is a failure. */
   blockingExit: number | undefined;
-  /** The blocking reason taken from stderr (trimmed): all of it, or its first line. */
   stderr: "all" | "first-line";
-  /** A blocking exit with empty stderr is a failure instead. */
   requireStderr: boolean;
-  /** A JSON reply printed with the blocking exit: read (its blocking reason wins over stderr), or ignored. */
   jsonOnBlockingExit: "read" | "ignore";
-  /** A JSON reply printed with another non-zero exit: read in full, read only its block and halt, or ignored (a failure). */
   jsonOnOtherExit: "read" | "blocking-only" | "ignore";
-  /** Stdout cut at the output limit: a failure, or read as captured. */
   truncated: "failure" | "read";
 }
 
 export type Effect = "block" | "ask" | "allow" | "continue" | "none";
 
-/** A field whose string value decides the run. */
 export interface DecisionField {
   path: FieldPath;
-  /** Each accepted value and what it means; `failure` makes the reply invalid. */
   values: Readonly<Record<string, Effect | "failure">>;
-  /** A value that is not listed (or not a string): the reply fails, or the field is skipped. */
   otherwise: "failure" | "ignore";
-  /** Where the reason is read, first non-empty string wins. */
   reason: readonly FieldPath[];
-  /** A blocking or continuing decision without a non-empty reason makes the reply invalid. */
   requireReason: boolean;
 }
 
-/** A nested object that holds event-specific fields and names the event it answers. */
 export interface SpecificBlock {
   key: string;
   eventField: string;
-  /** A missing or different event name: the block is ignored, or the reply fails. */
   mismatch: "ignore" | "failure";
 }
 
 export type FieldType = "string" | "boolean" | "number" | "object" | "array" | "any";
 
-/** The fields of a JSON reply for one event and what each means. */
 export interface FieldSet {
-  /** Known top-level keys; a known key of the wrong type fails the reply. */
   keys: Readonly<Record<string, FieldType>>;
-  /** Known keys of the specific block. */
   specificKeys: Readonly<Record<string, FieldType>>;
-  /** Keys that are not known: ignored, or the reply fails. */
   unknownKeys: "ignore" | "failure";
   specific: SpecificBlock | undefined;
-  /** In precedence order: the first field that is present decides. */
   decisions: readonly DecisionField[];
   halt: { path: FieldPath; equals: unknown; reason: readonly FieldPath[] } | undefined;
-  /** String fields delivered to the model. */
   context: readonly FieldPath[];
-  /** String fields shown to the user. */
   messages: readonly FieldPath[];
-  /** Fields the harness interprets itself, returned as found. */
   extract: Readonly<Record<string, FieldPath>>;
 }
 
@@ -86,7 +60,6 @@ export interface ReplyRules {
   fields: FieldSet;
 }
 
-/** A harness-neutral reading of one run, before the harness applies its per-event rules. */
 export interface HookReply {
   failure: string | undefined;
   effect: Effect;
@@ -94,11 +67,8 @@ export interface HookReply {
   halt: string | undefined;
   context: string[];
   messages: string[];
-  /** Fields named in `extract` that were present. */
   values: Record<string, unknown>;
-  /** Plain-text stdout of a successful run. */
   text: string | undefined;
-  /** How the run ended: exit 0, the blocking exit, another exit, or no exit (timeout, signal, spawn error). */
   exit: "ok" | "blocking" | "other" | "none";
 }
 
@@ -116,7 +86,6 @@ function emptyReply(exit: HookReply["exit"]): HookReply {
   };
 }
 
-/** Classifies trimmed stdout (a leading BOM dropped) as empty, plain text, a JSON object, or invalid. */
 export function readStdout(rule: StdoutRule, stdout: string): StdoutReading {
   const text = stdout.replace(/^\uFEFF/, "").trim();
   if (!text) return { kind: "empty" };
@@ -145,7 +114,6 @@ export function firstLine(text: string): string {
   return text.trim().split(/\r?\n/)[0]?.trim() ?? "";
 }
 
-/** Reads `path` from `value`; undefined when any step is missing or not an object. */
 export function fieldAt(value: Record<string, unknown>, path: FieldPath): unknown {
   let current: unknown = value;
   for (const key of path) {
@@ -197,7 +165,6 @@ function stringAt(value: Record<string, unknown>, paths: readonly FieldPath[]): 
   return undefined;
 }
 
-/** Applies a field set to a parsed JSON reply. */
 export function readFields(
   fields: FieldSet,
   value: Record<string, unknown>,
@@ -273,7 +240,6 @@ function runFailure(result: ExecResult): string | undefined {
   return undefined;
 }
 
-/** Reads one run under an exit rule, a stdout rule, and a field set. */
 export function readReply(rules: ReplyRules, result: ExecResult, nativeEvent: string): HookReply {
   const ended = runFailure(result);
   if (ended) return { ...emptyReply("none"), failure: ended };
@@ -321,7 +287,6 @@ export function readReply(rules: ReplyRules, result: ExecResult, nativeEvent: st
   };
 }
 
-/** `text` cut to `max` characters with `marker` appended when longer. */
 export function capText(text: string, max: number, marker: string): string {
   return text.length <= max ? text : `${text.slice(0, max)}${marker}`;
 }

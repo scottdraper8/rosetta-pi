@@ -17,7 +17,6 @@ after(() => env.dispose());
 disableGrokClaudeCompat(env);
 saveTrust(env, env.repo, true);
 
-/** Runs one bash call that creates `name` and reports whether it ran and what the model was told. */
 async function touch(name: string) {
   const target = join(env.repo, name);
   const session = await startSession({

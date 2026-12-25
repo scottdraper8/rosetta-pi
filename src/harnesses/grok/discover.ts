@@ -40,20 +40,14 @@ import {
   TIMEOUTS,
 } from "./profile.js";
 
-/** What Grok resolved for one handler at load. */
 export interface GrokHandler {
   event: GrokEvent;
   args: readonly string[] | undefined;
   env: Readonly<Record<string, string>>;
-  /** The program started directly, or undefined when the command runs via `sh -c`. */
   file: string | undefined;
-  /** The command after load-time expansion. */
   command: string;
-  /** Real workspace root: every hook runs there and `CLAUDE_PROJECT_DIR` names it. */
   root: string;
-  /** `GROK_HOOK_NAME`: the spec name of the copy that runs. */
   runName: string;
-  /** What Grok treats as the same handler: event, resolved command, args and env. */
   key: string;
 }
 
@@ -61,7 +55,6 @@ export const handlerData = new WeakMap<HookHandler, GrokHandler>();
 
 const EVENT_NAMES = Object.keys(EVENTS).filter((key) => key !== "claims") as GrokEvent[];
 
-/** The canonical event a hook-file key names, in any spelling Grok accepts. */
 export function eventOf(key: string): GrokEvent | undefined {
   for (const event of EVENT_NAMES) {
     const camel = `${event[0]?.toLowerCase()}${event.slice(1)}`;
@@ -71,10 +64,8 @@ export function eventOf(key: string): GrokEvent | undefined {
 }
 
 interface Source {
-  /** Spec-name prefix, as in `global/<stem>`. */
   label: string;
   path: string;
-  /** Where a relative command resolves. */
   dir: string;
   scope: Scope;
   tier: number;
@@ -101,7 +92,6 @@ function diagnostic(
   return { harness: "grok", kind, path, subject, message };
 }
 
-/** Whether a field asks for anything: Grok does not report `null`, `false`, `""`, `[]` or `{}`. */
 function asksFor(value: unknown): boolean {
   if (value === undefined || value === null || value === false || value === "") return false;
   if (Array.isArray(value)) return value.length > 0;
@@ -112,7 +102,6 @@ function asksFor(value: unknown): boolean {
 const RUNNER = new Set<string>(ENV.reserved);
 const REFERENCE = /\$(?:\{([A-Za-z_][A-Za-z0-9_]*)\}|([A-Za-z_][A-Za-z0-9_]*))/g;
 
-/** `$NAME` and `${NAME}` filled from `lookup`; other references stay as written. */
 export function substitute(text: string, lookup: (name: string) => string | undefined): string {
   return text.replace(REFERENCE, (whole, braced: string | undefined, bare: string | undefined) => {
     const value = lookup((braced ?? bare) as string);
@@ -120,7 +109,6 @@ export function substitute(text: string, lookup: (name: string) => string | unde
   });
 }
 
-/** A command that is one path: unquoted simple characters, or wholly quoted without shell expansion. */
 function singlePath(command: string): string | undefined {
   const text = command.trim();
   if (/^[A-Za-z0-9_@%+=:,./-]+$/.test(text)) return text;
@@ -143,7 +131,6 @@ const PROJECT_DIR_PATH = new RegExp(
   `^(?:\\$\\{${ENV.projectDir}\\}|\\$${ENV.projectDir})[/\\\\](.+)$`,
 );
 
-/** Resolves a program path the way Grok does: beside the hook file, then absolute `PATH` entries. */
 function resolveProgram(path: string, dir: string, root: string, env: Env): string {
   const projectDir = PROJECT_DIR_PATH.exec(path);
   if (projectDir?.[1] && !isAbsolute(projectDir[1])) return join(root, projectDir[1]);
@@ -202,7 +189,6 @@ class Collector {
     return false;
   }
 
-  /** Reads one `hooks` object: event keys in Grok's enum order, then matcher groups and handlers. */
   readHooks(source: Source, hooks: unknown): void {
     if (hooks === undefined) return;
     const table = asRecord(hooks);
@@ -430,7 +416,6 @@ class Collector {
     return { ...base, file, command: expanded, key };
   }
 
-  /** A Grok hook file: empty or blank loads nothing; read once per real path. */
   readFile(source: Source): void {
     const real = realOrResolved(source.path);
     if (this.seenFiles.has(real)) return;
@@ -458,7 +443,6 @@ class Collector {
     this.readHooks(source, record.hooks);
   }
 
-  /** `*.json` in a hooks directory, sorted, hidden and editor files skipped. */
   readDir(dir: string, label: (stem: string) => string, scope: Scope): void {
     let names: string[];
     try {
@@ -496,7 +480,6 @@ function lines(path: string): string[] {
   }
 }
 
-/** `allow_managed_hooks_only` from any native policy layer or Claude's managed settings: anything but `false` engages it. */
 function managedOnly(
   layers: ReadonlyArray<{ label: string; file: TomlFile; path: string }>,
   ctx: HookDiscoveryContext,
@@ -512,7 +495,6 @@ function managedOnly(
   return undefined;
 }
 
-/** Folder trust is on unless turned off by the variable or `config.toml`, and requirements can lock it on. */
 function folderTrustOn(
   layers: ReadonlyArray<{ label: string; file: TomlFile }>,
   env: Env,

@@ -2,7 +2,6 @@ import type { MatcherGrammar } from "../common/matcher.js";
 import type { DecisionField, FieldSet, FieldType } from "../common/output.js";
 import type { BindingRole, Moment } from "../types.js";
 
-/** The upstream this module follows; the ledger artifacts carry the same identity. */
 export const target = {
   product: "Claude Code",
   version: "2.1.357",
@@ -20,7 +19,6 @@ export const HOME = {
 export const MEMORY = {
   claims: ["CC-2", "CC-4", "CC-8", "CC-58", "X-2@claude", "X-5@claude"],
   userFile: "CLAUDE.md",
-  /** Per directory, in load order. */
   projectFiles: ["CLAUDE.md", ".claude/CLAUDE.md", "CLAUDE.local.md"],
   agentsFiles: ["AGENTS.md", ".claude/AGENTS.md"],
   importHops: 4,
@@ -37,33 +35,22 @@ export const MEMORY = {
   andAgentsMode: "claude-md-and-agents-md",
 } as const;
 
-/**
- * CLAUDE.md files below the working directory, which Claude Code loads once Claude reads, writes or
- * edits another file in their directory, and the Bash commands that count as reading one file.
- */
 export const NESTED_MEMORY = {
   claims: ["CC-4"],
   files: ["CLAUDE.md", "CLAUDE.local.md"],
-  /** Loaded only through a read, and only where the directory has none of `MEMORY.projectFiles`. */
   agentsFile: "AGENTS.md",
-  /** Pi tools whose `path` is read or changed; `read` alone also loads a subdirectory AGENTS.md. */
   pathTools: ["read", "write", "edit"],
   readTool: "read",
   shellTool: "bash",
   /** Characters of an on-demand file Claude receives: 40,000 up to a 200K window, 150,000 at 1M. */
   sizeLimit: { largeWindowTokens: 1_000_000, small: 40_000, large: 150_000 },
   bashViews: {
-    /** Every operand is a file. */
     files: ["cat", "nl", "bat", "batcat", "head", "tail"],
-    /** The first operand is the pattern unless `-e` or `-f` supplies it. */
     search: ["grep", "egrep", "fgrep", "rg"],
-    /** `sed -n 'X,Yp' file` only. */
     sed: "sed",
     sedScript: /^\d+(,\d+)?p$/,
-    /** Options that take the next word as their value. */
     valueOptions: ["-n", "-c", "-e", "-f", "-m", "-A", "-B", "-C", "-g", "-t"],
     patternOptions: ["-e", "-f"],
-    /** Pipes, redirects, command lists and substitutions disqualify a command. */
     disqualified: /[|<>;&`\n]|\$\(/,
   },
 } as const;
@@ -152,20 +139,16 @@ export const HANDLER = {
   },
   runnableType: "command",
   otherTypes: ["http", "mcp_tool", "prompt", "agent"],
-  /** Other types that accept `onFailure`; rosetta cannot run them, so with `block` they always fail. */
   failClosedTypes: ["http", "mcp_tool"],
   shells: ["bash", "powershell"],
   failClosedValue: "block",
-  /** Events where `onFailure` has no effect. */
   onFailureIgnored: ["Stop"],
-  /** Events where `async` and `asyncRewake` are ignored. */
   asyncIgnored: ["Interrupt"],
   /** Events where `if` is evaluated; a handler with `if` never runs on any other event. */
   ifEvents: ["PreToolUse", "PostToolUse", "PostToolUseFailure"],
   placeholders: ["CLAUDE_PROJECT_DIR"],
 } as const;
 
-/** Which tool input an `if` rule's pattern is tested against. */
 export const CONDITION = {
   claims: ["CC-20"],
   commandTools: ["Bash", "PowerShell", "Monitor"],
@@ -173,7 +156,6 @@ export const CONDITION = {
   patternTools: ["Grep", "Glob"],
 } as const;
 
-/** Shell form: `sh -c` on macOS and Linux; Git Bash takes the same arguments on Windows. */
 export const SPAWN = {
   claims: ["X-14@claude"],
   posixShell: "sh",
@@ -185,18 +167,13 @@ export type MatcherValue = "tool" | "source" | "reason" | "trigger" | "error" | 
 export interface EventFacts {
   moment: Moment;
   role: BindingRole;
-  /** What the matcher is tested against; `none`: the event ignores matchers. */
   matcher: MatcherValue;
-  /** The event's input carries `permission_mode`. */
   permissionMode: boolean;
-  /** The event's input carries `model`. */
   model: boolean;
-  /** The event's input carries `context_window`. */
   contextWindow: boolean;
   claims: readonly string[];
 }
 
-/** Claude Code events rosetta binds, with the Pi moment each fires at. */
 export const EVENTS = {
   SessionStart: {
     moment: "session_start",
@@ -301,10 +278,8 @@ export const EVENTS = {
 
 export type ClaudeEvent = keyof typeof EVENTS;
 
-/** SessionStart also fires after a compaction, with source `compact`. */
 export const COMPACT_SESSION_START = { claims: ["X-26@claude"], moment: "compact_after" } as const;
 
-/** Claude Code events with no Pi moment; handlers for them are reported, not run. */
 export const UNBOUND_EVENTS = {
   claims: ["CC-16"],
   names: [
@@ -335,7 +310,6 @@ export const UNBOUND_EVENTS = {
   ],
 } as const;
 
-/** Pi start reasons (and `compact`) as Claude SessionStart sources. */
 export const SESSION_SOURCES = {
   claims: ["X-26@claude"],
   map: {
@@ -348,7 +322,6 @@ export const SESSION_SOURCES = {
   },
 } as const;
 
-/** Pi shutdown reasons as Claude SessionEnd reasons. */
 export const END_REASONS = {
   claims: ["X-27@claude"],
   map: {
@@ -360,13 +333,11 @@ export const END_REASONS = {
   },
 } as const;
 
-/** Pi compaction reasons as Claude triggers. */
 export const COMPACT_TRIGGERS = {
   claims: ["X-28@claude"],
   map: { manual: "manual", threshold: "auto", overflow: "auto" },
 } as const;
 
-/** StopFailure error types by HTTP status; anything else is `unknown`. */
 export const STOP_FAILURE = {
   claims: ["X-30@claude", "CC-54"],
   byStatus: { 429: "rate_limit", 529: "server_error" } as Readonly<Record<number, string>>,
@@ -375,14 +346,12 @@ export const STOP_FAILURE = {
 
 export const INTERRUPT = {
   claims: ["CC-55", "X-25@claude"],
-  /** Pi interrupt causes that fire Interrupt, with the source and reason sent. */
   causes: {
     user: { source: "user", reason: "stop" },
     "hook-halt": { source: "system", reason: "other" },
   } as Readonly<Record<string, { source: string; reason: string }>>,
   viaTerminal: "terminal",
   viaClient: "client",
-  /** The Pi mode whose interrupts come from a client rather than the terminal. */
   clientMode: "rpc",
 } as const;
 
@@ -404,7 +373,6 @@ export const CONTINUATION = {
   claims: ["CC-40", "X-29@claude", "CC-51"],
   defaultCap: 8,
   env: "CLAUDE_CODE_STOP_HOOK_BLOCK_CAP",
-  /** A cap of 0 turns the cap off. */
   disabledValue: 0,
   reset: "tool-call",
 } as const;
@@ -421,7 +389,6 @@ export const ENV = {
   projectDir: "CLAUDE_PROJECT_DIR",
   envFile: "CLAUDE_ENV_FILE",
   removed: ["CLAUDE_CODE_OAUTH_TOKEN"],
-  /** The OpenTelemetry exporter variables. */
   removedPattern: /^OTEL_(?:\w+_)?EXPORTER/,
   gitBashPath: "CLAUDE_CODE_GIT_BASH_PATH",
   gitBashDefault: "C:\\Program Files\\Git\\bin\\bash.exe",
@@ -429,7 +396,6 @@ export const ENV = {
   powershellArgs: ["-NoProfile", "-NonInteractive", "-Command"],
 } as const;
 
-/** Pi tool names and the Claude tool each is shown as. */
 export const TOOLS = {
   claims: ["CC-19", "CC-21", "CC-22", "CC-23", "CC-24", "CC-25", "CC-26", "CC-59", "X-31@claude"],
   bash: "Bash",
@@ -442,7 +408,6 @@ export const TOOLS = {
   ls: "Bash",
   mcpPrefix: "mcp__",
   mcpSeparator: "__",
-  /** On Windows, shell hooks match `PowerShell` as well. */
   win32ShellNames: ["Bash", "PowerShell"],
 } as const;
 
@@ -453,7 +418,6 @@ export const STANDARD_MATCHER: MatcherGrammar = {
   flags: "",
 };
 
-/** FileChanged and StopFailure: only letters, digits, `_` and `|` are exact. */
 export const NARROW_MATCHER: MatcherGrammar = {
   matchAll: ["", "*"],
   exact: { alphabet: /^[A-Za-z0-9_|]+$/, separators: /\|/, trimNames: false },
@@ -468,13 +432,9 @@ export const REPLY = {
   blockingExit: 2,
   specificKey: "hookSpecificOutput",
   eventField: "hookEventName",
-  /** Events whose output and exit code are ignored. */
   ignored: ["StopFailure", "Interrupt"],
-  /** Events that discard `continue` and `systemMessage`. */
   discardControl: ["PreCompact", "PostCompact", "SessionEnd", "StopFailure", "Interrupt"],
-  /** Events that add plain-text stdout as context. */
   plainContext: ["UserPromptSubmit", "SessionStart"],
-  /** Events whose exit 2 only shows stderr to the user. */
   stderrToUser: ["SessionStart", "PostCompact", "SessionEnd"],
 } as const;
 
@@ -514,7 +474,6 @@ function fieldSet(
   };
 }
 
-/** Which reply fields each event reads, and what they mean. */
 export const FIELDS: Readonly<Record<ClaudeEvent, FieldSet>> = {
   PreToolUse: fieldSet({
     specificKeys: {
@@ -609,18 +568,15 @@ export const GOALS = {
   projectsDir: "projects",
   projectDirNameEnv: "CLAUDE_CODE_PROJECT_DIR_NAME",
   keyLimit: 200,
-  /** Rosetta's own bound on transcripts read per import, newest first. */
   scanLimit: 60,
   command: "goal",
   clearCommand: "clear",
   clearAliases: ["clear", "stop", "off", "reset", "none", "cancel"],
   achievedText: "Goal achieved",
-  /** A limit in the goal's own condition ended it; its work may be unfinished. */
   stopRuleText: "Goal ended by its own stop rule",
   failedText: "Goal failed",
 } as const;
 
-/** Upstream features rosetta does not import (D6), reported as diagnostics. */
 export const DECLINED = {
   claims: ["CC-57", "CC-2", "CC-9", "CC-13"],
   managedMemory: "managed CLAUDE.md files are not imported",

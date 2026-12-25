@@ -15,7 +15,6 @@ function children(dir: string): string[] {
   }
 }
 
-/** One session's goal, matched by the cwd its summary records rather than by its folder's name. */
 export function readGrokGoal(sessionDir: string, scope: GoalScope): GoalCandidate | undefined {
   const statePath = join(sessionDir, GOALS.stateFile);
   const state = asRecord(readJson(statePath));

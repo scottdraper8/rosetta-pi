@@ -1,12 +1,10 @@
 import { isDirectory, realOrResolved } from "../../shared.js";
 import type { HarnessId, ScanPolicy, Scope, SkillRoot } from "../types.js";
 
-/** A scan policy with every field stated; nothing is defaulted, so each harness spells out its rule. */
 export function scanPolicy(policy: ScanPolicy): ScanPolicy {
   return { ...policy, skipNames: [...policy.skipNames] };
 }
 
-/** One skill per `<root>/<name>/SKILL.md`, hidden folders skipped, symlinked folders followed. */
 export const ONE_LEVEL: ScanPolicy = Object.freeze({
   maxDepth: 1,
   descendPastSkill: false,
@@ -16,7 +14,6 @@ export const ONE_LEVEL: ScanPolicy = Object.freeze({
   versionedPackages: false,
 });
 
-/** Existing directories among `paths` as skill roots, in the given order, each real path once. */
 export function skillRoots(
   harness: HarnessId,
   scope: Scope,

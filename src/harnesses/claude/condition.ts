@@ -8,11 +8,9 @@ const includes = (list: readonly string[], tool: string) => list.includes(tool);
 export interface ConditionContext {
   cwd: string;
   homeDir: string;
-  /** Where a single leading `/` anchors: the settings source's directory. */
   settingsAnchor: string;
 }
 
-/** `Tool` or `Tool(pattern)`; undefined when the text is not one permission rule. */
 export function parseRule(text: string): { tool: string; pattern: string | undefined } | undefined {
   const match = /^\s*([^()\s]+)\s*(?:\(([\s\S]*)\))?\s*$/.exec(text);
   if (!match) return undefined;
@@ -27,7 +25,6 @@ function escapeRegex(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-/** A command pattern: `*` stands for any text, and a lone trailing ` *` (or `:*`) also matches the bare command. */
 export function commandPattern(pattern: string): RegExp {
   const normalized = pattern.endsWith(":*") ? `${pattern.slice(0, -2)} *` : pattern;
   const wildcards = normalized.split("*").length - 1;
@@ -38,10 +35,6 @@ export function commandPattern(pattern: string): RegExp {
   return new RegExp(`^${normalized.split("*").map(escapeRegex).join("[\\s\\S]*")}$`);
 }
 
-/**
- * Splits a shell command into simple commands, including those inside `$()` and backticks.
- * Undefined when the quoting or nesting cannot be followed.
- */
 export function subcommands(command: string): string[] | undefined {
   const out: string[] = [];
   let current = "";
@@ -132,7 +125,6 @@ function commandMatches(pattern: string, command: string): boolean {
   return beyondName && /\$\(|`|\$[A-Za-z_{]/.test(command);
 }
 
-/** Gitignore-style path pattern with Claude's `//`, `~/`, `/` and relative anchors. */
 function pathMatches(pattern: string, file: string, ctx: ConditionContext): boolean {
   let base: string;
   let body: string;
@@ -162,7 +154,6 @@ function pathMatches(pattern: string, file: string, ctx: ConditionContext): bool
   return matcher(absolute);
 }
 
-/** Whether the handler's `if` rule admits this tool call. */
 export function conditionMatches(rule: string, view: ToolView, ctx: ConditionContext): boolean {
   const parsed = parseRule(rule);
   if (!parsed) return false;

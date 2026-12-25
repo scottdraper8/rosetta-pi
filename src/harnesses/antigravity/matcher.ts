@@ -2,13 +2,10 @@ import { matcherForm } from "../common/matcher.js";
 import { re2Source } from "../common/re2.js";
 import { type AntigravityEvent, EVENTS, MATCHER } from "./profile.js";
 
-/** How rosetta reads an Antigravity tool matcher. */
 export type ToolMatcher =
   | { kind: "all" }
   | { kind: "regex"; regex: RegExp }
-  /** Not RE2: Antigravity logs it and the group never matches. */
   | { kind: "invalid"; error: string }
-  /** RE2 that rosetta cannot evaluate in JavaScript. */
   | { kind: "untranslatable"; error: string };
 
 export function readToolMatcher(matcher: string | undefined): ToolMatcher {
@@ -36,7 +33,6 @@ export function untranslatableRuns(event: AntigravityEvent): boolean {
   return EVENTS[event].role === "tool-gate";
 }
 
-/** True when the event's tool matcher selects one of `names`: RE2 anchored to the whole name. */
 export function toolMatcherSelects(
   event: AntigravityEvent,
   matcher: string | undefined,

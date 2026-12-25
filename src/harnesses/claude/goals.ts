@@ -5,15 +5,11 @@ import type { GoalCandidate, GoalImporter, GoalScope, ImportedGoalStatus } from 
 import { GOALS, HOME } from "./profile.js";
 import { claudeHome, repoRoot } from "./settings.js";
 
-/** A project folder name: every character that is not a letter or digit becomes `-`. */
 export function claudeProjectKey(path: string): string {
   return path.replace(/[^A-Za-z0-9]/g, "-");
 }
 
-/**
- * Whether a project folder can hold this scope's transcripts: the scope's key or a key below it.
- * Keys past the length limit end in an undocumented hash, so only their first part is compared.
- */
+/** Keys past the length limit end in an undocumented hash, so only their first part is compared. */
 function keyMatches(name: string, key: string): boolean {
   if (key.length > GOALS.keyLimit) return name.startsWith(key.slice(0, GOALS.keyLimit));
   return name === key || name.startsWith(`${key}-`);
@@ -54,7 +50,6 @@ function messageText(content: unknown): string {
 
 const CLEAR = new Set<string>(GOALS.clearAliases);
 
-/** The last `/goal` set in one transcript, and what later records say about it. Never throws on odd records. */
 export async function readClaudeGoal(
   path: string,
 ): Promise<Omit<GoalCandidate, "harness"> | undefined> {
@@ -137,7 +132,6 @@ export async function readClaudeGoal(
   };
 }
 
-/** Goals from the newest Claude Code transcripts of this repository (or folder). */
 export const claudeGoals: GoalImporter = {
   async find(scope) {
     const files: Array<{ path: string; mtime: number }> = [];

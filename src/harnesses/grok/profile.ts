@@ -1,7 +1,6 @@
 import type { MatcherGrammar } from "../common/matcher.js";
 import type { BindingRole, Moment } from "../types.js";
 
-/** The upstream this module follows; the ledger artifacts carry the same identity. */
 export const target = {
   product: "Grok CLI",
   version: "1.0.116",
@@ -25,14 +24,12 @@ export const WORKSPACE = {
 
 export const RULES = {
   claims: ["GK-2"],
-  /** Loaded from `$GROK_HOME` and from each directory, repo root down to cwd, in this order. */
   contextFiles: ["Agents.md", "Claude.md", "CLAUDE.md", "CLAUDE.local.md", "AGENT.md", "AGENTS.md"],
   userDir: "rules",
   projectDir: ".grok/rules",
   extension: ".md",
   extraDirsTable: "paths",
   extraDirsKey: "extra_rule_dirs",
-  /** Read by Grok only through its Claude and Cursor compatibility (D6). */
   declined: [".claude/rules", ".cursor/rules", ".cursorrules"],
   declinedHome: [".claude/rules", ".cursor/rules"],
 } as const;
@@ -40,7 +37,6 @@ export const RULES = {
 export const SKILLS = {
   claims: ["GK-3", "X-8@grok"],
   file: "SKILL.md",
-  /** Per directory, cwd first, then each parent up to the repo root. */
   projectDirs: [".grok/skills", ".agents/skills"],
   userDir: "skills",
   agentsHomeDir: ".agents/skills",
@@ -96,21 +92,15 @@ export type GrokEvent =
   | "SessionEnd";
 
 interface EventFacts {
-  /** Grok's internal name, sent as `hookEventName` and `GROK_HOOK_EVENT`. */
   snake: string;
-  /** Undefined when no Pi moment corresponds. */
   moment: Moment | undefined;
   role: BindingRole;
   timeoutMs: number;
-  /** `failClosed` is honored. */
   failClosed: boolean;
-  /** The event carries `promptId`. */
   promptId: boolean;
-  /** What a matcher is tested against; `ignored` warns and always fires. */
   matcher: "tool" | "value" | "ignored";
 }
 
-/** In Grok's enum order, which is also the order events are read from one file. */
 export const EVENTS: { claims: readonly string[] } & Readonly<Record<GrokEvent, EventFacts>> = {
   claims: ["GK-9", "GK-17", "GK-24", "X-25@grok", "X-28@grok", "X-30@grok", "GK-36"],
   SessionStart: {
@@ -252,7 +242,6 @@ export const EVENTS: { claims: readonly string[] } & Readonly<Record<GrokEvent, 
 
 export const EVENT_ALIASES = {
   claims: ["GK-9"],
-  /** Spellings other than PascalCase, snake_case and camelCase of the canonical names. */
   names: {
     SubagentEnd: "SubagentStop",
     subagentEnd: "SubagentStop",
@@ -273,7 +262,6 @@ export const TIMEOUTS = {
   claims: ["GK-24", "X-22@grok"],
   sessionEndEnv: "GROK_SESSION_END_HOOKS_TIMEOUT_MS",
   sessionEndMaxMs: 60_000,
-  /** The observe-only Stop fired at session end runs for at most this long. */
   sessionStopBudgetMs: 1_500,
 } as const;
 
@@ -284,14 +272,10 @@ export const SOURCES = {
   disabledFile: "disabled-hooks",
   projectHooksDir: ".grok/hooks",
   extension: ".json",
-  /** Editor and hidden files skipped in a hooks directory. */
   skippedSuffixes: ["~", ".swp", ".swo"],
   globalPrefix: "global",
   projectPrefix: "project",
-  /**
-   * Config layers in run order, each with its spec-name label and authority tier. `/etc/grok` stays the
-   * system directory on every platform this module runs on.
-   */
+  /** `/etc/grok` stays the system directory on every platform this module runs on. */
   layers: [
     {
       label: "requirements/system",
@@ -345,17 +329,12 @@ export const SOURCES = {
   adminTierFloor: 4,
 } as const;
 
-/** Hook sources Grok reads that rosetta declines (D4, D6). */
 export const DECLINED_HOOKS = {
   claims: ["GK-6", "GK-34"],
-  /** `[compat.<vendor>] hooks = false` in the user config turns a vendor's files off. */
   compatTable: "compat",
   compatKey: "hooks",
-  /** Under the home and every project directory from the repo root down to cwd. */
   claude: { vendor: "claude", files: [".claude/settings.json", ".claude/settings.local.json"] },
-  /** Under the home and the workspace root. */
   cursor: { vendor: "cursor", files: [".cursor/hooks.json"] },
-  /** Under `$GROK_HOME`. */
   team: "team_hooks.json",
 } as const;
 
@@ -384,7 +363,6 @@ export const HANDLER = {
   onFailureKey: "onFailure",
   onFailureBlock: "block",
   skipKey: "if",
-  /** Reported when non-empty, then ignored: the handler runs in the foreground without them. */
   ignoredKeys: ["async", "asyncRewake", "shell", "statusMessage", "headers", "continueOnBlock"],
 } as const;
 
@@ -395,7 +373,6 @@ export const ENV = {
   sessionId: "GROK_SESSION_ID",
   workspaceRoot: "GROK_WORKSPACE_ROOT",
   projectDir: "CLAUDE_PROJECT_DIR",
-  /** Stripped from a handler's `env` at load. */
   reserved: [
     "GROK_HOOK_EVENT",
     "GROK_HOOK_NAME",
@@ -410,7 +387,6 @@ export const ENV = {
   shellArgs: ["-c"],
 } as const;
 
-/** Grok's names for Pi's tools, and the Claude and client names its matchers also accept. */
 export const TOOLS = {
   claims: ["GK-11", "GK-12", "GK-13", "GK-14", "GK-15", "GK-16", "X-31@grok"],
   piBuiltins: ["bash", "read", "edit", "write", "grep", "find", "ls"],
@@ -435,7 +411,6 @@ export const TOOLS = {
   claudeMcpPrefix: "mcp__",
 } as const;
 
-/** Input keys of Grok's tools, by tool. */
 export const TOOL_INPUTS = {
   claims: ["GK-12", "GK-13", "GK-14", "GK-15", "GK-16"],
   run_terminal_command: {
@@ -543,7 +518,6 @@ export const OUTPUT = {
   tooDeep: (key: string) => `\`${key}\` nests more than 124 levels deep`,
   unreadPrefix: "hook reply was not read: ",
   withheldPrefix: "Tool output withheld: ",
-  /** A replacement may be this many characters longer than the model-facing text it replaces. */
   replacementGrowth: 64 * 1024,
   blockingExit: 2,
   contextCap: 10_000,
@@ -555,7 +529,6 @@ export const OUTPUT = {
     ask: "ask",
     defer: "defer",
   } as Readonly<Record<string, "allow" | "block" | "ask" | "defer">>,
-  /** Events whose top-level `systemMessage` is dropped. */
   silentEvents: ["StopFailure", "PreCompact", "PostCompact", "SessionEnd"],
   /** The `type` tags of Grok's tool outputs and the field holding their model-facing text. */
   renderedText: {
@@ -568,7 +541,6 @@ export const OUTPUT = {
   } as Readonly<Record<string, readonly string[]>>,
 } as const;
 
-/** Field names of a Grok hook reply. */
 export const REPLY = {
   claims: ["GK-22", "GK-23", "GK-32", "GK-33", "X-20@grok"],
   decision: "decision",
@@ -587,7 +559,6 @@ export const REPLY = {
   /** The only `decision` honored outside PreToolUse; Stop also accepts `approve`. */
   block: "block",
   approve: "approve",
-  /** Field types Grok checks; a known field of another type fails the reply. */
   types: {
     decision: "string",
     reason: "string",

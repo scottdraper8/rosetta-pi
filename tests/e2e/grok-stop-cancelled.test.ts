@@ -15,7 +15,6 @@ const recorder = new Recorder(join(env.root, "hooks"));
 
 const stopReply = JSON.stringify({ continue: false, stopReason: "the build is red" });
 
-/** Runs one prompt with a stopping hook on `event` and returns the StopCancelled inputs and model requests. */
 async function stopOn(event: string, responses: NonNullable<StartOptions["responses"]>) {
   const stopper = recorder.script(`stopper-${event}`, { stdout: stopReply });
   const cancelled = recorder.script(`cancelled-${event}`);

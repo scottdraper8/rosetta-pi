@@ -22,7 +22,6 @@ const FILE_STEM: Record<string, string> = {
 const ajv = new Ajv({ strict: false, allErrors: true });
 const cache = new Map<string, ValidateFunction>();
 
-/** A validator for Codex's generated command-hook schema (draft-07) of one event. */
 export function codexSchema(event: string, direction: "input" | "output"): ValidateFunction {
   const stem = FILE_STEM[event];
   if (!stem) throw new Error(`no Codex schema for ${event}`);

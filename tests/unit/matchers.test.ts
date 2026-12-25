@@ -16,7 +16,6 @@ import {
 
 type Vector = [matcher: string, name: string, matches: boolean];
 
-/** Writes one PreToolUse handler per vector and checks `selects` against each vector's tool name. */
 async function check(
   id: "claude" | "grok" | "antigravity",
   vectors: Vector[],

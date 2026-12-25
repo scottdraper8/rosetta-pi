@@ -12,7 +12,6 @@ const MIGRATIONS = join(repoRoot, "tests/fixtures/upstream/codex/sqlite");
 const STATUSES = ["active", "paused", "blocked", "usage_limited", "budget_limited", "complete"];
 const TERMINAL = new Set(["budget_limited", "complete"]);
 
-/** A terminal goal ends in Pi (complete only when Codex says so); a non-terminal one stays resumable. */
 function expectedStatus(status: string): string {
   if (status === "complete") return "complete";
   if (TERMINAL.has(status)) return "cancelled";
@@ -26,7 +25,6 @@ function migrate(file: string, migrations: string): DatabaseSync {
   return db;
 }
 
-/** goals_1.sqlite and state_5.sqlite built from Codex's own migrations, one thread per objective. */
 function buildDatabases(dir: string, cwd: string, objectives: { text: string; status: string }[]) {
   mkdirSync(dir, { recursive: true });
   const goals = migrate(join(dir, "goals_1.sqlite"), "goals_migrations");

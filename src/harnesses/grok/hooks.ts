@@ -35,7 +35,6 @@ function own(handler: HookHandler): GrokHandler {
 
 const BUILTINS = new Set<string>(TOOLS.piBuiltins);
 
-/** A failed result Grok reports as PostToolUseFailure: an MCP error or a tool that is not built in. */
 function dispatchFailure(data: EventData): boolean {
   const tool = data.tool;
   if (!tool?.result?.isError) return false;
@@ -89,7 +88,6 @@ function sessionSource(reason: string): string {
   return SESSION.sources[reason] ?? MATCHERS.sessionSources.new;
 }
 
-/** What a matcher is tested against for a non-tool event. */
 function matcherValue(event: GrokEvent, data: EventData): string | undefined {
   switch (event) {
     case "SessionStart":

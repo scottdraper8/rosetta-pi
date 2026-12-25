@@ -53,7 +53,6 @@ export function normalizeDescriptionLine(text: string): string {
   return lines.join("\n");
 }
 
-/** A YAML value decoded into a Go string: scalars become their text, collections fail. */
 function goString(value: unknown): { ok: true; value: string } | { ok: false; error: string } {
   if (value === undefined || value === null) return { ok: true, value: "" };
   if (typeof value === "string") return { ok: true, value };
@@ -69,7 +68,6 @@ type DecodedRule =
   | { kind: "none"; body: string }
   | { kind: "invalid"; error: string };
 
-/** Decodes rule frontmatter into RuleFrontmatter (trigger, description, globs, glob as Go strings). */
 export function decodeRule(parse: Parsers, text: string): DecodedRule {
   const front = readFrontmatter(parse, normalizeDescriptionLine(text));
   if (front.error !== undefined)
@@ -88,7 +86,6 @@ export function decodeRule(parse: Parsers, text: string): DecodedRule {
   return { kind: "ok", fields, body: front.body };
 }
 
-/** `globs` when non-empty, else `glob`; split on commas and trimmed, never merged. */
 export function ruleGlobs(fields: RuleFields): string[] {
   const raw = fields.globs !== "" ? fields.globs : fields.glob;
   return raw
@@ -97,7 +94,6 @@ export function ruleGlobs(fields: RuleFields): string[] {
     .filter(Boolean);
 }
 
-/** Patterns match the absolute path or the file name; no base directory, no brace expansion. */
 export function ruleGlobMatcher(globs: readonly string[]): (absolutePath: string) => boolean {
   return globMatcher(globs, {
     base: undefined,
@@ -179,7 +175,6 @@ function ruleSource(
   };
 }
 
-/** AGENTS.md and GEMINI.md: always on; optional frontmatter gives `description`, else `summary`. */
 function contextSource(
   path: string,
   scope: Scope,
@@ -240,11 +235,8 @@ function declinedDiagnostics(home: string, levels: readonly string[]): Diagnosti
 }
 
 /**
- * Global context files and rules, then per level from the repository root down to cwd: AGENTS.md,
- * GEMINI.md, `.agents/AGENTS.md`, `.agents/GEMINI.md`, and the rules folder of every customization
- * folder name. A global context file whose real path is that of an always-on project rule that
- * lives in its own level and outside the home and config folders is skipped, so the project copy
- * loads.
+ * A global context file whose real path is that of an always-on project rule that lives in its own
+ * level and outside the home and config folders is skipped, so the project copy loads.
  */
 export function antigravityRules(ctx: DiscoveryContext): Discovery<RuleSource> {
   const home = antigravityHome(ctx).path;

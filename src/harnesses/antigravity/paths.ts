@@ -15,12 +15,10 @@ export function antigravityHome(ctx: Pick<DiscoveryContext, "homeDir">): HomeRes
   };
 }
 
-/** The nearest ancestor holding a `.git` entry or a `.jj` folder. */
 export function repoRoot(cwd: string): string | undefined {
   return findRoot(cwd, REPO.markers);
 }
 
-/** The repository root down to cwd (outermost first); cwd alone outside a repository. */
 export function projectLevels(cwd: string): string[] {
   const real = realOrResolved(cwd);
   return ancestorDirs({ from: real, to: repoRoot(real) ?? real, filesystemRoot: true }).reverse();

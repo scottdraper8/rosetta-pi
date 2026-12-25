@@ -50,7 +50,6 @@ function compareVersions(a: Version, b: Version): number {
   return comparePre(a.pre, b.pre);
 }
 
-/** The highest stable version, else the highest prerelease. */
 export function selectVersion(names: readonly string[]): string | undefined {
   const versions = names.flatMap((name) => parseVersion(name) ?? []);
   const stable = versions.filter((version) => !version.pre);
@@ -84,7 +83,6 @@ function childDirs(dir: string, policy: ScanPolicy): string[] {
   return dirs;
 }
 
-/** SKILL.md files under `root`, in sorted walk order, as the harness's scan policy finds them. */
 export function scanSkills(root: string, policy: ScanPolicy): string[] {
   const found: string[] = [];
   const visited = new Set<string>();

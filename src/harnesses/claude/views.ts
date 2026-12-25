@@ -5,7 +5,6 @@ import { TOOLS } from "./profile.js";
 
 type Input = Readonly<Record<string, unknown>>;
 
-/** Per changed Claude key: the Pi input it produces, or a reason it cannot be applied. */
 type KeyMap = Readonly<
   Record<string, (value: unknown, next: Record<string, unknown>) => string | undefined>
 >;
@@ -13,7 +12,6 @@ type KeyMap = Readonly<
 const ok = (input: Record<string, unknown>): MapBack => ({ ok: true, input });
 const fail = (reason: string): MapBack => ({ ok: false, reason });
 
-/** Applies only the keys a hook changed, so untouched Pi arguments keep their spelling. */
 function mapChanged(view: Input, updated: unknown, current: Input, keys: KeyMap): MapBack {
   const record = asRecord(updated);
   if (!record) return fail("updatedInput is not an object");
@@ -103,7 +101,6 @@ function shellNames(ctx: ToolViewContext): readonly string[] {
   return ctx.platform === "win32" ? TOOLS.win32ShellNames : [TOOLS.bash];
 }
 
-/** The Claude tool call or calls a Pi tool call is shown to Claude hooks as. */
 export function claudeToolViews(call: PiToolCall, ctx: ToolViewContext): ToolView[] {
   const input = call.input;
   const path = (raw: unknown) => (typeof raw === "string" ? ctx.resolvePath(raw) : undefined);
@@ -260,7 +257,6 @@ function truncated(details: unknown): boolean {
   return truncation?.truncated === true || record?.resultLimitReached !== undefined;
 }
 
-/** The tool's own result object, shaped as the Claude tool would return it. */
 export function toolResponse(shown: ToolView, call: PiToolCall, result: PiToolResult): unknown {
   const input = shown.input;
   if (call.mcp) return result.text;
@@ -344,7 +340,6 @@ function blockText(value: unknown): string | undefined {
   return texts.length ? texts.join("\n") : undefined;
 }
 
-/** A hook's replacement tool output as the text Pi shows the model. */
 export function replacementText(shown: ToolView, value: unknown): string {
   const text = blockText(value);
   if (text !== undefined) return text;

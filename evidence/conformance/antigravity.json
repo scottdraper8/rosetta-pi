@@ -1,7 +1,7 @@
 {
   "AG-1": {
     "disposition": "conforms",
-    "note": "The home is ~/.gemini. ANTIGRAVITY_GEMINI_DIR is not honored: the 1.6.3 binary reads it only for plugin-CLI and shim child processes, and whether discovery honors it is not established.",
+    "note": "The home is ~/.gemini. ANTIGRAVITY_GEMINI_DIR is not honored: the 1.6.4 binary reads it only for plugin-CLI and shim child processes, and whether discovery honors it is not established.",
     "sites": [
       {
         "file": "src/harnesses/antigravity/paths.ts",
@@ -59,7 +59,7 @@
   },
   "AG-4": {
     "disposition": "conforms",
-    "note": "Context files are read from <dir>/AGENTS.md, <dir>/GEMINI.md, <dir>/.agents/AGENTS.md and <dir>/.agents/GEMINI.md at each level. AGENTS.md and GEMINI.md inside .agent/, _agents/ and _agent/ are not read: neither the docs nor the 1.6.3 strings show those folders for context files.",
+    "note": "Context files are read from <dir>/AGENTS.md, <dir>/GEMINI.md, <dir>/.agents/AGENTS.md and <dir>/.agents/GEMINI.md at each level. AGENTS.md and GEMINI.md inside .agent/, _agents/ and _agent/ are not read: neither the docs nor the 1.6.4 strings show those folders for context files.",
     "sites": [
       {
         "file": "src/harnesses/antigravity/rules.ts",
@@ -187,7 +187,7 @@
   },
   "AG-11": {
     "disposition": "conforms",
-    "note": "Listings come from ~/.gemini/config/mcp_config.json and <cwd>/.agents/mcp_config.json (the workspace is the session directory), key mcpServers, read as HuJSON (a leading BOM dropped; comments and trailing commas allowed). The undocumented ~/.gemini/antigravity/ and ~/.gemini/antigravity-cli/ copies are not read: the 1.6.3 binary does not reference them. Plugin MCP servers are not listed (D6).",
+    "note": "Listings come from ~/.gemini/config/mcp_config.json and <cwd>/.agents/mcp_config.json (the workspace is the session directory), key mcpServers, read as HuJSON (a leading BOM dropped; comments and trailing commas allowed). The undocumented ~/.gemini/antigravity/ and ~/.gemini/antigravity-cli/ copies are not read: the 1.6.4 binary does not reference them. Plugin MCP servers are not listed (D6).",
     "sites": [
       {
         "file": "src/harnesses/antigravity/resources.ts",
@@ -811,7 +811,7 @@
   },
   "AG-53": {
     "disposition": "unsupported",
-    "note": "rules.json, skills.json, agents.json and plugins.json manifests are not read because the 1.6.3 binary does not give their format; the personal customization folder from .gemini/config.json and plugin rules are not read (D6). Each is reported as unsupported where it exists.",
+    "note": "rules.json, skills.json, agents.json and plugins.json manifests are not read because the 1.6.4 binary does not give their format; the personal customization folder from .gemini/config.json and plugin rules are not read (D6). Each is reported as unsupported where it exists.",
     "sites": [
       {
         "file": "src/harnesses/antigravity/rules.ts",
@@ -825,7 +825,7 @@
   },
   "AG-54": {
     "disposition": "diverges",
-    "note": "A global context file whose resolved path is that of a project context file, or of a project rule file with trigger always_on, is skipped when that project file resolves inside the level it was found in and outside ~/.gemini and the resolved ~/.gemini/config. Where agy keeps both copies (a global file linked to a project rule that is not always_on, or to a project file that resolves outside its level), rosetta keeps the global copy and drops the project copy as a duplicate path. A global rules-folder file linked to a project rule keeps the global copy; the upstream winner is not established.",
+    "note": "A global context file whose resolved path is that of a project context file, or of a project rule file with trigger always_on, is skipped when that project file resolves inside the level it was found in and outside ~/.gemini and the resolved ~/.gemini/config, or inside a working directory that itself lies in one of them. Where agy keeps both copies (a global file linked to a project rule that is not always_on, or to a project file that resolves outside its level), rosetta keeps the global copy and drops the project copy as a duplicate path. A global rules-folder file linked to a project rule keeps the global copy; the upstream winner is not established.",
     "sites": [
       {
         "file": "src/harnesses/antigravity/rules.ts",

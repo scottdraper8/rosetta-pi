@@ -3,8 +3,8 @@ import type { BindingRole, Moment } from "../types.js";
 
 export const target = {
   product: "Antigravity CLI (agy)",
-  version: "1.6.3",
-  docsRetrieved: "2026-12-23",
+  version: "1.6.4",
+  docsRetrieved: "2026-12-24",
 } as const;
 
 export const HOME = {
@@ -270,7 +270,7 @@ export const DECLINED = {
   manifests: {
     files: ["rules.json", "skills.json", "agents.json", "plugins.json"],
     message:
-      "Antigravity discovery manifests are not read: the agy 1.6.3 binary does not give their format",
+      "Antigravity discovery manifests are not read: the agy 1.6.4 binary does not give their format",
   },
   personal: {
     file: ".gemini/config.json",

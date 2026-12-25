@@ -82,7 +82,7 @@ test("CX-21: Codex hooks run in the session cwd with the Pi process environment 
   assert.equal(codexRun.env.XAI_API_KEY, GROK_CREDENTIALS.XAI_API_KEY, "inherited unchanged");
 });
 
-test("AG-44 AG-35 X-16@antigravity: Antigravity hooks get ANTIGRAVITY_CONVERSATION_ID, no CLAUDE_PROJECT_DIR, and run in the directory holding hooks.json (oracle: agy 1.6.3 jsonhook.runCommandHook and embedded hooks reference)", () => {
+test("AG-44 AG-35 X-16@antigravity: Antigravity hooks get ANTIGRAVITY_CONVERSATION_ID, no CLAUDE_PROJECT_DIR, and run in the directory holding hooks.json (oracle: agy 1.6.4 jsonhook.runCommandHook and embedded hooks reference)", () => {
   const agRun = run("antigravity-env");
   assert.ok(agRun.env.ANTIGRAVITY_CONVERSATION_ID);
   assert.equal(agRun.env.CLAUDE_PROJECT_DIR, undefined);

@@ -89,7 +89,7 @@ describe("hook matcher grammars", () => {
     );
   });
 
-  test("AG-16: Antigravity matchers are RE2 anchored to the whole name; '' and '*' match all; \\| is a literal pipe; ' * ' is not trimmed (oracle: agy 1.6.3 hookspec.CompileToolMatcher)", async () => {
+  test("AG-16: Antigravity matchers are RE2 anchored to the whole name; '' and '*' match all; \\| is a literal pipe; ' * ' is not trimmed (oracle: agy 1.6.4 hookspec.CompileToolMatcher)", async () => {
     await check(
       "antigravity",
       [
@@ -120,7 +120,7 @@ describe("hook matcher grammars", () => {
     );
   });
 
-  test("AG-16: a matcher RE2 rejects is reported and matches nothing; a valid RE2 matcher rosetta cannot evaluate is reported, and on a PreToolUse gate still runs for a tool Antigravity would match (oracle: agy 1.6.3 hookspec.CompileToolMatcher parses Go's Perl syntax, which accepts (?U); jsonhook.MatchesToolName logs an invalid matcher and does not match)", async () => {
+  test("AG-16: a matcher RE2 rejects is reported and matches nothing; a valid RE2 matcher rosetta cannot evaluate is reported, and on a PreToolUse gate still runs for a tool Antigravity would match (oracle: agy 1.6.4 hookspec.CompileToolMatcher parses Go's Perl syntax, which accepts (?U); jsonhook.MatchesToolName logs an invalid matcher and does not match)", async () => {
     const env = createTestEnv();
     try {
       const harness = await loadHarness("antigravity");

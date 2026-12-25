@@ -1,2 +1,0 @@
-# Every path is open to the agent. Without this file pi-deny enforces .gitignore, which hides
-# node_modules and the agent configuration folders.

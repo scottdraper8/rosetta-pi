@@ -11,8 +11,8 @@ leaves out, and challenge consequential checks with plausible faults.
 
 ## Claims and test titles
 
-Every test title starts with the ids of the claims it supports, followed by a colon, and names its
-oracle:
+Every test title under `tests/` that supports claims starts with their ids, followed by a colon,
+and names its oracle:
 
 ```text
 CX-33 CX-19: a Codex PreToolUse hook that exits 2 with empty stderr is a failure, not a block
@@ -22,7 +22,10 @@ CX-33 CX-19: a Codex PreToolUse hook that exits 2 with empty stderr is a failure
 A claim whose `verification` is `test` must be named by at least one test title, and every id a
 title names must exist in the ledger. `scripts/check-evidence.ts` enforces both, and also checks
 the ids in `tests/sensitivity/mutants.ts`. A test that supports no claim needs a consequential
-reason to exist; the reason belongs in its title.
+reason to exist; the reason belongs in its title as `(reason: …)`, which a test with ids also uses
+when it records why it exists rather than an upstream oracle. Suite (`describe`) titles only group
+tests. The watch's own tests in `scripts/watch-upstream.test.ts` check tooling against
+`docs/maintenance.md` and name no claims.
 
 ## Oracles independent of the implementation
 
@@ -44,7 +47,9 @@ never from rosetta's code:
 
 Tests reach rosetta only through its public surfaces: the extension's default export loaded into
 real Pi, and the `Harness` objects exported by `src/harnesses/<id>/index.ts` with the contract in
-`src/harnesses/types.ts`. They do not import engine internals.
+`src/harnesses/types.ts`. They do not import engine internals, except two unit checks that load one
+module each through `tests/support/source.ts`: `execHook` (`src/hooks/exec.ts`) for the timer range
+and `supportsPi` (`src/pi.ts`) for the Pi floor.
 
 ## Observation and verdict
 
@@ -69,8 +74,8 @@ Each layer establishes no more than its setup reaches:
   Pi extension.
 - `tests/oracle/`: harness objects checked against upstream artifacts (schemas, scenario
   fixtures, test vectors, migrations, captured binary strings).
-- `tests/unit/`: focused checks of grammars and parsing on real files or synthetic
-  `ExecResult`s, where a full session adds nothing material to the claim.
+- `tests/unit/`: focused checks of grammars, parsing and single functions on real files or
+  synthetic `ExecResult`s, where a full session adds nothing material to the claim.
 
 No test runs an upstream harness binary. What a harness does upstream is established by the
 ledger; the tests establish that rosetta matches the ledger.
@@ -99,12 +104,15 @@ tests at the copy) and reports:
 - `killed`: every named test failed by assertion.
 - `survived`: a named test still passed; the test does not detect the defect it claims to.
 - `invalid`: the probe shows nothing. The needle did not match exactly once, the wrapped module is
-  missing, the run timed out or crashed, a named test failed for another reason (a hook or import
-  error), or a named test did not pass on the unmutated copy.
+  missing, the run timed out or crashed, a named title matched no test or more than one, a named
+  test did not run, failed for another reason (a hook or import error), or did not pass on the
+  unmutated copy.
 
 Needle mutants replace one exact text in a source file. Wrapper mutants replace a harness
 module's export with a wrapped object, so the registry, `registerRosetta` and the oracle tests all
-see the wrong behavior. An invalid probe is never counted as killed.
+see the wrong behavior. An invalid probe is never counted as killed. `--timeout <ms>` bounds each
+test file (default 300000). The runner exits 1 if any mutant survived, otherwise 3 if any was
+invalid, 2 for an unknown mutant name, and 0 when every probe killed.
 
 ## Unknown is a valid result
 

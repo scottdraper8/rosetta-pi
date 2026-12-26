@@ -769,7 +769,7 @@
           "quote": "The hook doesn't get the original result in its input,"
         }
       ],
-      "limits": "The embedded hooks doc still says hooks do not get the result; the web doc, changelog and proto say they do. The 1.5.22 date comes from the embedded changelog; the web doc no longer states a version.",
+      "limits": "The embedded hooks doc says hooks do not get the result; the web doc, changelog and proto say they do. The 1.5.22 date comes from the embedded changelog; the web doc states no version.",
       "verification": "ledger",
       "reviewedAt": "2026-12-24T22:30:00Z"
     },
@@ -951,7 +951,7 @@
     },
     {
       "id": "AG-29",
-      "claim": "The legacy PreToolUse fields allowTool (proto3 optional, deprecated) and denyReason still exist, are inspected, and can deny.",
+      "claim": "The legacy PreToolUse fields allowTool (proto3 optional, deprecated) and denyReason exist, are inspected, and can deny.",
       "status": "partial",
       "evidence": [
         {
@@ -1266,7 +1266,7 @@
           "quote": "Fixed custom `hooks.json` command hooks omitting `rootConversationId` (including inside subagents) and `PostToolUse result` fields from their JSON input payloads."
         }
       ],
-      "limits": "The embedded changelog places this at 1.5.22, so it applies to 1.6.4. The embedded hooks doc still says hooks do not get the original result; that text is stale. The review did not trace the exact source of ctx.Result.Output for every tool type.",
+      "limits": "The embedded changelog places this at 1.5.22, so it applies to 1.6.4. The embedded hooks doc says hooks do not get the original result, which the changelog contradicts. The review did not trace the exact source of ctx.Result.Output for every tool type.",
       "verification": "ledger",
       "reviewedAt": "2026-12-24T22:30:00Z"
     },
@@ -1460,7 +1460,7 @@
     },
     {
       "id": "AG-47",
-      "claim": "agy 1.6.4 supports `type: \"prompt\"` hook handlers with `prompt` and optional `model` (inherit | flash | pro | flash_lite). They are not allowed on PostToolUse. The public hooks page still says only \"command\" is supported.",
+      "claim": "agy 1.6.4 supports `type: \"prompt\"` hook handlers with `prompt` and optional `model` (inherit | flash | pro | flash_lite). They are not allowed on PostToolUse. The public hooks page says only \"command\" is supported.",
       "status": "partial",
       "evidence": [
         {
@@ -1492,7 +1492,7 @@
           "quote": "| `type` | string | Optional. Currently only `\"command\"` is supported. Defaults to `\"command\"`. |"
         }
       ],
-      "limits": "Validation and an execution path exist in the binary. The public docs disagree, and The review did not trace whether a feature flag gates prompt hooks for user hooks.json. The prompt hook's output contract (what the model must return) was not decoded beyond the hookInjectedStepResponse JSON schema types.",
+      "limits": "Validation and an execution path exist in the binary. The public docs disagree, and the review did not trace whether a feature flag gates prompt hooks for user hooks.json. The prompt hook's output contract (what the model must return) was not decoded beyond the hookInjectedStepResponse JSON schema types.",
       "verification": "ledger",
       "reviewedAt": "2026-12-24T22:30:00Z"
     },
@@ -1533,7 +1533,7 @@
           "quote": "Improved `/hooks` to list hooks from Agent Plugins 1.1 plugins, marked read-only."
         }
       ],
-      "limits": "The docs name only Antigravity App for 1.1.0 (1.0.0 names App and CLI). The CLI binary contains GetAgentPluginsHooksFiles @0x101a27e50, gated by an agentPluginsSpec1Point1Enabled check, so CLI support depends on that flag (not resolved); since 1.6.2 the CLI's /hooks list also shows these hooks, read-only, through the same call. If it ever does, it must route files with this $schema to a snake_case protocol. Its native parser would otherwise treat '$schema' and 'hooks' as hook names; the agy changelog records the same bug in its own plugin list.",
+      "limits": "The docs name only Antigravity App for 1.1.0 (1.0.0 names App and CLI). The CLI binary contains GetAgentPluginsHooksFiles @0x101a27e50, gated by an agentPluginsSpec1Point1Enabled check, so CLI support depends on that flag (not resolved); since 1.6.2 the CLI's /hooks list also shows these hooks, read-only, through the same call. Files that declare this $schema use the snake_case protocol; a native hooks.json parser would treat '$schema' and 'hooks' as hook names, the bug the agy changelog records for its own plugin list.",
       "verification": "ledger",
       "reviewedAt": "2026-12-24T22:30:00Z"
     },
@@ -1632,7 +1632,7 @@
           "quote": "10435a9a0: add\tx1, x1, #0x2bb ; 0x10516b2bb ^(?:"
         }
       ],
-      "limits": "The full mapping table was read from claude.map.init.0 @0x104353790 in earlier analysis. Read, Write and Edit map to both legacy and current names; TodoWrite has no mapping. This documents how Antigravity itself bridges Claude names.",
+      "limits": "The full mapping table is in claude.map.init.0 @0x104353790 and is not quoted. Read, Write and Edit map to both legacy and current names; TodoWrite has no mapping. This documents how Antigravity itself bridges Claude names.",
       "verification": "ledger",
       "reviewedAt": "2026-12-24T22:30:00Z"
     },
@@ -1663,7 +1663,7 @@
     },
     {
       "id": "AG-54",
-      "claim": "Since agy 1.6.2, a global context file (GEMINI.md or AGENTS.md in ~/.gemini/config or ~/.gemini) is skipped when its fully resolved path, symlinks in any component included, is that of an always-on workspace rule: a workspace AGENTS.md or GEMINI.md, or a rule file with trigger always_on, whose resolved path lies inside its workspace's root and outside the global folders (~/.gemini and the resolved config folder). A workspace's root is the root of the repository containing its folder (X-1), or the folder itself outside a repository; the CLI's workspace folders are the working directory and each --add-dir folder. Since agy 1.6.4 a rule inside a nested workspace counts as outside the global folders: a workspace whose folder or root, lexically or resolved, lies inside or equals a global folder. The workspace copy then loads. Being a symlink is not itself tested: a global file reached through a linked folder is skipped too, while a global file linked to a workspace file that is no always-on rule, a plain copy, or a link into a config folder that itself resolves into the workspace is kept. Files in the global rules folder are not subject to this skip.",
+      "claim": "Since agy 1.6.2, a global context file (GEMINI.md or AGENTS.md in ~/.gemini/config or ~/.gemini) is skipped when its fully resolved path, symlinks in any component included, is that of an always-on workspace rule: a workspace AGENTS.md or GEMINI.md, or a rule file with trigger always_on, whose resolved path lies inside its workspace's root and outside the global folders (~/.gemini and the resolved config folder). A workspace's root is the root of the repository containing its folder (X-1@antigravity), or the folder itself outside a repository; the CLI's workspace folders are the working directory and each --add-dir folder. Since agy 1.6.4 a rule inside a nested workspace counts as outside the global folders: a workspace whose folder or root, lexically or resolved, lies inside or equals a global folder. The workspace copy then loads. Being a symlink is not itself tested: a global file reached through a linked folder is skipped too, while a global file linked to a workspace file that is no always-on rule, a plain copy, or a link into a config folder that itself resolves into the workspace is kept. Files in the global rules folder are not subject to this skip.",
       "status": "supported",
       "evidence": [
         {
@@ -1768,7 +1768,7 @@
           "quote": "101a8f148: bl\t0x101a049b0 ; customizations/customizations.resolveWorkspaceDirs"
         }
       ],
-      "limits": "Rules loaded from the global rules folder or from plugins also feed the skip set upstream; rosetta reads neither as a skip source. The global rules folder has a separate resolved-path dedupe in getRules whose winner was not decoded. On case-insensitive filesystems MapKey lowercases the key. matchAppDataSubpath (the cache and plugin_data exclusion) and categorizeRule were not read. Rosetta models one workspace, the working directory, so --add-dir folders are neither roots nor nested workspaces. It finds the repository root from the resolved working directory with its X-1 markers; agy walks the lexical folder at most 20 levels up, requires HEAD in a .git directory and also recognizes .hg and .repo, so the root can differ for a symlinked working directory or those layouts.",
+      "limits": "Rules loaded from the global rules folder or from plugins also feed the skip set upstream; rosetta reads neither as a skip source. The global rules folder has a separate resolved-path dedupe in getRules whose winner was not decoded. On case-insensitive filesystems MapKey lowercases the key. matchAppDataSubpath (the cache and plugin_data exclusion) and categorizeRule were not read. Rosetta models one workspace, the working directory, so --add-dir folders are neither roots nor nested workspaces. It finds the repository root from the resolved working directory with its X-1@antigravity markers; agy walks the lexical folder at most 20 levels up, requires HEAD in a .git directory and also recognizes .hg and .repo, so the root can differ for a symlinked working directory or those layouts.",
       "verification": "test",
       "reviewedAt": "2026-12-25T12:00:00Z"
     },
@@ -2009,7 +2009,7 @@
     },
     {
       "id": "X-18@antigravity",
-      "claim": "Antigravity runs matching handlers one after another, in lexical order of hook names across all merged hooks.json files and in file order within a name; PostToolUse result chaining follows that order.",
+      "claim": "Antigravity runs matching handlers one after another, in lexical order of hook names across all merged hooks.json files and in array order within a name; PostToolUse result chaining follows that order.",
       "status": "supported",
       "evidence": [
         {

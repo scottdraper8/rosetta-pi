@@ -1,7 +1,7 @@
 {
   "name": "rosetta-pi",
   "version": "0.1.0",
-  "description": "Claude Code, Codex, Antigravity, and Grok Build parity for Pi: rules, skills, hooks, and goals.",
+  "description": "Claude Code, Codex, Grok Build, and Antigravity parity for Pi: rules, skills, commands, hooks, and goals.",
   "type": "module",
   "license": "AGPL-3.0-only",
   "repository": {
@@ -17,8 +17,8 @@
     "pi",
     "claude-code",
     "codex",
-    "antigravity",
     "grok",
+    "antigravity",
     "hooks",
     "goal"
   ],

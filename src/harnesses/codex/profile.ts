@@ -332,7 +332,7 @@ export const OUTPUT = {
 
 export const DECLINED = {
   plugins:
-    "Codex plugin hooks and plugin skills are not imported (D6); only config-layer and requirements.toml hooks run",
+    "Codex plugin hooks and plugin skills are not imported; only config-layer and requirements.toml hooks run",
   managedSources:
     "MDM, cloud-managed and legacy managed_config.toml layers are not read; only /etc/codex/requirements.toml managed hooks are",
   prompts:

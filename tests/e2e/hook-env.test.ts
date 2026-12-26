@@ -101,7 +101,7 @@ test("GK-8 GK-25 GK-26: Grok hooks get the runner variables, run in the workspac
     assert.equal(grokRun.env[name], undefined, name);
 });
 
-test("CX-21 X-16@claude AG-44 GK-26: no harness's hook receives another harness's runner variables (oracle: D7 and each harness's evidence)", () => {
+test("CX-21 X-16@claude AG-44 GK-26: no harness's hook receives another harness's runner variables (oracle: each harness's evidence; reason: rosetta gives each hook only its own harness's variables)", () => {
   for (const name of ["claude-env", "codex-env", "antigravity-env"]) {
     for (const variable of GROK_RUNNER)
       assert.equal(run(name).env[variable], undefined, `${name} ${variable}`);

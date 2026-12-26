@@ -43,7 +43,7 @@ describe("Claude goal import from transcripts", () => {
     claude = await loadHarness("claude");
   });
 
-  test("CC-48: a goal that ended by its own stop rule imports as ended without being complete (oracle: Claude /goal docs, How evaluation works and When a goal ends at a limit in its condition; Claude Code 2.1.357 string 'Goal ended by its own stop rule')", async () => {
+  test("CC-48: a goal that ended by its own stop rule imports as ended without being complete (oracle: Claude /goal docs, How evaluation works and When a goal ends at a limit in its condition; Claude Code 2.1.358 string 'Goal ended by its own stop rule')", async () => {
     const limited = "all tests pass or stop after 20 turns";
     const open = "the changelog lists every merged PR";
     transcript("limited", limited, ["Goal ended by its own stop rule"]);

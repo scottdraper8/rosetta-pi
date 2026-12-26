@@ -211,13 +211,13 @@
           "quote": "for directory in cwd.ancestors() {\n        candidates.push(directory.join(AGENTS_DIR_NAME).join(SKILLS_DIR_NAME));\n        if directory == project_root {"
         }
       ],
-      "limits": "roots_from_layer_stack iterates all_layers_high_to_low, which includes disabled (untrusted) project layers. Whether .codex/skills in an untrusted project is filtered later was not traced. Whether Pi loads .agents/skills is a PI-* question.",
+      "limits": "roots_from_layer_stack iterates all_layers_high_to_low, which includes disabled (untrusted) project layers. Whether .codex/skills in an untrusted project is filtered later was not traced. Whether Pi loads .agents/skills is settled by PI-5.",
       "verification": "ledger",
       "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
       "id": "CX-5",
-      "claim": "At rust-v0.180.0 the Codex Rust source has no loader for $CODEX_HOME/prompts: searches for a prompts-dir join, list_custom_prompts, or the prompts: slash prefix find nothing, and the TUI now offers /presets instead. The official docs still describe ~/.codex/prompts/*.md (top-level only) but mark custom prompts as deprecated in favour of skills.",
+      "claim": "At rust-v0.180.0 the Codex Rust source has no loader for $CODEX_HOME/prompts: searches for a prompts-dir join, list_custom_prompts, or the prompts: slash prefix find nothing, and the TUI offers /presets. The official docs describe ~/.codex/prompts/*.md (top-level only) but mark custom prompts as deprecated in favour of skills.",
       "status": "supported",
       "evidence": [
         {
@@ -237,7 +237,7 @@
           "quote": "SlashCommand::Presets => \"run or save reusable prompts and slash commands\","
         }
       ],
-      "limits": "This rests on finding nothing in the source (grep over codex-rs at the tag). The shipped binary was not inspected, and the shallow clone cannot show when support was removed. The docs page states the intended format, not what the build does.",
+      "limits": "This rests on finding nothing in the source (grep over codex-rs at the tag). The shipped binary was not inspected, and the shallow clone has no commit history to search. The docs page states the intended format, not what the build does.",
       "verification": "ledger",
       "reviewedAt": "2026-12-23T15:45:00Z"
     },
@@ -425,7 +425,7 @@
           "quote": "For Bash, it\nalso runs after commands that exit with a non-zero status."
         }
       ],
-      "limits": "Whether a failed apply_patch returns Err (so no PostToolUse) was inferred from ApplyPatchToolOutput being the success path. The error path was not traced. Pi's isError for a non-zero bash exit is a PI-* question.",
+      "limits": "Whether a failed apply_patch returns Err (so no PostToolUse) was inferred from ApplyPatchToolOutput being the success path. The error path was not traced. Pi's isError for a non-zero bash exit is not established by the Pi ledger.",
       "verification": "test",
       "reviewedAt": "2026-12-23T15:45:00Z"
     },
@@ -857,7 +857,7 @@
           "quote": "- Non-managed hooks must be reviewed and trusted before they run."
         }
       ],
-      "limits": "Recomputing trusted_hash would mean porting version_for_toml over the normalized hook identity; that was not attempted.",
+      "limits": "rosetta's trust check ports version_for_toml and hook_hash over the normalized hook identity; the port is checked against Codex's fingerprint test vector and discovery tests, not against a running Codex.",
       "verification": "test",
       "reviewedAt": "2026-12-23T15:45:00Z"
     },
@@ -1093,7 +1093,7 @@
           "quote": "if dot_codex_abs == codex_home_abs || dot_codex_normalized == codex_home_normalized {"
         }
       ],
-      "limits": "Project root detection differs per X-1.",
+      "limits": "Project root detection differs per X-1@codex.",
       "verification": "ledger",
       "reviewedAt": "2026-12-23T15:45:00Z"
     },
@@ -1156,7 +1156,7 @@
           "quote": "**Literal dollar signs:** Write `$$` to emit a single `$` in the expanded prompt."
         }
       ],
-      "limits": "Whether Pi expands named placeholders or $$ is a PI-* question and was not checked.",
+      "limits": "Whether Pi expands named placeholders or $$ is not established by the Pi ledger.",
       "verification": "ledger",
       "reviewedAt": "2026-12-21T12:00:00Z"
     },
@@ -1304,7 +1304,7 @@
           "quote": "command.envs(\n        environment\n            .iter()"
         }
       ],
-      "limits": "Setting an extra variable is unlikely to break hooks. This is an addition, not a conflict.",
+      "limits": "Hooks get Pi's process environment minus Codex's non-inheritable variables; rosetta adds no variable, so CLAUDE_PROJECT_DIR is not set.",
       "verification": "ledger",
       "reviewedAt": "2026-12-23T15:45:00Z"
     },
@@ -1433,7 +1433,7 @@
           "quote": "pub(crate) const SESSION_END_MAX_TIMEOUT_SEC: u64 = 3;"
         }
       ],
-      "limits": "The cap matches; the default differs (1 s, not 3 s).",
+      "limits": "The quote shows only the 3 s cap; the 1 s floor and the 1 s default are not quoted.",
       "verification": "test",
       "reviewedAt": "2026-12-23T15:45:00Z"
     },
@@ -1498,7 +1498,7 @@
           "quote": "| When you interrupt an active turn | `Interrupt` (doesn't run for subagents)"
         }
       ],
-      "limits": "Whether Pi turn_start/turn_end align one-to-one with Codex model request attempts (retries, compaction) is a PI-* question.",
+      "limits": "Whether Pi turn_start/turn_end align one-to-one with Codex model request attempts (retries, compaction) is not established by the Pi ledger.",
       "verification": "ledger",
       "reviewedAt": "2026-12-23T15:45:00Z"
     },
@@ -1557,7 +1557,7 @@
           "quote": "fn compaction_trigger_schema(_gen: &mut SchemaGenerator) -> Schema {\n    string_enum_schema(&[\"manual\", \"auto\"])"
         }
       ],
-      "limits": "Whether Codex can stop an overflow-driven compaction is not addressed. Codex continue:false aborts any compaction that runs run_pre_compact_hooks.",
+      "limits": "Codex continue:false aborts any compaction that runs run_pre_compact_hooks; whether an overflow-driven compaction runs those hooks was not traced.",
       "verification": "ledger",
       "reviewedAt": "2026-12-23T15:45:00Z"
     },

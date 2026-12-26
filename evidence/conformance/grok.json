@@ -15,7 +15,7 @@
   },
   "GK-2": {
     "disposition": "diverges",
-    "note": "The six instruction names per directory, $GROK_HOME rules, [paths] extra_rule_dirs and .grok/rules load as Grok loads them, whole and frontmatter included. Grok's Claude and Cursor rule sources (.claude/rules, .cursor/rules, ~/.claude, ~/.cursor, .mdc rules, .cursorrules) are declined under D6 and reported as unsupported diagnostics.",
+    "note": "The six instruction names per directory, $GROK_HOME rules, [paths] extra_rule_dirs and .grok/rules load as Grok loads them, whole and frontmatter included. Grok's Claude and Cursor rule sources (.claude/rules, .cursor/rules, ~/.claude, ~/.cursor, .mdc rules, .cursorrules) are not read and reported as unsupported diagnostics.",
     "sites": [
       {
         "file": "src/harnesses/grok/resources.ts",
@@ -33,7 +33,7 @@
   },
   "GK-3": {
     "disposition": "diverges",
-    "note": "Skill roots .grok/skills and .agents/skills from cwd up to the repo root, then $GROK_HOME/skills, ~/.agents/skills and [skills] paths. The .claude and .cursor skill folders are declined under D6 (unsupported diagnostics); server, bundled and plugin skills are not read.",
+    "note": "Skill roots .grok/skills and .agents/skills from cwd up to the repo root, then $GROK_HOME/skills, ~/.agents/skills and [skills] paths. The .claude and .cursor skill folders are not read (unsupported diagnostics); server, bundled and plugin skills are not read.",
     "sites": [
       {
         "file": "src/harnesses/grok/resources.ts",
@@ -51,7 +51,7 @@
   },
   "GK-4": {
     "disposition": "diverges",
-    "note": "Top-level *.md in .grok/commands and .agents/commands at each level and home, named by a valid frontmatter name else the file name, and skipped when a skill of that name sits in the same directory. Grok does not state what makes a name valid; rosetta turns spaces and underscores into hyphens and accepts ^[a-z0-9-]{1,64}$. The .claude and .cursor command folders are declined under D6.",
+    "note": "Top-level *.md in .grok/commands and .agents/commands at each level and home, named by a valid frontmatter name else the file name, and skipped when a skill of that name sits in the same directory. Grok does not state what makes a name valid; rosetta turns spaces and underscores into hyphens and accepts ^[a-z0-9-]{1,64}$. The .claude and .cursor command folders are not read.",
     "sites": [
       {
         "file": "src/harnesses/grok/resources.ts",
@@ -69,7 +69,7 @@
   },
   "GK-5": {
     "disposition": "diverges",
-    "note": "[mcp_servers.<name>] listings from $GROK_HOME/config.toml and .grok/config.toml from cwd up to the repo root, with enabled = false and disabled_mcp_servers marked disabled. .mcp.json, Claude and Cursor MCP sources are declined under D6 and reported as unsupported.",
+    "note": "[mcp_servers.<name>] listings from $GROK_HOME/config.toml and .grok/config.toml from cwd up to the repo root, with enabled = false and disabled_mcp_servers marked disabled. .mcp.json and .cursor/mcp.json in those directories are not read and are reported as unsupported when present; Claude's MCP sources and ~/.cursor/mcp.json are not read and get no diagnostic.",
     "sites": [
       {
         "file": "src/harnesses/grok/resources.ts",
@@ -87,7 +87,7 @@
   },
   "GK-6": {
     "disposition": "diverges",
-    "note": "Config [hooks] layers (both requirements.toml, config.toml, both managed_config.toml), ~/.grok/hooks, hooks-paths targets and .grok/hooks from the repo root down to cwd load, with disabled-hooks and the managed-only pin applied. Not emulated: a signed ~/.grok/requirements.toml (signatures cannot be verified, so it always loads as requirements/user), the per-project form of a disable (Grok's stored format is unknown; names match in every project), the MDM pin, a repository git cannot open, and team_hooks.json, Claude, Cursor, plugin and agent hooks (D4/D6, reported unsupported). The assignment row also names project config.toml [hooks]; the evidence names only ~/.grok/config.toml, so project config files are not read for hooks.",
+    "note": "Config [hooks] layers (both requirements.toml, config.toml, both managed_config.toml), ~/.grok/hooks, hooks-paths targets and .grok/hooks from the repo root down to cwd load, with disabled-hooks and the managed-only pin applied. Not emulated: a signed ~/.grok/requirements.toml (signatures cannot be verified, so it always loads as requirements/user), the per-project form of a disable (Grok's stored format is unknown; names match in every project), the MDM pin, a repository git cannot open, and team_hooks.json, Cursor, plugin and agent hooks (not read) and Claude settings hooks (run once by the Claude Code harness instead); each is reported unsupported. Project config.toml [hooks] tables are not read: the evidence names only ~/.grok/config.toml as a hook layer.",
     "sites": [
       {
         "file": "src/harnesses/grok/discover.ts",
@@ -160,7 +160,7 @@
   },
   "GK-9": {
     "disposition": "diverges",
-    "note": "PascalCase, snake_case and camelCase spellings, SubagentEnd and the Cursor step names are read; unknown keys are skipped with a diagnostic. PermissionDenied, Notification, SubagentStart and SubagentStop have no Pi moment and are reported unsupported. Cursor step names are read as their Grok event with matcher-group semantics, not Cursor entry semantics (D6).",
+    "note": "PascalCase, snake_case and camelCase spellings, SubagentEnd and the Cursor step names are read; unknown keys are skipped with a diagnostic. PermissionDenied, Notification, SubagentStart and SubagentStop have no Pi moment and are reported unsupported. Cursor step names are read as their Grok event with matcher-group semantics, not Cursor entry semantics.",
     "sites": [
       {
         "file": "src/harnesses/grok/discover.ts",
@@ -195,7 +195,8 @@
     ]
   },
   "GK-11": {
-    "disposition": "conforms",
+    "disposition": "diverges",
+    "note": "list_dir also matches the alias \"List\", which no cited evidence names.",
     "sites": [
       {
         "file": "src/harnesses/grok/profile.ts",
@@ -298,7 +299,7 @@
   },
   "GK-17": {
     "disposition": "conforms",
-    "note": "Shell route: no resolvedPath (the evidence says it is absent there, though the assignment row asks for it on file-tool PreToolUse) and cwd is the session's directory. promptId is sent only on UserPromptSubmit, Stop, StopFailure and StopCancelled. permissionMode is always default, as Pi has no permission modes.",
+    "note": "Shell route: no resolvedPath (the evidence shows it is absent on the shell route) and cwd is the session's directory. promptId is sent only on UserPromptSubmit, Stop, StopFailure and StopCancelled. permissionMode is always default, as Pi has no permission modes.",
     "sites": [
       {
         "file": "src/harnesses/grok/hooks.ts",
@@ -575,8 +576,8 @@
     ]
   },
   "GK-32": {
-    "disposition": "conforms",
-    "note": "A replacement is clipped at 65,536 characters beyond the text it replaces, with no marker; the evidence does not settle whether '64 K' means 64,000 and whether Grok marks the clip. One nested past 124 levels withholds the output and fails the run.",
+    "disposition": "diverges",
+    "note": "A replacement is clipped at 65,536 characters beyond the text it replaces, with no marker; the evidence does not settle whether '64 K' means 64,000 and whether Grok marks the clip. One nested past 124 levels withholds the output and fails the run. On PostToolUseFailure, updatedMCPToolOutput also replaces a built-in tool's output, and a replacement that is not a string is used as its JSON text.",
     "sites": [
       {
         "file": "src/harnesses/grok/reply.ts",
@@ -636,7 +637,7 @@
   },
   "GK-34": {
     "disposition": "unsupported",
-    "note": "Declined: Claude settings are imported once by the Claude harness (D4) and Cursor hooks are not read (D6). When such a file exists and its [compat.<vendor>] hooks cell is not false, discovery reports it as an unsupported diagnostic.",
+    "note": "Declined: Claude settings are imported once, by the Claude Code harness, and Cursor hooks are not read. When such a file exists and its [compat.<vendor>] hooks cell is not false, discovery reports it as an unsupported diagnostic.",
     "sites": [
       {
         "file": "src/harnesses/grok/discover.ts",
@@ -650,7 +651,7 @@
   },
   "GK-35": {
     "disposition": "conforms",
-    "note": "The module emulates the legacy Grok CLI 1.0.116 (shell route) per D2.",
+    "note": "The module emulates the legacy Grok CLI 1.0.116 shell route, the Grok profile's target; the unified build's agent-host route is not emulated.",
     "sites": [
       {
         "file": "src/harnesses/grok/profile.ts",
@@ -677,7 +678,7 @@
   },
   "GK-37": {
     "disposition": "diverges",
-    "note": "D2 targets the shell route. Daemon-route behavior (resolvedPath, a PreToolUse stop that lets the turn go on, ignored PostToolUseFailure replacements, sequential SessionEnd with 60 s, the shared observe pool) is not emulated.",
+    "note": "Rosetta targets the shell route of Grok CLI 1.0.116. Daemon-route behavior (resolvedPath, a PreToolUse stop that lets the turn go on, ignored PostToolUseFailure replacements, sequential SessionEnd with 60 s, the shared observe pool) is not emulated.",
     "sites": [
       {
         "file": "src/harnesses/grok/profile.ts",
@@ -817,7 +818,7 @@
   },
   "X-15@grok": {
     "disposition": "diverges",
-    "note": "The event is written as one JSON line with a trailing newline and replies are read up to 8 MiB; a PreToolUse or UserPromptSubmit reply cut at that limit denies or blocks unless the hook exits 2. The 524,288-value cap and the rule that a longer reply followed only by white space still reads are not modeled: any cut reply counts as past the limit.",
+    "note": "The event is written as one JSON line with a trailing newline and replies are read up to 8 MiB; a PreToolUse or UserPromptSubmit reply cut at that limit denies or blocks at any exit code; at exit 2 the reason is taken from the hook's stderr where there is any. The 524,288-value cap and the rule that a longer reply followed only by white space still reads are not modeled: any cut reply counts as past the limit.",
     "sites": [
       {
         "file": "src/harnesses/grok/profile.ts",
@@ -958,7 +959,7 @@
   },
   "X-24@grok": {
     "disposition": "diverges",
-    "note": "command hooks run; http and prompt hooks are reported as unsupported diagnostics (D6). With failClosed on PreToolUse or UserPromptSubmit, each selected run of one counts as a failure and blocks, as a failed run does in Grok; rosetta answers no prompt hook, and the guide does not say whether an unanswered one fails, so blocking is the fail-safe reading. Any other type is reported as a hook type this build doesn't know.",
+    "note": "command hooks run; http and prompt hooks are reported as unsupported diagnostics. With failClosed on PreToolUse or UserPromptSubmit, each selected run of one counts as a failure and blocks, as a failed run does in Grok; rosetta answers no prompt hook, and the guide does not say whether an unanswered one fails, so blocking is the fail-safe reading. Any other type is reported as a hook type this build doesn't know.",
     "sites": [
       {
         "file": "src/harnesses/grok/discover.ts",
@@ -1083,7 +1084,7 @@
   },
   "X-32@grok": {
     "disposition": "diverges",
-    "note": "A non-object updatedInput fails the run, {} is ignored and the object replaces the input wholesale, mapped back to Pi's arguments. The 124-level nesting denial is not applied; the [truncated] marker rule has nothing to guard because inputs are never cut.",
+    "note": "A non-object updatedInput blocks the call, where Grok fails the hook, which is fail-open (X-20@grok). {} is ignored, and an object replaces the input wholesale, mapped back to Pi's arguments. One nested past 124 levels blocks the call. The [truncated] marker rule has nothing to guard because inputs are never cut.",
     "sites": [
       {
         "file": "src/harnesses/grok/reply.ts",

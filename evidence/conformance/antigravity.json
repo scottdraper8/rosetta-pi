@@ -1,7 +1,7 @@
 {
   "AG-1": {
     "disposition": "conforms",
-    "note": "The home is ~/.gemini. ANTIGRAVITY_GEMINI_DIR is not honored: the 1.6.4 binary reads it only for plugin-CLI and shim child processes, and whether discovery honors it is not established.",
+    "note": "The home is ~/.gemini. ANTIGRAVITY_GEMINI_DIR is not honored: the references traced in the 1.6.4 binary are in the plugin-CLI and shim child-process setup, and whether the main process honors it for discovery was not traced.",
     "sites": [
       {
         "file": "src/harnesses/antigravity/paths.ts",
@@ -33,7 +33,7 @@
   },
   "AG-3": {
     "disposition": "diverges",
-    "note": "~/.gemini/config/rules/*.md are read. Plugin rules (~/.gemini/config/plugins/<plugin>/rules/) and rules named by rules.json manifests are not read (D6, AG-53); they are reported as unsupported.",
+    "note": "~/.gemini/config/rules/*.md are read. Plugin rules (~/.gemini/config/plugins/<plugin>/rules/) and rules named by rules.json manifests are not read (AG-53); they are reported as unsupported.",
     "sites": [
       {
         "file": "src/harnesses/antigravity/rules.ts",
@@ -155,7 +155,7 @@
   },
   "AG-9": {
     "disposition": "diverges",
-    "note": "Roots in upstream precedence: ~/.gemini/antigravity-cli/skills, ~/.gemini/skills, the project's .agents/.agent/_agents/_agent skills folders (cwd outward), ~/.gemini/config/skills, ~/.gemini/antigravity/skills, ~/.agents/skills. Plugin skills, skills.json manifests and the personal customization folder are not read (D6, AG-53). Rosetta's engine also withholds project skills until the folder is trusted (D3), while Antigravity loads them without trust.",
+    "note": "Roots in upstream precedence: ~/.gemini/antigravity-cli/skills, ~/.gemini/skills, the project's .agents/.agent/_agents/_agent skills folders (cwd outward), ~/.gemini/config/skills, ~/.gemini/antigravity/skills, ~/.agents/skills. Plugin skills, skills.json manifests and the personal customization folder are not read (AG-53). Rosetta's engine also withholds project skills until rosetta's project trust decision admits the folder, while Antigravity loads them without trust.",
     "sites": [
       {
         "file": "src/harnesses/antigravity/resources.ts",
@@ -173,7 +173,7 @@
   },
   "AG-10": {
     "disposition": "unsupported",
-    "note": "Workflows are not imported (D6). Existing workflow folders are reported as unsupported.",
+    "note": "Workflows are not imported. Existing workflow folders are reported as unsupported.",
     "sites": [
       {
         "file": "src/harnesses/antigravity/resources.ts",
@@ -187,7 +187,7 @@
   },
   "AG-11": {
     "disposition": "conforms",
-    "note": "Listings come from ~/.gemini/config/mcp_config.json and <cwd>/.agents/mcp_config.json (the workspace is the session directory), key mcpServers, read as HuJSON (a leading BOM dropped; comments and trailing commas allowed). The undocumented ~/.gemini/antigravity/ and ~/.gemini/antigravity-cli/ copies are not read: the 1.6.4 binary does not reference them. Plugin MCP servers are not listed (D6).",
+    "note": "Listings come from ~/.gemini/config/mcp_config.json and <cwd>/.agents/mcp_config.json (the workspace is the session directory), key mcpServers, read as HuJSON (a leading BOM dropped; comments and trailing commas allowed). The undocumented ~/.gemini/antigravity/ and ~/.gemini/antigravity-cli/ copies are not read; whether the binary reads them was not traced. Plugin MCP servers are not listed.",
     "sites": [
       {
         "file": "src/harnesses/antigravity/resources.ts",
@@ -201,7 +201,7 @@
   },
   "AG-12": {
     "disposition": "diverges",
-    "note": "~/.gemini/config/hooks.json and hooks.json in .agents/, .agent/, _agents/ and _agent/ from the repository root to cwd are read, as plain JSON with a leading BOM dropped; a file with comments or trailing commas is reported as invalid and its hooks do not run. Plugin hooks.json files are not read (D6).",
+    "note": "~/.gemini/config/hooks.json and hooks.json in .agents/, .agent/, _agents/ and _agent/ from the repository root to cwd are read, as plain JSON with a leading BOM dropped; a file with comments or trailing commas is reported as invalid and its hooks do not run. Plugin hooks.json files are not read.",
     "sites": [
       {
         "file": "src/harnesses/antigravity/config.ts",
@@ -249,7 +249,7 @@
   },
   "AG-14": {
     "disposition": "conforms",
-    "note": "PreInvocation fires at Pi turn_start and PostInvocation at turn_end, once per model request including follow-up requests after tool results.",
+    "note": "PreInvocation fires at Pi turn_start and PostInvocation at turn_end, once per model request including follow-up requests after tool results. PostInvocation does not fire for an aborted turn.",
     "sites": [
       {
         "file": "src/harnesses/antigravity/profile.ts",
@@ -543,7 +543,7 @@
   },
   "AG-33": {
     "disposition": "diverges",
-    "note": "SessionStart injectSteps systemMessage.systemMessage, userMessage and ephemeralMessage text reach the model through Pi's system prompt section rather than as conversation steps; errorMessage.userMessage is shown to the user only. Internal variants (toolCall, hookUserMessage, hookEphemeralMessage, checkpoint, modelApiContentId) are ignored.",
+    "note": "SessionStart injectSteps systemMessage.systemMessage, userMessage and ephemeralMessage text reach the model through Pi's system prompt section rather than as conversation steps; errorMessage.userMessage is shown to the user only. The other variants (toolCall, hookUserMessage, hookEphemeralMessage, checkpoint, modelApiContentId), some of them internal, are ignored.",
     "sites": [
       {
         "file": "src/harnesses/antigravity/hooks.ts",
@@ -571,7 +571,7 @@
   },
   "AG-35": {
     "disposition": "conforms",
-    "note": "Hooks run in the directory holding their hooks.json with the Pi process environment plus ANTIGRAVITY_CONVERSATION_ID (the Pi session id); CLAUDE_PROJECT_DIR is not set. Plugin hooks and their PLUGIN_ROOT/PLUGIN_DATA are not supported (D6).",
+    "note": "Hooks run in the directory holding their hooks.json with the Pi process environment plus ANTIGRAVITY_CONVERSATION_ID (the Pi session id); CLAUDE_PROJECT_DIR is not set. Plugin hooks and their PLUGIN_ROOT/PLUGIN_DATA are not supported.",
     "sites": [
       {
         "file": "src/harnesses/antigravity/hooks.ts",
@@ -617,7 +617,7 @@
   },
   "AG-38": {
     "disposition": "diverges",
-    "note": "/goal state (GoalState in the conversation trajectory) is not read. Candidates are inferred from implementation_plan.md and task.md: the objective is the first heading, status is complete when every task box is checked ([/] counts as open), else paused; every candidate is marked heuristic.",
+    "note": "/goal state (GoalState in the conversation trajectory) is not read. Candidates are inferred from implementation_plan.md and task.md: the objective is the first level-1 heading of implementation_plan.md, else its first non-blank line that does not start with ---, else the same from task.md; status is complete when every task box is checked ([/] counts as open), else paused; every candidate is marked heuristic.",
     "sites": [
       {
         "file": "src/harnesses/antigravity/goals.ts",
@@ -668,7 +668,7 @@
   },
   "AG-42": {
     "disposition": "diverges",
-    "note": "hooks.json in every customization folder from the repository root to cwd and ~/.gemini/config/hooks.json are read; enabled plugins' hooks are not (D6).",
+    "note": "hooks.json in every customization folder from the repository root to cwd and ~/.gemini/config/hooks.json are read; enabled plugins' hooks are not.",
     "sites": [
       {
         "file": "src/harnesses/antigravity/config.ts",
@@ -696,7 +696,7 @@
   },
   "AG-44": {
     "disposition": "conforms",
-    "note": "PLUGIN_ROOT and PLUGIN_DATA are never set because plugin hooks are not supported (D6).",
+    "note": "PLUGIN_ROOT and PLUGIN_DATA are never set because plugin hooks are not supported.",
     "sites": [
       {
         "file": "src/harnesses/antigravity/hooks.ts",
@@ -734,7 +734,7 @@
   },
   "AG-47": {
     "disposition": "unsupported",
-    "note": "Prompt handlers are not run (D6); each is reported as an Antigravity prompt hook. Ones upstream rejects (on PostToolUse, without prompt, or with a model outside inherit/flash/pro/flash_lite) are reported as invalid.",
+    "note": "Prompt handlers are not run, as rosetta runs only command hooks; each is reported as an Antigravity prompt hook. Ones upstream rejects (on PostToolUse, without prompt, or with a model outside inherit/flash/pro/flash_lite) are reported as invalid.",
     "sites": [
       {
         "file": "src/harnesses/antigravity/config.ts",
@@ -752,7 +752,7 @@
   },
   "AG-48": {
     "disposition": "unsupported",
-    "note": "Plugins, including portable Agent Plugins 1.1.0 hooks.json and its UserPromptSubmit event, are not supported (D6).",
+    "note": "Plugins, including portable Agent Plugins 1.1.0 hooks.json and its UserPromptSubmit event, are not supported.",
     "sites": [
       {
         "file": "src/harnesses/antigravity/profile.ts",
@@ -811,7 +811,7 @@
   },
   "AG-53": {
     "disposition": "unsupported",
-    "note": "rules.json, skills.json, agents.json and plugins.json manifests are not read because the 1.6.4 binary does not give their format; the personal customization folder from .gemini/config.json and plugin rules are not read (D6). Each is reported as unsupported where it exists.",
+    "note": "rules.json, skills.json, agents.json and plugins.json manifests are not read because the 1.6.4 binary does not give their format; the personal customization folder from .gemini/config.json and plugin rules are not read. Each is reported as unsupported where it exists.",
     "sites": [
       {
         "file": "src/harnesses/antigravity/rules.ts",
@@ -834,8 +834,8 @@
     ]
   },
   "X-1@antigravity": {
-    "disposition": "conforms",
-    "note": "Paths are resolved to real paths first; a .jj entry of any kind counts.",
+    "disposition": "diverges",
+    "note": "Paths are resolved to real paths first, and the nearest ancestor with any .git entry or any .jj entry is the root, with no depth limit. agy walks the lexical folder at most 20 levels up, requires HEAD in a .git directory, and also recognizes .hg and .repo (AG-54), so the root can differ for a symlinked working directory or those layouts.",
     "sites": [
       {
         "file": "src/harnesses/antigravity/paths.ts",
@@ -892,8 +892,8 @@
     ]
   },
   "X-11@antigravity": {
-    "disposition": "conforms",
-    "note": "Project hooks are scope project with folderTrust not-required, so rosetta's trust decision (D3) stands in for Antigravity's workspace trust; global hooks need no trust.",
+    "disposition": "diverges",
+    "note": "Project hooks are scope project with folderTrust not-required, so rosetta's project trust decision (Pi's saved decision, else rosetta's saved answer) stands in for Antigravity's workspace trust; global hooks need no trust. Project rules load without trust, as in Antigravity, but project skills are withheld until the project is trusted, while Antigravity loads them without trust (AG-9).",
     "sites": [
       {
         "file": "src/harnesses/antigravity/config.ts",
@@ -1020,7 +1020,7 @@
   },
   "X-24@antigravity": {
     "disposition": "unsupported",
-    "note": "Prompt handlers are not run (D6); see AG-47.",
+    "note": "Prompt handlers are not run, as rosetta runs only command hooks; see AG-47.",
     "sites": [
       {
         "file": "src/harnesses/antigravity/config.ts",

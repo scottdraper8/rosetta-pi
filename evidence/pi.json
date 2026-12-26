@@ -565,7 +565,7 @@
           "quote": "| Chained transformation | Later handlers receive the value returned by earlier `input`, `context`, `context_with_system`, `message_end`, `tool_result`, and `before_provider_request` handlers. |"
         }
       ],
-      "limits": "Pi's chaining semantics are confirmed.",
+      "limits": "",
       "verification": "ledger",
       "reviewedAt": "2026-12-23T15:45:00Z"
     },
@@ -977,7 +977,7 @@
           "quote": "Servers registered while the extension loads connect when the session starts, together with the `mcp.json` servers; servers registered later connect right away, and `pi.unregisterMcpServer()` closes the connection and makes the server's tools unreachable."
         }
       ],
-      "limits": "Importing changes behavior (it executes servers) and raises the same trust question as X-11. Field translation (TOML to JSON, VS Code `servers`, OpenCode shapes) follows mcp.md's migration table and is not verified here.",
+      "limits": "Importing changes behavior (it executes servers) and raises the same trust question as X-11@pi. Field translation (TOML to JSON, VS Code `servers`, OpenCode shapes) follows mcp.md's migration table and is not verified here.",
       "verification": "ledger",
       "reviewedAt": "2026-12-23T15:45:00Z"
     },
@@ -1083,7 +1083,7 @@
           "quote": "if (initialMessage) {\n            await session.prompt(initialMessage, { images: initialImages });\n        }\n        for (const message of messages) {\n            await session.prompt(message);\n        }\n        if (mode === \"text\") {\n            const state = session.state;"
         }
       ],
-      "limits": "Read from source. The print-mode goal tests show the race only through the old sendUserMessage path failing them.",
+      "limits": "Read from source. rosetta does not call pi.sendUserMessage, so no test exercises the race.",
       "verification": "test",
       "reviewedAt": "2026-12-23T15:45:00Z"
     },

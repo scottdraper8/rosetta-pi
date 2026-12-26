@@ -124,7 +124,7 @@ export function grokRules(ctx: DiscoveryContext): Discovery<RuleSource> {
           "unsupported",
           path,
           dir,
-          "Grok reads these rules through its Claude and Cursor compatibility; rosetta does not (D6)",
+          "Grok reads these rules through its Claude and Cursor compatibility; rosetta does not",
         ),
       );
   }
@@ -151,7 +151,7 @@ export function grokRules(ctx: DiscoveryContext): Discovery<RuleSource> {
             "unsupported",
             path,
             declined,
-            "Grok reads these rules through its Claude and Cursor compatibility; rosetta does not (D6)",
+            "Grok reads these rules through its Claude and Cursor compatibility; rosetta does not",
           ),
         );
     }
@@ -186,7 +186,7 @@ function declinedDirs(ctx: DiscoveryContext, names: readonly string[], what: str
           "unsupported",
           path,
           what,
-          `Grok reads ${what} here through its Claude and Cursor compatibility; rosetta does not (D6)`,
+          `Grok reads ${what} here through its Claude and Cursor compatibility; rosetta does not`,
         ),
       ),
   );
@@ -346,7 +346,7 @@ export function grokMcp(ctx: DiscoveryContext): Discovery<McpListing> {
             "unsupported",
             declined,
             name,
-            "Grok reads MCP servers here through its compatibility; rosetta does not (D6)",
+            "Grok reads MCP servers here through its compatibility; rosetta does not",
           ),
         );
     }

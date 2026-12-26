@@ -210,7 +210,7 @@
   },
   "PI-19": {
     "disposition": "diverges",
-    "note": "Hook compactInstructions are not passed to Pi's compaction: session_before_compact accepts only cancel or a complete compaction result.",
+    "note": "Hook compaction instructions, such as Claude PreCompact stdout, are not passed to Pi's compaction: session_before_compact accepts only cancel or a complete compaction result.",
     "sites": [
       {
         "file": "src/hooks/engine.ts",
@@ -330,7 +330,7 @@
   },
   "PI-30": {
     "disposition": "unsupported",
-    "note": "pi.getMcpServers() is used to mark servers as in Pi. Importing harness MCP servers through pi.registerMcpServer is not implemented (D6).",
+    "note": "pi.getMcpServers() is used to mark servers as in Pi. Importing harness MCP servers through pi.registerMcpServer is not implemented; harness MCP servers are only listed.",
     "sites": [
       {
         "file": "src/pi.ts",

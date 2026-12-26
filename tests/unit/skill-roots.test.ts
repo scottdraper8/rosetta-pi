@@ -30,16 +30,13 @@ test("X-8@claude: a Claude skill is <root>/<name>/SKILL.md, one level, and symli
   assert.equal(scan.versionedPackages, false);
 });
 
-test("X-8@codex: Codex keeps descending past a SKILL.md, prunes hidden directories, follows directory symlinks, and has no node_modules exclusion (oracle: codex-rs/ext/skills/src/loader/discovery.rs:73, :142)", async () => {
+test("X-8@codex: Codex keeps descending past a SKILL.md, prunes hidden directories, follows directory symlinks, has no node_modules exclusion, and reaches skill folders six levels deep (oracle: codex-rs/ext/skills/src/loader/discovery.rs:73, :142; discovery_tests.rs:98-103)", async () => {
   const scan = await policy("codex");
   assert.equal(scan.descendPastSkill, true);
   assert.equal(scan.skipHidden, true);
   assert.equal(scan.followSymlinks, true);
   assert.equal(scan.skipNames.includes("node_modules"), false);
-  assert.ok(
-    scan.maxDepth >= 5,
-    `depth ${scan.maxDepth} (MAX_SCAN_DEPTH 6, root counting unreconciled)`,
-  );
+  assert.equal(scan.maxDepth, 6);
 });
 
 test("X-8@grok: Grok loads a skill nested inside another skill (oracle: Grok 1.0.116 user guide, skills discovery, including nested folders)", async () => {

@@ -25,7 +25,7 @@ import {
   TOOLS,
 } from "./profile.js";
 import { parse } from "./reply.js";
-import { grokToolViews, toolResult } from "./views.js";
+import { cutInput, grokToolViews, toolResult } from "./views.js";
 
 function own(handler: HookHandler): GrokHandler {
   const found = handlerData.get(handler);
@@ -52,14 +52,18 @@ function binding(event: GrokEvent): EventBinding {
   return { nativeEvent: event, moment, role };
 }
 
+function cutOff(data: EventData): boolean {
+  return data.settle?.outcome === "completed" && data.settle.stopReason === SESSION.outputLimitStop;
+}
+
 const bindings: EventBinding[] = [
   binding("SessionStart"),
   binding("UserPromptSubmit"),
   binding("PreToolUse"),
   { ...binding("PostToolUse"), when: (data) => !dispatchFailure(data) },
   { ...binding("PostToolUseFailure"), when: dispatchFailure },
-  { ...binding("Stop"), when: (data) => data.settle?.outcome === "completed" },
-  { ...binding("StopFailure"), when: (data) => data.settle?.outcome === "error" },
+  { ...binding("Stop"), when: (data) => data.settle?.outcome === "completed" && !cutOff(data) },
+  { ...binding("StopFailure"), when: (data) => data.settle?.outcome === "error" || cutOff(data) },
   { ...binding("StopCancelled"), when: (data) => cancelReason(data) !== undefined },
   binding("PreCompact"),
   binding("PostCompact"),
@@ -68,6 +72,7 @@ const bindings: EventBinding[] = [
 ];
 
 function errorClass(data: EventData): string {
+  if (cutOff(data)) return SESSION.outputLimitClass;
   const status = data.settle?.error?.status;
   const classes = MATCHERS.stopFailureClasses;
   if (status === undefined) return "unknown";
@@ -137,6 +142,10 @@ function selects(
   return matcherSelects(grammar, matcher, value === undefined ? [] : [value]);
 }
 
+function recheck(rewriter: HookHandler, handler: HookHandler): boolean {
+  return own(handler).managedPolicy && handler.precedence > rewriter.precedence;
+}
+
 function policy(binding: EventBinding, _context: PolicyContext): CombinationPolicy {
   const event = binding.nativeEvent as GrokEvent;
   const gate = event === "PreToolUse" || event === "UserPromptSubmit";
@@ -154,6 +163,7 @@ function policy(binding: EventBinding, _context: PolicyContext): CombinationPoli
       : event === "SessionEnd"
         ? COMBINATION.sessionEndBudgetMs
         : TIMEOUTS.sessionStopBudgetMs,
+    ...(event === "PreToolUse" ? { recheck } : {}),
   };
 }
 
@@ -192,13 +202,14 @@ function payload(
   const call = data.tool?.call;
   const result = data.tool?.result;
   if (facts.matcher === "tool" && view && call) {
+    const input = cutInput(call, view.input);
     out.toolName = view.name;
     out.toolUseId = call.callId;
-    out.toolInput = view.input;
-    out.toolInputTruncated = false;
+    out.toolInput = input.value;
+    out.toolInputTruncated = input.truncated;
     out.tool_name = view.name;
     out.tool_use_id = call.callId;
-    out.tool_input = view.input;
+    out.tool_input = input.value;
   }
   const lastAssistant = clip(
     data.settle?.lastAssistantText ?? data.turnEnd?.lastAssistantText ?? "",
@@ -299,18 +310,21 @@ function spawn(
   environment: Readonly<Record<string, string | undefined>>,
 ): SpawnPlan {
   const found = own(handler);
+  const launch = (file: string, args: readonly string[]): SpawnPlan =>
+    found.via
+      ? { kind: "exec", file: found.via[0] as string, args: [...found.via.slice(1), file, ...args] }
+      : { kind: "exec", file, args };
   if (found.args && found.file) {
     const allowed = new Set([...Object.keys(found.env), ...ENV.reserved]);
     const runner = runnerVariables(handler, data);
     const lookup = (name: string) =>
       allowed.has(name) ? (runner[name] ?? found.env[name] ?? environment[name]) : undefined;
-    return {
-      kind: "exec",
-      file: found.file,
-      args: found.args.map((arg) => substitute(arg, lookup)),
-    };
+    return launch(
+      found.file,
+      found.args.map((arg) => substitute(arg, lookup)),
+    );
   }
-  if (found.file) return { kind: "exec", file: found.file, args: [] };
+  if (found.file) return launch(found.file, []);
   return { kind: "shell", shell: ENV.shell, shellArgs: ENV.shellArgs, command: found.command };
 }
 

@@ -11,7 +11,7 @@ import type {
   ScanPolicy,
   SkillRoot,
 } from "../types.js";
-import { antigravityHome, projectLevels } from "./paths.js";
+import { antigravityHome, personalAgentsDir, projectLevels, workingDir } from "./paths.js";
 import { CUSTOMIZATION, DECLINED, MCP, SKILLS } from "./profile.js";
 
 function diagnostic(
@@ -44,11 +44,21 @@ export function antigravitySkills(ctx: DiscoveryContext): Discovery<SkillRoot> {
       seen,
     ),
   ];
+  const personal = personalAgentsDir(ctx);
   items.push(
     ...skillRoots(
       "antigravity",
       "project",
-      projectLevels(ctx.cwd)
+      personal === undefined ? [] : [join(personal, SKILLS.projectDir)],
+      SCAN,
+      seen,
+    ),
+  );
+  items.push(
+    ...skillRoots(
+      "antigravity",
+      "project",
+      projectLevels(workingDir(ctx))
         .reverse()
         .flatMap((dir) => CUSTOMIZATION.dirs.map((name) => join(dir, name, SKILLS.projectDir))),
       SCAN,
@@ -74,7 +84,7 @@ export function antigravitySkills(ctx: DiscoveryContext): Discovery<SkillRoot> {
 export function antigravityCommands(ctx: DiscoveryContext): Discovery<CommandFile> {
   const home = antigravityHome(ctx).path;
   const dirs = DECLINED.workflows.userDirs.map((dir) => join(home, dir));
-  for (const level of projectLevels(ctx.cwd))
+  for (const level of projectLevels(workingDir(ctx)))
     for (const name of CUSTOMIZATION.dirs)
       dirs.push(join(level, name, DECLINED.workflows.projectDir));
   const diagnostics = dirs

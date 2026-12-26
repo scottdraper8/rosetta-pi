@@ -38,6 +38,8 @@ import {
   MATCHERS,
   SOURCES,
   TIMEOUTS,
+  WINDOWS,
+  WORKSPACE,
 } from "./profile.js";
 
 export interface GrokHandler {
@@ -49,6 +51,9 @@ export interface GrokHandler {
   root: string;
   runName: string;
   key: string;
+  managedPolicy: boolean;
+  via?: readonly string[] | undefined;
+  refused?: string | undefined;
 }
 
 export const handlerData = new WeakMap<HookHandler, GrokHandler>();
@@ -118,10 +123,10 @@ function singlePath(command: string): string | undefined {
   return double ? double[1] : undefined;
 }
 
-function isExecutable(path: string): boolean {
+function isExecutable(path: string, platform: NodeJS.Platform): boolean {
   try {
     const stat = statSync(path);
-    return stat.isFile() && (process.platform === "win32" || (stat.mode & 0o111) !== 0);
+    return stat.isFile() && (platform === "win32" || (stat.mode & 0o111) !== 0);
   } catch {
     return false;
   }
@@ -131,19 +136,63 @@ const PROJECT_DIR_PATH = new RegExp(
   `^(?:\\$\\{${ENV.projectDir}\\}|\\$${ENV.projectDir})[/\\\\](.+)$`,
 );
 
-function resolveProgram(path: string, dir: string, root: string, env: Env): string {
+function pathExtensions(env: Env, platform: NodeJS.Platform): string[] {
+  if (platform !== "win32") return [""];
+  const listed = (env[WINDOWS.pathExtEnv] ?? "").split(WINDOWS.pathListSeparator).filter(Boolean);
+  return ["", ...listed];
+}
+
+function searchPath(name: string, env: Env, platform: NodeJS.Platform): string | undefined {
+  const separator = platform === "win32" ? WINDOWS.pathListSeparator : delimiter;
+  for (const entry of (env.PATH ?? "").split(separator)) {
+    if (!entry || !isAbsolute(entry)) continue;
+    for (const ext of pathExtensions(env, platform)) {
+      const candidate = join(entry, `${name}${ext}`);
+      if (isExecutable(candidate, platform)) return candidate;
+    }
+  }
+  return undefined;
+}
+
+function resolveProgram(
+  path: string,
+  dir: string,
+  root: string,
+  env: Env,
+  platform: NodeJS.Platform,
+): string {
   const projectDir = PROJECT_DIR_PATH.exec(path);
   if (projectDir?.[1] && !isAbsolute(projectDir[1])) return join(root, projectDir[1]);
   if (isAbsolute(path)) return path;
   if (/[/\\]/.test(path)) return join(dir, path);
-  const beside = join(dir, path);
-  if (isFile(beside)) return beside;
-  for (const entry of (env.PATH ?? "").split(delimiter)) {
-    if (!entry || !isAbsolute(entry)) continue;
-    const candidate = join(entry, path);
-    if (isExecutable(candidate)) return candidate;
+  for (const ext of pathExtensions(env, platform)) {
+    const beside = join(dir, `${path}${ext}`);
+    if (isFile(beside)) return beside;
   }
-  return path;
+  return searchPath(path, env, platform) ?? path;
+}
+
+function windowsLaunch(
+  file: string,
+  env: Env,
+  platform: NodeJS.Platform,
+): { via: readonly string[] | undefined; refused: string | undefined } {
+  if (platform !== "win32") return { via: undefined, refused: undefined };
+  const ext = extname(file).toLowerCase();
+  if (ext === WINDOWS.script) {
+    const shell = searchPath(WINDOWS.pwsh, env, platform) ?? WINDOWS.windowsPowerShell;
+    return { via: [shell, ...WINDOWS.scriptArgs], refused: undefined };
+  }
+  if ((WINDOWS.batch as readonly string[]).includes(ext))
+    return {
+      via: [env[WINDOWS.comSpecEnv] || WINDOWS.cmd, ...WINDOWS.cmdArgs],
+      refused: undefined,
+    };
+  if ((WINDOWS.direct as readonly string[]).includes(ext))
+    return { via: undefined, refused: undefined };
+  if (env[WINDOWS.shellEnv]?.trim().toLowerCase() === WINDOWS.gitBash)
+    return { via: undefined, refused: undefined };
+  return { via: undefined, refused: WINDOWS.cannotStart(file) };
 }
 
 function timeoutMs(event: GrokEvent, seconds: number | undefined, env: Env): number {
@@ -312,6 +361,7 @@ class Collector {
         root: this.root,
         runName: "",
         key: JSON.stringify([event, spec]),
+        managedPolicy: source.enforced,
       };
       handlerData.set(handler, own);
       this.loaded.push({ handler, own, source, tier: source.tier, order: this.loaded.length });
@@ -366,6 +416,9 @@ class Collector {
       );
 
     const own = this.resolve(source, event, command, args, env);
+    const failClosed = wantsFailClosed && EVENTS[event].failClosed;
+    if (own.refused !== undefined && !failClosed)
+      return this.note("invalid", path, name, own.refused);
     const handler: HookHandler = {
       harness: "grok",
       name,
@@ -378,10 +431,10 @@ class Collector {
       identity: own.file ? (args ? JSON.stringify([own.file, ...args]) : own.file) : own.command,
       timeoutMs: timeoutMs(event, seconds, this.ctx.env),
       execution: "sync",
-      failClosed: wantsFailClosed && EVENTS[event].failClosed,
+      failClosed,
       folderTrust: "not-required",
       precedence: precedence(event, source.tier),
-      unsupported: undefined,
+      unsupported: own.refused,
     };
     handlerData.set(handler, own);
     this.loaded.push({ handler, own, source, tier: source.tier, order: this.loaded.length });
@@ -395,25 +448,28 @@ class Collector {
     args: readonly string[] | undefined,
     env: Readonly<Record<string, string>>,
   ): GrokHandler {
-    const base = { event, args, env, root: this.root, runName: "" };
+    const base = { event, args, env, root: this.root, runName: "", managedPolicy: source.enforced };
+    const platform = this.ctx.platform;
     let file: string | undefined;
     let expanded = command;
     if (args) {
-      file = resolveProgram(command.trim(), source.dir, this.root, this.ctx.env);
+      file = resolveProgram(command.trim(), source.dir, this.root, this.ctx.env, platform);
     } else {
       expanded = substitute(command, (name) =>
         RUNNER.has(name) ? undefined : (env[name] ?? this.ctx.env[name]),
       );
       const path = singlePath(expanded);
-      if (path !== undefined) file = resolveProgram(path, source.dir, this.root, this.ctx.env);
+      if (path !== undefined)
+        file = resolveProgram(path, source.dir, this.root, this.ctx.env, platform);
     }
+    const launch = file ? windowsLaunch(file, this.ctx.env, platform) : undefined;
     const key = JSON.stringify([
       event,
       file ?? expanded,
       args ?? null,
       Object.entries(env).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),
     ]);
-    return { ...base, file, command: expanded, key };
+    return { ...base, file, command: expanded, key, via: launch?.via, refused: launch?.refused };
   }
 
   readFile(source: Source): void {
@@ -480,6 +536,10 @@ function lines(path: string): string[] {
   }
 }
 
+function machinePath(ctx: HookDiscoveryContext, path: string): string {
+  return ctx.systemRoot === undefined ? path : join(ctx.systemRoot, path);
+}
+
 function managedOnly(
   layers: ReadonlyArray<{ label: string; file: TomlFile; path: string }>,
   ctx: HookDiscoveryContext,
@@ -490,7 +550,8 @@ function managedOnly(
     if (layer.label === "user") continue;
     if (layer.file.kind === "ok" && engaged(layer.file.value)) return layer.path;
   }
-  const claude = MANAGED_ONLY.claudeManagedSettings[ctx.platform];
+  const listed = MANAGED_ONLY.claudeManagedSettings[ctx.platform];
+  const claude = listed && machinePath(ctx, listed);
   if (claude && engaged(asRecord(readJson(claude)))) return claude;
   return undefined;
 }
@@ -526,7 +587,7 @@ export function discover(ctx: HookDiscoveryContext): HookDiscovery {
   const ws = workspace(ctx);
   const collector = new Collector(ctx, ws.root);
   const layers = SOURCES.layers.map((layer) => {
-    const dir = layer.dir === "system" ? SOURCES.systemDir : home;
+    const dir = layer.dir === "system" ? machinePath(ctx, SOURCES.systemDir) : home;
     const path = join(dir, layer.file);
     return { ...layer, dir, path, file: readToml(ctx.parse, path) };
   });
@@ -572,7 +633,14 @@ export function discover(ctx: HookDiscoveryContext): HookDiscovery {
       });
   }
 
-  if (!ws.noProjectHooks) {
+  if (ws.unopenable !== undefined && !ws.noProjectHooks)
+    collector.note(
+      "invalid",
+      join(ws.root, WORKSPACE.repoMarker.name),
+      undefined,
+      `no project hooks load: git cannot open the repository (${ws.unopenable})`,
+    );
+  if (!ws.noProjectHooks && ws.unopenable === undefined) {
     for (const dir of ws.dirs) {
       const below = relative(ws.root, dir).split("\\").join("/");
       collector.readDir(
@@ -665,6 +733,7 @@ function finish(
       entry.handler.precedence = winner.handler.precedence;
       entry.handler.failClosed = failClosed;
       entry.own.runName = winner.handler.name;
+      entry.own.managedPolicy = winner.source.enforced;
     }
   }
   for (const entry of kept) {

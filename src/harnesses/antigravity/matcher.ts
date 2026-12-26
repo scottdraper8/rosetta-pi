@@ -1,6 +1,6 @@
 import { matcherForm } from "../common/matcher.js";
 import { re2Source } from "../common/re2.js";
-import { type AntigravityEvent, EVENTS, MATCHER } from "./profile.js";
+import { type AntigravityEvent, EVENTS, MATCHER, RE2 } from "./profile.js";
 
 export type ToolMatcher =
   | { kind: "all" }
@@ -10,7 +10,7 @@ export type ToolMatcher =
 
 export function readToolMatcher(matcher: string | undefined): ToolMatcher {
   if (matcher === undefined || MATCHER.matchAll.includes(matcher)) return { kind: "all" };
-  const translated = re2Source(matcher);
+  const translated = re2Source(matcher, RE2);
   if (!translated.ok)
     return {
       kind: translated.kind === "rejected" ? "invalid" : "untranslatable",

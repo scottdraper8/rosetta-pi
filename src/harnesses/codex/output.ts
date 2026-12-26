@@ -1,6 +1,9 @@
+import { randomUUID } from "node:crypto";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { asRecord } from "../../shared.js";
 import type { ExecResult, HookOutcome } from "../types.js";
-import { type CodexEvent, EVENTS, OUTPUT } from "./profile.js";
+import { type CodexEvent, EVENTS, HANDLER, OUTPUT, SPILL } from "./profile.js";
 
 type Field =
   | "bool"
@@ -334,4 +337,65 @@ export function parseCodexOutput(
   }
   const compact = event === "PreCompact" || event === "PostCompact";
   return { ...out, failure: (compact && stderr) || `hook exited with code ${code}` };
+}
+
+const approxTokens = (bytes: number) => Math.ceil(bytes / SPILL.bytesPerToken);
+
+function floorBoundary(bytes: Buffer, index: number): number {
+  let at = Math.min(index, bytes.length);
+  while (at > 0 && at < bytes.length && ((bytes[at] ?? 0) & 0xc0) === 0x80) at -= 1;
+  return at;
+}
+
+function ceilBoundary(bytes: Buffer, index: number): number {
+  let at = Math.max(index, 0);
+  while (at < bytes.length && ((bytes[at] ?? 0) & 0xc0) === 0x80) at += 1;
+  return at;
+}
+
+function lineCount(text: string): number {
+  if (!text) return 0;
+  return text.split("\n").length - (text.endsWith("\n") ? 1 : 0);
+}
+
+function truncateMiddle(text: string, tokens: number): string {
+  const bytes = Buffer.from(text, "utf8");
+  const budget = tokens * SPILL.bytesPerToken;
+  if (bytes.length <= budget) return text;
+  const left = Math.floor(budget / 2);
+  const head = bytes.subarray(0, floorBoundary(bytes, left)).toString("utf8");
+  const tail = bytes.subarray(ceilBoundary(bytes, bytes.length - (budget - left))).toString("utf8");
+  return `${SPILL.header(approxTokens(bytes.length), lineCount(text))}${head}${SPILL.marker(approxTokens(bytes.length - budget))}${tail}`;
+}
+
+/** Codex's hook output spill: text over `limit` approximate tokens is saved under `dir` and replaced by a preview. */
+export function spillText(text: string, limit: number, dir: string): string {
+  if (limit === 0 || approxTokens(Buffer.byteLength(text, "utf8")) <= limit) return text;
+  const path = join(dir, `${randomUUID()}.txt`);
+  try {
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(path, text);
+  } catch {
+    return truncateMiddle(text, limit);
+  }
+  const footer = `${SPILL.footer}${path}`;
+  const preview = Math.max(0, limit - approxTokens(Buffer.byteLength(footer, "utf8")));
+  return `${truncateMiddle(text, preview)}${footer}`;
+}
+
+export function spillOutcome(
+  event: CodexEvent,
+  outcome: HookOutcome,
+  contextLimit: number,
+  dir: string,
+): HookOutcome {
+  const spilled: HookOutcome = {
+    ...outcome,
+    context: outcome.context.map((text) => spillText(text, contextLimit, dir)),
+  };
+  if (outcome.continueWith !== undefined)
+    spilled.continueWith = spillText(outcome.continueWith, HANDLER.defaultContextLimit, dir);
+  if (event === "PostToolUse" && outcome.replaceOutput !== undefined)
+    spilled.replaceOutput = spillText(outcome.replaceOutput, HANDLER.defaultContextLimit, dir);
+  return spilled;
 }

@@ -10,12 +10,20 @@ import {
   eventData,
   handlersByCommand,
   loadHarness,
+  namedView,
   piCall,
   toolCallData,
   viewsOf,
 } from "../support/harness.ts";
 
-const RULES = ["Bash(git *)", "Bash(ls *)", "Grep(TODO)"];
+const RULES = [
+  "Bash(git *)",
+  "Bash(ls *)",
+  "Grep(TODO)",
+  "Read(!sample.env)",
+  "mcp__github__*",
+  "mcp__*",
+];
 
 describe("Claude `if` permission-rule filters", () => {
   const env = createTestEnv();
@@ -66,6 +74,49 @@ describe("Claude `if` permission-rule filters", () => {
       assert.equal(runs(rule, call), expected);
     });
   }
+
+  test("CC-20: a path pattern starting with ! is a gitignore negation that carves nothing out on its own, so it selects no file (oracle: Claude permissions docs, Special characters and ! negation)", () => {
+    for (const path of ["sample.env", "!sample.env", "other.env"])
+      assert.equal(runs("Read(!sample.env)", piCall("read", { path })), false, path);
+  });
+
+  test("CC-20: a tool-name glob counts only after a glob-free mcp__<server>__ prefix, as in allow rules (oracle: Claude permissions docs, Tool name wildcards; hooks docs, if dir/** matches as an allow rule)", () => {
+    const view = namedView("mcp__github__search");
+    const handler = (rule: string) => handlers.get(`/bin/true if${RULES.indexOf(rule)}`);
+    const select = (rule: string, shown = view) => {
+      const found = handler(rule);
+      assert.ok(found, `precondition: handler with if ${rule} discovered`);
+      return claude.hooks.selects(found, binding(claude, "PreToolUse"), eventData(env), shown);
+    };
+    assert.equal(select("mcp__github__*"), true);
+    assert.equal(select("mcp__github__*", namedView("mcp__slack__search")), false);
+    assert.equal(select("mcp__*"), false);
+  });
+
+  test("CC-20: on Windows a drive path is normalized to POSIX form, so //c/**/.env selects a .env anywhere on drive C (oracle: Claude permissions docs, Where a pattern anchors, Windows)", () => {
+    const winEnv = { ...env, repo: "C:\\Users\\alice\\proj" };
+    claudeSettings(env, join(env.home, ".claude", "settings.json"), {
+      PreToolUse: [
+        { hooks: [{ command: "/bin/true win-drive", if: "Read(//c/**/.env)" }] },
+        { hooks: [{ command: "/bin/true win-relative", if: "Read(.env)" }] },
+      ],
+    });
+    const found = handlersByCommand(claude, discoveryContext(env, { platform: "win32" }));
+    const data = eventData(winEnv);
+    const view = namedView("Read", { file_path: "C:\\Users\\alice\\proj\\sub\\.env" });
+    for (const command of ["/bin/true win-drive", "/bin/true win-relative"]) {
+      const handler = found.get(command);
+      assert.ok(handler, `precondition: ${command} discovered`);
+      assert.equal(claude.hooks.selects(handler, binding(claude, "PreToolUse"), data, view), true);
+    }
+    const other = namedView("Read", { file_path: "D:\\Users\\alice\\proj\\.env" });
+    const drive = found.get("/bin/true win-drive") as HookHandler;
+    assert.equal(
+      claude.hooks.selects(drive, binding(claude, "PreToolUse"), data, other),
+      false,
+      "control: another drive does not match //c/",
+    );
+  });
 
   test("CC-53 CC-20: a handler with if on a non-tool event does not run (oracle: Claude hooks docs, Common fields, if row)", () => {
     const handler = handlers.get("/bin/true prompt-if");

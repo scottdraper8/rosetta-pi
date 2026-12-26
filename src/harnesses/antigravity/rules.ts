@@ -12,7 +12,13 @@ import type {
   RuleTrigger,
   Scope,
 } from "../types.js";
-import { antigravityHome, projectLevels, repoRoot } from "./paths.js";
+import {
+  antigravityHome,
+  personalAgentsDir,
+  projectLevels,
+  repoRoot,
+  workingDir,
+} from "./paths.js";
 import { CONTEXT, CUSTOMIZATION, DECLINED, HOME, RULES } from "./profile.js";
 
 function diagnostic(
@@ -210,7 +216,11 @@ function contextSource(
   };
 }
 
-function declinedDiagnostics(home: string, levels: readonly string[]): Diagnostic[] {
+function declinedDiagnostics(
+  home: string,
+  levels: readonly string[],
+  personal: string | undefined,
+): Diagnostic[] {
   const out: Diagnostic[] = [];
   const plugins = join(home, DECLINED.plugins.userDir);
   try {
@@ -220,17 +230,13 @@ function declinedDiagnostics(home: string, levels: readonly string[]): Diagnosti
   const roots = [
     join(home, "config"),
     ...levels.flatMap((dir) => CUSTOMIZATION.dirs.map((name) => join(dir, name))),
+    ...(personal === undefined ? [] : [personal]),
   ];
   for (const root of roots)
     for (const file of DECLINED.manifests.files) {
       const path = join(root, file);
       if (isFile(path)) out.push(diagnostic("unsupported", path, file, DECLINED.manifests.message));
     }
-  for (const dir of levels) {
-    const path = join(dir, DECLINED.personal.file);
-    if (isFile(path))
-      out.push(diagnostic("unsupported", path, undefined, DECLINED.personal.message));
-  }
   return out;
 }
 
@@ -253,7 +259,7 @@ export function antigravityRules(ctx: DiscoveryContext): Discovery<RuleSource> {
     items.push(source);
   };
   const project: Array<RuleSource | undefined> = [];
-  const levels = projectLevels(ctx.cwd);
+  const levels = projectLevels(workingDir(ctx));
   for (const level of levels) {
     const push = (source: RuleSource | undefined) => project.push(source);
     for (const file of CONTEXT.projectFiles)
@@ -271,11 +277,21 @@ export function antigravityRules(ctx: DiscoveryContext): Discovery<RuleSource> {
       for (const file of markdownFiles(join(level, name, RULES.projectDir)))
         push(ruleSource(file, "project", ctx.parse, diagnostics));
   }
+  const personal = personalAgentsDir(ctx);
+  if (personal !== undefined) {
+    for (const file of CONTEXT.projectFiles)
+      project.push(contextSource(join(personal, file), "project", ctx.parse, diagnostics));
+    for (const file of markdownFiles(join(personal, RULES.projectDir)))
+      project.push(ruleSource(file, "project", ctx.parse, diagnostics));
+  }
   const homeRoots = [home, realOrResolved(home), realOrResolved(join(home, HOME.configDir))];
   const inHome = (path: string) => homeRoots.some((dir) => isWithin(dir, path));
+  const start = workingDir(ctx);
   const workspace = realOrResolved(ctx.cwd);
-  const root = repoRoot(workspace) ?? workspace;
-  const nested = [ctx.cwd, workspace, root].filter(inHome);
+  const lexicalRoot = repoRoot(start) ?? start;
+  const root = realOrResolved(lexicalRoot);
+  const nested = [ctx.cwd, start, workspace, root].filter(inHome);
+  if (lexicalRoot !== root && inHome(lexicalRoot)) nested.push(lexicalRoot);
   const skipped = new Set<string>();
   for (const source of project) {
     if (source?.trigger.kind !== "always") continue;
@@ -293,6 +309,6 @@ export function antigravityRules(ctx: DiscoveryContext): Discovery<RuleSource> {
   for (const file of markdownFiles(join(home, RULES.userDir)))
     add(ruleSource(file, "user", ctx.parse, diagnostics));
   for (const source of project) add(source);
-  diagnostics.push(...declinedDiagnostics(home, levels));
+  diagnostics.push(...declinedDiagnostics(home, levels, personal));
   return { items, diagnostics };
 }

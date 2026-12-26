@@ -10,6 +10,7 @@ export const target = {
 
 export const HOME = {
   claims: ["CC-1"],
+  /** Read from managed settings' env block first (the last managed file that sets it wins), then the process environment. */
   variable: "CLAUDE_CONFIG_DIR",
   defaultDir: ".claude",
   /** With the variable set, the user config file moves inside the home; otherwise it sits beside it in `~`. */
@@ -19,6 +20,10 @@ export const HOME = {
 export const MEMORY = {
   claims: ["CC-2", "CC-4", "CC-8", "CC-58", "X-2@claude", "X-5@claude"],
   userFile: "CLAUDE.md",
+  /** In the managed settings directory; loads before user and project files and cannot be excluded. */
+  managedFile: "CLAUDE.md",
+  /** Managed CLAUDE.md content inline in a managed settings file. */
+  managedKey: "claudeMd",
   projectFiles: ["CLAUDE.md", ".claude/CLAUDE.md", "CLAUDE.local.md"],
   agentsFiles: ["AGENTS.md", ".claude/AGENTS.md"],
   importHops: 4,
@@ -35,6 +40,23 @@ export const MEMORY = {
   andAgentsMode: "claude-md-and-agents-md",
 } as const;
 
+export const EXTERNAL_IMPORTS = {
+  claims: ["CC-8"],
+  /** Per project in Claude's config file, under `projects.<path>`. */
+  projectsKey: "projects",
+  approvedKey: "hasClaudeMdExternalIncludesApproved",
+  shownKey: "hasClaudeMdExternalIncludesWarningShown",
+  title: "Allow external CLAUDE.md file imports?",
+  body: "This project's CLAUDE.md or .claude/rules imports files outside the current working directory. Never allow this for third-party repositories.",
+  listLabel: "External imports:",
+  skipped: (from: string) =>
+    `external import from ${from} not loaded: external imports are not approved for this project`,
+  skippedRule:
+    "symlinked rule outside the working directory not loaded: external imports are not approved for this project",
+  skippedPathsRule:
+    "symlinked rule outside the working directory not loaded: with external imports approved, only rules without paths load",
+} as const;
+
 export const NESTED_MEMORY = {
   claims: ["CC-4"],
   files: ["CLAUDE.md", "CLAUDE.local.md"],
@@ -42,8 +64,14 @@ export const NESTED_MEMORY = {
   pathTools: ["read", "write", "edit"],
   readTool: "read",
   shellTool: "bash",
-  /** Characters of an on-demand file Claude receives: 40,000 up to a 200K window, 150,000 at 1M. */
-  sizeLimit: { largeWindowTokens: 1_000_000, small: 40_000, large: 150_000 },
+  /** Characters of an on-demand file Claude receives: 40,000 up to a 200K window; at 1M, 200,000 on Opus 4.6 and Sonnet 4.6 and 150,000 on later models. */
+  sizeLimit: {
+    largeWindowTokens: 1_000_000,
+    small: 40_000,
+    large: 150_000,
+    earlierLarge: 200_000,
+    earlierModels: /claude-(?:opus|sonnet)-4-6(?!\d)/,
+  },
   bashViews: {
     files: ["cat", "nl", "bat", "batcat", "head", "tail"],
     search: ["grep", "egrep", "fgrep", "rg"],
@@ -52,6 +80,8 @@ export const NESTED_MEMORY = {
     valueOptions: ["-n", "-c", "-e", "-f", "-m", "-A", "-B", "-C", "-g", "-t"],
     patternOptions: ["-e", "-f"],
     disqualified: /[|<>;&`\n]|\$\(/,
+    /** Line numbers nl, cat -n and grep -n put before a line of the file. */
+    linePrefix: /^\s*\d+(?:\t|[:-])/,
   },
 } as const;
 
@@ -72,6 +102,10 @@ export const SKILLS = {
   file: "SKILL.md",
   reservedNames: ["synced", "anthropic-skills"],
   repoMarker: ".git",
+  nameKey: "name",
+  descriptionKey: "description",
+  disableModelKey: "disable-model-invocation",
+  qualifierSeparator: ":",
 } as const;
 
 export const COMMANDS = {
@@ -89,7 +123,39 @@ export const COMMANDS = {
     skillDir: "CLAUDE_SKILL_DIR",
     projectDir: "CLAUDE_PROJECT_DIR",
   },
-  shellInjection: ["!`", "```!"],
+} as const;
+
+export const INJECTION = {
+  claims: ["X-10@claude"],
+  /** `!` at the start of a line or after whitespace, then a backquoted command. */
+  inline: /(^|\s)!`([^`\n]+)`/gm,
+  block: /```!\s*\n([\s\S]*?)\n?```/g,
+  tool: "Bash",
+  allowedToolsKey: "allowed-tools",
+  allowedToolsSplit: /[\s,]+(?![^(]*\))/,
+  permissionsKey: "permissions",
+  allowKey: "allow",
+  denyKey: "deny",
+  askKey: "ask",
+  disableKey: "disableSkillShellExecution",
+  disabledText: "[shell command execution disabled by policy]",
+  permissionFailed: "Shell command permission check failed for pattern",
+  commandFailed: "Shell command failed for pattern",
+  /** Commands whose exit code 1 the Bash tool counts as a normal result. */
+  exitOneCommands: [
+    "grep",
+    "rg",
+    "egrep",
+    "fgrep",
+    "find",
+    "diff",
+    "test",
+    "[",
+    "git diff",
+    "git grep",
+  ],
+  shell: "bash",
+  timeoutMs: 120_000,
 } as const;
 
 export const MCP = {
@@ -116,6 +182,7 @@ export const SETTINGS = {
   managedFile: "managed-settings.json",
   managedDropIns: "managed-settings.d",
   hooksKey: "hooks",
+  envKey: "env",
   disableAllHooks: "disableAllHooks",
   allowManagedHooksOnly: "allowManagedHooksOnly",
   /** Highest first. */
@@ -136,6 +203,7 @@ export const HANDLER = {
     asyncRewake: "asyncRewake",
     shell: "shell",
     onFailure: "onFailure",
+    statusMessage: "statusMessage",
   },
   runnableType: "command",
   otherTypes: ["http", "mcp_tool", "prompt", "agent"],
@@ -144,6 +212,12 @@ export const HANDLER = {
   failClosedValue: "block",
   onFailureIgnored: ["Stop"],
   asyncIgnored: ["Interrupt"],
+  /** On Windows without Git Bash, a shell-form hook on these events with onFailure unset blocks when it fails. */
+  withoutGitBash: {
+    events: ["PreToolUse"],
+    reason:
+      "blocking because Git Bash wasn't found, so only exit code 0 or 2 counts as this hook's verdict.",
+  },
   /** Events where `if` is evaluated; a handler with `if` never runs on any other event. */
   ifEvents: ["PreToolUse", "PostToolUse", "PostToolUseFailure"],
   placeholders: ["CLAUDE_PROJECT_DIR"],
@@ -154,6 +228,10 @@ export const CONDITION = {
   commandTools: ["Bash", "PowerShell", "Monitor"],
   pathTools: ["Read", "Edit", "Write", "NotebookEdit"],
   patternTools: ["Grep", "Glob"],
+  /** A path pattern starting with it is a gitignore negation, which carves nothing out of a rule listed first. */
+  negation: "!",
+  /** A tool-name glob counts only after a glob-free `mcp__<server>__` prefix, as in allow rules. */
+  toolGlobPrefix: /^mcp__.+?__/,
 } as const;
 
 export const SPAWN = {
@@ -171,6 +249,7 @@ export interface EventFacts {
   permissionMode: boolean;
   model: boolean;
   contextWindow: boolean;
+  effort: boolean;
   claims: readonly string[];
 }
 
@@ -182,6 +261,7 @@ export const EVENTS = {
     permissionMode: false,
     model: true,
     contextWindow: false,
+    effort: false,
     claims: ["X-26@claude", "CC-28"],
   },
   UserPromptSubmit: {
@@ -191,6 +271,7 @@ export const EVENTS = {
     permissionMode: true,
     model: false,
     contextWindow: false,
+    effort: false,
     claims: ["CC-41"],
   },
   PreToolUse: {
@@ -200,6 +281,7 @@ export const EVENTS = {
     permissionMode: true,
     model: true,
     contextWindow: true,
+    effort: true,
     claims: ["CC-35", "CC-37", "CC-28"],
   },
   PostToolUse: {
@@ -209,6 +291,7 @@ export const EVENTS = {
     permissionMode: true,
     model: true,
     contextWindow: true,
+    effort: true,
     claims: ["CC-29", "CC-30", "CC-38", "CC-28"],
   },
   PostToolUseFailure: {
@@ -218,6 +301,7 @@ export const EVENTS = {
     permissionMode: true,
     model: false,
     contextWindow: false,
+    effort: false,
     claims: ["CC-31"],
   },
   Stop: {
@@ -227,6 +311,7 @@ export const EVENTS = {
     permissionMode: true,
     model: true,
     contextWindow: true,
+    effort: true,
     claims: ["CC-40", "CC-51", "CC-28"],
   },
   StopFailure: {
@@ -236,6 +321,7 @@ export const EVENTS = {
     permissionMode: false,
     model: false,
     contextWindow: false,
+    effort: false,
     claims: ["CC-54", "X-30@claude"],
   },
   Interrupt: {
@@ -245,6 +331,7 @@ export const EVENTS = {
     permissionMode: true,
     model: false,
     contextWindow: false,
+    effort: false,
     claims: ["CC-55", "X-25@claude"],
   },
   PreCompact: {
@@ -254,6 +341,7 @@ export const EVENTS = {
     permissionMode: false,
     model: false,
     contextWindow: false,
+    effort: false,
     claims: ["CC-42", "CC-56"],
   },
   PostCompact: {
@@ -263,6 +351,7 @@ export const EVENTS = {
     permissionMode: false,
     model: false,
     contextWindow: false,
+    effort: false,
     claims: ["CC-56"],
   },
   SessionEnd: {
@@ -272,11 +361,18 @@ export const EVENTS = {
     permissionMode: false,
     model: false,
     contextWindow: false,
+    effort: false,
     claims: ["CC-43", "X-27@claude"],
   },
 } as const satisfies Record<string, EventFacts>;
 
 export type ClaudeEvent = keyof typeof EVENTS;
+
+export const ASYNC_START = {
+  claims: ["X-21@claude"],
+  /** Sources after which an async SessionStart hook's unchanged text is delivered again. */
+  redeliverAfter: ["compact", "clear"],
+} as const;
 
 export const COMPACT_SESSION_START = { claims: ["X-26@claude"], moment: "compact_after" } as const;
 
@@ -340,7 +436,31 @@ export const COMPACT_TRIGGERS = {
 
 export const STOP_FAILURE = {
   claims: ["X-30@claude", "CC-54"],
-  byStatus: { 429: "rate_limit", 529: "server_error" } as Readonly<Record<number, string>>,
+  /** Provider error-body types, matched to the documented error type of the same name. */
+  byErrorType: {
+    rate_limit_error: "rate_limit",
+    overloaded_error: "server_error",
+    api_error: "server_error",
+    timeout_error: "server_error",
+    authentication_error: "authentication_failed",
+    billing_error: "billing_error",
+    invalid_request_error: "invalid_request",
+    request_too_large: "invalid_request",
+  } as Readonly<Record<string, string>>,
+  byStatus: {
+    400: "invalid_request",
+    401: "authentication_failed",
+    402: "billing_error",
+    413: "invalid_request",
+    429: "rate_limit",
+    500: "server_error",
+    502: "server_error",
+    503: "server_error",
+    504: "server_error",
+    529: "server_error",
+  } as Readonly<Record<number, string>>,
+  outputLimitStop: "length",
+  outputLimit: "max_output_tokens",
   fallback: "unknown",
 } as const;
 
@@ -358,6 +478,7 @@ export const INTERRUPT = {
 export const PAYLOAD = {
   claims: ["CC-27", "CC-29", "CC-32"],
   permissionMode: "default",
+  effortLevels: ["low", "medium", "high", "xhigh", "max"],
 } as const;
 
 export const TIMEOUTS = {
@@ -380,14 +501,19 @@ export const CONTINUATION = {
 export const OUTPUT = {
   claims: ["X-15@claude", "CC-56"],
   textCap: 10_000,
+  previewChars: 2_000,
+  savedDir: "rosetta-claude-hook-output",
+  savedNote: (length: number, path: string) =>
+    `[Hook output of ${length} characters exceeds Claude Code's 10,000-character cap; saved to ${path}. Preview of the first 2,000 characters:]`,
   truncationMarker: "\n[truncated: Claude Code caps hook output at 10,000 characters]",
   outputLimitBytes: 8 * 1024 * 1024,
 } as const;
 
 export const ENV = {
-  claims: ["CC-44", "X-16@claude"],
+  claims: ["CC-44", "X-16@claude", "CC-27"],
   projectDir: "CLAUDE_PROJECT_DIR",
   envFile: "CLAUDE_ENV_FILE",
+  effort: "CLAUDE_EFFORT",
   removed: ["CLAUDE_CODE_OAUTH_TOKEN"],
   removedPattern: /^OTEL_(?:\w+_)?EXPORTER/,
   gitBashPath: "CLAUDE_CODE_GIT_BASH_PATH",
@@ -578,9 +704,7 @@ export const GOALS = {
 } as const;
 
 export const DECLINED = {
-  claims: ["CC-57", "CC-2", "CC-9", "CC-13"],
-  managedMemory: "managed CLAUDE.md files are not imported",
-  managedSkills: "managed-directory skills are not imported",
+  claims: ["CC-57", "CC-13"],
   plugins: "plugin skills, commands, hooks and MCP servers are not imported",
   promptHooks: "prompt and agent hooks are not run",
 } as const;

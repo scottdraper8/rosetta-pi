@@ -1,11 +1,15 @@
 {
   "CC-1": {
     "disposition": "diverges",
-    "note": "CLAUDE_CONFIG_DIR is read from the process environment only; a value set in the env block of user or managed settings is not seen.",
+    "note": "CLAUDE_CONFIG_DIR comes from the env block of the managed settings files (managed-settings.json, then managed-settings.d/*.json in alphabetical order, the last that sets it winning), else the process environment, else ~/.claude. Not reproducible in Pi: env blocks from macOS managed preferences, Windows registry policy and server-managed settings cannot be read from disk (CC-13). Deliberate: the user settings env block is not read, because it sits in the folder the variable selects and the docs do not say how Claude resolves that.",
     "sites": [
       {
         "file": "src/harnesses/claude/settings.ts",
         "symbol": "claudeHome"
+      },
+      {
+        "file": "src/harnesses/claude/settings.ts",
+        "symbol": "managedEnv"
       },
       {
         "file": "src/harnesses/claude/settings.ts",
@@ -19,11 +23,15 @@
   },
   "CC-2": {
     "disposition": "diverges",
-    "note": "The managed-policy CLAUDE.md is not imported; it is reported as an unsupported diagnostic.",
+    "note": "The managed CLAUDE.md in the platform's managed settings directory and claudeMd from managed settings files load before user and project instructions, are not subject to claudeMdExcludes, and are what managed-only mode keeps. Not reproducible in Pi: claudeMd set through MDM, registry or server-managed settings is not read, because those cannot be read from disk (CC-13).",
     "sites": [
       {
         "file": "src/harnesses/claude/memory.ts",
         "symbol": "claudeRules"
+      },
+      {
+        "file": "src/harnesses/claude/memory.ts",
+        "symbol": "managedSources"
       },
       {
         "file": "src/harnesses/claude/memory.ts",
@@ -32,6 +40,10 @@
       {
         "file": "src/harnesses/claude/memory.ts",
         "symbol": "withImports"
+      },
+      {
+        "file": "src/harnesses/claude/profile.ts",
+        "symbol": "MEMORY"
       }
     ]
   },
@@ -53,8 +65,8 @@
     ]
   },
   "CC-4": {
-    "disposition": "diverges",
-    "note": "Launch loading matches. Subdirectory CLAUDE.md and CLAUDE.local.md, their imports, and the subdirectories' .claude/rules files that apply load on a successful read, write or edit, or a qualifying Bash view, appended to that tool result once per file per session; a read also brings a subdirectory AGENTS.md where AGENTS.md is in use. Every directory from the working directory's child to the file's own contributes, top first. A subdirectory's .claude/CLAUDE.md is not loaded on demand. A Bash view counts when it prints any output, not only the file's text. On-demand text is cut at 40,000 characters, or 150,000 with a window of 1M tokens or more (the 200,000 of Claude Opus 4.6 and Sonnet 4.6 at 1M is not applied), and paths rules the engine attaches on read, edit or write are not cut.",
+    "disposition": "conforms",
+    "note": "Launch loading matches. Subdirectory CLAUDE.md and CLAUDE.local.md (the files the docs name for subdirectories), their imports, and the subdirectories' .claude/rules files that apply load on a successful read, write or edit, or on a single-file Bash view that prints some of the file's text, appended to that tool result once per file per session; a read also brings a subdirectory AGENTS.md where AGENTS.md is in use. Every directory from the working directory's child to the file's own contributes, top first. On-demand files and paths rules attached on access are cut at 40,000 characters, or with a window of 1M tokens or more at 200,000 on Claude Opus 4.6 and Sonnet 4.6 and 150,000 on other models.",
     "sites": [
       {
         "file": "src/harnesses/claude/memory.ts",
@@ -63,6 +75,14 @@
       {
         "file": "src/harnesses/claude/nested.ts",
         "symbol": "claudeRulesOnAccess"
+      },
+      {
+        "file": "src/harnesses/claude/nested.ts",
+        "symbol": "sizeLimit"
+      },
+      {
+        "file": "src/harnesses/claude/nested.ts",
+        "symbol": "printedFileText"
       },
       {
         "file": "src/harnesses/claude/profile.ts",
@@ -116,7 +136,7 @@
   },
   "CC-8": {
     "disposition": "diverges",
-    "note": "Imports from project files that resolve outside the working directory need Claude Code's approval dialog, which Pi lacks; they are never loaded and are reported as skipped.",
+    "note": "An import from a project file that resolves outside the working directory, or a project rule symlinked outside it, loads when Claude's config records approval for the project (hasClaudeMdExternalIncludesApproved), and is skipped when it records a decline. With neither recorded, a session with a UI asks once with Claude's dialog text; without a UI the imports are skipped and reported. After approval, symlinked rules with paths still do not load. Deliberate: the answer is not written to Claude Code's config, because rosetta does not write other harnesses' configuration, so a new Pi process asks again.",
     "sites": [
       {
         "file": "src/harnesses/claude/memory.ts",
@@ -129,12 +149,28 @@
       {
         "file": "src/harnesses/claude/memory.ts",
         "symbol": "resolveImport"
+      },
+      {
+        "file": "src/harnesses/claude/memory.ts",
+        "symbol": "claudeConsent"
+      },
+      {
+        "file": "src/harnesses/claude/memory.ts",
+        "symbol": "recordedDecision"
+      },
+      {
+        "file": "src/harnesses/claude/profile.ts",
+        "symbol": "EXTERNAL_IMPORTS"
+      },
+      {
+        "file": "src/sources.ts",
+        "symbol": "registerSources"
       }
     ]
   },
   "CC-9": {
     "disposition": "diverges",
-    "note": "Managed-directory and plugin skills are not imported.",
+    "note": "Skills load from .claude/skills in the managed settings directory first, then the user and project folders. Deliberate: plugin skills are not imported, because rosetta loads no harness's plugins (CC-57).",
     "sites": [
       {
         "file": "src/harnesses/claude/resources.ts",
@@ -184,7 +220,7 @@
   },
   "CC-12": {
     "disposition": "diverges",
-    "note": "Local scope is looked up under the real cwd, then the repository root; the Windows key spelling is not reproduced.",
+    "note": "Local-scope servers are looked up in ~/.claude.json under the real working directory, then the repository root. Deliberate: Windows uses the same keys, because no checked source says how Claude Code spells the project key on Windows (CC-12 limits), so its spelling is not guessed.",
     "sites": [
       {
         "file": "src/harnesses/claude/resources.ts",
@@ -198,7 +234,7 @@
   },
   "CC-13": {
     "disposition": "diverges",
-    "note": "Managed settings are read from the managed-settings.json file and managed-settings.d drop-ins; MDM and server-managed settings cannot be read from disk. Plugin hooks and hooks in skill or subagent frontmatter are not imported (CC-57); plugin hooks are reported unsupported.",
+    "note": "Managed settings are read from the managed-settings.json file and managed-settings.d drop-ins. Not reproducible in Pi: MDM and server-managed settings cannot be read from disk, and hooks in skill or subagent frontmatter are not imported, because Pi has no skill activation or subagent events (CC-57). Deliberate: plugin hooks are not imported, because rosetta loads no harness's plugins; they are reported unsupported.",
     "sites": [
       {
         "file": "src/harnesses/claude/settings.ts",
@@ -229,7 +265,7 @@
   },
   "CC-15": {
     "disposition": "diverges",
-    "note": "asyncRewake runs as a plain async hook and is reported unsupported: exit 2 neither wakes Pi nor shows the hook's stderr to the model, and its timeout is not enforced. statusMessage is ignored.",
+    "note": "Handlers accept args, shell, onFailure and statusMessage; the statusMessage of the synchronous handlers running for one event is Pi's working message while they run, distinct messages joined, and Pi's default comes back after. Deliberate: asyncRewake runs as a plain async hook and is reported unsupported: exit 2 neither wakes Pi nor shows the hook's stderr to the model, and its timeout is not enforced.",
     "sites": [
       {
         "file": "src/harnesses/claude/hooks.ts",
@@ -238,6 +274,10 @@
       {
         "file": "src/harnesses/claude/profile.ts",
         "symbol": "HANDLER"
+      },
+      {
+        "file": "src/hooks/engine.ts",
+        "symbol": "registerHooks"
       }
     ]
   },
@@ -303,8 +343,8 @@
     ]
   },
   "CC-20": {
-    "disposition": "diverges",
-    "note": "The if filter covers tool names, command patterns per subcommand, gitignore-style path anchors and Grep/Glob patterns; gitignore negation, tool-name wildcards and Windows drive normalization are not reproduced.",
+    "disposition": "conforms",
+    "note": "The if filter covers tool names, command patterns per subcommand, gitignore-style path anchors with Windows drive paths normalized to POSIX form, and Grep/Glob patterns. It is read as an allow rule: a path pattern starting with ! selects nothing, and a tool-name glob counts only after a glob-free mcp__<server>__ prefix.",
     "sites": [
       {
         "file": "src/harnesses/claude/condition.ts",
@@ -321,6 +361,14 @@
       {
         "file": "src/harnesses/claude/condition.ts",
         "symbol": "pathMatches"
+      },
+      {
+        "file": "src/harnesses/claude/condition.ts",
+        "symbol": "posixPath"
+      },
+      {
+        "file": "src/harnesses/claude/condition.ts",
+        "symbol": "toolMatches"
       },
       {
         "file": "src/harnesses/claude/profile.ts",
@@ -385,15 +433,23 @@
   },
   "CC-27": {
     "disposition": "diverges",
-    "note": "effort is never sent. transcript_path is Pi's session file, which is not in Claude Code's transcript format, and it is omitted when Pi has no session file; permission_mode is always \"default\" because Pi has no permission modes.",
+    "note": "effort.level is sent on PreToolUse, PostToolUse and Stop when the latest response reports one of Claude's levels as its providerThinkingLevel, else when the session's Anthropic Messages model forces adaptive thinking and the response's thinking level is not off, as the effort Pi sent for it (PI-38). Not reproducible in Pi: otherwise effort is omitted, because Pi gives no Claude effort level for the response; transcript_path is Pi's session file, which is not in Claude Code's transcript format, and it is omitted when Pi has no session file; permission_mode is always \"default\" because Pi has no permission modes.",
     "sites": [
       {
         "file": "src/harnesses/claude/hooks.ts",
         "symbol": "payload"
       },
       {
+        "file": "src/harnesses/claude/hooks.ts",
+        "symbol": "effortLevel"
+      },
+      {
         "file": "src/harnesses/claude/profile.ts",
         "symbol": "EVENTS"
+      },
+      {
+        "file": "src/harnesses/claude/profile.ts",
+        "symbol": "PAYLOAD"
       }
     ]
   },
@@ -426,17 +482,25 @@
   },
   "CC-30": {
     "disposition": "diverges",
-    "note": "tool_response objects carry the documented fields, but structuredPatch is empty, originalFile is null, Bash stderr is empty (Pi merges it into the output), and Grep filenames are parsed from Pi's text output.",
+    "note": "tool_response objects carry the documented fields. Edit and Write originalFile is the file's text read when the call started (null for a new file), Write structuredPatch is the hunks between it and the new content, and Edit structuredPatch is parsed from the unified patch Pi's edit reports. Not reproducible in Pi: Bash stderr is empty, because Pi merges it into the output; Grep filenames are parsed from Pi's text output, because Pi's grep returns only text; and one Pi edit call can make several edits, each shown as an Edit, while Pi reports one patch for the call, so each carries the hunks of all of them and the text from before all of them. Deliberate: the optional gitDiff is omitted, because rosetta runs no git command to build a hook payload.",
     "sites": [
       {
         "file": "src/harnesses/claude/views.ts",
         "symbol": "toolResponse"
+      },
+      {
+        "file": "src/harnesses/claude/views.ts",
+        "symbol": "hunks"
+      },
+      {
+        "file": "src/hooks/engine.ts",
+        "symbol": "registerHooks"
       }
     ]
   },
   "CC-31": {
     "disposition": "diverges",
-    "note": "is_interrupt is not sent.",
+    "note": "A failure that arrives after the user aborted the run fires no PostToolUseFailure. A failure that arrives after a hook's stop aborted the run fires it with is_interrupt true, and every other failure with is_interrupt false. Not reproducible in Pi: Pi does not say who aborted, so an abort by another extension counts as the user's, and a tool that aborts itself on an internal signal is reported with is_interrupt false.",
     "sites": [
       {
         "file": "src/harnesses/claude/hooks.ts",
@@ -445,6 +509,10 @@
       {
         "file": "src/harnesses/claude/hooks.ts",
         "symbol": "payload"
+      },
+      {
+        "file": "src/hooks/engine.ts",
+        "symbol": "registerHooks"
       }
     ]
   },
@@ -482,11 +550,11 @@
         "symbol": "RULES"
       }
     ],
-    "note": "Plain stdout becomes context for UserPromptSubmit and SessionStart, and {-wrapped text that does not parse is a failure. PreCompact stdout is dropped: Pi's session_before_compact can cancel or replace a compaction but cannot add instructions to it (see CC-56)."
+    "note": "Plain stdout becomes context for UserPromptSubmit and SessionStart, and {-wrapped text that does not parse is a failure. PreCompact stdout is dropped. Not reproducible in Pi: session_before_compact hands Pi's compaction only Pi's own customInstructions and takes back only cancel or a complete compaction; producing one needs Pi's private summarization model, key and routing resolution, and Pi keeps only the last handler's result, so it would replace another extension's compaction or be replaced by it (PI-19)."
   },
   "CC-35": {
     "disposition": "diverges",
-    "note": "permissionDecision defer has no Pi equivalent and blocks the call.",
+    "note": "Not reproducible in Pi: permissionDecision defer, a -p decision, has no Pi equivalent, so it blocks the call.",
     "sites": [
       {
         "file": "src/harnesses/claude/profile.ts",
@@ -548,7 +616,7 @@
   },
   "CC-40": {
     "disposition": "diverges",
-    "note": "CLAUDE_CODE_STOP_HOOK_BLOCK_CAP=0 reports no cap, and the engine then applies its own safety cap instead of continuing without limit.",
+    "note": "Deliberate: CLAUDE_CODE_STOP_HOOK_BLOCK_CAP=0 reports no cap, and the engine then applies its own safety cap of 8, as for every harness without a cap, instead of continuing without limit.",
     "sites": [
       {
         "file": "src/harnesses/claude/hooks.ts",
@@ -575,7 +643,7 @@
   },
   "CC-42": {
     "disposition": "diverges",
-    "note": "Block or exit 2 cancels compaction and continue:false does not, but the engine never cancels an overflow-recovery compaction, where Claude Code fails the request.",
+    "note": "Block or exit 2 cancels compaction and continue:false does not. Deliberate: the engine never cancels an overflow-recovery compaction, where Claude Code fails the request, so the turn that overflowed can still be retried.",
     "sites": [
       {
         "file": "src/harnesses/claude/hooks.ts",
@@ -610,7 +678,7 @@
   },
   "CC-44": {
     "disposition": "diverges",
-    "note": "CLAUDE_ENV_FILE is provided to SessionStart hooks as a file in a per-session folder private to the user, removed when Pi exits, but what they write to it is not applied to later commands.",
+    "note": "CLAUDE_ENV_FILE is provided to SessionStart hooks as a file in a per-session folder private to the user, removed when Pi exits. CLAUDE_EFFORT is set for every hook when effort.level would be sent (CC-27) and removed otherwise. Not reproducible in Pi: Pi's built-in bash tool takes no environment from extensions, so what SessionStart hooks write to CLAUDE_ENV_FILE is not applied to its commands, and it does not get CLAUDE_EFFORT. Deliberate: rosetta does not register a replacement bash tool, which could take an environment, because it would override Pi's bash tool and any other extension's.",
     "sites": [
       {
         "file": "src/harnesses/claude/hooks.ts",
@@ -665,7 +733,7 @@
   },
   "CC-48": {
     "disposition": "diverges",
-    "note": "The shape of the goal outcome entries is unconfirmed. After the goal was set, a non-assistant record containing \"Goal ended by its own stop rule\" or \"Goal failed\" marks it cancelled and one containing \"Goal achieved\" marks it complete; the status is otherwise unknown.",
+    "note": "After the goal was set, a non-assistant record containing \"Goal ended by its own stop rule\" or \"Goal failed\" marks it cancelled and one containing \"Goal achieved\" marks it complete; the status is otherwise unknown. Deliberate: outcomes are found by these strings anywhere in a record, because no checked source shows the shape of the outcome entries (CC-48 limits).",
     "sites": [
       {
         "file": "src/harnesses/claude/goals.ts",
@@ -729,7 +797,7 @@
   },
   "CC-54": {
     "disposition": "conforms",
-    "note": "The error type comes from the HTTP status (429 rate_limit, 529 server_error), else unknown.",
+    "note": "StopFailure's error type comes from the provider error body's type when it has one, else the HTTP status of the failed response or the status leading the error message, each matched to the documented type of the same meaning: rate_limit_error and 429 to rate_limit; overloaded_error, api_error, timeout_error and 500, 502-504 and 529 to server_error; authentication_error and 401 to authentication_failed; billing_error and 402 to billing_error; invalid_request_error, request_too_large and 400 and 413 to invalid_request. A reply that ends at the output limit fires StopFailure max_output_tokens instead of Stop. Everything else, including 403 and 404, is unknown, since the docs do not tie a status or provider type to oauth_org_not_allowed, account_on_hold, model_not_found or cloud_credential_error.",
     "sites": [
       {
         "file": "src/harnesses/claude/hooks.ts",
@@ -740,8 +808,16 @@
         "symbol": "stopFailureType"
       },
       {
+        "file": "src/harnesses/claude/hooks.ts",
+        "symbol": "bindings"
+      },
+      {
         "file": "src/harnesses/claude/profile.ts",
         "symbol": "STOP_FAILURE"
+      },
+      {
+        "file": "src/hooks/engine.ts",
+        "symbol": "registerHooks"
       }
     ]
   },
@@ -761,7 +837,7 @@
   },
   "CC-56": {
     "disposition": "diverges",
-    "note": "PostCompact receives compact_summary. PreCompact plain stdout is dropped, because Pi's session_before_compact result accepts only cancel or a complete compaction.",
+    "note": "PostCompact receives compact_summary. PreCompact plain stdout is dropped. Not reproducible in Pi: session_before_compact hands Pi's compaction only Pi's own customInstructions and takes back only cancel or a complete compaction; producing one needs Pi's private summarization model, key and routing resolution, and Pi keeps only the last handler's result, so it would replace another extension's compaction or be replaced by it (PI-19).",
     "sites": [
       {
         "file": "src/harnesses/claude/hooks.ts",
@@ -775,7 +851,7 @@
   },
   "CC-57": {
     "disposition": "unsupported",
-    "note": "Plugin hooks, skills, commands and MCP servers, and skill or subagent frontmatter hooks, are not imported.",
+    "note": "Deliberate: plugin hooks, skills, commands and MCP servers are not imported, because rosetta loads no harness's plugins. Not reproducible in Pi: skill or subagent frontmatter hooks are not imported, because Pi has no skill activation or subagent events.",
     "sites": [
       {
         "file": "src/harnesses/claude/profile.ts",
@@ -870,7 +946,7 @@
   },
   "X-8@claude": {
     "disposition": "diverges",
-    "note": "Skills load from .claude/skills one folder level deep, following symlinked skill folders, in the user folder and the project folders the session starts with. A subdirectory's .claude/skills is not loaded when Claude works there, and plugin skills are not imported (CC-57).",
+    "note": "Skills load from .claude/skills one folder level deep, following symlinked skill folders, in the managed, user and project folders the session starts with. In a trusted project, a subdirectory's .claude/skills loads the first time a read, write or edit, or a Bash command that views one file, touches a file below it: the new skills are listed in that tool result, join Pi's skill list from the next prompt, and run as /<name> or /skill:<name>, or under /<dir>:<name> (relative to the working directory) when the name is taken, listed with an instruction to use it for that directory's files and a description naming the directory. They are recorded in the session and load again after /reload. Deliberate: plugin skills are not imported, because rosetta loads no harness's plugins (CC-57).",
     "sites": [
       {
         "file": "src/harnesses/claude/resources.ts",
@@ -879,6 +955,14 @@
       {
         "file": "src/harnesses/claude/resources.ts",
         "symbol": "SCAN"
+      },
+      {
+        "file": "src/harnesses/claude/nested.ts",
+        "symbol": "claudeSkillsOnAccess"
+      },
+      {
+        "file": "src/sources.ts",
+        "symbol": "registerSources"
       }
     ]
   },
@@ -897,7 +981,7 @@
   },
   "X-10@claude": {
     "disposition": "diverges",
-    "note": "Every command is rendered with $ARGUMENTS, 0-based $N and $ARGUMENTS[N], $name, ${CLAUDE_SESSION_ID}, ${CLAUDE_SKILL_DIR} and ${CLAUDE_PROJECT_DIR}; !`command` shell injection is left as literal text and reported unsupported.",
+    "note": "Commands and skills loaded on access are rendered with $ARGUMENTS, 0-based $N and $ARGUMENTS[N], $name, ${CLAUDE_SESSION_ID}, ${CLAUDE_SKILL_DIR} and ${CLAUDE_PROJECT_DIR}, then their !`command` and ```! commands run in the working directory, stderr merged, each output replacing its placeholder. A command runs when every subcommand matches a Bash rule of the file's allowed-tools or of a settings allow rule; a settings deny or ask rule match, a failure (exit 1 only for the documented search and comparison commands), or a 2-minute timeout aborts the invocation with Claude's message; disableSkillShellExecution replaces each command with Claude's policy text except in managed files. Deliberate: a command no rule allows is put to the user with Pi's confirm dialog when Pi has a UI, where Claude Code aborts the invocation, so that a command can run without editing Claude's settings; without a UI it aborts as upstream. Deliberate: only Bash rules from allowed-tools and Claude's settings files are consulted, so allowManagedPermissionRulesOnly, the bare-repository check and the shell frontmatter key are not applied, the commands run in bash (Git Bash or PowerShell on Windows), and their output is inserted whole, without the Bash tool's output ceiling. Not reproducible in Pi: auto mode does not exist in Pi. Deliberate: skills Pi loads at startup are handed to Pi, which renders them itself, so that the model can choose them like Pi's own skills.",
     "sites": [
       {
         "file": "src/harnesses/claude/resources.ts",
@@ -906,12 +990,28 @@
       {
         "file": "src/harnesses/claude/resources.ts",
         "symbol": "syntax"
+      },
+      {
+        "file": "src/harnesses/claude/resources.ts",
+        "symbol": "injectShell"
+      },
+      {
+        "file": "src/harnesses/claude/resources.ts",
+        "symbol": "permission"
+      },
+      {
+        "file": "src/harnesses/claude/profile.ts",
+        "symbol": "INJECTION"
+      },
+      {
+        "file": "src/sources.ts",
+        "symbol": "registerSources"
       }
     ]
   },
   "X-11@claude": {
     "disposition": "diverges",
-    "note": "In interactive sessions every settings hook needs folder trust, as in Claude Code; in non-interactive sessions the engine still withholds project-scope hooks until rosetta's trust decision, where Claude Code treats the folder as trusted.",
+    "note": "In interactive sessions every settings hook needs folder trust, as in Claude Code. Deliberate: in non-interactive sessions the engine still withholds project-scope hooks until rosetta's trust decision, where Claude Code treats the folder as trusted.",
     "sites": [
       {
         "file": "src/harnesses/claude/hooks.ts",
@@ -961,7 +1061,7 @@
   },
   "X-15@claude": {
     "disposition": "diverges",
-    "note": "Text over 10,000 characters is cut with a truncation marker instead of being saved to a file with a 2,000-character preview.",
+    "note": "Each additionalContext, systemMessage and plain stdout over 10,000 characters is saved to a file and replaced by its path and the first 2,000 characters; if the file cannot be written it is cut with a truncation marker. Deliberate: the file sits in a private per-session folder under the system temp directory, removed when Pi exits, because Pi has no Claude Code session directory.",
     "sites": [
       {
         "file": "src/harnesses/claude/hooks.ts",
@@ -1023,8 +1123,8 @@
     ]
   },
   "X-20@claude": {
-    "disposition": "diverges",
-    "note": "Default fail-open and onFailure block (ignored on Stop) match. On Windows without Git Bash, Claude Code blocks a failing shell-form PreToolUse hook with onFailure unset; rosetta lets the call through.",
+    "disposition": "conforms",
+    "note": "Default fail-open and onFailure block (ignored on Stop) match. On Windows without Git Bash, a failing shell-form PreToolUse hook with onFailure unset blocks, with Claude's reason, and any exit other than 0 or 2 counts as its failure.",
     "sites": [
       {
         "file": "src/harnesses/claude/hooks.ts",
@@ -1033,12 +1133,16 @@
       {
         "file": "src/harnesses/claude/hooks.ts",
         "symbol": "parse"
+      },
+      {
+        "file": "src/harnesses/claude/profile.ts",
+        "symbol": "HANDLER"
       }
     ]
   },
   "X-21@claude": {
     "disposition": "diverges",
-    "note": "asyncRewake runs as a plain async hook and is reported unsupported, so exit 2 does not wake Pi. An async hook's additionalContext reaches the model with the next turn, but its systemMessage is shown to the user as a notification instead of being delivered to the model. Timeouts are not enforced on async hooks, and async is ignored on Interrupt.",
+    "note": "Deliberate: asyncRewake runs as a plain async hook and is reported unsupported, so exit 2 does not wake Pi. An async hook's additionalContext and systemMessage reach the model with the next turn and are not shown to the user. An async SessionStart hook's text is skipped when it matches what the model last received from that hook and no synchronous SessionStart hook has added text since, and sent again after compaction or /clear. Timeouts are not enforced on async hooks, and async is ignored on Interrupt.",
     "sites": [
       {
         "file": "src/harnesses/claude/hooks.ts",
@@ -1046,7 +1150,19 @@
       },
       {
         "file": "src/harnesses/claude/hooks.ts",
+        "symbol": "parse"
+      },
+      {
+        "file": "src/harnesses/claude/hooks.ts",
         "symbol": "timeoutMs"
+      },
+      {
+        "file": "src/harnesses/claude/hooks.ts",
+        "symbol": "repeatsLastStart"
+      },
+      {
+        "file": "src/harnesses/claude/profile.ts",
+        "symbol": "ASYNC_START"
       }
     ]
   },
@@ -1065,17 +1181,25 @@
   },
   "X-23@claude": {
     "disposition": "conforms",
-    "note": "Settings are rediscovered at each prompt rather than on file change.",
+    "note": "Before each hook event the settings files Claude reads, present or not, and the managed drop-in folder are compared by path, modification time and size with what was last loaded; when any differs the Claude hooks are rediscovered, so an edit made during a turn applies to the next event. Each prompt also rediscovers them, which picks up a change of folder trust.",
     "sites": [
       {
         "file": "src/harnesses/claude/hooks.ts",
-        "symbol": "claudeHooks"
+        "symbol": "configStamp"
+      },
+      {
+        "file": "src/harnesses/claude/settings.ts",
+        "symbol": "settingsPaths"
+      },
+      {
+        "file": "src/hooks/engine.ts",
+        "symbol": "registerHooks"
       }
     ]
   },
   "X-24@claude": {
     "disposition": "diverges",
-    "note": "Only command hooks run. http, mcp_tool, prompt and agent handlers are reported unsupported and never run. An http or mcp_tool hook with onFailure block, on an event that honors it, counts as a failed run each time it is selected, so it blocks every call it selects; without onFailure block it gates nothing in Pi, where Claude Code would run it.",
+    "note": "Deliberate: only command hooks run. http, mcp_tool, prompt and agent handlers are reported unsupported and never run. An http or mcp_tool hook with onFailure block, on an event that honors it, counts as a failed run each time it is selected, so it blocks every call it selects; without onFailure block it gates nothing in Pi, where Claude Code would run it.",
     "sites": [
       {
         "file": "src/harnesses/claude/hooks.ts",
@@ -1088,8 +1212,8 @@
     ]
   },
   "X-25@claude": {
-    "disposition": "conforms",
-    "note": "Pi's error outcome may include failures that are not API errors.",
+    "disposition": "diverges",
+    "note": "Stop and StopFailure follow the run's final assistant message. StopFailure fires when the model request failed, including a setup failure inside the request (credentials that do not resolve, an unknown provider). Deliberate: a failure Pi's agent loop throws outside any request, such as a virtual model's routing failure, fires neither, because the docs name a hook only for API errors (PI-37). An abort that follows session_before_switch or session_before_fork, or that session_shutdown overtakes, fires no Interrupt. Not reproducible in Pi: Pi emits nothing before the abort when it quits, so Interrupt still fires on quit during a turn when a session_shutdown handler of an extension loaded before rosetta waits on I/O or a timer; and Pi does not report a session switch that another extension cancels, so when one is cancelled during a turn, a later abort of that turn fires no Interrupt.",
     "sites": [
       {
         "file": "src/harnesses/claude/hooks.ts",
@@ -1098,6 +1222,10 @@
       {
         "file": "src/harnesses/claude/hooks.ts",
         "symbol": "interruptFacts"
+      },
+      {
+        "file": "src/hooks/engine.ts",
+        "symbol": "registerHooks"
       }
     ]
   },
@@ -1125,7 +1253,7 @@
   },
   "X-28@claude": {
     "disposition": "diverges",
-    "note": "The engine never cancels an overflow-recovery compaction (CC-42).",
+    "note": "Deliberate: the engine never cancels an overflow-recovery compaction (CC-42), so the turn that overflowed can still be retried.",
     "sites": [
       {
         "file": "src/harnesses/claude/profile.ts",
@@ -1151,8 +1279,8 @@
     ]
   },
   "X-30@claude": {
-    "disposition": "diverges",
-    "note": "The matcher fields match. StopFailure gets rate_limit for HTTP 429, server_error for 529 and unknown for every other failure, so matchers on the other error types never fire.",
+    "disposition": "conforms",
+    "note": "The matcher fields match. StopFailure's error type comes from the provider error body's type when it has one, else the HTTP status of the failed response or the status leading the error message, each matched to the documented type of the same meaning: rate_limit_error and 429 to rate_limit; overloaded_error, api_error, timeout_error and 500, 502-504 and 529 to server_error; authentication_error and 401 to authentication_failed; billing_error and 402 to billing_error; invalid_request_error, request_too_large and 400 and 413 to invalid_request. A reply that ends at the output limit fires StopFailure max_output_tokens instead of Stop. Everything else, including 403 and 404, is unknown, since the docs do not tie a status or provider type to oauth_org_not_allowed, account_on_hold, model_not_found or cloud_credential_error.",
     "sites": [
       {
         "file": "src/harnesses/claude/hooks.ts",
@@ -1161,12 +1289,16 @@
       {
         "file": "src/harnesses/claude/hooks.ts",
         "symbol": "stopFailureType"
+      },
+      {
+        "file": "src/harnesses/claude/profile.ts",
+        "symbol": "STOP_FAILURE"
       }
     ]
   },
   "X-31@claude": {
     "disposition": "diverges",
-    "note": "MCP calls are shown as mcp__<server>__<tool> with mcp_server.name; mcp_server.source and plugin-scoped server names are not reproduced.",
+    "note": "MCP calls are shown as mcp__<server>__<tool> with mcp_server.name. Not reproducible in Pi: mcp_server.source is not sent, because Pi's MCP servers come from Pi's configuration, not from a Claude Code scope. Deliberate: plugin-scoped server names are not reproduced, because rosetta loads no harness's plugins.",
     "sites": [
       {
         "file": "src/harnesses/claude/views.ts",

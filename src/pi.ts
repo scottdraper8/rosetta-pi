@@ -33,6 +33,11 @@ export function piModuleVersion(): string {
   return piModule.VERSION;
 }
 
+/** Pi's unified patch between two texts, as its edit tool reports one. */
+export function piUnifiedPatch(path: string, before: string, after: string): string {
+  return piModule.generateUnifiedPatch(path, before, after);
+}
+
 export const PI_FLOOR = "1.11.0";
 
 const versionParts = (version: string) =>
@@ -44,6 +49,21 @@ export function supportsPi(version: string): boolean {
   if (have.length !== 3) return false;
   const i = floor.findIndex((part, n) => have[n] !== part);
   return i < 0 || (have[i] as number) > (floor[i] as number);
+}
+
+/** Pi's level-to-effort mapping for an Anthropic Messages model that forces adaptive thinking. */
+export function piAnthropicEffort(model: unknown, level: string | undefined): string | undefined {
+  const record = asRecord(model);
+  if (
+    record?.api !== "anthropic-messages" ||
+    asRecord(record.compat)?.forceAdaptiveThinking !== true
+  )
+    return undefined;
+  if (level === undefined || level === "off") return undefined;
+  const mapped = asRecord(record.thinkingLevelMap)?.[level];
+  if (typeof mapped === "string") return mapped;
+  if (level === "minimal" || level === "low") return "low";
+  return level === "medium" ? "medium" : "high";
 }
 
 export function resolvePiPath(raw: string, cwd: string): string {

@@ -49,6 +49,7 @@ describe("Antigravity hook output parsing", () => {
           PreToolUse: [{ matcher: ".*", hooks: [{ type: "command", command: "/bin/true pre" }] }],
           Stop: [{ type: "command", command: "/bin/true stop" }],
           PreInvocation: [{ type: "command", command: "/bin/true invocation" }],
+          SessionStart: [{ type: "command", command: "/bin/true start" }],
         },
       }),
     );
@@ -79,6 +80,7 @@ describe("Antigravity hook output parsing", () => {
         stop: { active: false, count: 0 },
       }),
     PreInvocation: () => eventData(env, { moment: "turn_start" }),
+    SessionStart: () => eventData(env, { moment: "session_start" }),
   };
 
   function parse(event: string, output: Record<string, unknown>): HookOutcome {
@@ -103,6 +105,22 @@ describe("Antigravity hook output parsing", () => {
       execResult({ stdout: JSON.stringify(output) }),
     );
   }
+
+  test("AG-33: SessionStart hookUserMessage.content and hookEphemeralMessage.content reach the model; a step of no handled type (modelApiContentId alone, or empty) fails the hook (oracle: agy 1.6.4 hooks.BuildInjectedSteps type switch and its error unknown injected step type: %T; hooks.proto HookUserMessage and HookEphemeralMessage content)", () => {
+    const outcome = parse("SessionStart", {
+      injectSteps: [
+        { hookUserMessage: { content: "from hook user" } },
+        { hookEphemeralMessage: { content: "from hook ephemeral" } },
+      ],
+    });
+    assert.equal(outcome.failure, undefined);
+    assert.deepEqual(outcome.context, ["from hook user", "from hook ephemeral"]);
+    for (const step of [{ modelApiContentId: "c1" }, {}]) {
+      const failed = parse("SessionStart", { injectSteps: [{ userMessage: "kept?" }, step] });
+      assert.ok(failed.failure, JSON.stringify(step));
+      assert.deepEqual(failed.context, [], "control: nothing from that hook is injected");
+    }
+  });
 
   for (const decision of preToolUse.block) {
     test(`AG-28: PreToolUse decision ${decision} blocks with its reason (oracle: Antigravity hooks docs, PreToolUse output)`, () => {

@@ -9,7 +9,7 @@ import type {
   ToolView,
 } from "../types.js";
 import { type GrokEvent, OUTPUT, REPLY } from "./profile.js";
-import { replacementText } from "./views.js";
+import { replacementText, uncutRewrite } from "./views.js";
 
 type Json = Record<string, unknown>;
 
@@ -55,12 +55,125 @@ function typeProblem(value: Json): string | undefined {
 type Reading =
   | { kind: "none" }
   | { kind: "json"; value: Json; specific: Json }
-  | { kind: "invalid"; error: string };
+  | { kind: "invalid"; error: string }
+  | { kind: "over"; reason: string };
+
+const BLANK = new Set([" ", "\t", "\n", "\r"]);
+const ESCAPES = new Set(['"', "\\", "/", "b", "f", "n", "r", "t"]);
+const NUMBER_PREFIX = /^-?(?:(?:0|[1-9]\d*)(?:\.\d*)?(?:[eE][+-]?\d*)?)?$/;
+const NUMBER = /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/;
+const LITERALS = ["true", "false", "null"];
+
+function stringEnd(text: string, start: number): number | "open" | "bad" {
+  let i = start + 1;
+  while (i < text.length) {
+    const char = text[i] as string;
+    if (char === '"') return i + 1;
+    if (char < " ") return "bad";
+    if (char === "\\") {
+      const next = text[i + 1];
+      if (next === undefined) return "open";
+      if (next === "u") {
+        const hex = text.slice(i + 2, i + 6);
+        if (!/^[0-9a-fA-F]*$/.test(hex)) return "bad";
+        if (hex.length < 4) return "open";
+        i += 6;
+        continue;
+      }
+      if (!ESCAPES.has(next)) return "bad";
+      i += 2;
+      continue;
+    }
+    i++;
+  }
+  return "open";
+}
+
+type Expect = "value" | "value-or-close" | "key" | "key-or-close" | "colon" | "after";
+
+function couldContinue(text: string): boolean {
+  const stack: string[] = [];
+  let expect = "value" as Expect;
+  let i = 0;
+  while (i < text.length) {
+    const char = text[i] as string;
+    if (BLANK.has(char)) {
+      i++;
+      continue;
+    }
+    if (expect === "after") {
+      const top = stack.at(-1);
+      if (top === undefined) return false;
+      if (char === ",") expect = top === "{" ? "key" : "value";
+      else if ((char === "}" && top === "{") || (char === "]" && top === "[")) stack.pop();
+      else return false;
+      i++;
+      continue;
+    }
+    if (expect === "colon") {
+      if (char !== ":") return false;
+      expect = "value";
+      i++;
+      continue;
+    }
+    if (
+      (expect === "key-or-close" && char === "}") ||
+      (expect === "value-or-close" && char === "]")
+    ) {
+      stack.pop();
+      expect = "after";
+      i++;
+      continue;
+    }
+    if (char === '"') {
+      const end = stringEnd(text, i);
+      if (end === "open") return true;
+      if (end === "bad") return false;
+      const key: boolean = expect === "key" || expect === "key-or-close";
+      expect = key ? "colon" : "after";
+      i = end;
+      continue;
+    }
+    if (expect === "key" || expect === "key-or-close") return false;
+    if (char === "{" || char === "[") {
+      stack.push(char);
+      expect = char === "{" ? "key-or-close" : "value-or-close";
+      i++;
+      continue;
+    }
+    let end = i;
+    while (end < text.length && /[0-9A-Za-z+.-]/.test(text[end] as string)) end++;
+    const token = text.slice(i, end);
+    if (end === text.length)
+      return NUMBER_PREFIX.test(token) || LITERALS.some((word) => word.startsWith(token));
+    if (!token || !(NUMBER.test(token) || LITERALS.includes(token))) return false;
+    expect = "after";
+    i = end;
+  }
+  return true;
+}
+
+function pastLimit(result: ExecResult): boolean {
+  if (!result.stdoutTruncated || result.stdoutOverflowBlank) return false;
+  const text = result.stdout.replace(/^\uFEFF/, "").trimStart();
+  return text.startsWith("{") && couldContinue(text);
+}
+
+function count(value: unknown): number {
+  if (Array.isArray(value)) return value.reduce((sum: number, item) => sum + count(item), 1);
+  const record = asRecord(value);
+  if (!record) return 1;
+  let total = 1;
+  for (const item of Object.values(record)) total += 1 + count(item);
+  return total;
+}
 
 function reading(result: ExecResult): Reading {
+  if (pastLimit(result)) return { kind: "over", reason: OUTPUT.overLimit };
   const read = readStdout({ opens: ["{"], mustClose: false, plain: "text" }, result.stdout);
   if (read.kind === "invalid") return { kind: "invalid", error: read.error };
   if (read.kind !== "json") return { kind: "none" };
+  if (count(read.value) > OUTPUT.valueLimit) return { kind: "over", reason: OUTPUT.overValues };
   const problem = typeProblem(read.value);
   if (problem) return { kind: "invalid", error: problem };
   return {
@@ -81,13 +194,23 @@ function halted(value: Json): string | undefined {
   return value[REPLY.continue] === false ? (str(value[REPLY.stopReason]) ?? "") : undefined;
 }
 
-function preToolUse(handler: HookHandler, result: ExecResult): HookOutcome {
+function unread(read: Reading): Exclude<Reading, { kind: "over" }> {
+  return read.kind === "over" ? { kind: "invalid", error: read.reason } : read;
+}
+
+function preToolUse(
+  handler: HookHandler,
+  data: EventData,
+  view: ToolView | undefined,
+  result: ExecResult,
+): HookOutcome {
   const failed = ended(result);
   if (failed) return outcome({ failure: failed });
   const code = result.exitCode as number;
-  if (result.stdoutTruncated && code !== OUTPUT.blockingExit)
-    return outcome({ block: OUTPUT.overLimit });
-  const read = reading(result);
+  const first = reading(result);
+  if (first.kind === "over" && code !== OUTPUT.blockingExit)
+    return outcome({ block: first.reason });
+  const read = unread(first);
   const stderrLine = firstLine(result.stderr);
   if (read.kind === "invalid") {
     if (code === OUTPUT.blockingExit) return outcome({ block: stderrLine || read.error });
@@ -137,8 +260,11 @@ function preToolUse(handler: HookHandler, result: ExecResult): HookOutcome {
         block: `${OUTPUT.unreadPrefix}${OUTPUT.tooDeep(REPLY.updatedInput)}`,
       });
     const record = asRecord(updated);
-    if (!record) return outcome({ ...base, block: `${REPLY.updatedInput} is not an object` });
-    if (Object.keys(record).length > 0) out.updatedInput = record;
+    if (!record) return outcome({ ...base, failure: `${REPLY.updatedInput} is not an object` });
+    const call = data.tool?.call;
+    const whole = call && view ? uncutRewrite(call, view.input, record) : record;
+    if (!whole) return outcome({ ...base, block: OUTPUT.truncatedMarkRefused });
+    if (Object.keys(whole).length > 0) out.updatedInput = whole;
   }
   return {
     ...out,
@@ -151,9 +277,10 @@ function userPromptSubmit(handler: HookHandler, result: ExecResult): HookOutcome
   const failed = ended(result);
   if (failed) return outcome({ failure: failed });
   const code = result.exitCode as number;
-  if (result.stdoutTruncated && code !== OUTPUT.blockingExit)
-    return outcome({ block: OUTPUT.overLimit });
-  const read = reading(result);
+  const first = reading(result);
+  if (first.kind === "over" && code !== OUTPUT.blockingExit)
+    return outcome({ block: first.reason });
+  const read = unread(first);
   const stderr = result.stderr.trim();
   const fallback = `Prompt blocked by hook '${handler.name}'`;
   if (read.kind !== "json") {
@@ -180,9 +307,7 @@ function stop(handler: HookHandler, result: ExecResult): HookOutcome {
   const failed = ended(result);
   if (failed) return outcome({ failure: failed });
   const code = result.exitCode as number;
-  const read = result.stdoutTruncated
-    ? ({ kind: "invalid", error: OUTPUT.overLimit } as const)
-    : reading(result);
+  const read = unread(reading(result));
   if (read.kind !== "json") {
     if (code === OUTPUT.blockingExit) {
       const stderr = result.stderr.trim();
@@ -219,9 +344,7 @@ function postToolUse(
   const failed = ended(result);
   if (failed) return outcome({ failure: failed });
   const code = result.exitCode as number;
-  const read = result.stdoutTruncated
-    ? ({ kind: "invalid", error: OUTPUT.overLimit } as const)
-    : reading(result);
+  const read = unread(reading(result));
   const blocking = canBlock && code === OUTPUT.blockingExit;
   const stderr = result.stderr.trim();
   if (read.kind !== "json") {
@@ -256,17 +379,13 @@ function postToolUse(
   for (const key of REPLY.outputKeys) {
     const replacement = specific[key];
     if (replacement === undefined || replacement === null || !call) continue;
-    if (canBlock && key === REPLY.mcpOutputKey && !call.mcp) continue;
+    if (key === REPLY.mcpOutputKey && !call.mcp) continue;
     if (depth(replacement) > OUTPUT.nestingLimit) {
       failures.push(OUTPUT.tooDeep(key));
       out.replaceOutput = `${OUTPUT.withheldPrefix}${OUTPUT.tooDeep(key)}`;
       continue;
     }
-    const text = canBlock
-      ? replacementText(call, replacement)
-      : typeof replacement === "string"
-        ? replacement
-        : JSON.stringify(replacement);
+    const text = replacementText(call, replacement);
     if (text === undefined) {
       failures.push(`${key} is not a Grok tool output for ${view?.name ?? call.name}`);
       continue;
@@ -283,8 +402,7 @@ function observe(event: GrokEvent, binding: EventBinding, result: ExecResult): H
   if (event === "StopFailure") return outcome();
   const code = result.exitCode as number;
   if (code !== 0) return outcome({ failure: exitFailure(code, result.stderr) });
-  if (result.stdoutTruncated) return outcome({ failure: OUTPUT.overLimit });
-  const read = reading(result);
+  const read = unread(reading(result));
   if (read.kind === "invalid") return outcome({ failure: read.error });
   if (read.kind !== "json") return outcome();
   const silent =
@@ -304,7 +422,7 @@ export function parse(
   if (binding.role === "observe") return observe(event, binding, result);
   switch (event) {
     case "PreToolUse":
-      return preToolUse(handler, result);
+      return preToolUse(handler, data, view, result);
     case "UserPromptSubmit":
       return userPromptSubmit(handler, result);
     case "Stop":

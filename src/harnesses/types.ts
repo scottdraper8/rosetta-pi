@@ -29,6 +29,8 @@ export interface DiscoveryContext {
   env: Readonly<Record<string, string | undefined>>;
   platform: NodeJS.Platform;
   parse: Parsers;
+  /** Stands for the filesystem root when reading machine-wide files such as managed settings; unset in Pi. */
+  systemRoot?: string;
 }
 
 export type DiagnosticKind = "disabled" | "untrusted" | "unsupported" | "invalid" | "skipped";
@@ -93,6 +95,8 @@ export interface CommandContext {
   sessionId: string;
   cwd: string;
   launchCwd: string;
+  hasUI: boolean;
+  confirm(title: string, message: string): Promise<boolean>;
 }
 
 export interface CommandFile {
@@ -101,7 +105,22 @@ export interface CommandFile {
   scope: Scope;
   name: string;
   description: string | undefined;
-  render?: (args: string, context: CommandContext) => string;
+  render?: (args: string, context: CommandContext) => string | Promise<string>;
+}
+
+/** A skill that loads once work reaches a folder below the working directory. */
+export interface SkillFile {
+  harness: HarnessId;
+  path: string;
+  scope: Scope;
+  name: string;
+  /** The name to use when `name` is already taken, such as `apps/web:deploy`. */
+  qualifiedName: string;
+  /** The folder, relative to the working directory, whose files the skill applies to. */
+  directory?: string;
+  description: string;
+  modelInvocable: boolean;
+  render: NonNullable<CommandFile["render"]>;
 }
 
 export interface McpServerEntry {
@@ -123,6 +142,7 @@ export interface GoalScope {
   sessionCwd: string;
   homeDir: string;
   env: Readonly<Record<string, string | undefined>>;
+  parse: Parsers;
   inScope(path: string | undefined): boolean;
 }
 
@@ -205,6 +225,8 @@ export interface PiToolCall {
   input: Readonly<Record<string, unknown>>;
   mcp: { server: string; tool: string } | undefined;
   pathExisted: boolean | undefined;
+  /** The file's text before a write or edit call, read when the call started; null when it did not exist. */
+  originalContent?: string | null;
 }
 
 export interface PiToolResult {
@@ -212,6 +234,28 @@ export interface PiToolResult {
   isError: boolean;
   details: unknown;
   durationMs: number | undefined;
+  /** Set when Pi's run was already aborted as the result arrived: "hook-halt" when a hook's stop made rosetta abort it. */
+  abortedBy?: "user" | "hook-halt";
+}
+
+/** What the latest model response reasoned at, as far as Pi reports it. */
+export interface ReasoningInfo {
+  /** Pi's thinking level for the latest response, else the session's. */
+  level: string | undefined;
+  /** The provider-native level the latest response reports. */
+  providerLevel: string | undefined;
+  /** The effort Pi's Anthropic Messages adapter sends for `level`, on a model with adaptive thinking. */
+  anthropicEffort: string | undefined;
+}
+
+/** Pi's token counts for one response: input excludes cache reads and writes; reasoning is part of output. */
+export interface TurnUsage {
+  input: number;
+  output: number;
+  cacheRead: number;
+  cacheWrite: number;
+  reasoning?: number | undefined;
+  totalTokens: number;
 }
 
 export interface EventData {
@@ -219,13 +263,25 @@ export interface EventData {
   session: SessionInfo;
   model: string | undefined;
   contextWindow: number | undefined;
+  reasoning?: ReasoningInfo;
   prompt: PromptInfo | undefined;
   turn: TurnInfo | undefined;
   tool?: { call: PiToolCall; result?: PiToolResult };
   settle?: {
     outcome: "completed" | "error";
+    /** The run's final assistant message's stop reason, such as "stop", "length" or "error". */
+    stopReason?: string | undefined;
     lastAssistantText: string;
-    error: { message: string; status: number | undefined } | undefined;
+    error:
+      | {
+          message: string;
+          status: number | undefined;
+          /** The `error.type` of a JSON error body in the message, such as Anthropic's "rate_limit_error". */
+          type?: string;
+          /** "request" when the model request failed, "agent" when Pi's agent loop threw outside any request. */
+          source?: "request" | "agent";
+        }
+      | undefined;
   };
   stop?: { active: boolean; count: number };
   interrupt?: { cause: "user" | "prompt-blocked" | "hook-halt" | "shutdown" };
@@ -236,7 +292,14 @@ export interface EventData {
     willRetry: boolean;
   };
   sessionEnd?: { reason: SessionShutdownEvent["reason"] };
-  turnEnd?: { outcome: "completed" | "aborted" | "error"; lastAssistantText: string };
+  turnEnd?: {
+    outcome: "completed" | "aborted" | "error";
+    lastAssistantText: string;
+    /** The turn's assistant message's usage, response id and error message, as Pi reports them. */
+    usage?: TurnUsage | undefined;
+    responseId?: string | undefined;
+    errorMessage?: string | undefined;
+  };
 }
 
 export type MapBack = { ok: true; input: Record<string, unknown> } | { ok: false; reason: string };
@@ -277,6 +340,8 @@ export interface HookHandler {
    * `failClosed` changes the outcome. A harness returns such a handler only when it fails closed.
    */
   unsupported: string | undefined;
+  /** Shown as Pi's working message while this synchronous handler runs. */
+  statusMessage?: string;
 }
 
 /**
@@ -307,6 +372,7 @@ export interface ExecResult {
   stdout: string;
   stderr: string;
   stdoutTruncated: boolean;
+  stdoutOverflowBlank?: boolean;
   timedOut: boolean;
   spawnError: string | undefined;
   durationMs: number;
@@ -322,6 +388,7 @@ export interface HookOutcome {
   messages: readonly string[];
   updatedInput?: unknown;
   replaceOutput?: string;
+  prepend?: readonly string[];
 }
 
 export interface CombinationPolicy {
@@ -333,6 +400,7 @@ export interface CombinationPolicy {
   chainOutput: boolean;
   blockDropsContext: boolean;
   budgetMs: number | undefined;
+  recheck?: (rewriter: HookHandler, handler: HookHandler) => boolean;
 }
 
 export interface PolicyContext {
@@ -348,6 +416,8 @@ export interface ContinuationCap {
 export interface HookProtocol {
   rediscover: "session" | "prompt";
   discover(ctx: HookDiscoveryContext): HookDiscovery;
+  /** Changes when a file `discover` reads changes; the engine then rediscovers before its next dispatch. */
+  configStamp?(ctx: DiscoveryContext): string;
   bindings: readonly EventBinding[];
   toolViews(call: PiToolCall, ctx: ToolViewContext): readonly ToolView[];
   selects(
@@ -399,6 +469,7 @@ export interface FileAccess {
   output: string;
   resolvePath(raw: string): string;
   contextWindow: number | undefined;
+  model: string | undefined;
 }
 
 export interface Harness {
@@ -409,10 +480,18 @@ export interface Harness {
   rules(ctx: DiscoveryContext): Discovery<RuleSource>;
   rulesOnAccess(ctx: DiscoveryContext, access: FileAccess): Discovery<RuleSource>;
   skills(ctx: DiscoveryContext): Discovery<SkillRoot>;
+  skillsOnAccess?(ctx: DiscoveryContext, access: FileAccess): Discovery<SkillFile>;
   commands(ctx: DiscoveryContext): Discovery<CommandFile>;
   mcp(ctx: DiscoveryContext): Discovery<McpListing>;
   hooks: HookProtocol;
   goals: GoalImporter;
+  /** Asks what the harness's own startup dialogs would ask before rules load; answers last for the process. */
+  consent?(ctx: DiscoveryContext, prompt: ConsentPrompt): Promise<void>;
+}
+
+export interface ConsentPrompt {
+  hasUI: boolean;
+  confirm(title: string, message: string): Promise<boolean>;
 }
 
 export type RegisterRosetta = (pi: ExtensionAPI, harnesses: readonly Harness[]) => void;

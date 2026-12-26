@@ -4,9 +4,24 @@ import { asRecord, isFile, isWithin, realOrResolved } from "../../shared.js";
 import { fmString, fmStringList, readFrontmatter } from "../common/frontmatter.js";
 import { globMatcher } from "../common/glob.js";
 import { ancestorDirs } from "../common/walk.js";
-import type { Diagnostic, Discovery, DiscoveryContext, RuleSource, Scope } from "../types.js";
-import { DECLINED, MEMORY, RULES } from "./profile.js";
-import { claudeHome, mergedStrings, type SettingsFile, settingsFiles } from "./settings.js";
+import type {
+  ConsentPrompt,
+  Diagnostic,
+  Discovery,
+  DiscoveryContext,
+  RuleSource,
+  Scope,
+} from "../types.js";
+import { EXTERNAL_IMPORTS, MEMORY, RULES } from "./profile.js";
+import {
+  claudeConfigFile,
+  claudeHome,
+  managedDir,
+  mergedStrings,
+  repoRoot,
+  type SettingsFile,
+  settingsFiles,
+} from "./settings.js";
 
 const FENCE = /^\s{0,3}(`{3,}|~{3,})/;
 
@@ -84,6 +99,49 @@ export interface MemoryContext {
   excluded: (path: string) => boolean;
   seen: Set<string>;
   diagnostics: Diagnostic[];
+  externalAllowed: boolean;
+  external: string[];
+}
+
+const answers = new Map<string, boolean>();
+
+function recordedDecision(ctx: DiscoveryContext, realCwd: string): boolean | undefined {
+  let config: Record<string, unknown> | undefined;
+  try {
+    config = asRecord(JSON.parse(readFileSync(claudeConfigFile(ctx), "utf8")));
+  } catch {
+    return undefined;
+  }
+  const projects = asRecord(config?.[EXTERNAL_IMPORTS.projectsKey]);
+  const root = repoRoot(realCwd);
+  for (const key of root && root !== realCwd ? [realCwd, root] : [realCwd]) {
+    const project = asRecord(projects?.[key]);
+    if (!project) continue;
+    if (project[EXTERNAL_IMPORTS.approvedKey] === true) return true;
+    if (project[EXTERNAL_IMPORTS.shownKey] === true) return false;
+  }
+  return undefined;
+}
+
+export async function claudeConsent(ctx: DiscoveryContext, prompt: ConsentPrompt): Promise<void> {
+  const realCwd = realOrResolved(ctx.cwd);
+  if (!prompt.hasUI || answers.has(realCwd) || recordedDecision(ctx, realCwd) !== undefined) return;
+  const setup = memorySetup(ctx);
+  collectRules(setup);
+  const external = [...new Set(setup.memory.external)];
+  if (external.length === 0) return;
+  answers.set(
+    realCwd,
+    await prompt.confirm(
+      EXTERNAL_IMPORTS.title,
+      [
+        EXTERNAL_IMPORTS.body,
+        "",
+        EXTERNAL_IMPORTS.listLabel,
+        ...external.map((path) => `- ${path}`),
+      ].join("\n"),
+    ),
+  );
 }
 
 function diagnostic(
@@ -112,15 +170,10 @@ function withImports(
       if (!isFile(target)) continue;
     }
     const real = realOrResolved(target);
-    if (memory.seen.has(real) || memory.excluded(target)) continue;
-    if (scope === "project" && !isWithin(memory.realCwd, real)) {
-      memory.diagnostics.push(
-        diagnostic(
-          "skipped",
-          target,
-          `external import from ${path} needs Claude Code's import approval; not loaded`,
-        ),
-      );
+    if (memory.seen.has(real) || (scope !== "managed" && memory.excluded(target))) continue;
+    if (scope === "project" && !isWithin(memory.realCwd, real) && !memory.externalAllowed) {
+      memory.external.push(target);
+      memory.diagnostics.push(diagnostic("skipped", target, EXTERNAL_IMPORTS.skipped(path)));
       continue;
     }
     const imported = readFile(target);
@@ -133,7 +186,7 @@ function withImports(
 
 export function contextSources(memory: MemoryContext, path: string, scope: Scope): RuleSource[] {
   const real = realOrResolved(path);
-  if (memory.seen.has(real) || memory.excluded(path)) return [];
+  if (memory.seen.has(real) || (scope !== "managed" && memory.excluded(path))) return [];
   const text = readFile(path);
   if (text === undefined) return [];
   memory.seen.add(real);
@@ -189,20 +242,21 @@ export function ruleSources(
   for (const file of markdownFiles(rulesDir)) {
     const real = realOrResolved(file);
     if (memory.seen.has(real) || memory.excluded(file)) continue;
-    if (scope === "project" && real !== resolve(file) && !isWithin(memory.realCwd, real)) {
-      memory.diagnostics.push(
-        diagnostic(
-          "skipped",
-          file,
-          "symlinked rule outside the working directory needs Claude Code's import approval; not loaded",
-        ),
-      );
+    const linkedOut =
+      scope === "project" && real !== resolve(file) && !isWithin(memory.realCwd, real);
+    if (linkedOut && !memory.externalAllowed) {
+      memory.external.push(file);
+      memory.diagnostics.push(diagnostic("skipped", file, EXTERNAL_IMPORTS.skippedRule));
       continue;
     }
     const text = readFile(file);
     if (text === undefined) continue;
-    memory.seen.add(real);
     const front = readFrontmatter(memory.ctx.parse, text);
+    if (linkedOut && fmStringList(front.data, RULES.pathsKey, /,/).kind !== "absent") {
+      memory.diagnostics.push(diagnostic("skipped", file, EXTERNAL_IMPORTS.skippedPathsRule));
+      continue;
+    }
+    memory.seen.add(real);
     if (front.error)
       memory.diagnostics.push(
         diagnostic(
@@ -304,12 +358,15 @@ export function memorySetup(ctx: DiscoveryContext): MemorySetup {
     brackets: true,
     basename: false,
   });
+  const realCwd = realOrResolved(ctx.cwd);
   const memory: MemoryContext = {
     ctx,
-    realCwd: realOrResolved(ctx.cwd),
+    realCwd,
     excluded: (path) => excludes(resolve(path)) || excludes(realOrResolved(path)),
     seen: new Set(),
     diagnostics,
+    externalAllowed: recordedDecision(ctx, realCwd) === true || answers.get(realCwd) === true,
+    external: [],
   };
   const userClaude = join(home, MEMORY.userFile);
   const userRules = join(home, RULES.userDir);
@@ -330,12 +387,36 @@ export function memorySetup(ctx: DiscoveryContext): MemorySetup {
   };
 }
 
+function managedSources(memory: MemoryContext): RuleSource[] {
+  const items = contextSources(memory, join(managedDir(memory.ctx), MEMORY.managedFile), "managed");
+  for (const file of settingsFiles(memory.ctx)) {
+    const inline = file.layer === "managed" ? file.data?.[MEMORY.managedKey] : undefined;
+    if (typeof inline === "string" && inline.trim())
+      items.push({
+        harness: "claude",
+        path: file.path,
+        scope: "managed",
+        kind: "context",
+        name: `${basename(file.path)} ${MEMORY.managedKey}`,
+        description: undefined,
+        trigger: { kind: "always" },
+        body: inline,
+      });
+  }
+  return items;
+}
+
 export function claudeRules(ctx: DiscoveryContext): Discovery<RuleSource> {
-  const { memory, mode, userClaude, userRules, isUserCopy, isUserRules } = memorySetup(ctx);
+  return collectRules(memorySetup(ctx));
+}
+
+function collectRules(setup: MemorySetup): Discovery<RuleSource> {
+  const { memory, mode, userClaude, userRules, isUserCopy, isUserRules } = setup;
   const { realCwd, diagnostics } = memory;
-  diagnostics.push(diagnostic("unsupported", undefined, DECLINED.managedMemory));
-  if (mode === "managed-only") return { items: [], diagnostics };
+  const managed = managedSources(memory);
+  if (mode === "managed-only") return { items: managed, diagnostics };
   const items: RuleSource[] = [
+    ...managed,
     ...contextSources(memory, userClaude, "user"),
     ...ruleSources(memory, userRules, "user", realCwd),
   ];

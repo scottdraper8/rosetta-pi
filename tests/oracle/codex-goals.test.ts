@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
-import { mkdirSync, readdirSync, readFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { join, sep } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { after, before, describe, test } from "node:test";
 import type { GoalCandidate, GoalScope, Harness } from "../../src/harnesses/types.ts";
 import { createTestEnv } from "../support/env.ts";
-import { loadHarness } from "../support/harness.ts";
+import { loadHarness, parsers } from "../support/harness.ts";
 import { repoRoot } from "../support/source.ts";
 
 const MIGRATIONS = join(repoRoot, "tests/fixtures/upstream/codex/sqlite");
@@ -61,6 +61,7 @@ const scope = (vars: Record<string, string | undefined>): GoalScope => ({
   sessionCwd: env.repo,
   homeDir: env.home,
   env: { ...process.env, ...vars },
+  parse: parsers,
   inScope: (path) => path === env.repo || (path?.startsWith(`${env.repo}${sep}`) ?? false),
 });
 
@@ -118,5 +119,88 @@ describe("Codex goal import from upstream-shaped databases", () => {
       found.map((g) => g.objective),
       ["from-config"],
     );
+  });
+
+  test("CX-22 CX-31: a trusted project layer's sqlite_home, resolved against its .codex folder, wins over the user layer's, and an untrusted project's is ignored (oracle: config/src/loader/mod.rs:1970-1974 resolve_layer_paths against the project .codex folder; core/src/config/mod.rs:4707 cfg.sqlite_home)", async () => {
+    const userDb = join(env.root, "user-layer-db");
+    buildDatabases(userDb, env.repo, [{ text: "from-user-layer", status: "active" }]);
+    buildDatabases(join(env.repo, ".codex", "db"), env.repo, [
+      { text: "from-project-layer", status: "active" },
+    ]);
+    env.write(join(env.repo, ".codex", "config.toml"), 'sqlite_home = "db"\n');
+    const user = (trust: string) =>
+      env.write(
+        join(env.codexHome, "config.toml"),
+        `sqlite_home = ${JSON.stringify(userDb)}\n[projects.${JSON.stringify(env.repo)}]\ntrust_level = "${trust}"\n`,
+      );
+    try {
+      user("trusted");
+      const trusted = await codex.goals.find(scope({ CODEX_SQLITE_HOME: undefined }));
+      assert.deepEqual(
+        trusted.map((g) => g.objective),
+        ["from-project-layer"],
+      );
+      user("untrusted");
+      const untrusted = await codex.goals.find(scope({ CODEX_SQLITE_HOME: undefined }));
+      assert.deepEqual(
+        untrusted.map((g) => g.objective),
+        ["from-user-layer"],
+        "control: an untrusted project layer is disabled",
+      );
+    } finally {
+      rmSync(join(env.repo, ".codex"), { recursive: true, force: true });
+      env.write(join(env.codexHome, "config.toml"), "");
+    }
+  });
+
+  test("CX-22: a sqlite_home that starts with ~/ is under the home folder (oracle: utils/absolute-path/src/lib.rs:28-44 maybe_expand_home_directory)", async () => {
+    buildDatabases(join(env.home, "tilde-db"), env.repo, [
+      { text: "from-tilde", status: "active" },
+    ]);
+    env.write(join(env.codexHome, "config.toml"), 'sqlite_home = "~/tilde-db"\n');
+    try {
+      const found = await codex.goals.find(scope({ CODEX_SQLITE_HOME: undefined }));
+      assert.deepEqual(
+        found.map((g) => g.objective),
+        ["from-tilde"],
+      );
+    } finally {
+      env.write(join(env.codexHome, "config.toml"), "");
+    }
+  });
+
+  test("CX-24: a goal committed to a WAL database whose writer still holds it open, not yet checkpointed, is read (reason: Codex keeps its state databases open in WAL mode, codex-rs/state/src/sqlite.rs:2, and whether node:sqlite read-only connections see such rows is Node behaviour Codex's sources cannot settle)", async () => {
+    const dir = join(env.root, "wal-db");
+    buildDatabases(dir, env.repo, []);
+    const writer = new DatabaseSync(join(dir, "goals_1.sqlite"));
+    try {
+      assert.equal(writer.prepare("PRAGMA journal_mode = WAL").get()?.journal_mode, "wal");
+      writer.exec("PRAGMA wal_autocheckpoint = 0");
+      const state = new DatabaseSync(join(dir, "state_5.sqlite"));
+      state
+        .prepare(
+          `INSERT INTO threads (id, rollout_path, created_at, updated_at, source, model_provider, cwd, title, sandbox_policy, approval_mode)
+           VALUES ('thread-wal', 'r.jsonl', 1, 1, 'cli', 'openai', ?, 't', 'workspace-write', 'on-request')`,
+        )
+        .run(env.repo);
+      state.close();
+      writer
+        .prepare(
+          `INSERT INTO thread_goals (thread_id, goal_id, objective, status, time_used_seconds, created_at_ms, updated_at_ms)
+           VALUES ('thread-wal', 'goal-wal', 'from-wal', 'active', 1, 1, 1)`,
+        )
+        .run();
+      assert.ok(
+        statSync(join(dir, "goals_1.sqlite-wal")).size > 0,
+        "precondition: the row is only in the write-ahead log",
+      );
+      const found = await codex.goals.find(scope({ CODEX_SQLITE_HOME: dir }));
+      assert.deepEqual(
+        found.map((g) => g.objective),
+        ["from-wal"],
+      );
+    } finally {
+      writer.close();
+    }
   });
 });

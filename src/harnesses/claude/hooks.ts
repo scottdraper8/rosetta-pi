@@ -1,4 +1,5 @@
-import { existsSync, writeFileSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { existsSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { asRecord, realOrResolved } from "../../shared.js";
 import { matcherSelects } from "../common/matcher.js";
@@ -8,6 +9,7 @@ import { envNumber } from "../common/values.js";
 import type {
   CombinationPolicy,
   Diagnostic,
+  DiscoveryContext,
   EventBinding,
   EventData,
   ExecResult,
@@ -23,6 +25,7 @@ import type {
 } from "../types.js";
 import { conditionMatches } from "./condition.js";
 import {
+  ASYNC_START,
   type ClaudeEvent,
   COMPACT_SESSION_START,
   COMPACT_TRIGGERS,
@@ -48,7 +51,13 @@ import {
   TIMEOUTS,
   UNBOUND_EVENTS,
 } from "./profile.js";
-import { claudeHome, resolvedBoolean, type SettingsFile, settingsFiles } from "./settings.js";
+import {
+  claudeHome,
+  resolvedBoolean,
+  type SettingsFile,
+  settingsFiles,
+  settingsPaths,
+} from "./settings.js";
 import { claudeToolViews, replacementText, toolResponse } from "./views.js";
 
 interface ClaudeHandler {
@@ -59,6 +68,8 @@ interface ClaudeHandler {
   args: readonly string[] | undefined;
   shell: "bash" | "powershell" | undefined;
   settingsAnchor: string;
+  platform: NodeJS.Platform;
+  withoutGitBash: boolean;
 }
 
 const handlerData = new WeakMap<HookHandler, ClaudeHandler>();
@@ -143,6 +154,8 @@ function discover(ctx: HookDiscoveryContext): HookDiscovery {
   const { layers: disabled, reason: disabledReason } = disabledLayers(files);
   const launchCwd = realOrResolved(ctx.cwd);
   const home = claudeHome(ctx).path;
+  const gitBashMissing =
+    ctx.platform === "win32" && !existsSync(ctx.env[ENV.gitBashPath] || ENV.gitBashDefault);
   let count = 0;
   for (const file of files) {
     if (file.error) {
@@ -260,6 +273,8 @@ function discover(ctx: HookDiscoveryContext): HookDiscovery {
               args: undefined,
               shell: undefined,
               settingsAnchor: file.layer === "user" ? home : launchCwd,
+              platform: ctx.platform,
+              withoutGitBash: false,
             });
             handlers.push(entry);
             continue;
@@ -309,7 +324,17 @@ function discover(ctx: HookDiscoveryContext): HookDiscovery {
               "asyncRewake runs as a plain async hook; Pi is not woken on exit 2",
               "unsupported",
             );
+          const statusMessage = handler[keys.statusMessage];
+          if (statusMessage !== undefined && typeof statusMessage !== "string") {
+            problem("statusMessage is not a string");
+            continue;
+          }
           const args = rawArgs as string[] | undefined;
+          const withoutGitBash =
+            gitBashMissing &&
+            args === undefined &&
+            handler[keys.onFailure] === undefined &&
+            (HANDLER.withoutGitBash.events as readonly string[]).includes(event);
           const identity = args
             ? JSON.stringify([
                 placeholders(command, launchCwd),
@@ -328,10 +353,11 @@ function discover(ctx: HookDiscoveryContext): HookDiscovery {
             identity,
             timeoutMs: timeoutMs(event, timeout as number | undefined, async, ctx.env),
             execution: async ? "async" : "sync",
-            failClosed,
+            failClosed: failClosed || withoutGitBash,
             folderTrust: ctx.interactive ? "required" : "not-required",
             precedence: LAYER_PRECEDENCE[file.layer],
             unsupported: undefined,
+            ...(statusMessage ? { statusMessage } : {}),
           };
           handlerData.set(entry, {
             event,
@@ -341,6 +367,8 @@ function discover(ctx: HookDiscoveryContext): HookDiscovery {
             args,
             shell: shell as ClaudeHandler["shell"],
             settingsAnchor: file.layer === "user" ? home : launchCwd,
+            platform: ctx.platform,
+            withoutGitBash,
           });
           handlers.push(entry);
         }
@@ -359,11 +387,39 @@ function discover(ctx: HookDiscoveryContext): HookDiscovery {
   return { handlers, diagnostics };
 }
 
-function stopFailureType(data: EventData): string {
-  const status = data.settle?.error?.status;
+function configStamp(ctx: DiscoveryContext): string {
+  return settingsPaths(ctx)
+    .map((path) => {
+      try {
+        const stat = statSync(path);
+        return `${path}\0${stat.mtimeMs}\0${stat.size}`;
+      } catch {
+        return `${path}\0-`;
+      }
+    })
+    .join("\n");
+}
+
+function effortLevel(data: EventData): string | undefined {
+  const levels: readonly string[] = PAYLOAD.effortLevels;
+  const reported = data.reasoning?.providerLevel;
+  if (reported !== undefined && levels.includes(reported)) return reported;
+  const sent = data.reasoning?.anthropicEffort;
+  return sent !== undefined && levels.includes(sent) ? sent : undefined;
+}
+
+function cutOff(data: EventData): boolean {
   return (
-    (status !== undefined ? STOP_FAILURE.byStatus[status] : undefined) ?? STOP_FAILURE.fallback
+    data.settle?.outcome === "completed" && data.settle.stopReason === STOP_FAILURE.outputLimitStop
   );
+}
+
+function stopFailureType(data: EventData): string {
+  if (cutOff(data)) return STOP_FAILURE.outputLimit;
+  const error = data.settle?.error;
+  const byType = error?.type !== undefined ? STOP_FAILURE.byErrorType[error.type] : undefined;
+  const byStatus = error?.status !== undefined ? STOP_FAILURE.byStatus[error.status] : undefined;
+  return byType ?? byStatus ?? STOP_FAILURE.fallback;
 }
 
 function sessionSource(reason: keyof typeof SESSION_SOURCES.map): string {
@@ -425,6 +481,7 @@ function selects(
         cwd: data.session.cwd,
         homeDir: own.homeDir,
         settingsAnchor: own.settingsAnchor,
+        platform: own.platform,
       })
     )
       return false;
@@ -474,6 +531,8 @@ function payload(
   if (EVENTS[event].model && data.model) out.model = data.model;
   if (EVENTS[event].contextWindow && data.contextWindow !== undefined)
     out.context_window = { context_window_size: data.contextWindow };
+  const effort = EVENTS[event].effort ? effortLevel(data) : undefined;
+  if (effort !== undefined) out.effort = { level: effort };
   out.hook_event_name = event;
   const call = data.tool?.call;
   const result = data.tool?.result;
@@ -502,6 +561,7 @@ function payload(
     case "PostToolUseFailure":
       toolFields();
       out.error = result?.text ?? "";
+      out.is_interrupt = result?.abortedBy !== undefined;
       if (result?.durationMs !== undefined) out.duration_ms = result.durationMs;
       break;
     case "Stop":
@@ -556,7 +616,10 @@ function env(handler: HookHandler, data: EventData) {
   const set: Record<string, string> = { [ENV.projectDir]: data.session.launchCwd };
   const file = handler.nativeEvent === "SessionStart" ? envFile(data.session.id) : undefined;
   if (file !== undefined) set[ENV.envFile] = file;
+  const effort = effortLevel(data);
+  if (effort !== undefined) set[ENV.effort] = effort;
   const unset = [
+    ...(effort === undefined ? [ENV.effort] : []),
     ...ENV.removed,
     ...Object.keys(process.env).filter((name) => ENV.removedPattern.test(name)),
   ];
@@ -609,36 +672,79 @@ const RULES: Omit<ReplyRules, "fields"> = {
   },
 };
 
-const cap = (text: string) => capText(text, OUTPUT.textCap, OUTPUT.truncationMarker);
+function cap(text: string, sessionId: string): string {
+  if (text.length <= OUTPUT.textCap) return text;
+  const dir = privateSessionDir(OUTPUT.savedDir, sessionId);
+  if (dir !== undefined) {
+    const path = join(dir, `${randomUUID()}.txt`);
+    try {
+      writeFileSync(path, text, { flag: "wx", mode: 0o600 });
+      return `${OUTPUT.savedNote(text.length, path)}\n${text.slice(0, OUTPUT.previewChars)}`;
+    } catch {}
+  }
+  return capText(text, OUTPUT.textCap, OUTPUT.truncationMarker);
+}
 
 function includes(list: readonly string[], event: string): boolean {
   return list.includes(event);
 }
 
+const syncStartTexts = new Map<string, number>();
+const lastAsyncStart = new Map<string, { text: string; sync: number }>();
+
+function repeatsLastStart(
+  handler: HookHandler,
+  binding: EventBinding,
+  data: EventData,
+  texts: readonly string[],
+): boolean {
+  const key = `${data.session.id}\0${handler.identity}`;
+  const text = texts.join("\n\n");
+  const sync = syncStartTexts.get(data.session.id) ?? 0;
+  const last = lastAsyncStart.get(key);
+  const fresh = (ASYNC_START.redeliverAfter as readonly string[]).includes(
+    startSource(binding, data),
+  );
+  lastAsyncStart.set(key, { text, sync });
+  return !fresh && last !== undefined && last.text === text && last.sync === sync;
+}
+
 function parse(
   handler: HookHandler,
-  _binding: EventBinding,
+  binding: EventBinding,
   data: EventData,
   view: ToolView | undefined,
   result: ExecResult,
 ): HookOutcome {
   const event = handler.nativeEvent as ClaudeEvent;
   const empty: HookOutcome = { context: [], messages: [] };
+  const capped = (text: string) => cap(text, data.session.id);
+  const withoutGitBash = handlerData.get(handler)?.withoutGitBash === true;
+  const failed = (failure: string): HookOutcome => ({
+    ...empty,
+    failure: withoutGitBash ? `${failure}; ${HANDLER.withoutGitBash.reason}` : failure,
+  });
   const reply: HookReply = readReply({ ...RULES, fields: FIELDS[event] }, result, event);
   if (includes(REPLY.ignored, event))
     return reply.exit === "none" && reply.failure ? { ...empty, failure: reply.failure } : empty;
-  if (reply.failure !== undefined) return { ...empty, failure: reply.failure };
+  if (reply.failure !== undefined) return failed(reply.failure);
   if (reply.exit === "other" && handler.failClosed)
-    return {
-      ...empty,
-      failure: `exit ${result.exitCode}${result.stderr.trim() ? `: ${result.stderr.trim().split("\n")[0]}` : ""}`,
-    };
+    return failed(
+      `exit ${result.exitCode}${result.stderr.trim() ? `: ${result.stderr.trim().split("\n")[0]}` : ""}`,
+    );
   if (reply.exit === "blocking" && includes(REPLY.stderrToUser, event))
-    return { ...empty, messages: reply.reason ? [cap(reply.reason)] : [] };
-  const messages = includes(REPLY.discardControl, event) ? [] : reply.messages.map(cap);
-  const context = reply.context.map(cap);
+    return { ...empty, messages: reply.reason ? [capped(reply.reason)] : [] };
+  const messages = includes(REPLY.discardControl, event) ? [] : reply.messages.map(capped);
+  const context = reply.context.map(capped);
   if (reply.text !== undefined && includes(REPLY.plainContext, event))
-    context.push(cap(reply.text));
+    context.push(capped(reply.text));
+  if (handler.execution === "async") {
+    const texts = [...context, ...messages];
+    if (event === "SessionStart" && repeatsLastStart(handler, binding, data, texts)) return empty;
+    return { context: texts, messages: [] };
+  }
+  if (event === "SessionStart" && context.length)
+    syncStartTexts.set(data.session.id, (syncStartTexts.get(data.session.id) ?? 0) + 1);
   const outcome: HookOutcome & { context: string[]; messages: string[] } = { context, messages };
   const reason = reply.reason ?? `${event} hook gave no reason`;
   if (reply.halt !== undefined && !includes(REPLY.discardControl, event)) {
@@ -706,11 +812,23 @@ const bindings: EventBinding[] = [
       case "PostToolUse":
         return { ...binding, when: (data) => data.tool?.result?.isError === false };
       case "PostToolUseFailure":
-        return { ...binding, when: (data) => data.tool?.result?.isError === true };
+        return {
+          ...binding,
+          when: (data) =>
+            data.tool?.result?.isError === true && data.tool.result.abortedBy !== "user",
+        };
       case "Stop":
-        return { ...binding, when: (data) => data.settle?.outcome === "completed" };
+        return {
+          ...binding,
+          when: (data) => data.settle?.outcome === "completed" && !cutOff(data),
+        };
       case "StopFailure":
-        return { ...binding, when: (data) => data.settle?.outcome === "error" };
+        return {
+          ...binding,
+          when: (data) =>
+            cutOff(data) ||
+            (data.settle?.outcome === "error" && data.settle.error?.source !== "agent"),
+        };
       case "Interrupt":
         return { ...binding, when: (data) => interruptFacts(data) !== undefined };
       default:
@@ -723,6 +841,7 @@ const bindings: EventBinding[] = [
 export const claudeHooks: HookProtocol = {
   rediscover: "prompt",
   discover,
+  configStamp,
   bindings,
   toolViews: claudeToolViews,
   selects,

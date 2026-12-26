@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { basename, extname } from "node:path";
+import { basename, dirname, extname } from "node:path";
 import type {
   ExtensionAPI,
   ExtensionCommandContext,
@@ -15,6 +15,7 @@ import type {
   McpListing,
   RuleSource,
   Scope,
+  SkillFile,
   SkillRoot,
 } from "./harnesses/types.js";
 import { discoverHooks, type HookEngine } from "./hooks/engine.js";
@@ -33,6 +34,8 @@ import { contentKey, displayPath, errorMessage, normalizeText, realOrResolved } 
 import { readTrust, saveTrust } from "./trust.js";
 
 const SECTION = "rosetta-rules";
+const LAZY_SKILL_ACCESS = "rosetta-lazy-skill-access";
+const SKILL_COMMAND = "skill:";
 const GLOB_TOOLS = new Set(["read", "edit", "write"]);
 const SCOPE_RANK: Record<Scope, number> = { managed: 0, user: 1, project: 2 };
 
@@ -295,6 +298,7 @@ function mcpReport(
 function commandCompletions(
   current: AutocompleteProvider,
   commands: ReadonlyMap<string, CommandFile>,
+  extra: () => ReadonlyArray<readonly [string, CommandFile]> = () => [],
 ): AutocompleteProvider {
   return {
     async getSuggestions(lines, cursorLine, cursorCol, options) {
@@ -304,7 +308,7 @@ function commandCompletions(
       const query = typed.slice(1).toLowerCase();
       const known = new Set(base?.items.map((item) => item.value));
       const ours: AutocompleteItem[] = [];
-      for (const [name, command] of commands)
+      for (const [name, command] of [...commands, ...extra()])
         if (!known.has(name) && name.toLowerCase().includes(query))
           ours.push({
             value: name,
@@ -338,6 +342,8 @@ export function registerSources(
   let resources: Resources | undefined;
   let lateSkipped: Array<{ path: string; duplicateOf: string }> = [];
   let launchCwd = "";
+  let lazySkills: SkillFile[] = [];
+  let lazySeen = new Set<string>();
   const registered = new Set<string>();
   const commandFiles = new Map<string, CommandFile>();
   const manualRules = new Map<string, RuleSource>();
@@ -375,42 +381,192 @@ export function registerSources(
     try {
       for (const command of pi.getCommands()) taken.add(command.name);
     } catch {}
-    for (const command of commands)
+    for (const command of [...commands, ...lazySkills])
       if (!taken.has(command.name) && !commandFiles.has(command.name))
         commandFiles.set(command.name, command);
   };
 
-  pi.on("input", (event, ctx) => {
+  const noteAccessProblems = (problems: readonly Diagnostic[]) => {
+    for (const problem of problems)
+      if (
+        !accessDiagnostics.some(
+          (known) => diagnosticLine(known, harnesses) === diagnosticLine(problem, harnesses),
+        )
+      )
+        accessDiagnostics.push(problem);
+  };
+
+  const loadSkillsOnAccess = (
+    ctx: ExtensionContext,
+    access: FileAccess,
+    record = true,
+  ): string[] => {
+    const texts: string[] = [];
+    const eager = new Set((resources?.skillPaths ?? []).map(realOrResolved));
+    for (const harness of harnesses) {
+      if (!harness.skillsOnAccess) continue;
+      const found = collect(
+        harness,
+        "on-access skill",
+        () =>
+          harness.skillsOnAccess?.(discoveryContext(ctx.cwd), access) ?? {
+            items: [],
+            diagnostics: [],
+          },
+      );
+      noteAccessProblems(found.diagnostics);
+      const isTrusted = found.items.length > 0 && trusted(ctx);
+      const added: SkillFile[] = [];
+      for (const skill of found.items) {
+        const key = realOrResolved(skill.path);
+        if (lazySeen.has(key) || eager.has(key)) continue;
+        if (skill.scope === "project" && !isTrusted) continue;
+        lazySeen.add(key);
+        const taken = new Set([...commandFiles.keys(), ...lazySkills.map((known) => known.name)]);
+        try {
+          for (const command of pi.getCommands())
+            taken.add(
+              command.source === "skill" ? command.name.replace(/^skill:/, "") : command.name,
+            );
+        } catch {}
+        const clash = taken.has(skill.name);
+        const name = clash ? skill.qualifiedName : skill.name;
+        if (taken.has(name)) continue;
+        const loaded = {
+          ...skill,
+          name,
+          description:
+            clash && skill.directory
+              ? `${skill.description || "no description"} (for files in ${skill.directory})`
+              : skill.description,
+        };
+        lazySkills.push(loaded);
+        commandFiles.set(name, loaded);
+        added.push(loaded);
+      }
+      if (added.length) {
+        if (record)
+          try {
+            pi.appendEntry(LAZY_SKILL_ACCESS, {
+              toolName: access.toolName,
+              input: access.input,
+              output: access.output,
+            });
+          } catch {}
+        texts.push(
+          [
+            `[rosetta] ${harness.label} skills for this folder are now available. Read a skill's file when the task matches its description; the user can run one as /<name> or /${SKILL_COMMAND}<name>.`,
+            ...added.map(
+              (skill) =>
+                `- ${skill.name}: ${skill.description || "no description"} (${displayPath(skill.path)})`,
+            ),
+            ...added.flatMap((skill) => {
+              const base = found.items.find((item) => item.path === skill.path)?.name;
+              return base !== undefined && base !== skill.name
+                ? [
+                    `${base} also names an earlier skill; use ${skill.name} instead when the files you work on are in ${skill.directory ?? "its folder"}.`,
+                  ]
+                : [];
+            }),
+          ].join("\n"),
+        );
+      }
+    }
+    return texts;
+  };
+
+  let replayPending = false;
+  const replayLazySkills = (ctx: ExtensionContext) => {
+    if (!replayPending || !resources) return;
+    replayPending = false;
+    let entries: unknown[] = [];
+    try {
+      entries = ctx.sessionManager.getEntries();
+    } catch {}
+    for (const entry of entries) {
+      const record = entry as { type?: string; customType?: string; data?: unknown };
+      if (record.type !== "custom" || record.customType !== LAZY_SKILL_ACCESS) continue;
+      const data = record.data as {
+        toolName?: unknown;
+        input?: unknown;
+        output?: unknown;
+      };
+      if (typeof data?.toolName !== "string" || typeof data.output !== "string") continue;
+      loadSkillsOnAccess(
+        ctx,
+        {
+          toolName: data.toolName,
+          input: (data.input ?? {}) as Record<string, unknown>,
+          output: data.output,
+          resolvePath: (raw) => resolvePiPath(raw, ctx.cwd),
+          contextWindow: ctx.model?.contextWindow,
+          model: ctx.model?.id,
+        },
+        false,
+      );
+    }
+  };
+
+  pi.on("input", async (event, ctx) => {
     if (event.source === "extension" || !event.text.startsWith("/")) return undefined;
     const space = event.text.indexOf(" ");
     const name = space === -1 ? event.text.slice(1) : event.text.slice(1, space);
-    const command = commandFiles.get(name);
+    const lazy = name.startsWith(SKILL_COMMAND)
+      ? lazySkills.find((skill) => skill.name === name.slice(SKILL_COMMAND.length))
+      : undefined;
+    const command = lazy ?? commandFiles.get(name);
     if (!command) return undefined;
     const args = space === -1 ? "" : event.text.slice(space + 1);
     try {
       const text = command.render
-        ? command.render(args, {
+        ? await command.render(args, {
             sessionId: ctx.sessionManager.getSessionId(),
             cwd: ctx.cwd,
             launchCwd,
+            hasUI: ctx.hasUI,
+            confirm: async (title, message) => {
+              if (!ctx.hasUI) return false;
+              try {
+                return await ctx.ui.confirm(title, message);
+              } catch {
+                return false;
+              }
+            },
           })
         : `${readFile(command.path) ?? ""}${args.trim() ? `\n\n${args.trim()}` : ""}`;
-      return { action: "transform", text };
+      return { action: "transform" as const, text };
     } catch (error) {
       ctx.ui.notify(`/${name} could not be rendered: ${errorMessage(error)}`, "error");
-      return { action: "handled" };
+      return { action: "handled" as const };
     }
   });
 
-  pi.on("session_start", (_event, ctx) => {
+  pi.on("session_start", async (event, ctx) => {
+    for (const skill of lazySkills)
+      if (commandFiles.get(skill.name) === skill) commandFiles.delete(skill.name);
+    lazySkills = [];
+    lazySeen = new Set();
     attached = new Set();
     accessRules = [];
     accessDiagnostics = [];
     lateSkipped = [];
     launchCwd = realOrResolved(ctx.cwd);
+    for (const harness of harnesses)
+      try {
+        await harness.consent?.(discoveryContext(ctx.cwd), {
+          hasUI: ctx.hasUI,
+          confirm: (title, message) => ctx.ui.confirm(title, message),
+        });
+      } catch {}
     loadRules(ctx);
+    replayPending = event.reason === "reload";
+    replayLazySkills(ctx);
     if (ctx.hasUI)
-      ctx.ui.addAutocompleteProvider((current) => commandCompletions(current, commandFiles));
+      ctx.ui.addAutocompleteProvider((current) =>
+        commandCompletions(current, commandFiles, () =>
+          lazySkills.map((skill) => [`${SKILL_COMMAND}${skill.name}`, skill] as const),
+        ),
+      );
   });
 
   pi.on("resources_discover", (event, ctx) => {
@@ -423,6 +579,7 @@ export function registerSources(
       native.prompts,
     );
     setCommands(resources.commands);
+    replayLazySkills(ctx);
     return { skillPaths: resources.skillPaths, promptPaths: resources.promptPaths };
   });
 
@@ -435,18 +592,38 @@ export function registerSources(
     else delete sections[SECTION];
     const ours = new Set((resources?.skillPaths ?? []).map(realOrResolved));
     const skills = event.systemPromptOptions.skills;
-    if (!skills || ours.size === 0) return;
-    const native = new Deduper();
-    for (const skill of skills)
-      if (!ours.has(realOrResolved(skill.filePath))) native.seed(skill.filePath);
-    const keep = skills.filter((skill) => {
-      if (!ours.has(realOrResolved(skill.filePath))) return true;
-      return native.admit(skill.filePath);
-    });
-    if (keep.length !== skills.length) {
-      lateSkipped = native.skipped;
-      event.systemPromptOptions.skills = keep;
+    if (!skills) return;
+    if (ours.size) {
+      const native = new Deduper();
+      for (const skill of skills)
+        if (!ours.has(realOrResolved(skill.filePath))) native.seed(skill.filePath);
+      const keep = skills.filter((skill) => {
+        if (!ours.has(realOrResolved(skill.filePath))) return true;
+        return native.admit(skill.filePath);
+      });
+      if (keep.length !== skills.length) {
+        lateSkipped = native.skipped;
+        event.systemPromptOptions.skills = keep;
+      }
     }
+    if (lazySkills.length)
+      event.systemPromptOptions.skills = [
+        ...(event.systemPromptOptions.skills ?? []),
+        ...lazySkills.map((skill) => ({
+          name: skill.name,
+          description: skill.description,
+          filePath: skill.path,
+          baseDir: dirname(skill.path),
+          sourceInfo: {
+            path: skill.path,
+            source: `rosetta:${skill.harness}`,
+            scope: skill.scope === "project" ? ("project" as const) : ("user" as const),
+            origin: "top-level" as const,
+            baseDir: dirname(skill.path),
+          },
+          disableModelInvocation: !skill.modelInvocable,
+        })),
+      ];
   });
 
   pi.on("tool_result", (event, ctx) => {
@@ -459,6 +636,29 @@ export function registerSources(
       attached.add(key);
       return true;
     };
+    const access: FileAccess = {
+      toolName: event.toolName,
+      input,
+      output: event.content.map((part) => (part.type === "text" ? part.text : "")).join("\n"),
+      resolvePath: (raw) => resolvePiPath(raw, ctx.cwd),
+      contextWindow: ctx.model?.contextWindow,
+      model: ctx.model?.id,
+    };
+    const loaded = new Set(contextFiles.map((file) => normalizeText(file.content)));
+    for (const harness of harnesses) {
+      const found = collect(harness, "on-access rule", () =>
+        harness.rulesOnAccess(discoveryContext(ctx.cwd), access),
+      );
+      noteAccessProblems(found.diagnostics);
+      for (const rule of found.items) {
+        if (!normalizeText(rule.body) || loaded.has(normalizeText(rule.body)) || !first(rule))
+          continue;
+        accessRules.push(rule);
+        texts.push(
+          `[rosetta] ${harnessLabel(harnesses, rule)} instructions from ${displayPath(rule.path)}:\n${rule.body}`,
+        );
+      }
+    }
     if (GLOB_TOOLS.has(event.toolName) && typeof input.path === "string" && input.path) {
       const absolute = resolvePiPath(input.path, ctx.cwd);
       for (const rule of rules) {
@@ -473,34 +673,7 @@ export function registerSources(
           );
       }
     }
-    const access: FileAccess = {
-      toolName: event.toolName,
-      input,
-      output: event.content.map((part) => (part.type === "text" ? part.text : "")).join("\n"),
-      resolvePath: (raw) => resolvePiPath(raw, ctx.cwd),
-      contextWindow: ctx.model?.contextWindow,
-    };
-    const loaded = new Set(contextFiles.map((file) => normalizeText(file.content)));
-    for (const harness of harnesses) {
-      const found = collect(harness, "on-access rule", () =>
-        harness.rulesOnAccess(discoveryContext(ctx.cwd), access),
-      );
-      for (const problem of found.diagnostics)
-        if (
-          !accessDiagnostics.some(
-            (known) => diagnosticLine(known, harnesses) === diagnosticLine(problem, harnesses),
-          )
-        )
-          accessDiagnostics.push(problem);
-      for (const rule of found.items) {
-        if (!normalizeText(rule.body) || loaded.has(normalizeText(rule.body)) || !first(rule))
-          continue;
-        accessRules.push(rule);
-        texts.push(
-          `[rosetta] ${harnessLabel(harnesses, rule)} instructions from ${displayPath(rule.path)}:\n${rule.body}`,
-        );
-      }
-    }
+    texts.push(...loadSkillsOnAccess(ctx, access));
     if (texts.length === 0) return undefined;
     return {
       content: [...event.content, { type: "text" as const, text: texts.join("\n\n") }],

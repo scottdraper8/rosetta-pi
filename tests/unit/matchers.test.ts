@@ -120,8 +120,55 @@ describe("hook matcher grammars", () => {
     );
   });
 
-  test("AG-16: a matcher RE2 rejects is reported and matches nothing; a valid RE2 matcher rosetta cannot evaluate is reported, and on a PreToolUse gate still runs for a tool Antigravity would match (oracle: agy 1.6.4 hookspec.CompileToolMatcher parses Go's Perl syntax, which accepts (?U); jsonhook.MatchesToolName logs an invalid matcher and does not match)", async () => {
+  test("AG-16 AG-55: RE2 semantics: \\s is [\\t\\n\\f\\r ], . excludes only \\n unless (?s), inline flags apply from where they appear to the end of their group, (?i) folds by simple case folding (Kelvin K, long s), \\p classes, negated POSIX classes, \\x{...} above U+FFFF and (?U) are evaluated (oracle: Go go1.28rc1 src/regexp/syntax/doc.go lines 18-138, the regexp/syntax linked into agy 1.6.4)", async () => {
+    await check(
+      "antigravity",
+      [
+        ["a\\sb", "a\tb", true],
+        ["a\\sb", "a\u00a0b", false],
+        ["a\\sb", "a\vb", false],
+        ["[[:space:]]", "\v", true],
+        ["a.b", "a\rb", true],
+        ["a.b", "a\u2028b", true],
+        ["a.b", "a\nb", false],
+        ["(?s)a.b", "a\nb", true],
+        ["a(?i)b", "aB", true],
+        ["a(?i)b", "AB", false],
+        ["(?i:a)b", "Ab", true],
+        ["(?i:a)b", "AB", false],
+        ["(?i)k", "\u212a", true],
+        ["(?i)\\w", "\u017f", true],
+        ["\\w", "\u017f", false],
+        ["(?i)i", "\u0131", false],
+        ["(?U)run_.*", "run_command", true],
+        ["\\pL+_\\p{Greek}", "run_\u03b1", true],
+        ["\\PL", "a", false],
+        ["\\p{^Nd}", "1", false],
+        ["[[:^alpha:]]x", "1x", true],
+        ["[[:^alpha:]]x", "ax", false],
+        ["\\x{1F600}", "\u{1F600}", true],
+        ["(?m)a$\\nb", "a\nb", true],
+        ["a{,2}", "a{,2}", true],
+        ["\\12", "\n", true],
+      ],
+      (env, groups) =>
+        env.write(
+          join(env.home, ".gemini", "config", "hooks.json"),
+          json({
+            matchers: {
+              PreToolUse: groups.map((g) => ({
+                matcher: g.matcher,
+                hooks: [{ type: "command", command: g.command }],
+              })),
+            },
+          }),
+        ),
+    );
+  });
+
+  test("AG-16: a matcher RE2 rejects is reported and matches nothing; a valid RE2 matcher rosetta does not evaluate is reported, and on a PreToolUse gate still runs for a tool Antigravity would match (oracle: agy 1.6.4 jsonhook.MatchesToolName logs an invalid matcher and does not match; reason: an expression over 1000 characters, which Go's size limits could reject, is not evaluated)", async () => {
     const env = createTestEnv();
+    const LONG = `run_command|${"x".repeat(1000)}`;
     try {
       const harness = await loadHarness("antigravity");
       const group = (matcher: string, command: string) => ({
@@ -133,10 +180,11 @@ describe("hook matcher grammars", () => {
         json({
           m: {
             PreToolUse: [
-              group("(?U)run_.*", "/bin/true ungreedy-pre"),
+              group(LONG, "/bin/true long-pre"),
               group("(?=run)run_command", "/bin/true lookahead-pre"),
+              group("(a{100}){11}", "/bin/true repeat-pre"),
             ],
-            PostToolUse: [group("(?U)run_.*", "/bin/true ungreedy-post")],
+            PostToolUse: [group(LONG, "/bin/true long-post")],
           },
         }),
       );
@@ -145,13 +193,13 @@ describe("hook matcher grammars", () => {
       const about = (matcher: string) =>
         diagnostics.filter((d) => d.message.includes(JSON.stringify(matcher)));
       assert.deepEqual(
-        about("(?U)run_.*").map((d) => d.kind),
+        about(LONG).map((d) => d.kind),
         ["unsupported", "unsupported"],
         JSON.stringify(diagnostics),
       );
       assert.deepEqual(
-        about("(?=run)run_command").map((d) => d.kind),
-        ["invalid"],
+        [...about("(?=run)run_command"), ...about("(a{100}){11}")].map((d) => d.kind),
+        ["invalid", "invalid"],
         JSON.stringify(diagnostics),
       );
       const handlers = handlersByCommand(harness, ctx);
@@ -166,7 +214,7 @@ describe("hook matcher grammars", () => {
           namedView("run_command"),
         );
       };
-      assert.equal(selects("/bin/true ungreedy-pre"), true, "the gate is not skipped");
+      assert.equal(selects("/bin/true long-pre"), true, "the gate is not skipped");
       assert.equal(selects("/bin/true lookahead-pre"), false);
     } finally {
       env.dispose();

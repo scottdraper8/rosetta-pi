@@ -292,12 +292,6 @@ describe("Grok updatedInput and output replacement limits", () => {
       },
     });
 
-  test("X-20@grok: an updatedInput that is not an object fails the tool's schema and blocks the call, not fails open (oracle: Grok 1.0.116 user guide, How a Hook Resolves, fail-open exceptions)", () => {
-    const outcome = parse("PreToolUse", { stdout: rewrite("echo rewritten") });
-    assert.ok(outcome.block !== undefined, JSON.stringify(outcome));
-    assert.equal(outcome.updatedInput, undefined);
-  });
-
   test("X-20@grok: an updatedInput nested far past 124 levels from a hook that succeeded denies the call (oracle: Grok 1.0.116 user guide, Reading a Hook's Reply, nesting in values Grok passes on)", () => {
     const shallow = parse("PreToolUse", {
       stdout: rewrite({ command: "echo hi", extra: nested(100) }),

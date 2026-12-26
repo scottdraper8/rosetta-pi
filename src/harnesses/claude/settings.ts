@@ -5,9 +5,21 @@ import { findRoot } from "../common/walk.js";
 import type { DiscoveryContext, HomeResolution } from "../types.js";
 import { HOME, SETTINGS, type SettingsLayer, SKILLS } from "./profile.js";
 
+type HomeContext = Pick<DiscoveryContext, "env" | "homeDir"> &
+  Partial<Pick<DiscoveryContext, "platform" | "systemRoot">>;
+
+function managedEnv(ctx: HomeContext, name: string): string | undefined {
+  let value: string | undefined;
+  for (const path of managedFiles(ctx)) {
+    const set = asRecord(readSettings(path, "managed")?.data?.[SETTINGS.envKey])?.[name];
+    if (typeof set === "string") value = set;
+  }
+  return value;
+}
+
 /** `$CLAUDE_CONFIG_DIR` as written (no `~` expansion), else `~/.claude`. */
-export function claudeHome(ctx: Pick<DiscoveryContext, "env" | "homeDir">): HomeResolution {
-  const value = ctx.env[HOME.variable];
+export function claudeHome(ctx: HomeContext): HomeResolution {
+  const value = managedEnv(ctx, HOME.variable) ?? ctx.env[HOME.variable];
   if (value)
     return {
       path: value,
@@ -25,7 +37,7 @@ export function claudeHome(ctx: Pick<DiscoveryContext, "env" | "homeDir">): Home
   };
 }
 
-export function claudeConfigFile(ctx: Pick<DiscoveryContext, "env" | "homeDir">): string {
+export function claudeConfigFile(ctx: HomeContext): string {
   const home = claudeHome(ctx);
   return home.source === "env"
     ? join(home.path, HOME.configFile)
@@ -57,13 +69,19 @@ function readSettings(path: string, layer: SettingsLayer): SettingsFile | undefi
   }
 }
 
-function managedFiles(platform: NodeJS.Platform): string[] {
+export function managedDir(ctx: Pick<HomeContext, "platform" | "systemRoot">): string {
+  const platform = ctx.platform ?? process.platform;
   const dir =
     platform === "darwin"
       ? SETTINGS.managedDir.darwin
       : platform === "win32"
         ? SETTINGS.managedDir.win32
         : SETTINGS.managedDir.linux;
+  return ctx.systemRoot === undefined ? dir : join(ctx.systemRoot, dir);
+}
+
+function managedFiles(ctx: Pick<HomeContext, "platform" | "systemRoot">): string[] {
+  const dir = managedDir(ctx);
   const files = [join(dir, SETTINGS.managedFile)];
   const dropIns = join(dir, SETTINGS.managedDropIns);
   try {
@@ -84,15 +102,27 @@ export function localSettingsFiles(ctx: DiscoveryContext): string[] {
     : [join(root, SETTINGS.localFile), join(cwd, SETTINGS.localFile)];
 }
 
-export function settingsFiles(ctx: DiscoveryContext): SettingsFile[] {
+function settingsCandidates(ctx: DiscoveryContext): Array<[string, SettingsLayer]> {
   const home = claudeHome(ctx).path;
   const specs: Array<[string, SettingsLayer]> = [
-    ...managedFiles(ctx.platform).map((path): [string, SettingsLayer] => [path, "managed"]),
+    ...managedFiles(ctx).map((path): [string, SettingsLayer] => [path, "managed"]),
     [join(home, SETTINGS.userFile), "user"],
   ];
   specs.push([join(realOrResolved(ctx.cwd), SETTINGS.projectFile), "project"]);
   for (const path of localSettingsFiles(ctx)) specs.push([path, "local"]);
-  return specs.flatMap(([path, layer]) => readSettings(path, layer) ?? []);
+  return specs;
+}
+
+/** Every settings file Claude would read, present or not, and the managed drop-in folder whose listing selects some of them. */
+export function settingsPaths(ctx: DiscoveryContext): string[] {
+  return [
+    join(managedDir(ctx), SETTINGS.managedDropIns),
+    ...settingsCandidates(ctx).map(([path]) => path),
+  ];
+}
+
+export function settingsFiles(ctx: DiscoveryContext): SettingsFile[] {
+  return settingsCandidates(ctx).flatMap(([path, layer]) => readSettings(path, layer) ?? []);
 }
 
 export function resolvedBoolean(

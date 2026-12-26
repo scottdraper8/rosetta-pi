@@ -20,6 +20,20 @@ export const WORKSPACE = {
   /** Shared temporary directories: launched in one, or with a repo at or above one, nothing is read from the project. */
   tempDirs: ["/tmp", "/private/tmp", "/var/tmp", "/private/var/tmp"],
   tempEnv: ["TMPDIR"],
+  gitFilePrefix: "gitdir:",
+  gitConfig: "config",
+  commonDirFile: "commondir",
+  worktreeKey: { section: "core", key: "worktree" },
+  safeDirectoryKey: { section: "safe", key: "directory" },
+  systemGitConfig: "/etc/gitconfig",
+  systemGitConfigEnv: "GIT_CONFIG_SYSTEM",
+  noSystemGitConfigEnv: "GIT_CONFIG_NOSYSTEM",
+  globalGitConfigEnv: "GIT_CONFIG_GLOBAL",
+  globalGitConfigs: [".gitconfig"],
+  xdgConfigEnv: "XDG_CONFIG_HOME",
+  xdgGitConfig: "git/config",
+  xdgDefaultDir: ".config",
+  sudoUidEnv: "SUDO_UID",
 } as const;
 
 export const RULES = {
@@ -45,6 +59,7 @@ export const SKILLS = {
   declined: [".claude/skills", ".cursor/skills"],
   pathsTable: "skills",
   pathsKey: "paths",
+  bundledDir: "bundled/skills",
 } as const;
 
 export const COMMANDS = {
@@ -387,6 +402,25 @@ export const ENV = {
   shellArgs: ["-c"],
 } as const;
 
+export const WINDOWS = {
+  claims: ["GK-27"],
+  pathListSeparator: ";",
+  pathExtEnv: "PATHEXT",
+  shellEnv: "GROK_SHELL",
+  gitBash: "bash",
+  pwsh: "pwsh.exe",
+  windowsPowerShell: "powershell.exe",
+  scriptArgs: ["-ExecutionPolicy", "Bypass", "-File"],
+  script: ".ps1",
+  direct: [".exe", ".com"],
+  batch: [".cmd", ".bat"],
+  comSpecEnv: "ComSpec",
+  cmd: "cmd.exe",
+  cmdArgs: ["/d", "/c"],
+  cannotStart: (path: string) =>
+    `Windows cannot start ${path} as a program; start the command with the program that runs it`,
+} as const;
+
 export const TOOLS = {
   claims: ["GK-11", "GK-12", "GK-13", "GK-14", "GK-15", "GK-16", "X-31@grok"],
   piBuiltins: ["bash", "read", "edit", "write", "grep", "find", "ls"],
@@ -405,7 +439,7 @@ export const TOOLS = {
     write: ["Write"],
     search_replace: ["Edit", "Write", "MultiEdit", "NotebookEdit", "StrReplace", "EditNotebook"],
     grep: ["Grep"],
-    list_dir: ["Glob", "LS", "List"],
+    list_dir: ["Glob", "LS"],
   } as Readonly<Record<string, readonly string[]>>,
   mcpSeparator: "__",
   claudeMcpPrefix: "mcp__",
@@ -489,6 +523,8 @@ export const SESSION = {
   } as Readonly<Record<string, string>>,
   endReason: "shutdown",
   stopReason: "end_turn",
+  outputLimitStop: "length",
+  outputLimitClass: "max_output_tokens",
   sessionStopReason: "shutdown",
   cancelReasons: {
     user: "user_interrupt",
@@ -501,18 +537,26 @@ export const SESSION = {
 } as const;
 
 export const PAYLOAD = {
-  claims: ["GK-17", "GK-18", "GK-19", "GK-20", "GK-21", "X-15@grok"],
+  claims: ["GK-17", "GK-18", "GK-19", "GK-20", "GK-21", "X-15@grok", "X-32@grok"],
   permissionMode: "default",
   lastAssistantCap: 32_768,
   errorDetailsCap: 1_000,
   toolResultCapBytes: 128 * 1024,
   clipMarker: (extra: number) => `… [+${extra} chars]`,
+  toolInputCapBytes: 128 * 1024,
+  minCutBytes: 4 * 1024,
+  uncutKey: "command",
+  truncatedMark: " [truncated]",
+  cutTag: (digest: string) => ` #${digest.slice(0, 8)}`,
 } as const;
 
 export const OUTPUT = {
   claims: ["GK-22", "GK-23", "GK-32", "GK-33", "X-15@grok", "X-20@grok", "X-32@grok", "X-33@grok"],
   outputLimitBytes: 8 * 1024 * 1024,
   overLimit: "hook reply was not read: longer than 8 MiB",
+  valueLimit: 524_288,
+  overValues: "hook reply was not read: more than 524288 values and keys",
+  truncatedMarkRefused: 'the updatedInput adds or changes a string that holds " [truncated]"',
   /** `updatedInput`, `updatedToolOutput` and `updatedMCPToolOutput` pass on whole down to this depth. */
   nestingLimit: 124,
   tooDeep: (key: string) => `\`${key}\` nests more than 124 levels deep`,

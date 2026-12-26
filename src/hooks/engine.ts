@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
+import { isDeepStrictEqual } from "node:util";
 import type {
   ExtensionAPI,
   ExtensionContext,
@@ -21,6 +22,7 @@ import type {
   Moment,
   PiToolCall,
   PromptInfo,
+  ReasoningInfo,
   SessionInfo,
   ToolView,
   TurnInfo,
@@ -28,6 +30,7 @@ import type {
 import {
   discoveryContext,
   mcpToolOf,
+  piAnthropicEffort,
   piMcpServers,
   piProjectTrusted,
   resolvePiPath,
@@ -144,8 +147,21 @@ function lastAssistant(messages: readonly unknown[]): Record<string, unknown> | 
 }
 
 function httpStatus(text: string | undefined): number | undefined {
-  const match = text ? /\b([45]\d\d)\b/.exec(text) : null;
+  const match = text ? /^([1-5]\d\d)(?=\s|$)/.exec(text) : null;
   return match ? Number(match[1]) : undefined;
+}
+
+function errorType(text: string | undefined): string | undefined {
+  const body = text?.replace(/^[1-5]\d\d\s+/, "");
+  if (!body?.startsWith("{")) return undefined;
+  try {
+    const type = asRecord(
+      asRecord(JSON.parse(body.slice(0, body.lastIndexOf("}") + 1)))?.error,
+    )?.type;
+    return typeof type === "string" ? type : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 interface Entry {
@@ -172,6 +188,7 @@ interface GroupResult {
   messages: string[];
   rewrites: Array<{ viewIndex: number; run: Run }>;
   replaceOutput: string | undefined;
+  prepend: string[];
   views: Array<ToolView | undefined>;
   chainedInput: Record<string, unknown> | undefined;
 }
@@ -197,9 +214,11 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
   let promptContext: string[] = [];
   let turnContext: string[] = [];
   const toolNotes = new Map<string, string[]>();
+  const toolPrefixes = new Map<string, string[]>();
   const haltAfterTool = new Set<string>();
   const toolStarted = new Map<string, number>();
   const writeTargetExisted = new Map<string, boolean>();
+  const originalContents = new Map<string, string | null>();
   const stopCounts = new Map<HarnessId, number>();
   const reported = new Set<string>();
   const runtime: Diagnostic[] = [];
@@ -209,6 +228,11 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
   let shuttingDown = false;
   let lifetime = new AbortController();
   let pendingInterrupt: Promise<void> | undefined;
+  const stamps = new Map<HarnessId, string | undefined>();
+  let runAssistant: Record<string, unknown> | undefined;
+  let latestAssistant: Record<string, unknown> | undefined;
+  let responseStatus: number | undefined;
+  let switching = false;
 
   const notify = (ctx: ExtensionContext, message: string, level: "info" | "warning" | "error") => {
     try {
@@ -238,7 +262,17 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
     if (warn && first) notify(ctx, `${label(handler)} failed: ${message}`, "warning");
   };
 
+  const stampOf = (harness: Harness, cwd: string): string | undefined => {
+    try {
+      return harness.hooks.configStamp?.(discoveryContext(cwd));
+    } catch {
+      return undefined;
+    }
+  };
+
   const load = (ctx: ExtensionContext, only?: (harness: Harness) => boolean) => {
+    for (const harness of harnesses)
+      if (!only || only(harness)) stamps.set(harness.id, stampOf(harness, ctx.cwd));
     const result = discoverHooks(harnesses, ctx.cwd, ctx.hasUI, only);
     if (!only) found = result.harnesses;
     else
@@ -264,7 +298,27 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
     input,
     mcp: mcpToolOf(pi, name, knownMcpServers(ctx)),
     pathExisted: writeTargetExisted.get(callId),
+    ...(originalContents.has(callId)
+      ? { originalContent: originalContents.get(callId) ?? null }
+      : {}),
   });
+
+  const reasoning = (ctx: ExtensionContext): ReasoningInfo => {
+    const message = latestAssistant;
+    const own = typeof message?.thinkingLevel === "string" ? message.thinkingLevel : undefined;
+    const level = own ?? ctx.thinkingLevel;
+    const sameModel =
+      message === undefined ||
+      (message.provider === ctx.model?.provider && message.model === ctx.model?.id);
+    return {
+      level,
+      providerLevel:
+        typeof message?.providerThinkingLevel === "string"
+          ? message.providerThinkingLevel
+          : undefined,
+      anthropicEffort: sameModel ? piAnthropicEffort(ctx.model, level) : undefined,
+    };
+  };
 
   const eventData = (
     ctx: ExtensionContext,
@@ -278,6 +332,7 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
       session: session ?? sessionInfo(ctx, "startup"),
       model: ctx.model?.id,
       contextWindow: ctx.model?.contextWindow,
+      reasoning: reasoning(ctx),
       prompt,
       turn,
       stop: { active: count > 0, count },
@@ -447,6 +502,15 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
     for (const entry of entries)
       if (entry.handler.execution === "async")
         runAsync(ctx, harness, binding, entry.handler, data, views[entry.viewIndex]);
+    const status = [...new Set(sync.flatMap((entry) => entry.handler.statusMessage ?? []))].join(
+      " · ",
+    );
+    const working = (message?: string) => {
+      try {
+        if (status && ctx.hasUI) ctx.ui.setWorkingMessage(message);
+      } catch {}
+    };
+    working(status);
     try {
       if (policy.execution === "parallel") {
         await Promise.all(
@@ -507,6 +571,7 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
       }
     } finally {
       if (budget) clearTimeout(budget);
+      working();
     }
     const inOrder = [...runs].sort((a, b) => a.order - b.order);
     const blocks = inOrder.flatMap((run) => blockOf(run.entry.handler, run.outcome) ?? []);
@@ -551,9 +616,66 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
       messages: inOrder.flatMap((run) => run.outcome.messages),
       rewrites,
       replaceOutput,
+      prepend: dropContext ? [] : inOrder.flatMap((run) => run.outcome.prepend ?? []),
       views: currentViews,
       chainedInput,
     };
+  };
+
+  const recheckRewrite = async (
+    ctx: ExtensionContext,
+    harness: Harness,
+    binding: EventBinding,
+    data: EventData,
+    entries: Entry[],
+    policy: CombinationPolicy,
+    first: GroupResult,
+  ): Promise<GroupResult> => {
+    const recheck = policy.recheck;
+    const call = data.tool?.call;
+    if (!recheck || !call) return first;
+    let result = first;
+    for (let pass = 0; pass < entries.length; pass++) {
+      if (result.block !== undefined || result.halt?.timing === "now") return result;
+      if (result.rewrites.length === 0) return result;
+      let next = result.chainedInput;
+      for (const { viewIndex, run } of result.rewrites) {
+        const mapped = mapRewrite(ctx, result.views[viewIndex], run, next ?? { ...call.input });
+        if (!("input" in mapped)) return result;
+        next = mapped.input;
+      }
+      if (!next) return result;
+      const input = normalizeRewrite(call.name, next);
+      if (isDeepStrictEqual(input, result.chainedInput ?? call.input)) return result;
+      const rewriter = result.rewrites
+        .map(({ run }) => run.entry.handler)
+        .reduce((best, handler) => (handler.precedence > best.precedence ? handler : best));
+      const nextCall = { ...call, input };
+      const nextData = { ...data, tool: { ...data.tool, call: nextCall } };
+      const views = viewsFor(ctx, harness, nextCall);
+      const again: Entry[] = [];
+      for (const handler of new Set(entries.map((entry) => entry.handler))) {
+        if (handler.execution !== "sync" || !recheck(rewriter, handler)) continue;
+        for (const [viewIndex, view] of views.entries())
+          if (harness.hooks.selects(handler, binding, nextData, view))
+            again.push({ handler, viewIndex });
+      }
+      if (again.length === 0) return result;
+      const checked = await runGroup(ctx, harness, binding, nextData, again, views, policy);
+      const asks = [result.ask, checked.ask].filter((ask) => ask !== undefined);
+      const drop = checked.block !== undefined && policy.blockDropsContext;
+      result = {
+        ...checked,
+        runs: [...result.runs, ...checked.runs],
+        ask: asks.length ? asks.join("\n") : undefined,
+        halt: checked.halt ?? result.halt,
+        continueWith: [...result.continueWith, ...checked.continueWith],
+        context: drop ? [] : [...result.context, ...checked.context],
+        messages: [...result.messages, ...checked.messages],
+        chainedInput: input,
+      };
+    }
+    return result;
   };
 
   const dispatch = async (
@@ -562,6 +684,12 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
     extra: Partial<EventData>,
     onGate?: (result: GroupResult, state: MomentState) => Promise<boolean>,
   ): Promise<GroupResult[]> => {
+    const edited = harnesses.filter(
+      (harness) =>
+        harness.hooks.configStamp !== undefined &&
+        stampOf(harness, ctx.cwd) !== stamps.get(harness.id),
+    );
+    if (edited.length) load(ctx, (harness) => edited.includes(harness));
     const state: MomentState = { call: extra.tool?.call, crossSeen: new Map() };
     const results: GroupResult[] = [];
     const pending: Array<Promise<void>> = [];
@@ -620,7 +748,8 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
         }
         if (entries.length === 0) continue;
         if (GATE_ROLES.has(binding.role) && onGate) {
-          const result = await runGroup(ctx, harness, binding, data, entries, views, policy);
+          const first = await runGroup(ctx, harness, binding, data, entries, views, policy);
+          const result = await recheckRewrite(ctx, harness, binding, data, entries, policy, first);
           results.push(result);
           if (!(await onGate(result, state))) stopped = true;
         } else {
@@ -693,6 +822,7 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
     promptContext = [];
     turnContext = [];
     toolNotes.clear();
+    toolPrefixes.clear();
     haltAfterTool.clear();
     toolStarted.clear();
     stopCounts.clear();
@@ -700,6 +830,9 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
     runtime.length = 0;
     interruptCause = undefined;
     shuttingDown = false;
+    switching = false;
+    runAssistant = undefined;
+    latestAssistant = undefined;
     load(ctx);
     const results = await dispatch(ctx, "session_start", {});
     for (const result of results) {
@@ -798,8 +931,15 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
   });
 
   pi.on("turn_end", async (event, ctx) => {
+    const reply = event.message.role === "assistant" ? event.message : undefined;
     const results = await dispatch(ctx, "turn_end", {
-      turnEnd: { outcome: event.outcome, lastAssistantText: assistantText(event.message) },
+      turnEnd: {
+        outcome: event.outcome,
+        lastAssistantText: assistantText(event.message),
+        usage: reply?.usage,
+        responseId: reply?.responseId,
+        errorMessage: reply?.errorMessage,
+      },
     });
     for (const result of results) {
       if (result.binding.role === "turn-gate") turnContext.push(...result.context);
@@ -811,10 +951,13 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
     const input = event.input as Record<string, unknown>;
     if (event.toolName === "write" && typeof input.path === "string")
       writeTargetExisted.set(event.toolCallId, existsSync(resolvePiPath(input.path, ctx.cwd)));
+    if ((event.toolName === "write" || event.toolName === "edit") && typeof input.path === "string")
+      originalContents.set(event.toolCallId, fileText(resolvePiPath(input.path, ctx.cwd)));
     const call = piCall(ctx, event.toolName, event.toolCallId, event.parentToolCallId, input);
     let blocked: string | undefined;
     let abortNow = false;
     const notes: string[] = [];
+    const prefixes: string[] = [];
     await dispatch(ctx, "tool_call", { tool: { call } }, async (result, state) => {
       if (result.binding.role !== "tool-gate") return true;
       const who = `${result.harness.label} ${result.binding.nativeEvent} hook`;
@@ -859,6 +1002,7 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
         notify(ctx, `${who} will stop the agent after this tool: ${result.halt.reason}`, "warning");
       }
       notes.push(...result.context.map((text) => `[${who}] ${text}`));
+      prefixes.push(...result.prepend);
       return true;
     });
     if (blocked !== undefined) {
@@ -866,6 +1010,7 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
       return { block: true, reason: blocked };
     }
     if (notes.length) toolNotes.set(event.toolCallId, notes);
+    if (prefixes.length) toolPrefixes.set(event.toolCallId, prefixes);
     toolStarted.set(event.toolCallId, performance.now());
     return undefined;
   });
@@ -877,6 +1022,7 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
     const input = event.input as Record<string, unknown>;
     const call = piCall(ctx, event.toolName, event.toolCallId, event.parentToolCallId, input);
     writeTargetExisted.delete(event.toolCallId);
+    originalContents.delete(event.toolCallId);
     const results = await dispatch(ctx, "tool_result", {
       tool: {
         call,
@@ -885,11 +1031,19 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
           isError: event.isError,
           details: event.details,
           durationMs: started === undefined ? undefined : Math.round(performance.now() - started),
+          ...(ctx.signal?.aborted
+            ? {
+                abortedBy:
+                  interruptCause === "hook-halt" ? ("hook-halt" as const) : ("user" as const),
+              }
+            : {}),
         },
       },
     });
     const notes = toolNotes.get(event.toolCallId) ?? [];
     toolNotes.delete(event.toolCallId);
+    const prefixes = toolPrefixes.get(event.toolCallId) ?? [];
+    toolPrefixes.delete(event.toolCallId);
     let replacement: string | undefined;
     let stop = haltAfterTool.delete(event.toolCallId);
     for (const harness of harnesses) {
@@ -911,11 +1065,17 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
         ctx.abort();
       } catch {}
     }
-    if (replacement === undefined && notes.length === 0) return undefined;
-    const content =
+    if (replacement === undefined && notes.length === 0 && prefixes.length === 0) return undefined;
+    const content: ToolResultEvent["content"] =
       replacement === undefined
         ? [...event.content]
         : [{ type: "text" as const, text: replacement }];
+    if (prefixes.length) {
+      const head = `${prefixes.join("\n")}\n\n`;
+      const first = content[0];
+      if (first?.type === "text") content[0] = { ...first, text: head + first.text };
+      else content.unshift({ type: "text" as const, text: head });
+    }
     if (notes.length) content.push({ type: "text" as const, text: notes.join("\n\n") });
     return {
       content,
@@ -925,17 +1085,61 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
     };
   });
 
+  pi.on("agent_start", () => {
+    runAssistant = undefined;
+    responseStatus = undefined;
+    switching = false;
+  });
+
+  pi.on("after_provider_response", (event) => {
+    responseStatus = event.status;
+  });
+
+  pi.on("message_end", (event) => {
+    if (event.message.role !== "assistant") return;
+    runAssistant = event.message as unknown as Record<string, unknown>;
+    latestAssistant = runAssistant;
+  });
+
+  pi.on("session_before_switch", () => {
+    switching = true;
+  });
+
+  pi.on("session_before_fork", () => {
+    switching = true;
+  });
+
   pi.on("agent_before_settle", async (event, ctx) => {
     if (event.outcome === "aborted") return undefined;
-    const last = lastAssistant(event.context.llmMessages);
+    const last = runAssistant ?? lastAssistant(event.context.llmMessages);
+    const stopReason = typeof last?.stopReason === "string" ? last.stopReason : undefined;
+    const outcome =
+      stopReason === undefined
+        ? event.outcome
+        : stopReason === "aborted"
+          ? "aborted"
+          : stopReason === "error"
+            ? "error"
+            : "completed";
+    if (outcome === "aborted") return undefined;
     const errorText = typeof last?.errorMessage === "string" ? last.errorMessage : undefined;
+    const type = errorType(errorText);
     const results = await dispatch(ctx, "settle", {
       settle: {
-        outcome: event.outcome,
-        lastAssistantText: event.outcome === "error" ? (errorText ?? "") : assistantText(last),
+        outcome,
+        stopReason,
+        lastAssistantText: outcome === "error" ? (errorText ?? "") : assistantText(last),
         error:
-          event.outcome === "error"
-            ? { message: errorText ?? "", status: httpStatus(errorText) }
+          outcome === "error"
+            ? {
+                message: errorText ?? "",
+                status:
+                  responseStatus !== undefined && responseStatus >= 400
+                    ? responseStatus
+                    : httpStatus(errorText),
+                ...(type !== undefined ? { type } : {}),
+                source: last && last.thinkingLevel === undefined ? "agent" : "request",
+              }
             : undefined,
       },
     });
@@ -974,7 +1178,7 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
         );
       }
     }
-    if (halted || event.outcome !== "completed" || reasons.length === 0) return undefined;
+    if (halted || outcome !== "completed" || reasons.length === 0) return undefined;
     for (const id of bumps) stopCounts.set(id, (stopCounts.get(id) ?? 0) + 1);
     return {
       entries: [
@@ -999,10 +1203,11 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
       return;
     }
     const cause = interruptCause;
+    const leaving = switching;
     interruptCause = undefined;
     pendingInterrupt = new Promise<void>((resolve) => {
       setImmediate(() => {
-        void interrupt(ctx, shuttingDown ? "shutdown" : (cause ?? "user"))
+        void interrupt(ctx, leaving || shuttingDown ? "shutdown" : (cause ?? "user"))
           .catch(() => {})
           .finally(resolve);
       });
@@ -1055,6 +1260,14 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
     for (const result of results) {
       if (result.binding.role === "session-context")
         sessionContext.set(result.harness.id, result.context);
+      if (result.binding.role !== "compact-gate" || !result.halt) continue;
+      if (event.reason === "manual")
+        notify(
+          ctx,
+          `${result.harness.label} ${result.binding.nativeEvent} hook stopped the agent: ${result.halt.reason}`,
+          "warning",
+        );
+      else halt(ctx, result);
     }
   });
 
@@ -1079,6 +1292,14 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
       return runtime;
     },
   };
+}
+
+function fileText(path: string): string | null {
+  try {
+    return readFileSync(path, "utf8");
+  } catch {
+    return null;
+  }
 }
 
 export function describeHandler(handler: HookHandler): string {

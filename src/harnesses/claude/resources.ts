@@ -1,4 +1,5 @@
-import { readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
+import { spawn } from "node:child_process";
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
 import { asRecord, errorMessage, isDirectory, isFile, realOrResolved } from "../../shared.js";
 import { type ArgumentSyntax, renderArguments } from "../common/arguments.js";
@@ -6,6 +7,7 @@ import { fmString, fmStringList, readFrontmatter } from "../common/frontmatter.j
 import { ONE_LEVEL, scanPolicy, skillRoots } from "../common/skills.js";
 import { ancestorDirs } from "../common/walk.js";
 import type {
+  CommandContext,
   CommandFile,
   Diagnostic,
   Discovery,
@@ -16,16 +18,20 @@ import type {
   Scope,
   SkillRoot,
 } from "../types.js";
-import { COMMANDS, DECLINED, MCP, SKILLS } from "./profile.js";
+import { commandPattern, parseRule, subcommands } from "./condition.js";
+import { COMMANDS, DECLINED, ENV, INJECTION, MCP, SKILLS } from "./profile.js";
 import {
   claudeConfigFile,
   claudeHome,
+  managedDir,
   mergedStrings,
   repoRoot,
+  resolvedBoolean,
+  type SettingsFile,
   settingsFiles,
 } from "./settings.js";
 
-const SCAN = scanPolicy({ ...ONE_LEVEL, skipNames: SKILLS.reservedNames });
+export const SCAN = scanPolicy({ ...ONE_LEVEL, skipNames: SKILLS.reservedNames });
 
 function diagnostic(
   kind: Diagnostic["kind"],
@@ -44,6 +50,7 @@ function projectDirs(cwd: string): string[] {
 function skillPaths(ctx: DiscoveryContext): Array<{ scope: Scope; paths: string[] }> {
   const home = claudeHome(ctx).path;
   const groups: Array<{ scope: Scope; paths: string[] }> = [
+    { scope: "managed", paths: [join(managedDir(ctx), SKILLS.projectDir)] },
     { scope: "user", paths: [join(home, SKILLS.userDir)] },
   ];
   groups.push({
@@ -60,14 +67,11 @@ export function claudeSkills(ctx: DiscoveryContext): Discovery<SkillRoot> {
   );
   return {
     items,
-    diagnostics: [
-      diagnostic("unsupported", undefined, "skills", DECLINED.managedSkills),
-      diagnostic("unsupported", undefined, "plugins", DECLINED.plugins),
-    ],
+    diagnostics: [diagnostic("unsupported", undefined, "plugins", DECLINED.plugins)],
   };
 }
 
-function readText(path: string): string | undefined {
+export function readText(path: string): string | undefined {
   try {
     return readFileSync(path, "utf8").replace(/^\uFEFF/, "");
   } catch {
@@ -148,14 +152,170 @@ function syntax(names: readonly string[], variables: Record<string, string>): Ar
   };
 }
 
-function renderer(path: string, parse: Parsers): NonNullable<CommandFile["render"]> {
-  return (args, context) => {
+interface Injection {
+  placeholder: string;
+  command: string;
+}
+
+function injections(body: string): Injection[] {
+  const found: Array<Injection & { at: number }> = [];
+  for (const match of body.matchAll(INJECTION.block))
+    found.push({ placeholder: match[0], command: match[1] as string, at: match.index });
+  for (const match of body.matchAll(INJECTION.inline)) {
+    const at = match.index + (match[1] as string).length;
+    if (found.some((block) => at >= block.at && at < block.at + block.placeholder.length)) continue;
+    found.push({
+      placeholder: match[0].slice((match[1] as string).length),
+      command: match[2] as string,
+      at,
+    });
+  }
+  return found.sort((a, b) => a.at - b.at);
+}
+
+function bashRules(values: readonly string[], skillDir: string, projectDir: string): string[] {
+  return values.flatMap((value) => {
+    const rule = parseRule(
+      value
+        .split(`\${${COMMANDS.variables.skillDir}}`)
+        .join(skillDir)
+        .split(`\${${COMMANDS.variables.projectDir}}`)
+        .join(projectDir),
+    );
+    if (!rule || rule.tool !== INJECTION.tool) return [];
+    return [rule.pattern ?? "*"];
+  });
+}
+
+function anyMatches(patterns: readonly string[], part: string): boolean {
+  return patterns.some((pattern) => pattern === "*" || commandPattern(pattern).test(part));
+}
+
+function permissionRules(files: readonly SettingsFile[], key: string): string[] {
+  return files.flatMap((file) => {
+    const list = asRecord(file.data?.[INJECTION.permissionsKey])?.[key];
+    return Array.isArray(list)
+      ? list.filter((item): item is string => typeof item === "string")
+      : [];
+  });
+}
+
+function permission(
+  command: string,
+  allowed: readonly string[],
+  files: readonly SettingsFile[],
+  skillDir: string,
+  projectDir: string,
+): "allow" | "deny" | "unknown" {
+  const parts = subcommands(command);
+  const rules = (key: string) => bashRules(permissionRules(files, key), skillDir, projectDir);
+  const refused = [...rules(INJECTION.denyKey), ...rules(INJECTION.askKey)];
+  if (refused.length && (parts === undefined || parts.some((part) => anyMatches(refused, part))))
+    return "deny";
+  const allow = [...bashRules(allowed, skillDir, projectDir), ...rules(INJECTION.allowKey)];
+  if (parts === undefined || parts.length === 0) return "unknown";
+  return parts.every((part) => anyMatches(allow, part)) ? "allow" : "unknown";
+}
+
+function benignExitOne(command: string): boolean {
+  const parts = subcommands(command) ?? [];
+  const last = (parts.at(-1) ?? "").trim();
+  return INJECTION.exitOneCommands.some((name) => last === name || last.startsWith(`${name} `));
+}
+
+function runInjected(
+  command: string,
+  cwd: string,
+): Promise<{ code: number | null; output: string }> {
+  const win32 = process.platform === "win32";
+  const gitBash = process.env[ENV.gitBashPath] || ENV.gitBashDefault;
+  const [file, args] = !win32
+    ? [INJECTION.shell, ["-c", command]]
+    : existsSync(gitBash)
+      ? [gitBash, ["-c", command]]
+      : [ENV.powershell.win32, [...ENV.powershellArgs, command]];
+  return new Promise((resolve) => {
+    let output = "";
+    const child = spawn(file, args, { cwd, stdio: ["ignore", "pipe", "pipe"] });
+    const timer = setTimeout(() => child.kill("SIGKILL"), INJECTION.timeoutMs);
+    child.stdout.on("data", (chunk: Buffer) => {
+      output += chunk.toString("utf8");
+    });
+    child.stderr.on("data", (chunk: Buffer) => {
+      output += chunk.toString("utf8");
+    });
+    child.on("error", (error) => {
+      clearTimeout(timer);
+      resolve({ code: null, output: errorMessage(error) });
+    });
+    child.on("close", (code) => {
+      clearTimeout(timer);
+      resolve({ code, output });
+    });
+  });
+}
+
+async function injectShell(
+  body: string,
+  ctx: DiscoveryContext,
+  scope: Scope,
+  allowed: readonly string[],
+  skillDir: string,
+  context: CommandContext,
+  name: string,
+): Promise<string> {
+  const found = injections(body);
+  if (found.length === 0) return body;
+  const files = settingsFiles(ctx);
+  const disabled =
+    scope !== "managed" && resolvedBoolean(files, INJECTION.disableKey)?.value === true;
+  let out = "";
+  let from = 0;
+  for (const item of found) {
+    const at = body.indexOf(item.placeholder, from);
+    out += body.slice(from, at);
+    from = at + item.placeholder.length;
+    if (disabled) {
+      out += INJECTION.disabledText;
+      continue;
+    }
+    const command = item.command.trim();
+    const verdict = permission(command, allowed, files, skillDir, context.launchCwd);
+    const permitted =
+      verdict === "allow" ||
+      (verdict === "unknown" &&
+        context.hasUI &&
+        (await context.confirm(
+          `Run a shell command from /${name}?`,
+          `${command}\n\nClaude Code runs it only when allowed-tools or a permission rule allows it.`,
+        )));
+    if (!permitted) throw new Error(`${INJECTION.permissionFailed} "${item.placeholder}"`);
+    const result = await runInjected(command, context.cwd);
+    if (result.code !== 0 && !(result.code === 1 && benignExitOne(command)))
+      throw new Error(`${INJECTION.commandFailed} "${item.placeholder}": ${result.output.trim()}`);
+    out += result.output.replace(/\s+$/, "");
+  }
+  return out + body.slice(from);
+}
+
+export function renderer(
+  path: string,
+  ctx: DiscoveryContext,
+  scope: Scope,
+  name: string,
+): NonNullable<CommandFile["render"]> {
+  return async (args, context) => {
     const text = readText(path);
     if (text === undefined) throw new Error(`${path} can no longer be read`);
-    const front = readFrontmatter(parse, text);
+    const front = readFrontmatter(ctx.parse, text);
     const declared = fmStringList(front.data, COMMANDS.argumentsKey, /\s+/);
     const names = declared.kind === "ok" ? declared.value.filter(Boolean) : [];
-    return renderArguments(
+    const allowed = fmStringList(
+      front.data,
+      INJECTION.allowedToolsKey,
+      INJECTION.allowedToolsSplit,
+    );
+    const rendered = renderArguments(
       front.body,
       args,
       syntax(names, {
@@ -163,6 +323,15 @@ function renderer(path: string, parse: Parsers): NonNullable<CommandFile["render
         [COMMANDS.variables.skillDir]: dirname(path),
         [COMMANDS.variables.projectDir]: context.launchCwd,
       }),
+    );
+    return injectShell(
+      rendered,
+      ctx,
+      scope,
+      allowed.kind === "ok" ? allowed.value.filter(Boolean) : [],
+      dirname(path),
+      context,
+      name,
     );
   };
 }
@@ -202,15 +371,6 @@ export function claudeCommands(ctx: DiscoveryContext): Discovery<CommandFile> {
         diagnostics.push(
           diagnostic("invalid", file, name, `frontmatter does not parse: ${front.error}`),
         );
-      if (COMMANDS.shellInjection.some((marker) => front.body.includes(marker)))
-        diagnostics.push(
-          diagnostic(
-            "unsupported",
-            file,
-            name,
-            "shell injection (!`command`) is left as literal text; the command is not run",
-          ),
-        );
       const description = fmString(front.data, COMMANDS.descriptionKey);
       items.push({
         harness: "claude",
@@ -218,7 +378,7 @@ export function claudeCommands(ctx: DiscoveryContext): Discovery<CommandFile> {
         scope: root.scope,
         name,
         description: description.kind === "ok" ? description.value : undefined,
-        render: renderer(file, ctx.parse),
+        render: renderer(file, ctx, root.scope, name),
       });
     }
   }

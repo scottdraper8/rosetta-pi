@@ -1,5 +1,6 @@
 import { homedir } from "node:os";
 import type { GoalCandidate, GoalScope, Harness } from "../harnesses/types.js";
+import { parsers } from "../parse.js";
 import { errorMessage, gitRoot, isWithin, realOrResolved } from "../shared.js";
 import type { GoalStatus } from "./store.js";
 
@@ -25,6 +26,7 @@ export async function findGoalCandidates(
     sessionCwd,
     homeDir: homedir(),
     env: { ...process.env },
+    parse: parsers,
     inScope: (path) => inSessionScope(path, sessionCwd),
   };
   const candidates: GoalCandidate[] = [];

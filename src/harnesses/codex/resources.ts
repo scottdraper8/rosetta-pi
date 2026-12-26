@@ -18,6 +18,7 @@ import {
   codexHome,
   configStack,
   diagnostic,
+  mergedConfig,
 } from "./config.js";
 import { DECLINED, HOME, MCP, PROMPTS, RULES, SKILLS } from "./profile.js";
 
@@ -27,6 +28,15 @@ const SCAN = scanPolicy({
   skipHidden: true,
   skipNames: [],
   followSymlinks: true,
+  versionedPackages: false,
+});
+
+const SYSTEM_SCAN = scanPolicy({
+  maxDepth: SKILLS.systemMaxDepth,
+  descendPastSkill: false,
+  skipHidden: true,
+  skipNames: [],
+  followSymlinks: false,
   versionedPackages: false,
 });
 
@@ -84,14 +94,22 @@ export function codexRules(ctx: DiscoveryContext): Discovery<RuleSource> {
   return { items: [], diagnostics: [] };
 }
 
+function bundledSkills(stack: ConfigStack): boolean {
+  const table = asRecord(mergedConfig(stack)[SKILLS.configTable]);
+  return asRecord(table?.[SKILLS.bundledKey])?.[SKILLS.enabledKey] !== false;
+}
+
 export function codexSkills(ctx: DiscoveryContext): Discovery<SkillRoot> {
-  const { layers, diagnostics } = visible(ctx);
+  const { stack, layers, diagnostics } = visible(ctx);
   const seen = new Set<string>();
-  const items = [...layers]
-    .reverse()
-    .flatMap((layer) =>
-      skillRoots("codex", SCOPE[layer.kind], [join(layer.folder, SKILLS.dir)], SCAN, seen),
-    );
+  const bundled = bundledSkills(stack);
+  const items = [...layers].reverse().flatMap((layer) => {
+    const skills = join(layer.folder, SKILLS.dir);
+    const roots = skillRoots("codex", SCOPE[layer.kind], [skills], SCAN, seen);
+    if (layer.kind !== "user" || !bundled) return roots;
+    const system = join(skills, SKILLS.systemDir);
+    return [...roots, ...skillRoots("codex", "user", [system], SYSTEM_SCAN, seen)];
+  });
   return {
     items,
     diagnostics: [

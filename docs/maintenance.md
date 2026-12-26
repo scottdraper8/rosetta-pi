@@ -29,6 +29,9 @@ and the code that implements it live in `evidence/conformance/<unit>.json`, vali
 `evidence/conformance.schema.json`. Pi claims belong to `engine.json`, harness claims to the
 harness's file. Each entry has a `disposition`, a `note` (optional only for `conforms`), and
 `sites`, a list of `{file, symbol}` naming the code (required for `conforms` and `diverges`).
+A `diverges` or `unsupported` note says why the difference is kept: a sentence starting
+`Deliberate:` for a choice rosetta makes, or `Not reproducible in Pi:` for upstream behavior Pi
+cannot express. Any other difference is a defect to fix.
 
 Artifact kinds and the identity the watch compares:
 

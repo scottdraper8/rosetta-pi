@@ -8,6 +8,7 @@
       "integrity": "sha512-boAyTmukKuMKiLKhwI23OOiJhADYvlEW7S+hgvZwuSUTwjeBQnuYvfGS6thK02ea5aT9jG3/qX2VEZWhfGKa0A==",
       "files": {
         "dist/agent-loop.js": "34fb3d04548ac39260162abac40ff6d2f5f1be0022b28f08f9bb184281c97e0c",
+        "dist/agent.js": "391255bcabfbdc8427c18a3a0ac313466282d1cebc966d83a224594db1eb3a5c",
         "dist/types.d.ts": "2bcfe68a4bd7364fd47a98a734b6dfb5777fec2355b54caf32139813c36d1d51"
       },
       "reviewedAt": "2026-12-23T15:45:00Z",
@@ -19,7 +20,10 @@
       "version": "1.11.0",
       "integrity": "sha512-6quCF6jSNXafeD/zgE7rZR8dahTE31w+UQ4WRCzCxqi3Yuzv3dZrtDbmuwV/QfgCWxUJktvwAGWCRYfvbClyjQ==",
       "files": {
-        "dist/utils/validation.js": "5d26e3a8b3621d895f96f94b917b69c3ffc0f5b882cd1a899ed490ebca284e3f"
+        "dist/api/anthropic-messages.js": "ca324a711d1cd97d82801d6e155a2b618ce490518ecc3dbc73f2a46a934b2ee7",
+        "dist/types.d.ts": "00a1cb4f061b4a9191b680311bc36582936d77ef3e1b6ef884141e201a6f4959",
+        "dist/utils/validation.js": "5d26e3a8b3621d895f96f94b917b69c3ffc0f5b882cd1a899ed490ebca284e3f",
+        "dist/api/openai-responses-shared.js": "b3a84cba157b7284d56ecf1b32d5204076d93e41668a7f05a747d069bbff9e43"
       },
       "reviewedAt": "2026-12-23T15:45:00Z",
       "reviewNote": "@earendil-works/pi-ai 1.11.0 from npm (integrity checked against the downloaded tarball); the cited file is byte-identical to 1.10.0, and every quote citing it was re-read."
@@ -64,7 +68,8 @@
         "docs/prompt-templates.md": "3ca3033678cd7f762d8bf4fff40e52e6c7fce3e5c6f24716105fa7fcbca60267",
         "docs/security.md": "3b1e40a8d28b17c9eb7e496a7ba88fbe04665e3e6ae02873a58b943e325ad504",
         "docs/skills.md": "33ec6c9d030d08e738d94a5273bf0f2f0bee3f6d7cfb776b356a14c0dd04d89f",
-        "docs/slash-commands.md": "8d44fc21253e7f0cdd468d0484e6a6ed50cc90f3e2b639d9e804a00f1ea93080"
+        "docs/slash-commands.md": "8d44fc21253e7f0cdd468d0484e6a6ed50cc90f3e2b639d9e804a00f1ea93080",
+        "docs/virtual-models.md": "5ab04dee3b3712b317522bb0784e28a3fef2e6b7fe1aeb1c1ca27778685a38f7"
       },
       "reviewedAt": "2026-12-23T15:45:00Z",
       "reviewNote": "@earendil-works/pi-coding-agent 1.11.0 from npm (integrity checked against the downloaded tarball), diffed against 1.10.0; every quote citing it was re-read in this version's files. 1.11.0 resolves built-in tool paths as written (PI-22) and adds ToolDefinition.directCallError; runner.js and print-mode.js are unchanged."
@@ -649,7 +654,7 @@
     },
     {
       "id": "PI-18",
-      "claim": "agent_settled carries `aborted: boolean` (since 1.1.0). It is notification-only and fires after any automatic continuation. Session teardown for new, resume, fork and quit calls session.abort() before session_shutdown, so an in-flight run settles as aborted first.",
+      "claim": "agent_settled carries `aborted: boolean` (since 1.1.0). It is notification-only and fires after any automatic continuation. Session teardown for new, resume, fork and quit calls session.abort() before session_shutdown, so an in-flight run settles as aborted first. New and resume emit session_before_switch, and fork emits session_before_fork, before that teardown; quit emits no event before its abort.",
       "status": "supported",
       "evidence": [
         {
@@ -663,15 +668,33 @@
           "file": "dist/core/agent-session-runtime.js",
           "locator": "teardownCurrent, lines 126-127",
           "quote": "await this.session.abort();\n        await emitSessionShutdownEvent(this.session.extensionRunner, {"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/agent-session-runtime.js",
+          "locator": "newSession, line 176",
+          "quote": "const beforeResult = await this.emitBeforeSwitch(\"new\");"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/agent-session-runtime.js",
+          "locator": "fork, line 204",
+          "quote": "const beforeResult = await this.emitBeforeFork(entryId, { position });"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/agent-session-runtime.js",
+          "locator": "dispose, lines 339-340",
+          "quote": "async dispose() {\n        await this.session.abort();"
         }
       ],
-      "limits": "",
+      "limits": "A session_before_switch or session_before_fork that another extension cancels is followed by no teardown, and extensions are not told about the cancellation.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-25T12:00:00Z"
     },
     {
       "id": "PI-19",
-      "claim": "session_before_compact has reason 'manual'|'threshold'|'overflow', customInstructions?, willRetry, preparation, branchEntries and signal. Returning `{cancel:true}` cancels for any reason, including overflow, because the cancel check does not look at the reason. It can also return a custom `compaction`.",
+      "claim": "session_before_compact has reason 'manual'|'threshold'|'overflow', customInstructions?, willRetry, preparation, branchEntries and signal. Returning `{cancel:true}` cancels for any reason, including overflow, because the cancel check does not look at the reason. It can also return a custom `compaction`. Pi's default summary receives Pi's own customInstructions and takes none from the event result, its summarization model and key come from a private method, and the result of the last handler that returns one is used.",
       "status": "supported",
       "evidence": [
         {
@@ -685,11 +708,23 @@
           "file": "dist/core/agent-session.js",
           "locator": "_runAutoCompaction (offsets +24..+35 from its definition)",
           "quote": "if (extensionResult?.cancel) {\n                    cancelledByExtension = true;\n                    throw new Error(\"Compaction cancelled\");"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/agent-session.js",
+          "locator": "AgentSession._runDefaultCompaction, lines 2396-2398",
+          "quote": "async _runDefaultCompaction(preparation, model, customInstructions, signal, reason) {\n        // Resolve the request only when Pi summarizes itself: routing may call models or fail.\n        const request = await this._getSummarizationRequestAuth(model, signal);"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/extensions/runner.js",
+          "locator": "ExtensionRunner.emit, lines 835-836",
+          "quote": "if (this.isSessionBeforeEvent(event) && handlerResult) {\n                        result = handlerResult;"
         }
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-26T12:00:00Z"
     },
     {
       "id": "PI-20",
@@ -1138,6 +1173,148 @@
       "reviewedAt": "2026-12-23T15:45:00Z"
     },
     {
+      "id": "PI-37",
+      "claim": "Every response the agent loop takes from the model request carries the thinkingLevel the loop requested, including an error response for a request that fails during provider setup. A failure the agent loop throws outside the model request, such as a virtual model's routing failure, ends the run with an assistant message whose stopReason is 'error' (or 'aborted') and which has no thinkingLevel. Pi still dispatches turn_end for that message, so the run's outcome becomes 'error'.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-agent-core-npm",
+          "file": "dist/agent-loop.js",
+          "locator": "streamAssistantResponse, line 283",
+          "quote": "const result = async () => Object.assign(await response.result(), { thinkingLevel: config.reasoning ?? \"off\" });"
+        },
+        {
+          "artifact": "pi-agent-core-npm",
+          "file": "dist/agent.js",
+          "locator": "handleRunFailure, lines 380-381",
+          "quote": "stopReason: aborted ? \"aborted\" : \"error\",\n            errorMessage: error instanceof Error ? error.message : String(error),"
+        },
+        {
+          "artifact": "pi-ai-npm",
+          "file": "dist/types.d.ts",
+          "locator": "AssistantMessage, line 411",
+          "quote": "/** Pi thinking level the agent loop requested for this response. Absent outside the agent loop and for legacy responses. */"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "docs/virtual-models.md",
+          "locator": "Route requests, line 86",
+          "quote": "If `route()` throws, or returns a virtual model or a model without credentials, the request ends with an error response."
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/agent-session.js",
+          "locator": "_emitExtensionEvent, line 1021",
+          "quote": "if (event.message.role === \"assistant\" && !this._boundaryDispatchedMessages.delete(event.message)) {"
+        }
+      ],
+      "limits": "The review covered the agent loop and the virtual-model router; it did not list every Pi code path that can throw outside the model request.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-25T12:00:00Z"
+    },
+    {
+      "id": "PI-38",
+      "claim": "Pi's Anthropic Messages adapter, for a model whose compat sets forceAdaptiveThinking, sends the effort its level map gives: the model's thinkingLevelMap entry when it is a string, else low for minimal and low, medium for medium and high for every other level; level off sends no effort. An assistant message's providerThinkingLevel is the exact provider-native effort of that response, and this adapter sets it only for models whose compat sets supportsMidConvoEffort.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-ai-npm",
+          "file": "dist/api/anthropic-messages.js",
+          "locator": "mapThinkingLevelToEffort, lines 845-851",
+          "quote": "const mapped = level ? model.thinkingLevelMap?.[level] : undefined;\n    if (typeof mapped === \"string\")\n        return mapped;\n    switch (level) {\n        case \"minimal\":\n        case \"low\":\n            return \"low\";"
+        },
+        {
+          "artifact": "pi-ai-npm",
+          "file": "dist/api/anthropic-messages.js",
+          "locator": "mapThinkingLevelToEffort, lines 852-857",
+          "quote": "case \"medium\":\n            return \"medium\";\n        case \"high\":\n            return \"high\";\n        default:\n            return \"high\";"
+        },
+        {
+          "artifact": "pi-ai-npm",
+          "file": "dist/api/anthropic-messages.js",
+          "locator": "streamSimpleWith, lines 885-886",
+          "quote": "if (model.compat?.forceAdaptiveThinking === true) {\n        const effort = mapThinkingLevelToEffort(model, options.reasoning);"
+        },
+        {
+          "artifact": "pi-ai-npm",
+          "file": "dist/api/anthropic-messages.js",
+          "locator": "buildParams, line 1040",
+          "quote": "const effortMessages = model.compat?.supportsMidConvoEffort === true && !thinkingDisabled;"
+        },
+        {
+          "artifact": "pi-ai-npm",
+          "file": "dist/api/anthropic-messages.js",
+          "locator": "buildParams, line 1159",
+          "quote": "return { params, hasPreferredStrictTools, providerThinkingLevel: effortMessages ? activeEffort : undefined };"
+        },
+        {
+          "artifact": "pi-ai-npm",
+          "file": "dist/types.d.ts",
+          "locator": "AssistantMessage, line 409",
+          "quote": "/** Exact provider-native effort level used for this response. Absent for legacy or unmanaged responses. */"
+        }
+      ],
+      "limits": "Other providers' adapters were not reviewed for providerThinkingLevel.",
+      "verification": "test",
+      "reviewedAt": "2026-12-25T12:00:00Z"
+    },
+    {
+      "id": "PI-39",
+      "claim": "A tool that throws, including one stopped by the run's abort signal, becomes an error result, and Pi still calls the tool_result handlers for it. A handler's ctx.signal is the run's abort signal, so it reads aborted when the run was aborted.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-agent-core-npm",
+          "file": "dist/agent-loop.js",
+          "locator": "executePreparedToolCall, lines 584-591",
+          "quote": "catch (error) {\n        const durationMs = elapsed();\n        acceptingUpdates = false;\n        await Promise.all(updateEvents);\n        return {\n            result: createErrorToolResult(error instanceof Error ? error.message : String(error)),\n            isError: true,\n            durationMs,"
+        },
+        {
+          "artifact": "pi-agent-core-npm",
+          "file": "dist/agent-loop.js",
+          "locator": "finalizeExecutedToolCall, lines 601-603",
+          "quote": "if (config.afterToolCall) {\n        try {\n            const afterResult = await config.afterToolCall({"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/extensions/types.d.ts",
+          "locator": "ExtensionContext, lines 265-266",
+          "quote": "/** The current abort signal, or undefined when the agent is not streaming. */\n    signal: AbortSignal | undefined;"
+        }
+      ],
+      "limits": "Pi does not record who aborted the run, and a tool that aborts itself on an internal signal looks the same as any other failure.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-25T12:00:00Z"
+    },
+    {
+      "id": "PI-40",
+      "claim": "after_provider_response carries the HTTP status and headers of a provider response. Pi's Anthropic Messages adapter reports error responses through it as well as successful ones, and its error message for a failed response is the Anthropic SDK's, which starts with the status followed by the response body.",
+      "status": "partial",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/extensions/types.d.ts",
+          "locator": "AfterProviderResponseEvent, lines 758-762",
+          "quote": "export interface AfterProviderResponseEvent {\n    type: \"after_provider_response\";\n    status: number;\n    headers: Record<string, string>;\n}"
+        },
+        {
+          "artifact": "pi-ai-npm",
+          "file": "dist/api/anthropic-messages.js",
+          "locator": "stream, line 532",
+          "quote": "onErrorResponse: (errorResponse) => options?.onResponse?.(errorResponse, model),"
+        },
+        {
+          "artifact": "pi-ai-npm",
+          "file": "dist/api/anthropic-messages.js",
+          "locator": "stream, line 832",
+          "quote": "output.errorMessage = error instanceof Error ? withCauseDetail(error) : JSON.stringify(error);"
+        }
+      ],
+      "limits": "The status-and-body format comes from @anthropic-ai/sdk 0.129.0 (APIError.makeMessage), which is not a ledger artifact. Other providers' adapters were not reviewed.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-25T12:00:00Z"
+    },
+    {
       "id": "X-11@pi",
       "claim": "ctx.isProjectTrusted() returns SettingsManager.isProjectTrusted(). At startup Pi sets this to `!hasTrustRequiringResources` when there is no CLI override and no saved decision. Trust-requiring resources are only `<cwd>/.pi/{settings.json, mcp.json, extensions, skills, prompts, themes, SYSTEM.md, APPEND_SYSTEM.md}` or a project `.agents/skills` in cwd or an ancestor. So a repo that has only `.claude/`, `.codex/`, `.grok/`, `.agent(s)/rules` or `GEMINI.md` is auto-trusted with no prompt, and isProjectTrusted() is true. The `project_trust` event fires only when trust-requiring resources exist, so an extension cannot use it to force a prompt.",
       "status": "supported",
@@ -1326,6 +1503,80 @@
       "limits": "This row only establishes the Pi-side consequence: there is no safety net.",
       "verification": "test",
       "reviewedAt": "2026-12-23T15:45:00Z"
+    },
+    {
+      "id": "PI-41",
+      "claim": "A Pi assistant message carries responseId (the provider's response id), errorMessage and usage: input, output, cacheRead, cacheWrite, an optional reasoning count that is a subset of output, and totalTokens. Pi's OpenAI Responses adapter subtracts cached and cache-write tokens from input_tokens to get input.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-ai-npm",
+          "file": "dist/types.d.ts",
+          "locator": "Usage, lines 305-309",
+          "quote": "export interface Usage {\n    input: number;\n    output: number;\n    cacheRead: number;\n    cacheWrite: number;"
+        },
+        {
+          "artifact": "pi-ai-npm",
+          "file": "dist/types.d.ts",
+          "locator": "Usage.reasoning, lines 313-314",
+          "quote": "* Reasoning/thinking tokens, when the provider reports them. This is a subset of\n     * `output`: `output` already includes these tokens. Set to a number (possibly 0) by"
+        },
+        {
+          "artifact": "pi-ai-npm",
+          "file": "dist/types.d.ts",
+          "locator": "AssistantMessage, line 408",
+          "quote": "responseId?: string;"
+        },
+        {
+          "artifact": "pi-ai-npm",
+          "file": "dist/types.d.ts",
+          "locator": "AssistantMessage, line 417",
+          "quote": "errorMessage?: string;"
+        },
+        {
+          "artifact": "pi-ai-npm",
+          "file": "dist/api/openai-responses-shared.js",
+          "locator": "processResponsesStream, lines 524-525",
+          "quote": "// OpenAI includes cached and cache-write tokens in input_tokens, so subtract both.\n                input: Math.max(0, (response.usage.input_tokens || 0) - cachedTokens - cacheWriteTokens),"
+        }
+      ],
+      "limits": "Only the OpenAI Responses adapter's input accounting was reviewed. A provider that reports no usage leaves zeros.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-26T12:00:00Z"
+    },
+    {
+      "id": "PI-42",
+      "claim": "Pi's provider hooks do not describe request attempts: they run only when the transport exposes the stage, after_provider_response fires for every HTTP response (retries included) but not for in-stream errors or WebSocket transports, and neither event carries a request id, token usage or response id.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "docs/extensions.md",
+          "locator": "Lifecycle Overview, line 371",
+          "quote": "`turn_end` can append entries and request a continuation. Threshold compaction runs before a naturally required next turn. Message events also fire for other messages, such as user, tool-result, and custom messages. Provider hooks run only when the transport exposes the corresponding stage."
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "docs/extensions.md",
+          "locator": "after_provider_response, line 885",
+          "quote": "Fired for each HTTP response the provider receives, including error responses (4xx/5xx) and responses to retried attempts, so one request can fire it more than once. Successful responses fire before their stream body is consumed. Handlers run in extension load order."
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "docs/extensions.md",
+          "locator": "after_provider_response, line 897",
+          "quote": "Coverage depends on provider and transport. Some providers report empty headers or only some responses. It does not fire for errors that arrive inside an already started SSE stream, or for WebSocket transports, including a WebSocket connection that fails to open."
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/extensions/types.d.ts",
+          "locator": "BeforeProviderRequestEvent, lines 741-744",
+          "quote": "export interface BeforeProviderRequestEvent {\n    type: \"before_provider_request\";\n    payload: unknown;\n}"
+        }
+      ],
+      "limits": "The quotes cover Pi 1.11.0; AfterProviderResponseEvent's fields are quoted in PI-40.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-26T12:00:00Z"
     }
   ]
 }

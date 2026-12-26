@@ -387,8 +387,8 @@
         }
       ],
       "limits": "Docs only.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "verification": "test",
+      "reviewedAt": "2026-12-26T12:00:00Z"
     },
     {
       "id": "AG-10",
@@ -615,9 +615,9 @@
           "quote": "*   `\"matcher\": \"run_command\\|view_file\"`: Matches either tool."
         }
       ],
-      "limits": "The embedded doc example using `\\|` is wrong relative to the code. RE2 rejects constructs JS RegExp accepts (lookarounds).",
+      "limits": "The embedded doc example using `\\|` is wrong relative to the code. The syntax beyond what the matcher code shows is AG-55.",
       "verification": "test",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-26T12:00:00Z"
     },
     {
       "id": "AG-17",
@@ -984,7 +984,7 @@
     },
     {
       "id": "AG-30",
-      "claim": "A PreToolUse `overwrite` object is merged shallowly over the native tool arguments, and a notice naming the changed keys is prepended to the tool result.",
+      "claim": "A PreToolUse `overwrite` object is merged shallowly over the native tool arguments. When that changes any argument, the tool result starts with the notice \"A pre-tool hook changed the arguments of this tool call before it ran. Changed: <keys>.\", the added, removed or changed keys in byte order joined by \", \", followed by a blank line; the notice is added after PostToolUse hooks ran.",
       "status": "supported",
       "evidence": [
         {
@@ -997,11 +997,34 @@
           "view": "descriptor",
           "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x5719755), message PreToolHookResult, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
           "quote": "overwrite = 3 type=11 .google.protobuf.Struct json=overwrite opts=a0a0f09801ec0e"
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "locator": "rodata string (file offset 0x548fe50), the 70-byte string whose header at 0x10d826200 core.preToolHookNotices passes to fmt.Sprintf",
+          "quote": "A pre-tool hook changed the arguments of this tool call before it ran."
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "view": "disassembly",
+          "locator": "core.preToolHookNotices @0x1017f1b10; instruction 0x1017f1b7c (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (the 15-byte format given to fmt.Sprintf at 0x1017f1b90 with the notice above and strings.Join(changedArgKeys(...), \", \") built at 0x1017f1b44)",
+          "quote": "1017f1b7c: add\tx0, x0, #0xa8d ; 0x105268a8d %s Changed: %s."
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "view": "disassembly",
+          "locator": "core.changedArgKeys @0x1017f1c30; instruction 0x1017f1f88 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (keys of the new arguments missing from the old or with unequal jsonValuesEqual values, then keys of the old missing from the new, sorted)",
+          "quote": "1017f1f88: bl\t0x1001556f0 ; sort.Strings"
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "view": "disassembly",
+          "locator": "core.(*toolRunner).completeWithOptions @0x1017f26d0; instruction 0x1017f2984 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (after runPostToolHooks (0x1017f2808), the notices joined with \"\\n\" (0x1017f2948) are formatted with fmt.Sprintf at 0x1017f2998 ahead of the outcome's first string field and stored back at 0x1017f29bc)",
+          "quote": "1017f2984: add\tx0, x0, #0x8c8 ; 0x1051858c8 %s\\n\\n%s"
         }
       ],
-      "limits": "Behaviour of overwrite alongside a deny is not documented.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "limits": "Behaviour of overwrite alongside a deny is not documented. completeWithOptions skips the notices on a flag (byte +0x50 of a structure reached from its first argument) that was not identified, so whether the notice is added to a failed tool's result was not established.",
+      "verification": "test",
+      "reviewedAt": "2026-12-26T12:00:00Z"
     },
     {
       "id": "AG-31",
@@ -1047,8 +1070,8 @@
     },
     {
       "id": "AG-33",
-      "claim": "SessionStart may return injectSteps[] entries: systemMessage (a nested message with systemMessage), userMessage (string) and ephemeralMessage (string, deprecated) reach the model; errorMessage.userMessage is shown to the user and not sent to the model. Further variants (hookUserMessage, hookEphemeralMessage, modelApiContentId) exist, some internal.",
-      "status": "supported",
+      "claim": "SessionStart may return injectSteps[] entries: systemMessage (a nested message with systemMessage), userMessage (string) and ephemeralMessage (string, deprecated) reach the model; errorMessage.userMessage is shown to the user and not sent to the model. Further internal variants are handled too: hookUserMessage and hookEphemeralMessage (nested messages with content and media) become user and system message steps, toolCall a tool-call step and checkpoint a configuration step. A step of any other type (modelApiContentId) or of none makes BuildInjectedSteps fail with \"unknown injected step type\", so none of the hook's steps are injected.",
+      "status": "partial",
       "evidence": [
         {
           "artifact": "agy-darwin-arm64",
@@ -1078,11 +1101,41 @@
           "artifact": "antigravity-docs-hooks",
           "locator": "PreInvocation output",
           "quote": "*   **`errorMessage`** (object): Displays an error message without sending it to the model (for example, `{\"userMessage\": \"Prompt blocked by policy.\"}`)."
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "view": "descriptor",
+          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x5719755), message HookInjectedStep, decoded by hand from the descriptor bytes (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
+          "quote": "hook_user_message = 7 type=11 .exa.hooks_pb.HookUserMessage json=hookUserMessage opts=e0c7fcfb0f01"
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "view": "descriptor",
+          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x5719755), message HookUserMessage, decoded by hand from the descriptor bytes (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
+          "quote": "content = 1 type=9  json=content opts=a0a0f09801ec0e"
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "view": "disassembly",
+          "locator": "hooks.BuildInjectedSteps @0x1019d3360; instruction 0x1019d3c4c (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (the oneof wrapper's itab is compared with that of *HookInjectedStep_HookUserMessage (0x10faea940, at 0x1019d3bf4) before this call; *HookInjectedStep_UserMessage (0x10faea9a0) leads to the same builder at 0x1019d3dbc)",
+          "quote": "1019d3c4c: bl\t0x1019d45b0 ; google3/third_party/jetski/cortex/customization/hooks/hooks.buildUserMessageStep"
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "view": "disassembly",
+          "locator": "hooks.BuildInjectedSteps @0x1019d3360; instruction 0x1019d3854 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (reached when the itab is that of *HookInjectedStep_HookEphemeralMessage (0x10faea920, at 0x1019d3788); EphemeralMessage and SystemMessage reach the same builder at 0x1019d3638 and 0x1019d3704, ToolCall reaches buildToolCallStep at 0x1019d3d0c, Checkpoint buildCheckpointStep at 0x1019d39a8)",
+          "quote": "1019d3854: bl\t0x1019d4820 ; google3/third_party/jetski/cortex/customization/hooks/hooks.buildSystemMessageStep"
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "view": "disassembly",
+          "locator": "hooks.BuildInjectedSteps @0x1019d3360; instruction 0x1019d3fa8 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (the default of the type switch, also taken for a nil step (0x1019d357c); the error is returned with no steps)",
+          "quote": "1019d3fa8: add\tx1, x1, #0xf64 ; 0x105377f64 unknown injected step type: %T"
         }
       ],
-      "limits": "Pre/PostInvocation injectSteps are AG-51.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "limits": "Pre/PostInvocation injectSteps are AG-51. The variant-to-builder mapping is read from the type switch's itab comparisons; what each builder's step does in the conversation, and how the caller reports the error, were not traced.",
+      "verification": "test",
+      "reviewedAt": "2026-12-26T12:00:00Z"
     },
     {
       "id": "AG-34",
@@ -1638,7 +1691,7 @@
     },
     {
       "id": "AG-53",
-      "claim": "Antigravity also loads rules, skills and agents through discovery manifests (rules.json, skills.json, agents.json, plugins.json) in .agents/ folders or ~/.gemini/config/. It also loads a per-user personal_customization_dir from <repo>/.gemini/config.json and plugin rules from ~/.gemini/config/plugins/<plugin>/rules/.",
+      "claim": "Antigravity also loads rules, skills and agents through discovery manifests (rules.json, skills.json, agents.json, plugins.json) in .agents/ folders or ~/.gemini/config/. It also loads a per-user personal_customization_dir named by .gemini/config.json at the repository root: the first {user} becomes $USER (USERNAME on Windows, else the account name), the path resolves from the repository root, its .agents/ folder is read, and its skills take priority over the project's own. Plugin rules load from ~/.gemini/config/plugins/<plugin>/rules/.",
       "status": "supported",
       "evidence": [
         {
@@ -1655,11 +1708,32 @@
           "artifact": "antigravity-docs-rules",
           "locator": "Antigravity CLI (rule locations)",
           "quote": "*   **Plugin rules**: Antigravity automatically activates rules packaged inside installed [plugins](/docs/plugins) under `~/.gemini/config/plugins/<plugin-folder>/rules/`."
+        },
+        {
+          "artifact": "antigravity-docs-customization-discovery",
+          "locator": "Personal folders in a shared repository",
+          "quote": "To make Antigravity load each person’s customizations from their own folder, add a `.gemini/config.json` file at the repository root:"
+        },
+        {
+          "artifact": "antigravity-docs-customization-discovery",
+          "locator": "Personal folders in a shared repository",
+          "quote": "Antigravity replaces `{user}` with your user name from the `USER` environment variable (`USERNAME` on Windows), or with your operating system account name if that variable isn’t set."
+        },
+        {
+          "artifact": "antigravity-docs-customization-discovery",
+          "locator": "Which customization wins",
+          "quote": "Your personal folder inside the repository, if the repository sets one up."
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "view": "disassembly",
+          "locator": "customizations.personalConfigDirs @0x101a05270; instruction 0x101a052cc (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (the template's \"{user}\" (0x105184104, 6 bytes, at 0x101a052ac) is replaced by go_utils.GetUsername's result (0x101a05298) with n = 1 (x6 at 0x101a052c0); an empty template or user name yields no folder)",
+          "quote": "101a052cc: bl\t0x1001376b0 ; strings.Replace"
         }
       ],
-      "limits": "Docs only. Whether they matter depends on how much rule parity is wanted.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "limits": "Docs only for manifests. The docs leave open how an inherited manifest outside an .agents/ folder resolves relative paths, whether manifests in .agent/, _agents/ and _agent/ count, how include_only and exclude name a versioned skill package, and what an invalid or cyclic manifest does. Whether hooks.json and mcp_config.json in the personal folder are read is not established. personalConfigDirs also derives an internal second folder from a resolved LDAP name, which does not apply outside Google.",
+      "verification": "test",
+      "reviewedAt": "2026-12-26T12:00:00Z"
     },
     {
       "id": "AG-54",
@@ -1768,13 +1842,46 @@
           "quote": "101a8f148: bl\t0x101a049b0 ; customizations/customizations.resolveWorkspaceDirs"
         }
       ],
-      "limits": "Rules loaded from the global rules folder or from plugins also feed the skip set upstream; rosetta reads neither as a skip source. The global rules folder has a separate resolved-path dedupe in getRules whose winner was not decoded. On case-insensitive filesystems MapKey lowercases the key. matchAppDataSubpath (the cache and plugin_data exclusion) and categorizeRule were not read. Rosetta models one workspace, the working directory, so --add-dir folders are neither roots nor nested workspaces. It finds the repository root from the resolved working directory with its X-1@antigravity markers; agy walks the lexical folder at most 20 levels up, requires HEAD in a .git directory and also recognizes .hg and .repo, so the root can differ for a symlinked working directory or those layouts.",
+      "limits": "Rules loaded from the global rules folder or from plugins also feed the skip set upstream; rosetta reads neither as a skip source. The global rules folder has a separate resolved-path dedupe in getRules whose winner was not decoded. On case-insensitive filesystems MapKey lowercases the key. matchAppDataSubpath (the cache and plugin_data exclusion) and categorizeRule were not read. Rosetta models one workspace, the working directory, so --add-dir folders are neither roots nor nested workspaces. The repository root comes from the VCS walk up from the workspace folder (GetRepositoryForDir): the lexical folder, at most 20 levels up, a .git directory only with HEAD inside, and .hg and .repo as well. Whether the folder itself counts among the 20 levels, whether a .git file (a worktree or submodule gitfile) or a .jj directory counts, whether .hg and .repo must be directories, and which marker wins when markers of different systems sit at different levels were not established.",
       "verification": "test",
       "reviewedAt": "2026-12-25T12:00:00Z"
     },
     {
+      "id": "AG-55",
+      "claim": "agy 1.6.4 links Go's regexp/syntax from the go1.28 toolchain, so hook matchers have that package's Perl syntax: \\s is [\\t\\n\\f\\r ] and . excludes only \\n unless (?s); flags set with (?flags) or (?flags:re) apply from where they appear to the end of their group; (?i) matches by simple case folding; counted repetitions above 1000, or nested counted repetitions whose combined count exceeds 1000, are rejected; \\p names are matched by canonical form (first letter upper case, the rest lower case, without _, - or spaces) against Any, Assigned, ASCII, the Unicode 17.0.0 categories, category aliases and scripts.",
+      "status": "partial",
+      "evidence": [
+        {
+          "artifact": "agy-darwin-arm64",
+          "locator": "Go build information (__go_buildinfo section, file offset 0xfb6ce41)",
+          "quote": "go1.28-20261220-RC00 cl/1049412699"
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "view": "disassembly",
+          "locator": "regexp/syntax.parse @0x10015de60; instruction 0x10015e80c (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (a counted repetition whose minimum exceeds 1000 is ErrInvalidRepeatSize; the maximum is compared at 0x10015e814)",
+          "quote": "10015e80c: cmp\tx0, #0x3e8"
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "view": "disassembly",
+          "locator": "regexp/syntax.(*parser).repeat @0x10015bc10; instruction 0x10015bf74 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (repeatIsValid(re, 1000) bounds the combined count of nested counted repetitions)",
+          "quote": "10015bf74: bl\t0x10015c080 ; regexp/syntax.repeatIsValid"
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "view": "disassembly",
+          "locator": "regexp/syntax.unicodeTable @0x100160a60; instruction 0x100160a80 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (a \\p name is canonicalized before the Any, Assigned, Ascii and Lc cases and the category, script and alias lookups)",
+          "quote": "100160a80: bl\t0x100160870 ; regexp/syntax.canonicalName"
+        }
+      ],
+      "limits": "The syntax details beyond these instructions come from Go's public go1.28rc1 sources of regexp/syntax (doc.go, parse.go) and unicode (tables.go, Version 17.0.0), whose functions match the linked package's by name; those sources are not a ledger artifact, and the internal go1.28 RC build linked into agy may differ from them.",
+      "verification": "test",
+      "reviewedAt": "2026-12-26T12:00:00Z"
+    },
+    {
       "id": "X-1@antigravity",
-      "claim": "Antigravity's repo root is the nearest ancestor with a .git entry, or a non-colocated Jujutsu .jj directory.",
+      "claim": "Antigravity's repo root is the nearest ancestor of the working directory with a .git entry or a non-colocated Jujutsu .jj directory (docs). agy 1.6.4's walk checks the working directory as given and at most 20 parents, needs HEAD inside a .git directory, and also recognizes .hg and .repo (AG-54).",
       "status": "supported",
       "evidence": [
         {
@@ -1783,7 +1890,7 @@
           "quote": "Antigravity checks the workspace folder and each parent folder up to the root of its repository, such as the folder that contains `.git` or a non-colocated Jujutsu `.jj` directory (including secondary workspaces created with `jj workspace add` without a `.git` folder)."
         }
       ],
-      "limits": "Docs only; symlink and realpath handling upstream were not checked.",
+      "limits": "The docs give no walk details; the walk is decoded in AG-54. The binary's walk does not show whether the documented .jj directory counts, whether a .git file counts, or whether the working directory itself is one of the 20 levels.",
       "verification": "ledger",
       "reviewedAt": "2026-12-21T12:00:00Z"
     },

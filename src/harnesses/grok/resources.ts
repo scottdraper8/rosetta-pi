@@ -136,13 +136,14 @@ export function grokRules(ctx: DiscoveryContext): Discovery<RuleSource> {
   for (const dir of configDirs(extra, ctx.homeDir))
     for (const path of markdownIn(dir)) add(path, "user", "rule");
   const ws = workspace(ctx);
-  for (const dir of ws.rulesDirs) {
+  const rulesRoot = ws.worktreeMoved ? ws.cwd : ws.rulesRoot;
+  for (const dir of ws.worktreeMoved ? [ws.cwd] : ws.rulesDirs) {
     for (const name of RULES.contextFiles) {
       const path = join(dir, name);
-      if (isFile(path)) add(path, "project", "context", ws.rulesRoot);
+      if (isFile(path)) add(path, "project", "context", rulesRoot);
     }
     for (const path of markdownIn(join(dir, RULES.projectDir)))
-      add(path, "project", "rule", ws.rulesRoot);
+      add(path, "project", "rule", rulesRoot);
     for (const declined of RULES.declined) {
       const path = join(dir, declined);
       if (isFile(path) || isDirectory(path))
@@ -203,6 +204,7 @@ export function grokSkills(ctx: DiscoveryContext): Discovery<SkillRoot> {
   const extra =
     config.kind === "ok" ? asRecord(config.value[SKILLS.pathsTable])?.[SKILLS.pathsKey] : undefined;
   items.push(...skillRoots("grok", "user", configDirs(extra, ctx.homeDir), SCAN, seen));
+  items.push(...skillRoots("grok", "user", [join(home, SKILLS.bundledDir)], SCAN, seen));
   return { items, diagnostics: declinedDirs(ctx, SKILLS.declined, "skills") };
 }
 

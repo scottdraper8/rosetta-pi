@@ -64,7 +64,7 @@ export function versionForToml(value: unknown): string {
     .digest("hex")}`;
 }
 
-function contextLimit(event: string, declaration: Declaration): number | undefined {
+export function contextLimit(event: string, declaration: Declaration): number | undefined {
   const keeps = EVENTS[event as keyof typeof EVENTS]?.contextLimit ?? event === "SubagentStart";
   const limit = declaration.additionalContextLimit;
   if (limit === undefined || !keeps) return undefined;

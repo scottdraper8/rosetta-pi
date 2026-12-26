@@ -1,4 +1,4 @@
-import { isAbsolute, resolve } from "node:path";
+import { posix } from "node:path";
 import { globMatcher } from "../common/glob.js";
 import type { ToolView } from "../types.js";
 import { CONDITION } from "./profile.js";
@@ -9,6 +9,7 @@ export interface ConditionContext {
   cwd: string;
   homeDir: string;
   settingsAnchor: string;
+  platform: NodeJS.Platform;
 }
 
 export function parseRule(text: string): { tool: string; pattern: string | undefined } | undefined {
@@ -125,20 +126,31 @@ function commandMatches(pattern: string, command: string): boolean {
   return beyondName && /\$\(|`|\$[A-Za-z_{]/.test(command);
 }
 
-function pathMatches(pattern: string, file: string, ctx: ConditionContext): boolean {
+function posixPath(path: string, platform: NodeJS.Platform): string {
+  if (platform !== "win32") return path;
+  const slashed = path.replace(/\\/g, "/");
+  const drive = /^([A-Za-z]):(\/|$)/.exec(slashed);
+  return drive ? `/${(drive[1] as string).toLowerCase()}/${slashed.slice(3)}` : slashed;
+}
+
+function pathMatches(raw: string, rawFile: string, ctx: ConditionContext): boolean {
+  if (raw.startsWith(CONDITION.negation)) return false;
+  const pattern = posixPath(raw, ctx.platform);
+  const file = posixPath(rawFile, ctx.platform);
+  const cwd = posixPath(ctx.cwd, ctx.platform);
   let base: string;
   let body: string;
   if (pattern.startsWith("//")) {
     base = "/";
     body = `/${pattern.slice(2)}`;
   } else if (pattern.startsWith("~/")) {
-    base = ctx.homeDir;
+    base = posixPath(ctx.homeDir, ctx.platform);
     body = `/${pattern.slice(2)}`;
   } else if (pattern.startsWith("/")) {
-    base = ctx.settingsAnchor;
+    base = posixPath(ctx.settingsAnchor, ctx.platform);
     body = pattern;
   } else {
-    base = ctx.cwd;
+    base = cwd;
     body = pattern.startsWith("./") ? `/${pattern.slice(2)}` : pattern;
   }
   const trimmed = body.replace(/\/+$/, "");
@@ -150,14 +162,21 @@ function pathMatches(pattern: string, file: string, ctx: ConditionContext): bool
     brackets: true,
     basename: false,
   });
-  const absolute = isAbsolute(file) ? file : resolve(ctx.cwd, file);
-  return matcher(absolute);
+  return matcher(posix.isAbsolute(file) ? file : posix.resolve(cwd, file));
+}
+
+function toolMatches(rule: string, names: readonly string[]): boolean {
+  if (!rule.includes("*")) return names.includes(rule);
+  const prefix = CONDITION.toolGlobPrefix.exec(rule)?.[0];
+  if (prefix === undefined || prefix.includes("*")) return false;
+  const regex = new RegExp(`^${rule.split("*").map(escapeRegex).join(".*")}$`);
+  return names.some((name) => regex.test(name));
 }
 
 export function conditionMatches(rule: string, view: ToolView, ctx: ConditionContext): boolean {
   const parsed = parseRule(rule);
   if (!parsed) return false;
-  if (!view.matchNames.includes(parsed.tool)) return false;
+  if (!toolMatches(parsed.tool, view.matchNames)) return false;
   if (parsed.pattern === undefined) return true;
   const input = view.input;
   if (includes(CONDITION.commandTools, parsed.tool))

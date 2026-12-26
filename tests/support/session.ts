@@ -50,6 +50,7 @@ export interface TestSession {
   faux: ReturnType<typeof fauxProvider>;
   observed: PiObservation;
   confirms: { title: string; message: string }[];
+  workingMessages: (string | undefined)[];
   prompt(text: string): Promise<void>;
   end(): Promise<void>;
 }
@@ -155,13 +156,17 @@ export async function startSession(options: StartOptions): Promise<TestSession> 
   faux.setResponses((options.responses ?? []).map(wrap));
 
   const confirms: { title: string; message: string }[] = [];
+  const workingMessages: (string | undefined)[] = [];
   const bindings: Parameters<AgentSession["bindExtensions"]>[0] = {};
   if (options.confirm !== undefined) {
     const answer = options.confirm;
-    bindings.uiContext = uiContext(async (title, message) => {
-      confirms.push({ title, message });
-      return answer;
-    });
+    bindings.uiContext = uiContext(
+      async (title, message) => {
+        confirms.push({ title, message });
+        return answer;
+      },
+      (message) => workingMessages.push(message),
+    );
   }
   if (options.mode === "print") {
     const refuse = async () => {
@@ -184,6 +189,7 @@ export async function startSession(options: StartOptions): Promise<TestSession> 
     faux,
     observed,
     confirms,
+    workingMessages,
     async prompt(text) {
       await session.prompt(text);
       if (options.mode !== "print") await session.waitForIdle();
@@ -197,6 +203,7 @@ export async function startSession(options: StartOptions): Promise<TestSession> 
 
 function uiContext(
   confirm: (title: string, message: string) => Promise<boolean>,
+  setWorkingMessage: (message?: string) => void,
 ): ExtensionUIContext {
   const noop = () => {};
   const base = {
@@ -206,7 +213,7 @@ function uiContext(
     notify: noop,
     onTerminalInput: () => noop,
     setStatus: noop,
-    setWorkingMessage: noop,
+    setWorkingMessage,
     setWorkingVisible: noop,
     setWorkingIndicator: noop,
     setHiddenThinkingLabel: noop,

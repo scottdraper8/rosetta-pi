@@ -11,7 +11,13 @@ const env = createTestEnv();
 after(() => env.dispose());
 disableGrokClaudeCompat(env);
 
-const context: CommandContext = { sessionId: "s-1", cwd: env.repo, launchCwd: env.repo };
+const context: CommandContext = {
+  sessionId: "s-1",
+  cwd: env.repo,
+  launchCwd: env.repo,
+  hasUI: false,
+  confirm: async () => false,
+};
 
 async function render(id: HarnessId, file: string, name: string, args: string): Promise<string> {
   const harness = await loadHarness(id);
@@ -55,4 +61,68 @@ test("X-10@grok: with no placeholder Grok appends **ARGUMENTS:** <args> (oracle:
   const text = await render("grok", file, "plain", "fix the build");
   assert.ok(text.includes("Ship it."));
   assert.ok(text.includes("**ARGUMENTS:** fix the build"), text);
+});
+
+async function claudeCommand(name: string, body: string, settings?: Record<string, unknown>) {
+  const file = env.write(join(env.home, ".claude", "commands", `${name}.md`), body);
+  env.write(join(env.home, ".claude", "settings.json"), JSON.stringify(settings ?? {}));
+  const harness = await loadHarness("claude");
+  const command = harness.commands(discoveryContext(env)).items.find((c) => c.path === file);
+  assert.ok(command?.render, `precondition: Claude reports /${name}`);
+  const render = command.render;
+  return async (args: string, ctx: CommandContext) => render(args, ctx);
+}
+
+const asked: string[] = [];
+const withUi = (answer: boolean): CommandContext => ({
+  ...context,
+  hasUI: true,
+  confirm: async (_title, message) => {
+    asked.push(message);
+    return answer;
+  },
+});
+
+test("X-10@claude: a !`command` that the command's allowed-tools allows runs in the working directory, and its output replaces the placeholder without a prompt (oracle: Claude skills docs, Inject dynamic context; Permission checks on injected commands)", async () => {
+  const render = await claudeCommand(
+    "inject",
+    "---\nallowed-tools: Bash(echo *) Bash(pwd)\n---\nsays: !`echo injected-out`\nwhere: !`pwd`\nKEY=!`echo never`\n",
+  );
+  asked.length = 0;
+  const text = await render("", withUi(false));
+  assert.match(text, /says: injected-out/);
+  assert.ok(text.includes(`where: ${env.repo}`), text);
+  assert.ok(text.includes("KEY=!`echo never`"), "a ! after another character stays literal");
+  assert.equal(asked.length, 0, "an allowed command is not put to the user");
+});
+
+test("X-10@claude: a !`command` that nothing allows aborts the invocation without UI, and runs once the user confirms it (oracle: Claude skills docs, Permission checks on injected commands)", async () => {
+  const render = await claudeCommand("unasked", "out: !`echo confirmed-out`\n");
+  await assert.rejects(render("", context), /Shell command permission check failed for pattern/);
+  asked.length = 0;
+  assert.match(await render("", withUi(true)), /out: confirmed-out/);
+  assert.equal(asked.length, 1);
+  await assert.rejects(render("", withUi(false)), /permission check failed/);
+});
+
+test("X-10@claude: a settings deny rule aborts an injected command that allowed-tools allows, and disableSkillShellExecution replaces each with the policy text (oracle: Claude skills docs, Permission checks on injected commands; Inject dynamic context)", async () => {
+  const body = "---\nallowed-tools: Bash(echo *)\n---\nout: !`echo denied-out`\n";
+  const denied = await claudeCommand("denied", body, { permissions: { deny: ["Bash(echo *)"] } });
+  await assert.rejects(denied("", context), /permission check failed/);
+  const disabled = await claudeCommand("disabled", body, { disableSkillShellExecution: true });
+  const text = await disabled("", context);
+  assert.ok(text.includes("out: [shell command execution disabled by policy]"), text);
+});
+
+test("X-10@claude: an injected command that fails aborts the invocation with its output, while grep's exit 1 is a normal result (oracle: Claude skills docs, When an injected command fails; tools reference, exit code 1)", async () => {
+  const failing = await claudeCommand(
+    "failing",
+    "---\nallowed-tools: Bash\n---\nx: !`echo fail-out; exit 3`\n",
+  );
+  await assert.rejects(failing("", context), /Shell command failed for pattern.*fail-out/s);
+  const search = await claudeCommand(
+    "search",
+    "---\nallowed-tools: Bash\n---\nx: !`grep nothing-here /dev/null`\nafter\n",
+  );
+  assert.match(await search("", context), /x: \nafter|x:\s*\nafter/);
 });

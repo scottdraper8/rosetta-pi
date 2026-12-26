@@ -28,7 +28,7 @@
   },
   "CX-3": {
     "disposition": "diverges",
-    "note": "Project instructions are left to Pi, which loads AGENTS.override.md or AGENTS.md from cwd and every ancestor (PI-4). Codex's project-root bound, project_doc_fallback_filenames, project_doc_max_bytes and project-trust gating therefore do not apply; rosetta imports only the global CODEX_HOME file.",
+    "note": "Deliberate: project instructions are left to Pi, which already loads AGENTS.override.md or AGENTS.md from cwd and every ancestor (PI-4), so Codex's project-root bound, project_doc_fallback_filenames, project_doc_max_bytes and project-trust gating do not apply to them; rosetta imports only the global CODEX_HOME file.",
     "sites": [
       {
         "file": "src/harnesses/codex/resources.ts",
@@ -38,7 +38,7 @@
   },
   "CX-4": {
     "disposition": "diverges",
-    "note": "Roots imported: <trusted project .codex layer>/skills (nearest first), $CODEX_HOME/skills and /etc/codex/skills. ~/.agents/skills and <dir>/.agents/skills are left to Pi, which searches them natively (PI-5). Bundled $CODEX_HOME/skills/.system skills (pruned as hidden) and plugin skill roots are not imported.",
+    "note": "Roots imported: <trusted project .codex layer>/skills (nearest first), $CODEX_HOME/skills, the bundled skills Codex extracts to $CODEX_HOME/skills/.system (direct child folders, symlinks not followed, dropped when [skills.bundled] enabled = false) and /etc/codex/skills. Deliberate: ~/.agents/skills and <dir>/.agents/skills are left to Pi, which searches them natively (PI-5), and plugin skill roots are not imported, because rosetta loads no harness's plugins. Not reproducible in Pi: a skill whose agents/openai.yaml sets allow_implicit_invocation false still appears in the model's prompt, because Pi lists every skill from the roots it is given.",
     "sites": [
       {
         "file": "src/harnesses/codex/resources.ts",
@@ -51,6 +51,10 @@
       {
         "file": "src/harnesses/codex/config.ts",
         "symbol": "configStack"
+      },
+      {
+        "file": "src/harnesses/codex/resources.ts",
+        "symbol": "bundledSkills"
       }
     ]
   },
@@ -74,7 +78,7 @@
   },
   "CX-6": {
     "disposition": "diverges",
-    "note": "mcp_servers is read from the system, user and trusted project layers with enabled=false listed as disabled. Selected profiles and -c overrides are not read, since they exist only on a Codex command line.",
+    "note": "mcp_servers is read from the system, user and trusted project layers with enabled=false listed as disabled. Not reproducible in Pi: selected profiles and -c overrides are not read, since they exist only on a Codex command line, which a Pi session does not have.",
     "sites": [
       {
         "file": "src/harnesses/codex/resources.ts",
@@ -92,7 +96,7 @@
   },
   "CX-7": {
     "disposition": "diverges",
-    "note": "hooks.json and [hooks] are both read from every enabled layer (untrusted project layers contribute none), worktree project hooks come from the main checkout, and /etc/codex/requirements.toml managed hooks are read. Plugin-bundled hooks are not imported; the both-present warning is not repeated.",
+    "note": "hooks.json and [hooks] are both read from every enabled layer (untrusted project layers contribute none), worktree project hooks come from the main checkout, and /etc/codex/requirements.toml managed hooks are read. A layer whose hooks.json and [hooks] both define handlers gets Codex's warning, loading hooks from both files. Deliberate: plugin-bundled hooks are not imported, because rosetta loads no harness's plugins.",
     "sites": [
       {
         "file": "src/harnesses/codex/hooks.ts",
@@ -118,7 +122,7 @@
   },
   "CX-8": {
     "disposition": "diverges",
-    "note": "Merged from the system, user and trusted project layers; profiles and -c overrides are command-line only and not read. With the feature off no hooks run and one disabled diagnostic names the key; plugin hooks are not imported at all.",
+    "note": "Merged from the system, user and trusted project layers. With the feature off no hooks run and one disabled diagnostic names the key. Not reproducible in Pi: profiles and -c overrides exist only on a Codex command line, which a Pi session does not have. Deliberate: plugin hooks are not imported, as rosetta loads no harness's plugins.",
     "sites": [
       {
         "file": "src/harnesses/codex/config.ts",
@@ -158,7 +162,7 @@
   },
   "CX-10": {
     "disposition": "diverges",
-    "note": "PermissionRequest, SubagentStart and SubagentStop hooks are read but reported unsupported (no Pi moment). Pre/PostModelRequest run once per Pi turn, as Pi does not expose request attempts.",
+    "note": "Not reproducible in Pi: PermissionRequest, SubagentStart and SubagentStop hooks are read but reported unsupported, because Pi has no moment for them, and Pre/PostModelRequest run once per Pi turn, because Pi's turn events do not show request attempts and its provider hooks cannot be paired into attempts (PI-42).",
     "sites": [
       {
         "file": "src/harnesses/codex/profile.ts",
@@ -249,7 +253,7 @@
   },
   "CX-15": {
     "disposition": "diverges",
-    "note": "Pi read, grep, find and ls reach Codex hooks as Bash with an equivalent shell command (cat/sed, rg, rg --files, ls), so Bash matchers see them; a rewritten command for these views is refused, because the Pi tool cannot run a shell command.",
+    "note": "Pi read, grep, find and ls reach Codex hooks as Bash with an equivalent shell command (cat/sed, rg, rg --files, ls), so Bash matchers see them. Not reproducible in Pi: a rewritten command for these views cannot be applied, because the Pi tool cannot run a shell command. Deliberate: such a rewrite is refused and blocks the call, as every rewrite Pi cannot express does.",
     "sites": [
       {
         "file": "src/harnesses/codex/views.ts",
@@ -263,7 +267,7 @@
   },
   "CX-16": {
     "disposition": "diverges",
-    "note": "A rewritten patch is re-parsed with the ported grammar. One Add File maps back to Pi write and one Update File (on an edit call) maps back to Pi edit edits computed with Codex's seek rules; Delete File, Move to, several files, or a patch that changes operation is refused.",
+    "note": "A rewritten patch is re-parsed with the ported grammar. One Add File maps back to Pi write and one Update File (on an edit call) maps back to Pi edit edits computed with Codex's seek rules. Not reproducible in Pi: Delete File, Move to, several files, or a patch that changes operation cannot be applied, because a Pi call cannot change tool and Pi's write and edit change one file in place. Deliberate: such a rewrite is refused and blocks the call, as every rewrite Pi cannot express does.",
     "sites": [
       {
         "file": "src/harnesses/codex/views.ts",
@@ -289,7 +293,7 @@
   },
   "CX-17": {
     "disposition": "diverges",
-    "note": "Fields and presence follow the 0.180 input schemas. Values Pi cannot supply: turn_id is the Pi prompt or turn id, transcript_path is Pi's session file (null when in memory), permission_mode is always bypassPermissions (Pi has no approvals), Pre/PostModelRequest kind is sampling with attempt_number 1, and PostModelRequest error, token_usage and response_id are null.",
+    "note": "Fields and presence follow the 0.180 input schemas. PostModelRequest error, token_usage and response_id follow CX-32. Not reproducible in Pi: turn_id is the Pi prompt or turn id, transcript_path is Pi's session file (null when in memory), permission_mode is always bypassPermissions (Pi has no approvals), and Pre/PostModelRequest kind is sampling with attempt_number 1, because Pi's turn events show neither compaction requests nor retry attempts, and its provider hooks carry no request id to pair them into attempts (PI-42).",
     "sites": [
       {
         "file": "src/harnesses/codex/hooks.ts",
@@ -302,6 +306,10 @@
       {
         "file": "src/harnesses/codex/profile.ts",
         "symbol": "PAYLOAD"
+      },
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "tokenUsage"
       }
     ]
   },
@@ -365,15 +373,11 @@
   },
   "CX-22": {
     "disposition": "diverges",
-    "note": "sqlite_home is read from the system and user config.toml with a top-level string scan (GoalScope offers no TOML parser), so a trusted project layer's sqlite_home is not honoured.",
+    "note": "sqlite_home is read from the enabled config layers (system, user and trusted project config.toml), the highest-precedence layer that sets it winning; a relative value resolves against its layer's folder and a leading ~ against the home folder. Deliberate: MDM, cloud and legacy managed layers are not read, as for hooks.",
     "sites": [
       {
         "file": "src/harnesses/codex/goals.ts",
         "symbol": "sqliteHome"
-      },
-      {
-        "file": "src/harnesses/codex/goals.ts",
-        "symbol": "configuredHome"
       },
       {
         "file": "src/harnesses/codex/goals.ts",
@@ -382,6 +386,18 @@
       {
         "file": "src/harnesses/codex/profile.ts",
         "symbol": "GOALS"
+      },
+      {
+        "file": "src/harnesses/codex/goals.ts",
+        "symbol": "absolutePath"
+      },
+      {
+        "file": "src/harnesses/codex/config.ts",
+        "symbol": "configStack"
+      },
+      {
+        "file": "src/harnesses/codex/config.ts",
+        "symbol": "enabledLayers"
       }
     ]
   },
@@ -400,7 +416,7 @@
   },
   "CX-24": {
     "disposition": "diverges",
-    "note": "Both databases are opened read-only and any failure yields no candidates without throwing; no diagnostic is reported because GoalImporter has no diagnostics channel.",
+    "note": "Both databases are opened read-only, and a WAL database that Codex still holds open is read, including commits not yet checkpointed. Deliberate: a database that cannot be opened yields no candidates and no diagnostic, because GoalImporter has no diagnostics channel.",
     "sites": [
       {
         "file": "src/harnesses/codex/goals.ts",
@@ -488,7 +504,7 @@
   },
   "CX-29": {
     "disposition": "diverges",
-    "note": "/etc/codex/requirements.toml managed hooks and allow_managed_hooks_only are honoured, and linked worktrees read the main checkout's project hooks. MDM and cloud requirements cannot be read statically and plugin hooks are not imported; both get an unsupported diagnostic.",
+    "note": "/etc/codex/requirements.toml managed hooks and allow_managed_hooks_only are honoured, and linked worktrees read the main checkout's project hooks. Not reproducible in Pi: MDM and cloud requirements cannot be read statically. Deliberate: plugin hooks are not imported, because rosetta loads no harness's plugins. Both get an unsupported diagnostic.",
     "sites": [
       {
         "file": "src/harnesses/codex/config.ts",
@@ -510,7 +526,7 @@
   },
   "CX-30": {
     "disposition": "diverges",
-    "note": "PreCompact continue:false cancels Pi's compaction (an overflow-recovery compaction still runs); exit 2 and decision are failures and the payload has no custom_instructions. PostCompact continue:false is parsed as a halt but the engine applies no halt after compaction.",
+    "note": "PreCompact continue:false cancels Pi's compaction, and PostCompact continue:false (or a failing failClosed PostCompact hook) after an automatic compaction aborts the agent, so an overflowed turn is not retried. Exit 2 and decision are failures and the payload has no custom_instructions. Deliberate: an overflow-recovery compaction still runs when PreCompact stops it, so the turn that overflowed can still be retried; after a manual /compact a PostCompact stop is shown as a warning, because no turn is running to abort.",
     "sites": [
       {
         "file": "src/harnesses/codex/output.ts",
@@ -523,12 +539,20 @@
       {
         "file": "src/harnesses/codex/profile.ts",
         "symbol": "EVENTS"
+      },
+      {
+        "file": "src/hooks/engine.ts",
+        "symbol": "registerHooks"
+      },
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "parse"
       }
     ]
   },
   "CX-31": {
     "disposition": "diverges",
-    "note": "Same resolution as CX-22: config sqlite_home (system and user layers only), else CODEX_SQLITE_HOME trimmed and resolved against the session cwd, else CODEX_HOME.",
+    "note": "Same resolution as CX-22: the enabled layers' sqlite_home, else CODEX_SQLITE_HOME trimmed and resolved against the session cwd, else CODEX_HOME. Deliberate: MDM, cloud and legacy managed layers are not read, as for hooks.",
     "sites": [
       {
         "file": "src/harnesses/codex/goals.ts",
@@ -537,12 +561,16 @@
       {
         "file": "src/harnesses/codex/profile.ts",
         "symbol": "GOALS"
+      },
+      {
+        "file": "src/harnesses/codex/config.ts",
+        "symbol": "configStack"
       }
     ]
   },
   "CX-32": {
     "disposition": "diverges",
-    "note": "status maps Pi's turn outcome (completed, aborted to cancelled, error to failed); kind is always sampling, and error, token_usage and response_id are null because Pi's turn_end does not carry them. Output is diagnostic only.",
+    "note": "status maps Pi's turn outcome (completed, aborted to cancelled, error to failed). A completed turn carries the assistant message's responseId and its usage as Codex's TokenUsage, with cached and cache-write tokens counted in input_tokens and reasoning_output_tokens 0 when Pi reports no reasoning count (PI-41). A failed turn carries Pi's error message with token_usage and response_id null, and a cancelled turn carries all three null. Output is diagnostic only. Not reproducible in Pi: kind is always sampling, because Pi's turn events do not show compaction model requests, and a failed turn never carries the usage and response id Codex sends for an incomplete response, because Pi reports incomplete responses as ordinary errors.",
     "sites": [
       {
         "file": "src/harnesses/codex/hooks.ts",
@@ -555,6 +583,14 @@
       {
         "file": "src/harnesses/codex/profile.ts",
         "symbol": "PAYLOAD"
+      },
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "tokenUsage"
+      },
+      {
+        "file": "src/hooks/engine.ts",
+        "symbol": "registerHooks"
       }
     ]
   },
@@ -612,7 +648,7 @@
   },
   "X-8@codex": {
     "disposition": "conforms",
-    "note": "Bundled system skills are not imported, so their depth-1 walk does not apply.",
+    "note": "Skill folders up to 6 levels below a root load, descending past a SKILL.md, pruning hidden folders and following directory symlinks. Bundled .system skills load as direct child folders without following symlinks.",
     "sites": [
       {
         "file": "src/harnesses/codex/resources.ts",
@@ -689,7 +725,7 @@
   },
   "X-13@codex": {
     "disposition": "diverges",
-    "note": "args, if and shell are ignored with a skipped diagnostic; onFailure:block sets failClosed; type has no default. mcp_tool handlers are reported unsupported. includeWorkspaceRoots is parsed and counts toward the trust hash, but it is ignored at run time with an unsupported diagnostic, and payloads carry no workspace_roots.",
+    "note": "args, if and shell are ignored with a skipped diagnostic; onFailure:block sets failClosed; type has no default. Deliberate: mcp_tool handlers are reported unsupported, as rosetta runs only command hooks. includeWorkspaceRoots counts toward the trust hash, and a handler that sets it gets workspace_roots in its PreToolUse, PostToolUse and Stop payloads: an array holding Pi's working directory, the single root Codex also starts from (Pi has no writable roots or --add-dir to add, and no sandbox to filter them). Not reproducible in Pi: SubagentStop has no Pi equivalent.",
     "sites": [
       {
         "file": "src/harnesses/codex/hooks.ts",
@@ -700,14 +736,22 @@
         "symbol": "discover"
       },
       {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "payload"
+      },
+      {
         "file": "src/harnesses/codex/profile.ts",
         "symbol": "HANDLER"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "PAYLOAD"
       }
     ]
   },
   "X-14@codex": {
     "disposition": "diverges",
-    "note": "Commands run as [$SHELL or /bin/sh, -lc, command] (COMSPEC or cmd.exe /C on Windows). Codex's alternative of the session shell's derived arguments has no Pi equivalent.",
+    "note": "Commands run as [$SHELL or /bin/sh, -lc, command] (COMSPEC or cmd.exe /C on Windows). Not reproducible in Pi: Codex's alternative of the session shell's derived arguments has no Pi equivalent.",
     "sites": [
       {
         "file": "src/harnesses/codex/hooks.ts",
@@ -725,7 +769,7 @@
   },
   "X-15@codex": {
     "disposition": "diverges",
-    "note": "The JSON payload is written to stdin and closed, the timeout covers the whole run and the process group is killed on timeout. Output is bounded at 64 MiB to protect memory, and additionalContext is delivered whole instead of being spilled to a file above ~2,500 tokens.",
+    "note": "The JSON payload is written to stdin and closed, the timeout covers the whole run and the process group is killed on timeout. Context, Stop continuation text and PostToolUse replacement output above the token limit (2,500 approximate tokens at 4 bytes each, or the handler's additionalContextLimit for context; 0 disables) are saved to <temp>/hook_outputs/<session id>/<uuid>.txt and replaced by Codex's head-and-tail preview ending in the saved path, or by the preview alone if the file cannot be written. Deliberate: output is bounded at 64 MiB to protect memory.",
     "sites": [
       {
         "file": "src/harnesses/codex/hooks.ts",
@@ -738,6 +782,18 @@
       {
         "file": "src/harnesses/codex/profile.ts",
         "symbol": "SPAWN"
+      },
+      {
+        "file": "src/harnesses/codex/output.ts",
+        "symbol": "spillText"
+      },
+      {
+        "file": "src/harnesses/codex/output.ts",
+        "symbol": "spillOutcome"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "SPILL"
       }
     ]
   },
@@ -845,7 +901,7 @@
   },
   "X-24@codex": {
     "disposition": "diverges",
-    "note": "prompt and agent handlers are skipped with an unsupported diagnostic as Codex does. mcp_tool handlers get the same trust, enable and SessionEnd checks as in Codex but are not run by rosetta: with onFailure block on an event that can block, each selected run counts as a failure and blocks; otherwise they gate nothing in Pi. Empty commands are skipped with a diagnostic.",
+    "note": "prompt and agent handlers are skipped with an unsupported diagnostic as Codex does. Deliberate: mcp_tool handlers get the same trust, enable and SessionEnd checks as in Codex but are not run, as rosetta runs only command hooks: with onFailure block on an event that can block, each selected run counts as a failure and blocks; otherwise they gate nothing in Pi. Empty commands are skipped with a diagnostic.",
     "sites": [
       {
         "file": "src/harnesses/codex/hooks.ts",
@@ -859,7 +915,7 @@
   },
   "X-25@codex": {
     "disposition": "diverges",
-    "note": "Interrupt fires on a user abort. Pre/PostModelRequest fire once per Pi turn (turn_start/turn_end), with PostModelRequest on completed, aborted and failed turns; compaction model requests and retry attempts are not visible to Pi. PermissionRequest, SubagentStart and SubagentStop are reported unsupported.",
+    "note": "Interrupt fires on a user abort. Not reproducible in Pi: Pre/PostModelRequest fire once per Pi turn (turn_start/turn_end), with PostModelRequest on completed, aborted and failed turns, because Pi's turn events show neither compaction model requests nor retry attempts and its provider hooks carry no request id to pair them into attempts (PI-42); PermissionRequest, SubagentStart and SubagentStop are reported unsupported, because Pi has no moment for them.",
     "sites": [
       {
         "file": "src/harnesses/codex/hooks.ts",
@@ -924,7 +980,7 @@
   },
   "X-29@codex": {
     "disposition": "diverges",
-    "note": "The harness sets no cap, but the engine stops after 8 consecutive Stop continuations as a safety bound.",
+    "note": "Deliberate: the harness sets no cap, but the engine stops after 8 consecutive Stop continuations as a safety bound, as for every harness without a cap.",
     "sites": [
       {
         "file": "src/harnesses/codex/hooks.ts",

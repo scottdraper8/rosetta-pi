@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { asRecord, errorMessage, isFile } from "../../shared.js";
 import { matcherForm, matcherSelects } from "../common/matcher.js";
@@ -17,6 +18,7 @@ import type {
   Scope,
   SpawnPlan,
   ToolView,
+  TurnUsage,
 } from "../types.js";
 import {
   type ConfigLayer,
@@ -26,7 +28,7 @@ import {
   hooksFeature,
   requirements,
 } from "./config.js";
-import { parseCodexOutput } from "./output.js";
+import { parseCodexOutput, spillOutcome } from "./output.js";
 import {
   type CodexEvent,
   DECLINED,
@@ -37,11 +39,13 @@ import {
   PAYLOAD,
   REQUIREMENTS,
   SPAWN,
+  SPILL,
   UNBOUND_EVENTS,
   type UnboundEvent,
 } from "./profile.js";
 import {
   type CommandDeclaration,
+  contextLimit,
   type Declaration,
   hookHash,
   hookKey,
@@ -54,6 +58,8 @@ import { codexToolViews, toolResponse } from "./views.js";
 interface CodexHandler {
   event: CodexEvent;
   command: string;
+  includeWorkspaceRoots: boolean;
+  contextLimit: number;
 }
 
 const handlerData = new WeakMap<HookHandler, CodexHandler>();
@@ -308,6 +314,9 @@ function hookStates(layers: readonly ConfigLayer[]): Map<string, HookState> {
 
 const PRECEDENCE: Readonly<Record<Scope, number>> = { managed: 3, project: 2, user: 1 };
 
+const hasEvents = (source: HookSource) =>
+  [...source.events.values()].some((groups) => groups.length > 0);
+
 function discover(ctx: HookDiscoveryContext): HookDiscovery {
   const stack = configStack(ctx);
   const diagnostics: Diagnostic[] = [
@@ -364,6 +373,16 @@ function discover(ctx: HookDiscoveryContext): HookDiscovery {
         );
       continue;
     }
+    const [fromJson, fromToml] = found;
+    if (fromJson && fromToml && hasEvents(fromJson) && hasEvents(fromToml))
+      diagnostics.push(
+        diagnostic(
+          "invalid",
+          fromToml.path,
+          "hooks",
+          `loading hooks from both ${fromJson.path} and ${fromToml.path}; prefer a single representation for this layer`,
+        ),
+      );
     sources.push(...found);
   }
   let switchedOff = 0;
@@ -474,11 +493,6 @@ function discover(ctx: HookDiscoveryContext): HookDiscovery {
           } else
             for (const ignored of entry.type === "command" ? entry.ignored : [])
               problem("skipped", `Codex ignores the ${ignored} key; the command runs as written`);
-          if (declaration.includeWorkspaceRoots)
-            problem(
-              "unsupported",
-              "includeWorkspaceRoots is ignored; payloads carry no workspace_roots",
-            );
           const command = declaration.type === "command" ? declaration.command : "";
           const handler: HookHandler = {
             harness: "codex",
@@ -500,7 +514,12 @@ function discover(ctx: HookDiscoveryContext): HookDiscovery {
                 ? "rosetta does not run mcp_tool hooks"
                 : undefined,
           };
-          handlerData.set(handler, { event, command });
+          handlerData.set(handler, {
+            event,
+            command,
+            includeWorkspaceRoots: declaration.includeWorkspaceRoots,
+            contextLimit: contextLimit(event, declaration) ?? HANDLER.defaultContextLimit,
+          });
           handlers.push(handler);
         });
       });
@@ -568,6 +587,19 @@ function turnId(data: EventData): string {
 }
 
 function payload(
+  handler: HookHandler,
+  binding: EventBinding,
+  data: EventData,
+  view: ToolView | undefined,
+): Record<string, unknown> {
+  const fields = eventPayload(handler, binding, data, view);
+  const roots =
+    handlerData.get(handler)?.includeWorkspaceRoots &&
+    (PAYLOAD.workspaceRootsEvents as readonly string[]).includes(handler.nativeEvent);
+  return roots ? { ...fields, workspace_roots: [data.session.cwd] } : fields;
+}
+
+function eventPayload(
   handler: HookHandler,
   binding: EventBinding,
   data: EventData,
@@ -643,15 +675,30 @@ function payload(
         hook_event_name: event,
       };
       if (event === "PreModelRequest") return request;
+      const end = data.turnEnd;
+      const status = PAYLOAD.modelStatus[end?.outcome ?? "completed"];
+      const completed = status === PAYLOAD.modelStatus.completed;
       return {
         ...request,
-        status: PAYLOAD.modelStatus[data.turnEnd?.outcome ?? "completed"],
-        error: null,
-        token_usage: null,
-        response_id: null,
+        status,
+        error: status === PAYLOAD.modelStatus.error ? (end?.errorMessage ?? null) : null,
+        token_usage: completed && end?.usage ? tokenUsage(end.usage) : null,
+        response_id: completed ? (end?.responseId ?? null) : null,
       };
     }
   }
+}
+
+/** Codex's TokenUsage counts cached and cache-write tokens in input_tokens; Pi's input excludes both. */
+function tokenUsage(usage: TurnUsage): Record<string, number> {
+  return {
+    input_tokens: usage.input + usage.cacheRead + usage.cacheWrite,
+    cached_input_tokens: usage.cacheRead,
+    cache_write_input_tokens: usage.cacheWrite,
+    output_tokens: usage.output,
+    reasoning_output_tokens: usage.reasoning ?? 0,
+    total_tokens: usage.totalTokens,
+  };
 }
 
 function env(): EnvPlan {
@@ -699,13 +746,22 @@ function spawn(
 function parse(
   handler: HookHandler,
   _binding: EventBinding,
-  _data: EventData,
+  data: EventData,
   _view: ToolView | undefined,
   result: ExecResult,
 ): HookOutcome {
   const event = handler.nativeEvent as CodexEvent;
-  const outcome = parseCodexOutput(event, result, handler.execution === "sync");
-  if (outcome.failure !== undefined && handler.failClosed && event === "SessionStart")
+  const outcome = spillOutcome(
+    event,
+    parseCodexOutput(event, result, handler.execution === "sync"),
+    handlerData.get(handler)?.contextLimit ?? HANDLER.defaultContextLimit,
+    join(tmpdir(), SPILL.dir, data.session.id),
+  );
+  if (
+    outcome.failure !== undefined &&
+    handler.failClosed &&
+    (event === "SessionStart" || event === "PostCompact")
+  )
     return {
       ...outcome,
       halt: {

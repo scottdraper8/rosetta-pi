@@ -74,17 +74,32 @@ scope (managed, user, project), then by harness, then in each harness's own orde
 | Claude Code | `CLAUDE.md` and `rules/**/*.md` in `$CLAUDE_CONFIG_DIR` or `~/.claude` | In the working directory and every ancestor except the filesystem root, outermost first: `CLAUDE.md`, `.claude/CLAUDE.md`, `CLAUDE.local.md`, `.claude/rules/**/*.md`. `AGENTS.md` and `.claude/AGENTS.md` are read when none of the `CLAUDE` files exist, or as the `instructionFiles` option in Claude's plugin settings selects. |
 | Codex | `$CODEX_HOME/AGENTS.override.md`, else `$CODEX_HOME/AGENTS.md` (the first that is not empty; `CODEX_HOME` defaults to `~/.codex`) | Left to Pi, which reads `AGENTS.override.md` and `AGENTS.md` itself |
 | Grok Build | `Agents.md`, `Claude.md`, `CLAUDE.md`, `CLAUDE.local.md`, `AGENT.md`, `AGENTS.md` and `rules/*.md` in `$GROK_HOME` (default `~/.grok`), and `[paths] extra_rule_dirs` from its `config.toml` | The same six names and `.grok/rules/*.md` in each directory from the repository root down to the working directory |
-| Antigravity | `GEMINI.md`, `AGENTS.md`, `config/GEMINI.md`, `config/AGENTS.md` and `config/rules/*.md` in `~/.gemini` | In each directory from the repository root (`.git` or `.jj`) down to the working directory: `AGENTS.md`, `GEMINI.md`, `.agents/AGENTS.md`, `.agents/GEMINI.md`, and `rules/*.md` in `.agents`, `.agent`, `_agents` and `_agent` |
+| Antigravity | `GEMINI.md`, `AGENTS.md`, `config/GEMINI.md`, `config/AGENTS.md` and `config/rules/*.md` in `~/.gemini` | In each directory from the repository root down to the working directory: `AGENTS.md`, `GEMINI.md`, `.agents/AGENTS.md`, `.agents/GEMINI.md`, and `rules/*.md` in `.agents`, `.agent`, `_agents` and `_agent` |
 
-Claude Code files have their `@path` imports expanded (four levels deep) and their HTML comments
-removed, and `claudeMdExcludes` applies. A Claude rule with `paths` frontmatter is a glob rule whose
+Claude Code also loads `CLAUDE.md` from the platform's managed settings folder and the `claudeMd`
+value of managed settings files, ahead of user files. Claude Code files have their `@path` imports
+expanded (four levels deep) and their HTML comments removed, and `claudeMdExcludes` applies except
+to managed files. An import from a project file that leads outside the working directory, or a
+project rule symlinked outside it, loads when Claude Code's `~/.claude.json` records approval for
+the project and is skipped when it records a decline. Otherwise Rosetta asks once per Pi process
+with Claude Code's dialog when Pi has a UI, and skips the import and reports it when Pi has none.
+A Claude rule with `paths` frontmatter is a glob rule whose
 patterns are relative to the folder that holds `.claude` (the working directory for user rules); a
 rule whose frontmatter does not parse always applies. An Antigravity rule needs frontmatter with a
 `trigger` of `always_on`, `model_decision`, `glob` or `manual`; any other file in a `rules` folder
 is skipped and reported. Its `globs` (else `glob`) are split on commas and tested against the
 absolute path and the file name. A global Antigravity `GEMINI.md` or `AGENTS.md` that resolves,
 through symlinks, to a project context file or an `always_on` project rule is skipped, so the
-project copy loads, as Antigravity does.
+project copy loads, as Antigravity does. Antigravity's repository root is the nearest of the working
+directory and up to 20 of its parents, taken without resolving symlinks (starting from `$PWD` when
+it names the same folder), that holds a `.git` folder with a `HEAD`, a `.git` file, `.hg`, `.repo`
+or `.jj`.
+
+A `.gemini/config.json` at the repository root (the working directory outside a repository) may
+name a personal Antigravity folder in `personal_customization_dir`; its first `{user}` becomes
+`$USER` (`USERNAME` on Windows, else the account name), and the path is resolved from that root.
+The `AGENTS.md`, `GEMINI.md`, `rules/*.md` and `skills` of the `.agents` folder inside it load as
+project customizations, its skills ahead of the project's own.
 
 | Trigger | Handling |
 | --- | --- |
@@ -96,13 +111,20 @@ project copy loads, as Antigravity does.
 Claude Code also loads instructions below the working directory on demand. When a `read`, `write`
 or `edit` succeeds on a file in a subdirectory, or a `bash` command views one file the way Claude
 Code counts as a read (`cat`, `nl`, `bat`, `batcat`, `head`, `tail`, `sed -n 'X,Yp'`, `grep`,
-`egrep`, `fgrep` or `rg` on one file, with no pipes or redirects, printing some output), each
+`egrep`, `fgrep` or `rg` on one file, with no pipes or redirects, printing some of its text), each
 directory from the working directory's child down to the file's own contributes its `CLAUDE.md`,
 `CLAUDE.local.md` and the `.claude/rules` files that apply to the file. A `read` also brings that
-directory's `AGENTS.md` when `AGENTS.md` is in use and the directory has no `CLAUDE` file. A `bash`
-view also brings the matching `paths` rules. The text is appended to that tool result once per file
-per session, cut to its first 40,000 characters (150,000 with a context window of 1M tokens or more)
-with a note to read the rest, and `/rosetta` lists what loaded.
+directory's `AGENTS.md` when `AGENTS.md` is in use and the directory has no `CLAUDE` file, and any
+access brings the matching `paths` rules. The text is appended to that tool result once per file
+per session, each file cut to its first 40,000 characters with a note to read the rest. With a
+context window of 1M tokens or more the limit is 200,000 on Claude Opus 4.6 and Sonnet 4.6 and
+150,000 on other models. `/rosetta` lists what loaded.
+
+Skills in a subdirectory's `.claude/skills` load the same way once the project is trusted: the first
+access below the working directory lists them in that tool result, they join Pi's skill list from
+the next prompt, and they run as `/<name>` or `/skill:<name>`. A skill whose name is already taken
+is listed as `/<dir>:<name>`, with its folder in the description and an instruction to use it for
+that folder's files. The session records what loaded, so `/reload` loads it again.
 
 ## Skills and commands
 
@@ -111,17 +133,17 @@ are scanned with that harness's rules, in its precedence order:
 
 | Harness | Skill folders, in order | How deep |
 | --- | --- | --- |
-| Claude Code | `skills` in `$CLAUDE_CONFIG_DIR` or `~/.claude`, then `.claude/skills` in the working directory and each parent up to the repository root | `<folder>/<name>/SKILL.md`; hidden folders, `synced` and `anthropic-skills` skipped |
-| Codex | `skills` in each Codex-trusted project `.codex` folder (nearest first), `$CODEX_HOME/skills`, `/etc/codex/skills` | Nested, up to five folders deep; hidden folders skipped |
-| Grok Build | `.grok/skills` and `.agents/skills` from the working directory up to the repository root, `$GROK_HOME/skills`, `~/.agents/skills`, `[skills] paths` in `$GROK_HOME/config.toml` | Nested, up to six levels |
-| Antigravity | `~/.gemini/antigravity-cli/skills`, `~/.gemini/skills`, `skills` in the project's `.agents`, `.agent`, `_agents` and `_agent` folders (working directory outward), `~/.gemini/config/skills`, `~/.gemini/antigravity/skills`, `~/.agents/skills` | `<folder>/<name>/SKILL.md`, plus `<package>/<version>/SKILL.md`, which loads the highest stable version |
+| Claude Code | `.claude/skills` in the platform's managed settings folder, `skills` in `$CLAUDE_CONFIG_DIR` or `~/.claude`, then `.claude/skills` in the working directory and each parent up to the repository root | `<folder>/<name>/SKILL.md`; hidden folders, `synced` and `anthropic-skills` skipped |
+| Codex | `skills` in each Codex-trusted project `.codex` folder (nearest first), `$CODEX_HOME/skills`, the bundled skills Codex extracts to `$CODEX_HOME/skills/.system` (unless `[skills.bundled] enabled = false`), `/etc/codex/skills` | Nested, up to six folders deep; hidden folders skipped; bundled skills are direct child folders, symlinks not followed |
+| Grok Build | `.grok/skills` and `.agents/skills` from the working directory up to the repository root, `$GROK_HOME/skills`, `~/.agents/skills`, `[skills] paths` in `$GROK_HOME/config.toml`, `$GROK_HOME/bundled/skills` | Nested, up to six levels |
+| Antigravity | `~/.gemini/antigravity-cli/skills`, `~/.gemini/skills`, `.agents/skills` in the personal folder, `skills` in the project's `.agents`, `.agent`, `_agents` and `_agent` folders (working directory outward), `~/.gemini/config/skills`, `~/.gemini/antigravity/skills`, `~/.agents/skills` | `<folder>/<name>/SKILL.md`, plus `<package>/<version>/SKILL.md`, which loads the highest stable version |
 
 Commands come from Claude Code and Grok Build:
 
 - Claude Code: `*.md` under `commands` in `$CLAUDE_CONFIG_DIR` or `~/.claude`, then under
   `.claude/commands` in the working directory and each parent up to the repository root. A file in a
-  subfolder is namespaced, so `frontend/component.md` is `/frontend:component`. A skill with the same
-  name takes precedence.
+  subfolder is namespaced, so `frontend/component.md` is `/frontend:component`. A skill with the
+  same name takes precedence.
 - Grok Build: top-level `*.md` in `.grok/commands` and `.agents/commands` from the working directory
   up to the repository root, then `$GROK_HOME/commands` and `~/.agents/commands`. The command is
   named by a valid frontmatter `name` (spaces and underscores become hyphens), else by the file
@@ -139,7 +161,7 @@ prompt; Rosetta also adds the names to Pi's slash-command autocomplete. A name P
 
 | Harness | Placeholders |
 | --- | --- |
-| Claude Code | `$ARGUMENTS`; `$ARGUMENTS[N]` and `$N`, counted from 0, with arguments split like a shell; `$name` for names listed in an `arguments` frontmatter field; `${CLAUDE_SESSION_ID}`, `${CLAUDE_SKILL_DIR}` (the file's folder) and `${CLAUDE_PROJECT_DIR}` (the launch directory). Arguments no placeholder used are appended after `ARGUMENTS:`. `` !`command` `` is left as text. |
+| Claude Code | `$ARGUMENTS`; `$ARGUMENTS[N]` and `$N`, counted from 0, with arguments split like a shell; `$name` for names listed in an `arguments` frontmatter field; `${CLAUDE_SESSION_ID}`, `${CLAUDE_SKILL_DIR}` (the file's folder) and `${CLAUDE_PROJECT_DIR}` (the launch directory). Arguments no placeholder used are appended after `ARGUMENTS:`. Then each `` !`command` `` and ` ```! ` block runs with `bash` in the working directory, stderr included, and its output replaces it. A command runs when every part matches a `Bash` rule in the file's `allowed-tools` or an allow rule in Claude's settings; a deny or ask rule, a failure (exit 1 from a search or comparison command is not one) or a 2-minute timeout cancels the whole command file, and a command nothing allows is put to you in a confirm dialog (without a UI, it cancels the file). `disableSkillShellExecution` replaces each command with Claude Code's policy text, except in managed files. |
 | Grok Build | `$ARGUMENTS`, `${ARGUMENTS}`, `$ARGUMENTS[N]` and `$N`, counted from 0, with arguments split on whitespace; `${SKILL_DIR}`, `${CLAUDE_SKILL_DIR}`, `${SESSION_ID}` and `${CLAUDE_SESSION_ID}`. Unused arguments are appended after `**ARGUMENTS:**`. |
 
 ## Deduplication
@@ -176,7 +198,7 @@ matchers, output rules, environment, timeouts and combination rules of the targe
 | --- | --- | --- |
 | Claude Code | `managed-settings.json` and `managed-settings.d/*.json` in the platform's managed folder; `settings.json` in `$CLAUDE_CONFIG_DIR` or `~/.claude`; `.claude/settings.json` in the working directory; `.claude/settings.local.json` at the repository root (and in the working directory) | `disableAllHooks` after settings precedence (from managed settings it disables every hook, elsewhere managed hooks still run); `allowManagedHooksOnly` in managed settings |
 | Codex | `[hooks]` in `/etc/codex/requirements.toml`; `hooks.json` and the `[hooks]` table of `config.toml` in `/etc/codex`, `$CODEX_HOME`, and each project `.codex` folder from the project root down to the working directory (a linked worktree uses its main checkout's project hooks) | `features.hooks` (or its alias `features.codex_hooks`); `[hooks.state."<key>"] enabled = false`; `trusted_hash`; `allow_managed_hooks_only`; project folders count only when Codex's `[projects."<path>"] trust_level` is `trusted` |
-| Grok Build | `[hooks]` in `/etc/grok/requirements.toml`, `$GROK_HOME/requirements.toml`, `$GROK_HOME/config.toml`, `$GROK_HOME/managed_config.toml` and `/etc/grok/managed_config.toml`; `$GROK_HOME/hooks/*.json`; files and folders listed in `$GROK_HOME/hooks-paths`; `.grok/hooks/*.json` in each directory from the workspace root down to the working directory | `$GROK_HOME/disabled-hooks`; `allow_managed_hooks_only` in a policy layer or Claude Code's managed settings; no project hooks when Pi starts in `$HOME`, a filesystem root or a temporary directory |
+| Grok Build | `[hooks]` in `/etc/grok/requirements.toml`, `$GROK_HOME/requirements.toml`, `$GROK_HOME/config.toml`, `$GROK_HOME/managed_config.toml` and `/etc/grok/managed_config.toml`; `$GROK_HOME/hooks/*.json`; files and folders listed in `$GROK_HOME/hooks-paths`; `.grok/hooks/*.json` in each directory from the workspace root down to the working directory | `$GROK_HOME/disabled-hooks`; `allow_managed_hooks_only` in a policy layer or Claude Code's managed settings; no project hooks when Pi starts in `$HOME`, a filesystem root or a temporary directory, or in a repository git cannot open (`safe.directory`) |
 | Antigravity | `~/.gemini/config/hooks.json`; `hooks.json` in `.agents`, `.agent`, `_agents` and `_agent` in each directory from the repository root down to the working directory | `enabled: false` on a named hook |
 
 Codex runs a user or project hook only after you have reviewed that exact definition in Codex,
@@ -184,6 +206,10 @@ which records its hash as `trusted_hash` under `[hooks.state]` in `$CODEX_HOME/c
 computes the same hash and runs such a hook only when it matches, so a hook that changed since you
 reviewed it stays off until you review it again in Codex. Managed hooks (`/etc/codex` and
 `requirements.toml`) need no hash.
+
+Claude Code settings are rediscovered before an event when one of their files changed since the
+hooks loaded. A `CLAUDE_CONFIG_DIR` set in the `env` of managed settings applies before the
+environment variable.
 
 An Antigravity `hooks.json` is read as plain JSON: a file with comments or trailing commas is
 reported by `/rosetta` and its hooks do not run.
@@ -204,9 +230,9 @@ every tool call or prompt it selects. That covers a Claude Code `http` or `mcp_t
 | User prompt (`input`) | `UserPromptSubmit` | `UserPromptSubmit` | `UserPromptSubmit` | |
 | Turn start and end | | `PreModelRequest`, `PostModelRequest` (observed only) | | `PreInvocation`, `PostInvocation` |
 | Tool call | `PreToolUse` | `PreToolUse` | `PreToolUse` | `PreToolUse` |
-| Tool result | `PostToolUse` on success, `PostToolUseFailure` on error | `PostToolUse` on success and for failed `bash` calls | `PostToolUse`; `PostToolUseFailure` for failed MCP and non-built-in tools | `PostToolUse` |
-| Run ends (`agent_before_settle`) | `Stop` when completed, `StopFailure` on an error | `Stop` when completed | `Stop` when completed, `StopFailure` on an error | `Stop` (only a completed run can continue) |
-| Run interrupted | `Interrupt` (user abort, hook halt) | `Interrupt` (user abort) | `StopCancelled` (user abort, blocked prompt, hook halt) | `Stop` observed (user abort, hook halt) |
+| Tool result | `PostToolUse` on success, `PostToolUseFailure` on error (not after a user abort) | `PostToolUse` on success and for failed `bash` calls | `PostToolUse`; `PostToolUseFailure` for failed MCP and non-built-in tools | `PostToolUse` |
+| Run ends (`agent_before_settle`) | `Stop` when completed, `StopFailure` when a model request failed or hit the output limit | `Stop` when completed | `Stop` when completed, `StopFailure` on an error | `Stop` (only a completed run can continue) |
+| Run interrupted | `Interrupt` (user abort, hook halt; not when the session is switched, forked or shut down) | `Interrupt` (user abort) | `StopCancelled` (user abort, blocked prompt, hook halt) | `Stop` observed (user abort, hook halt) |
 | Before compaction | `PreCompact` | `PreCompact` | `PreCompact` (observed only) | |
 | After compaction | `PostCompact`, and `SessionStart` with source `compact` | `PostCompact`, and `SessionStart` with source `compact` | `PostCompact` | |
 | Session end | `SessionEnd` | `SessionEnd` | `SessionEnd`, and an observed `Stop` | |
@@ -220,6 +246,8 @@ What a hook can do depends on the event, as in its harness:
 - Tool call: deny, ask for confirmation (denied when Pi has no UI), rewrite the input, add context
   to the result, or stop the agent. A rewrite is mapped back to Pi's arguments and checked against
   the Pi tool's schema; one that cannot be expressed in Pi, or fails the schema, blocks the call.
+  An Antigravity `overwrite` that changes arguments starts the tool result with Antigravity's notice
+  naming the changed keys.
 - Tool result: replace the output, append feedback or context, or stop the agent after the tool.
 - Run ends: keep the agent working with the hook's feedback. Consecutive continuations are capped
   at 8 for Claude Code (`CLAUDE_CODE_STOP_HOOK_BLOCK_CAP` changes it; the count resets when a tool
@@ -227,6 +255,11 @@ What a hook can do depends on the event, as in its harness:
   cap. Every count also resets with each prompt.
 - Before compaction: cancel a manual or threshold compaction. Overflow-recovery compaction always
   runs.
+- After compaction: Codex `PostCompact` `continue: false` stops the agent, so a turn that
+  overflowed is not retried; after a manual `/compact` it shows a warning.
+- Codex hook text that reaches the model (context, `Stop` feedback, a replaced tool output) above
+  its token limit (about 2,500 tokens, or the hook's `additionalContextLimit`) is saved under
+  `<temp>/hook_outputs/<session id>/` and replaced by a preview ending in the file's path.
 - Antigravity `PreInvocation` and `PostInvocation`: context reaches the model before its next
   request, and `terminationBehavior: "terminate"` stops the agent.
 - Observed events only show the hook's messages.
@@ -263,13 +296,15 @@ Other tools keep Pi's name and input. A rewrite of a `read`, `grep`, `find` or `
   request events, and an invalid expression disables its group.
 - Grok Build: the Claude Code name-list grammar, tested against the Grok name and the Claude Code and
   client names Grok aliases (`Bash` matches `run_terminal_command`, `Edit` matches
-  `search_replace`). A matcher containing `mcp__` also sees `mcp__<server>__<tool>`. Matchers on
-  `UserPromptSubmit` and `Stop` are ignored.
-- Antigravity: only tool events take matchers. `""` and `"*"` match everything; anything else is an
-  RE2 expression anchored to the whole tool name. An expression RE2 rejects, such as a lookaround or
-  backreference, matches nothing, as in Antigravity. A valid RE2 expression Rosetta cannot translate
-  is reported; its `PreToolUse` hook runs for every tool call, and its `PostToolUse` hook does not
-  run.
+  `search_replace`, and `Glob` and `LS` match `list_dir`). A matcher containing `mcp__` also sees
+  `mcp__<server>__<tool>`. Matchers on `UserPromptSubmit` and `Stop` are ignored.
+- Antigravity: only tool events take matchers. `""` and `"*"` match everything; anything else is a
+  Go regular expression (RE2 syntax, Go 1.28) anchored to the whole tool name, translated to a
+  JavaScript expression with the same matches, inline flags and case folding included. An
+  expression Go rejects, such as a lookaround, a backreference or a repetition count above 1000,
+  matches nothing, as in Antigravity. A `\p` script missing from Node's Unicode tables, or an
+  expression over 1000 characters, is reported; its `PreToolUse` hook runs for every tool call, and
+  its `PostToolUse` hook does not run.
 
 ### Output and exit codes
 
@@ -282,13 +317,20 @@ Other tools keep Pi's name and input. A rewrite of a `read`, `grep`, `find` or `
 
 Every hook's first failure in a session is shown once, and `/rosetta` lists it.
 
+A Claude Code hook's context, `systemMessage` or plain output over 10,000 characters is saved to a
+file in a private per-session folder, and the model gets the path and the first 2,000 characters.
+A handler's `statusMessage` is Pi's working message while the hook runs. On Windows without Git
+Bash, a failing shell-form `PreToolUse` hook with no `onFailure` blocks the call. An `async`
+`SessionStart` hook's text is not sent again while it is unchanged, until compaction or `/clear`.
+
 ### Combining hooks
 
 Within one harness, Claude Code and Codex run matching hooks in parallel; any block wins with the
 first reason in configuration order, and a rewrite comes from the last hook in configuration order
 (Claude Code) or the last to finish (Codex). Grok runs hooks one after another; on `PreToolUse` and
 `UserPromptSubmit` the first denial stops the chain and drops all context, and the rewrite of the
-highest-authority source wins. Antigravity runs hooks one after another, ordered by hook name
+highest-authority source wins; when it changes a tool call, higher `/etc/grok` hooks check the
+rewritten call again. Antigravity runs hooks one after another, ordered by hook name
 across all files; each `PreToolUse` hook sees the arguments as rewritten by earlier ones, and each
 `PostToolUse` hook sees the output replaced by earlier ones. Claude Code and Codex `async` hooks run
 in the background (Codex at most eight at once) and their context reaches the model before its next
@@ -302,9 +344,9 @@ later harnesses. Other events run every harness's hooks at once.
 
 | Harness | Working directory | How the command runs | Environment |
 | --- | --- | --- | --- |
-| Claude Code | Pi's working directory | `sh -c`; a handler with `args` runs its program directly; `shell: "powershell"` uses `pwsh` | Adds `CLAUDE_PROJECT_DIR` (the real path of the directory Pi started in) and, for `SessionStart`, `CLAUDE_ENV_FILE`; removes `CLAUDE_CODE_OAUTH_TOKEN` and the OpenTelemetry exporter variables |
+| Claude Code | Pi's working directory | `sh -c`; a handler with `args` runs its program directly; `shell: "powershell"` uses `pwsh` | Adds `CLAUDE_PROJECT_DIR` (the real path of the directory Pi started in), `CLAUDE_EFFORT` when the effort level is known and, for `SessionStart`, `CLAUDE_ENV_FILE`; removes `CLAUDE_CODE_OAUTH_TOKEN` and the OpenTelemetry exporter variables |
 | Codex | Pi's working directory | `$SHELL -lc`, else `/bin/sh -lc` | Pi's environment minus Codex's non-inheritable tokens; nothing added |
-| Grok Build | The workspace root (repository root, else the launch directory) | A command that is a single path runs directly, found beside the hook file, then on `PATH`; a handler with `args` runs directly; anything else runs with `sh -c`. `$NAME` references are filled in when the hook loads. | Adds `GROK_HOOK_EVENT`, `GROK_HOOK_NAME`, `GROK_SESSION_ID`, `GROK_WORKSPACE_ROOT`, `CLAUDE_PROJECT_DIR` (the real workspace root) and the handler's `env`; removes `XAI_API_KEY`, `GROK_AUTH_PATH` and `OTEL_EXPORTER_OTLP_HEADERS` |
+| Grok Build | The workspace root (repository root, else the launch directory) | A command that is a single path runs directly, found beside the hook file, then on `PATH`; a handler with `args` runs directly; anything else runs with `sh -c`. On Windows a bare name also tries `PATHEXT`, a `.ps1` runs with `-File` under PowerShell, and a `.cmd` or `.bat` through `cmd`. `$NAME` references are filled in when the hook loads. | Adds `GROK_HOOK_EVENT`, `GROK_HOOK_NAME`, `GROK_SESSION_ID`, `GROK_WORKSPACE_ROOT`, `CLAUDE_PROJECT_DIR` (the real workspace root) and the handler's `env`; removes `XAI_API_KEY`, `GROK_AUTH_PATH` and `OTEL_EXPORTER_OTLP_HEADERS` |
 | Antigravity | The folder that holds the `hooks.json` | `sh -c`, with a leading `~` expanded | Adds `ANTIGRAVITY_CONVERSATION_ID` (the Pi session id) |
 
 | Harness | Default timeout | Exceptions |
@@ -395,57 +437,66 @@ All harnesses:
   without one.
 - Harness MCP servers are listed, not imported into Pi.
 
-Claude Code: managed `CLAUDE.md` files, managed-folder skills, and plugin skills, commands, hooks
-and MCP servers are not imported. `@` imports from project files that point outside the working
-directory are never loaded, because Pi has no approval dialog. A subdirectory's `.claude/CLAUDE.md`
-does not load on demand, and `paths` rules attached through `read`, `edit` or `write` are not cut to
-the on-demand size limit. `if` conditions do not support gitignore negation, tool-name
-wildcards or Windows drive normalization. `permissionDecision: "defer"` blocks the call.
+Claude Code: plugin skills, commands, hooks and MCP servers are not imported, and `claudeMd` from
+MDM, registry or server-managed settings is not read. An answer to the external import dialog is
+not written to Claude Code's config, so a new Pi process asks again. A subdirectory's
+`.claude/CLAUDE.md` does not load on demand. `permissionDecision: "defer"` blocks the call.
 `PreCompact` plain output is dropped, because Pi cannot add instructions to a compaction.
 `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP=0` gives Rosetta's cap of 8 instead of no cap. What a
 `SessionStart` hook writes to `CLAUDE_ENV_FILE` is not applied to later commands. `asyncRewake`
-runs as a plain `async` hook. Hook text over 10,000 characters is cut with a marker instead of being
-saved to a file. `tool_response` objects lack patches and original files, and Bash `stderr` is
-empty because Pi merges it into the output. Payloads carry no `effort`, and `PostToolUseFailure`
-carries no `is_interrupt`. Without a UI, project hooks still need Rosetta's trust
-decision, where Claude Code treats the folder as trusted.
+deliberately runs as a plain `async` hook. Saved hook output goes to a temporary folder removed when
+Pi exits. `tool_response` objects have no `gitDiff`; Bash `stderr` is empty because Pi merges it
+into the output; and when one Pi `edit` call makes several edits, each Edit carries the patch and
+original file of the whole call. An injected `` !`command` `` that nothing allows asks you instead
+of cancelling, and only `allowed-tools` and settings `Bash` rules decide it. Payloads carry
+`effort` only when Pi reports the provider's level or the model is an Anthropic one Pi maps, and
+`CLAUDE_EFFORT` reaches hooks but not Pi's `bash` tool. `PostToolUseFailure` treats any abort
+Rosetta did not cause as the user's. `StopFailure` error types are matched by name, so an HTTP
+status Claude Code maps by number, such as 403 or 404, gives `unknown`. A run that fails outside a
+model request fires neither `Stop` nor `StopFailure`, and quitting Pi while an earlier shutdown
+handler is slow can fire `Interrupt`. `CLAUDE_CONFIG_DIR` is read from managed settings files and
+the environment only. Without a UI, project hooks still need Rosetta's trust decision, where Claude
+Code treats the folder as trusted.
 
 Codex: project `AGENTS.md` files are left to Pi, so Codex's project-root bound, fallback file names,
 size limit and project-trust gate do not apply to them. `~/.agents/skills` and `.agents/skills` are
-left to Pi, and bundled system skills, plugin skills and plugin hooks are not imported. MDM and
-cloud-managed requirements are not read, and a project layer's `sqlite_home` is not honored.
+left to Pi, plugin skills and plugin hooks are not imported, and a skill whose `agents/openai.yaml`
+sets `allow_implicit_invocation: false` is still listed in the model's prompt. MDM and
+cloud-managed requirements are not read.
 `read`, `grep`, `find` and `ls` reach hooks as `Bash` commands that cannot be rewritten, and a
 rewritten patch maps back only when it adds one file (for `write`) or updates one file (for `edit`).
 Payload values Pi cannot supply are filled in: `turn_id` is Pi's prompt or turn id,
-`permission_mode` is always `bypassPermissions`, and model-request hooks fire once per Pi turn.
-`PreCompact` cancels compaction only with `continue: false`, and `PostCompact` `continue: false`
-has no effect. Large `additionalContext` is delivered whole instead of being saved to a file.
-`includeWorkspaceRoots` is ignored.
+`permission_mode` is always `bypassPermissions`, and model-request hooks fire once per Pi turn with
+`kind` `sampling`; a failed one never carries the usage Codex reports for an incomplete response.
+`PreCompact` cancels compaction only with `continue: false`.
+`workspace_roots` lists only Pi's working directory.
 
 Grok Build: rules, skills, commands, MCP servers and hooks that Grok reads through its Claude Code
 and Cursor compatibility are not read by the Grok adapter; Claude Code settings hooks run once
-through the Claude Code adapter. `team_hooks.json`, plugin and agent hooks, the MDM pin and
-project `config.toml` hooks are not read; a signed `~/.grok/requirements.toml` is treated as
-unsigned, and `disabled-hooks` names apply in every project. Pi `find` and `ls` both appear as
-`list_dir` with only `target_directory`, so a find pattern is invisible to hooks. `StopCancelled`
-reports only `user_interrupt`, `hook_blocked` and `hook_stopped`. Managed-policy hooks do not
-re-check a lower tier's rewrite. Rosetta's trust decision stands in for Grok's trusted folders, and
-project hooks stay gated by it even when Grok's folder trust is off. Grok Build's agent-host route
-and Windows shells are not emulated.
+through the Claude Code adapter. `team_hooks.json`, plugin and agent hooks, skills synced from a
+managed workspace and the MDM pin are not read; a signed `~/.grok/requirements.toml` is treated as
+unsigned, and `disabled-hooks` names apply in every project. The `safe.directory` check does not
+follow `[include]` files or `GIT_DIR`. Pi `find` and `ls` both appear as `list_dir` with only
+`target_directory`, so a find pattern is invisible to hooks. A cut tool-input string carries
+Rosetta's own tag. `StopCancelled` reports only `user_interrupt`, `hook_blocked` and
+`hook_stopped`, and a reply cut off at the output limit is never continued by Grok's length
+salvage. Rosetta's trust decision stands in for Grok's trusted folders, and project hooks stay
+gated by it even when Grok's folder trust is off. On Windows an inline hook command still runs
+under `sh -c`. Grok Build's agent-host route is not emulated.
 
-Antigravity: plugin rules, skills and hooks, `rules.json`, `skills.json`, `agents.json` and
-`plugins.json` manifests, the personal customization folder and workflows are not read. When a
+Antigravity: plugin rules, skills and hooks, `rules.json`, `skills.json`, `agents.json`,
+`plugins.json` and `workflows.json` manifests, `hooks.json` and `mcp_config.json` in the personal
+folder, and workflows are not read. When a
 global context file resolves to a project file that Antigravity would load as well, such as a
-project rule that is not `always_on`, Rosetta loads the text once, as the global file. Matchers
-use JavaScript regular expressions translated from RE2. Inline flags after the start, `(?U)`, `\p`
-classes, negated POSIX classes and `\x{...}` above U+FFFF have no translation, and non-ASCII matching
-can differ. The `Stop` continuation cap is fixed at 10: Antigravity reads it from internal
+project rule that is not `always_on`, Rosetta loads the text once, as the global file. Matcher
+`\p` classes and case folding use Node's Unicode tables, which can be older than Go 1.28's Unicode
+17.0.0. The `Stop` continuation cap is fixed at 10: Antigravity reads it from internal
 configuration that no user setting is known to reach. `conversationId` is the Pi session id,
 `transcriptPath` is Pi's session file, `artifactDirectoryPath` is a private per-session folder
 created in the system temporary directory and removed when Pi exits, and step and invocation
 numbers are Pi's turn index. `SessionStart` injected steps reach
-the model through the system prompt, and the notice that a hook changed tool arguments is appended
-to the tool result. Goal import infers goals from plan and task files instead of reading
+the model through the system prompt; `toolCall` and `checkpoint` steps are ignored, and injected
+media are dropped. Goal import infers goals from plan and task files instead of reading
 Antigravity's conversation store.
 
 ## Evidence

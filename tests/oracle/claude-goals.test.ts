@@ -3,7 +3,7 @@ import { join, sep } from "node:path";
 import { after, before, describe, test } from "node:test";
 import type { GoalScope, Harness } from "../../src/harnesses/types.ts";
 import { createTestEnv } from "../support/env.ts";
-import { loadHarness } from "../support/harness.ts";
+import { loadHarness, parsers } from "../support/harness.ts";
 
 const env = createTestEnv();
 after(() => env.dispose());
@@ -12,6 +12,7 @@ const scope: GoalScope = {
   sessionCwd: env.repo,
   homeDir: env.home,
   env: { ...process.env },
+  parse: parsers,
   inScope: (path) => path === env.repo || (path?.startsWith(`${env.repo}${sep}`) ?? false),
 };
 

@@ -62,8 +62,14 @@ export const PROMPTS = {
 export const SKILLS = {
   claims: ["CX-4", "CX-34", "X-8@codex"],
   dir: "skills",
-  /** Files at walk depth 6 (root children are depth 1), so a skill folder sits at most 5 deep. */
-  maxDepth: 5,
+  /** A skill folder sits at most 6 below its root (root children are depth 1). */
+  maxDepth: 6,
+  /** Bundled skills Codex extracts under `$CODEX_HOME/skills`, each a direct child folder. */
+  systemDir: ".system",
+  systemMaxDepth: 1,
+  configTable: "skills",
+  bundledKey: "bundled",
+  enabledKey: "enabled",
 } as const;
 
 export const MCP = {
@@ -179,7 +185,7 @@ export const EVENTS: Readonly<Record<CodexEvent, EventFacts>> = {
   PostCompact: {
     label: "post_compact",
     moment: "compact_after",
-    role: "observe",
+    role: "compact-gate",
     matcher: "trigger",
     exit2: false,
     plain: "ignore",
@@ -275,7 +281,17 @@ export const TOOLS = {
 } as const;
 
 export const PAYLOAD = {
-  claims: ["CX-17", "CX-18", "CX-32", "X-25@codex", "X-26@codex", "X-27@codex", "X-28@codex"],
+  claims: [
+    "CX-17",
+    "CX-18",
+    "CX-32",
+    "X-13@codex",
+    "X-25@codex",
+    "X-26@codex",
+    "X-27@codex",
+    "X-28@codex",
+  ],
+  workspaceRootsEvents: ["PreToolUse", "PostToolUse", "Stop", "SubagentStop"],
   /** Pi asks no approval before a tool runs, which Codex reports as approval policy never. */
   permissionMode: "bypassPermissions",
   sessionEndReason: "other",
@@ -309,6 +325,16 @@ export const SPAWN = {
   asyncConcurrency: 8,
   /** Local hook runs have no output cap; this only bounds memory. */
   outputLimitBytes: 64 * 1024 * 1024,
+} as const;
+
+export const SPILL = {
+  claims: ["X-15@codex"],
+  dir: "hook_outputs",
+  bytesPerToken: 4,
+  footer: "\n\nFull hook output saved to: ",
+  header: (tokens: number, lines: number) =>
+    `Warning: truncated output (original token count: ${tokens})\nTotal output lines: ${lines}\n\n`,
+  marker: (tokens: number) => `…${tokens} tokens truncated…`,
 } as const;
 
 export const OUTPUT = {

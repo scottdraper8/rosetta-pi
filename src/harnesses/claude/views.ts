@@ -1,3 +1,4 @@
+import { piUnifiedPatch } from "../../pi.js";
 import { asRecord } from "../../shared.js";
 import { changedKeys, shellQuote } from "../common/values.js";
 import type { MapBack, PiToolCall, PiToolResult, ToolView, ToolViewContext } from "../types.js";
@@ -257,6 +258,44 @@ function truncated(details: unknown): boolean {
   return truncation?.truncated === true || record?.resultLimitReached !== undefined;
 }
 
+interface Hunk {
+  oldStart: number;
+  oldLines: number;
+  newStart: number;
+  newLines: number;
+  lines: string[];
+}
+
+function hunks(patch: string): Hunk[] {
+  const out: Hunk[] = [];
+  let current: Hunk | undefined;
+  for (const line of patch.split("\n")) {
+    const header = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/.exec(line);
+    if (header) {
+      const oldLines = header[2] === undefined ? 1 : Number(header[2]);
+      const newLines = header[4] === undefined ? 1 : Number(header[4]);
+      current = {
+        oldStart: Number(header[1]) + (oldLines === 0 ? 1 : 0),
+        oldLines,
+        newStart: Number(header[3]) + (newLines === 0 ? 1 : 0),
+        newLines,
+        lines: [],
+      };
+      out.push(current);
+    } else if (current && /^[ +\-\\]/.test(line)) current.lines.push(line);
+  }
+  return out;
+}
+
+function writePatch(file: unknown, before: string | null, after: unknown): Hunk[] {
+  if (typeof after !== "string" || before === after) return [];
+  try {
+    return hunks(piUnifiedPatch(typeof file === "string" ? file : "", before ?? "", after));
+  } catch {
+    return [];
+  }
+}
+
 export function toolResponse(shown: ToolView, call: PiToolCall, result: PiToolResult): unknown {
   const input = shown.input;
   if (call.mcp) return result.text;
@@ -280,12 +319,16 @@ export function toolResponse(shown: ToolView, call: PiToolCall, result: PiToolRe
       };
     }
     case TOOLS.write: {
+      const original = call.pathExisted ? (call.originalContent ?? null) : null;
       return {
         type: call.pathExisted ? "update" : "create",
         filePath: input.file_path,
         content: input.content,
-        structuredPatch: [],
-        originalFile: null,
+        structuredPatch:
+          call.pathExisted && original === null
+            ? []
+            : writePatch(input.file_path, original, input.content),
+        originalFile: original,
       };
     }
     case TOOLS.edit:
@@ -293,8 +336,8 @@ export function toolResponse(shown: ToolView, call: PiToolCall, result: PiToolRe
         filePath: input.file_path,
         oldString: input.old_string,
         newString: input.new_string,
-        originalFile: null,
-        structuredPatch: [],
+        originalFile: call.originalContent ?? null,
+        structuredPatch: hunks(str(asRecord(result.details)?.patch) ?? ""),
         userModified: false,
         replaceAll: false,
       };

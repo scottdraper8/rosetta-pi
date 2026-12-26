@@ -171,7 +171,7 @@
   },
   "PI-15": {
     "disposition": "diverges",
-    "note": "tool_execution_end fires after tool_result, so hook payload durations are measured by rosetta from the end of its tool_call gate to the tool_result event instead of read from tool_execution_end.",
+    "note": "Not reproducible in Pi: tool_execution_end fires after tool_result, so hook payload durations are measured by rosetta from the end of its tool_call gate to the tool_result event instead of read from tool_execution_end.",
     "sites": [
       {
         "file": "src/hooks/engine.ts",
@@ -200,7 +200,7 @@
   },
   "PI-18": {
     "disposition": "conforms",
-    "note": "An aborted agent_settled fires the interrupt moment on the next tick; when session_shutdown arrives first the cause is shutdown, and session_end waits for that interrupt dispatch.",
+    "note": "An aborted agent_settled fires the interrupt moment on the next tick. Its cause is shutdown when session_before_switch or session_before_fork came since the run started, or when session_shutdown arrives first; session_end waits for that interrupt dispatch.",
     "sites": [
       {
         "file": "src/hooks/engine.ts",
@@ -210,7 +210,7 @@
   },
   "PI-19": {
     "disposition": "diverges",
-    "note": "Hook compaction instructions, such as Claude PreCompact stdout, are not passed to Pi's compaction: session_before_compact accepts only cancel or a complete compaction result.",
+    "note": "Not reproducible in Pi: hook compaction instructions, such as Claude PreCompact stdout, are not passed to Pi's compaction, because session_before_compact gives Pi's default summary only Pi's own customInstructions and takes back only cancel or a complete compaction. Building that compaction would need Pi's private summarization model and key resolution, and Pi uses only the last handler's result, so it would replace another extension's compaction or be replaced by it.",
     "sites": [
       {
         "file": "src/hooks/engine.ts",
@@ -330,7 +330,7 @@
   },
   "PI-30": {
     "disposition": "unsupported",
-    "note": "pi.getMcpServers() is used to mark servers as in Pi. Importing harness MCP servers through pi.registerMcpServer is not implemented; harness MCP servers are only listed.",
+    "note": "pi.getMcpServers() is used to mark servers as in Pi. Deliberate: harness MCP servers are only listed; they are not imported through pi.registerMcpServer.",
     "sites": [
       {
         "file": "src/pi.ts",
@@ -420,7 +420,7 @@
   },
   "X-28@pi": {
     "disposition": "diverges",
-    "note": "Pi would honor a cancel for overflow compaction, but rosetta never cancels overflow recovery compaction, so the turn that overflowed can still be retried.",
+    "note": "Pi would honor a cancel for overflow compaction. Deliberate: rosetta never cancels overflow recovery compaction, so the turn that overflowed can still be retried.",
     "sites": [
       {
         "file": "src/hooks/engine.ts",
@@ -492,6 +492,74 @@
       {
         "file": "src/goals/index.ts",
         "symbol": "registerGoals"
+      }
+    ]
+  },
+  "PI-37": {
+    "disposition": "conforms",
+    "note": "The settle moment takes its outcome and stop reason from the run's last assistant message seen at message_end, falling back to Pi's outcome, and marks an error whose message has no thinkingLevel as coming from the agent loop rather than the model request.",
+    "sites": [
+      {
+        "file": "src/hooks/engine.ts",
+        "symbol": "registerHooks"
+      }
+    ]
+  },
+  "PI-38": {
+    "disposition": "conforms",
+    "note": "Hook event data carries the latest response's providerThinkingLevel and, when that response came from the session's model, the effort Pi's Anthropic adapter sends for the response's thinking level.",
+    "sites": [
+      {
+        "file": "src/pi.ts",
+        "symbol": "piAnthropicEffort"
+      },
+      {
+        "file": "src/hooks/engine.ts",
+        "symbol": "registerHooks"
+      }
+    ]
+  },
+  "PI-39": {
+    "disposition": "conforms",
+    "note": "A tool result that arrives while ctx.signal is aborted is marked aborted, by a hook's stop when rosetta made that abort and by the user otherwise.",
+    "sites": [
+      {
+        "file": "src/hooks/engine.ts",
+        "symbol": "registerHooks"
+      }
+    ]
+  },
+  "PI-40": {
+    "disposition": "conforms",
+    "note": "The settle moment reports the status of the run's last provider response when it is 400 or above, else a status that starts the error message, and the error.type of a JSON body that follows it.",
+    "sites": [
+      {
+        "file": "src/hooks/engine.ts",
+        "symbol": "registerHooks"
+      }
+    ]
+  },
+  "PI-41": {
+    "disposition": "conforms",
+    "note": "turn_end hands the assistant message's usage, responseId and errorMessage to harness hooks.",
+    "sites": [
+      {
+        "file": "src/hooks/engine.ts",
+        "symbol": "registerHooks"
+      },
+      {
+        "file": "src/harnesses/types.ts",
+        "symbol": "TurnUsage"
+      }
+    ]
+  },
+  "PI-42": {
+    "disposition": "conforms",
+    "note": "Model-request hooks are bound to turn_start and turn_end, not to the provider hooks, which cannot be paired into attempts.",
+    "sites": [
+      {
+        "file": "src/hooks/engine.ts",
+        "symbol": "registerHooks"
       }
     ]
   }

@@ -9,7 +9,7 @@ import type {
   Scope,
 } from "../types.js";
 import { readToolMatcher, untranslatableRuns } from "./matcher.js";
-import { antigravityHome, projectLevels } from "./paths.js";
+import { antigravityHome, projectLevels, workingDir } from "./paths.js";
 import {
   type AntigravityEvent,
   CUSTOMIZATION,
@@ -42,7 +42,7 @@ function isEvent(name: string): name is AntigravityEvent {
 
 export function hookFiles(ctx: HookDiscoveryContext): Array<{ path: string; scope: Scope }> {
   const files = [{ path: join(antigravityHome(ctx).path, HOOKS.userFile), scope: "user" as Scope }];
-  for (const level of projectLevels(ctx.cwd))
+  for (const level of projectLevels(workingDir(ctx)))
     for (const name of CUSTOMIZATION.dirs)
       files.push({ path: join(level, name, HOOKS.file), scope: "project" });
   const seen = new Set<string>();

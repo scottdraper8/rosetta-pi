@@ -21,7 +21,10 @@
       "revision": "2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8",
       "files": {
         "crates/codegen/xai-grok-hooks/src/event.rs": "5a992d4a685272d20706cd32bb21b31e225e959c",
-        "crates/codegen/xai-grok-pager/docs/user-guide/10-hooks.md": "c8782649d28bbf8c307e7fc296615a2e6dd68373"
+        "crates/codegen/xai-grok-pager/docs/user-guide/10-hooks.md": "c8782649d28bbf8c307e7fc296615a2e6dd68373",
+        "crates/codegen/xai-grok-sampler/src/client.rs": "7cd1fa6727c567dd353d387c3b3cfbfaaf1b1e45",
+        "crates/codegen/xai-grok-sampling-types/src/conversation.rs": "3d1f3c0ba36aa11a4e1072153b6a9b307d031d70",
+        "crates/codegen/xai-grok-shell/src/session/acp_session_impl/turn_end.rs": "15b706f7fe4ab8f1b6295ff01c0add230b3d7902"
       },
       "watch": {
         "track": "branch",
@@ -118,11 +121,21 @@
           "artifact": "grok-cli-macos-aarch64",
           "locator": "embedded user guide 08-skills.md discovery (file offset 0x8a7c7c8)",
           "quote": "- `skills/`: each folder with a `SKILL.md`, including nested folders."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 08-skills.md discovery (file offset 0x8a7ca1e)",
+          "quote": "Then come skills synced from the skill store in managed workspaces (`server` in `grok inspect`), then the bundled skills, then enabled plugins"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 08-skills.md '## Bundled and Plugin Skills' (file offset 0x8a7fe90)",
+          "quote": "Bundled skills are cached under `~/.grok/bundled/skills/`; Grok never writes them into `~/.grok/skills/`."
         }
       ],
-      "limits": "Discovery order is doc-stated; not traced. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "limits": "Discovery order is doc-stated; not traced. Where skills synced from a managed workspace's skill store are kept on disk is not stated. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "test",
+      "reviewedAt": "2026-12-26T12:00:00Z"
     },
     {
       "id": "GK-4",
@@ -133,11 +146,16 @@
           "artifact": "grok-cli-macos-aarch64",
           "locator": "embedded user guide 08-skills.md discovery (file offset 0x8a7c80e)",
           "quote": "- `commands/`: each `*.md` file directly inside it (subfolders are not searched). Each file becomes a slash command named after the file (or after a valid `name` in its frontmatter),"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 08-skills.md '### Core Frontmatter Fields' (file offset 0x8a7d74b)",
+          "quote": "| `name` | Skill identifier. Use lowercase letters, digits, and hyphens, up to 64 characters. Grok normalizes spaces and underscores to hyphens."
         }
       ],
-      "limits": "What makes a frontmatter name 'valid' is not stated. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "limits": "That a command's valid frontmatter name follows the rule the guide states for a skill's name is inferred. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-26T12:00:00Z"
     },
     {
       "id": "GK-5",
@@ -188,11 +206,21 @@
           "artifact": "grok-cli-macos-aarch64",
           "locator": "embedded user guide 18-sandbox.md, Grok's own files (file offset 0x8af35e8)",
           "quote": "- `~/.grok/hooks-paths` (registry file; not loaded as hook JSON"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide '### MCP servers' (file offset 0x8a630b5)",
+          "quote": "Project-scoped config contributes `[mcp_servers]`, `[plugins]`, `[env]`, and `[permission]` rules; every other section loads only from `~/.grok/config.toml`."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Enforced hooks' (file offset 0x8a9ec18)",
+          "quote": "Hooks from the config layers your organization controls are enforced:"
         }
       ],
       "limits": "Project-dir walk is stated by the embedded doc, not traced in code. Code strings confirm hooks-paths/disabled-hooks handling exists but not the exact parsing rules (sorting, dotfile/editor-temp filtering) claimed at 2bdd1d6. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-26T12:00:00Z"
     },
     {
       "id": "GK-7",
@@ -444,15 +472,30 @@
           "artifact": "grok-cli-macos-aarch64",
           "locator": "embedded user guide 10-hooks.md '### Input' (file offset 0x8aa1254)",
           "quote": "A tool input whose JSON passes 128 KiB keeps every key."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Input' (file offset 0x8aa128c)",
+          "quote": "Its strings longer than one shared length are cut to it, each ending in a short tag of its whole value and ` [truncated]`, and `toolInputTruncated` is `true`."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Input' (file offset 0x8aa132b)",
+          "quote": "That length is the longest that fits 128 KiB but never under 4 KiB, so an input can stay past 128 KiB after its cut."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Input' (file offset 0x8aa13a0)",
+          "quote": "A top-level `command`, and an MCP call's arguments, are never cut, in any hook's payload on every tool event."
         }
       ],
-      "limits": "Whether durationMs is populated is not visible in strings (doc lists duration_ms among sent aliases). Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "limits": "Whether durationMs is populated is not visible in strings (doc lists duration_ms among sent aliases). The form of the short tag of a cut string's whole value is not stated, nor whether lengths count bytes or characters. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "test",
+      "reviewedAt": "2026-12-26T12:00:00Z"
     },
     {
       "id": "GK-19",
-      "claim": "SessionStart source is new/load (documented). modelId is an envelope field in code, but whether it is populated is unknown (undocumented). Stop carries reason end_turn (session-end Stop: channel_closed/shutdown), stopHookActive, lastAssistantMessage (clipped at 32,768 chars), backgroundTasks[] and sessionCrons[]. StopCancelled reasons include hook_blocked and hook_stopped, with cancelledBy, cancelTrigger, reasonDetails. StopFailure error classes are those listed in X-30@grok. Compaction trigger manual/auto.",
+      "claim": "SessionStart source is new/load (documented). modelId is an envelope field in code, but whether it is populated is unknown (undocumented). Stop carries reason end_turn (session-end Stop: channel_closed/shutdown), stopHookActive, lastAssistantMessage (clipped at 32,768 chars), backgroundTasks[] and sessionCrons[]. StopCancelled reasons include hook_blocked and hook_stopped, with cancelledBy, cancelTrigger, reasonDetails. StopFailure error classes are those listed in X-30@grok. Compaction trigger manual/auto. A text-only or empty reply cut off at the output limit fails the turn under the default length policy, and that StopFailure's error is max_output_tokens.",
       "status": "partial",
       "evidence": [
         {
@@ -470,11 +513,40 @@
           "file": "crates/codegen/xai-grok-hooks/src/event.rs",
           "locator": "crates/codegen/xai-grok-hooks/src/event.rs:329",
           "quote": "pub enum StopCancelledReason {"
+        },
+        {
+          "artifact": "grok-build-repo",
+          "file": "crates/codegen/xai-grok-sampling-types/src/conversation.rs",
+          "locator": "crates/codegen/xai-grok-sampling-types/src/conversation.rs:564",
+          "quote": "/// Complete a response whose tool calls all carry complete arguments; text-only and empty `Length` still fail."
+        },
+        {
+          "artifact": "grok-build-repo",
+          "file": "crates/codegen/xai-grok-sampling-types/src/conversation.rs",
+          "locator": "crates/codegen/xai-grok-sampling-types/src/conversation.rs:4329",
+          "quote": "assert_eq!(LengthPolicy::default(), LengthPolicy::CompleteToolCalls);"
+        },
+        {
+          "artifact": "grok-build-repo",
+          "file": "crates/codegen/xai-grok-sampler/src/client.rs",
+          "locator": "crates/codegen/xai-grok-sampler/src/client.rs:2204",
+          "quote": "LengthVerdict::Fail => Err(SamplingError::MaxTokensTruncation),"
+        },
+        {
+          "artifact": "grok-build-repo",
+          "file": "crates/codegen/xai-grok-shell/src/session/acp_session_impl/turn_end.rs",
+          "locator": "crates/codegen/xai-grok-shell/src/session/acp_session_impl/turn_end.rs:485-486",
+          "quote": "if crate::sampling::error::is_max_tokens_turn_error(err) {\n            return K::MaxOutputTokens;"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "sampling error-kind code strings (file offset 0x8ebfe54)",
+          "quote": "error_kindidle_timeoutrate_limitedempty_responsemax_tokens_truncation"
         }
       ],
-      "limits": "modelId population cannot be determined from strings. SessionEnd reason values not documented (see X-27@grok). Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "limits": "modelId population cannot be determined from strings. SessionEnd reason values not documented (see X-27@grok). The length policy is quoted from the 2bdd1d6 source; the shipped binary carries its max_tokens_truncation marker. A remote length_salvage_budget, a Cursor agent or GROK_LENGTH_SALVAGE=1 makes Grok continue a cut-off reply instead. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "test",
+      "reviewedAt": "2026-12-26T12:00:00Z"
     },
     {
       "id": "GK-20",
@@ -618,7 +690,7 @@
     },
     {
       "id": "GK-27",
-      "claim": "A bare name such as my-guard runs the file of that name beside the hook JSON, else the one on PATH; relative PATH entries are ignored. A relative path with '/' in a Claude settings file resolves from the workspace root. A whole-command quoted path is one path and is started directly. Commands with arguments or shell syntax run via sh -c.",
+      "claim": "A bare name such as my-guard runs the file of that name beside the hook JSON, else the one on PATH; relative PATH entries are ignored. A relative path with '/' in a Claude settings file resolves from the workspace root. A whole-command quoted path is one path and is started directly. Commands with arguments or shell syntax run via sh -c. On Windows a bare name also tries each PATHEXT extension; a .ps1 runs with -File under the detected PowerShell, started with -ExecutionPolicy Bypass; Windows starts an .exe, .cmd, .bat or .com itself; under PowerShell or cmd another extension fails with a message; an inline command runs under the detected Windows shell, with exit lines added under PowerShell.",
       "status": "supported",
       "evidence": [
         {
@@ -635,11 +707,46 @@
           "artifact": "grok-cli-macos-aarch64",
           "locator": "hook runner code string (file offset 0x95e5c49)",
           "quote": "command not found on PATH: "
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Key Fields', command (file offset 0x8a98cff)",
+          "quote": "On Windows, a `.ps1` path or bare name runs with `-File` under the detected PowerShell."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Key Fields', command (file offset 0x8a98daa)",
+          "quote": "Windows starts an `.exe`, `.cmd`, `.bat` or `.com` path or bare name itself."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Key Fields', command (file offset 0x8a98e85)",
+          "quote": "Under PowerShell or cmd, a file with another extension fails with a message instead, since they would open it with its file type's app and pass it none of the hook's input."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Key Fields', command (file offset 0x8a98fd1)",
+          "quote": "Grok starts every hook's PowerShell with `-ExecutionPolicy Bypass`"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded custom-hooks.md reference, command resolution (file offset 0x8b6a818)",
+          "quote": "On Windows both the check beside the hook file and the `PATH` search also try\neach `PATHEXT` extension, so a `my-guard.cmd` shim runs as `my-guard`."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Unsupported Handler Fields' (file offset 0x8a9c09e)",
+          "quote": "A command without `args` runs as `sh -c` on Unix and under the detected Windows shell (pwsh, Windows PowerShell, or Git Bash) on Windows."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '#### PowerShell on Windows' (file offset 0x8aa6094)",
+          "quote": "Under pwsh or Windows PowerShell, Grok adds exit lines after an inline command so that it exits as it would under `sh -c` where it can:"
         }
       ],
-      "limits": "Exact metacharacter set that triggers sh -c not visible. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "limits": "Exact metacharacter set that triggers sh -c not visible. How Grok detects the Windows shell by default (only that GROK_SHELL=bash selects Git Bash, and that under Git Bash or cmd a .ps1 runs under pwsh when on PATH, else Windows PowerShell), the exact PowerShell argument list and the exit lines' code are not stated. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "test",
+      "reviewedAt": "2026-12-26T12:00:00Z"
     },
     {
       "id": "GK-28",
@@ -1074,7 +1181,7 @@
     },
     {
       "id": "X-15@grok",
-      "claim": "The event is written to stdin as one line of JSON ending in a newline. The reply is read up to 8 MiB (max 524,288 values); a PreToolUse/UserPromptSubmit reply past that limit denies/blocks. Process-group kill on timeout is not stated in the shipped guide.",
+      "claim": "The event is written to stdin as one line of JSON ending in a newline. The reply is read up to 8 MiB (max 524,288 values and keys); a reply longer than 8 MiB followed only by white space is still read, and one followed by other text is past the limit only if its first 8 MiB could begin a longer document, else plain text or invalid JSON. A PreToolUse/UserPromptSubmit reply past a limit denies/blocks. Process-group kill on timeout is not stated in the shipped guide.",
       "status": "partial",
       "evidence": [
         {
@@ -1086,11 +1193,26 @@
           "artifact": "grok-cli-macos-aarch64",
           "locator": "embedded user guide 10-hooks.md '### Reading a Hook's Reply' (file offset 0x8aa8063)",
           "quote": "- **Read limits.** A reply is read up to 8 MiB, building at most 524,288 values and keys, at any depth."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Reading a Hook's Reply' (file offset 0x8aa80cd)",
+          "quote": "A reply longer than 8 MiB is still read when only white space follows."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Reading a Hook's Reply' (file offset 0x8aa8116)",
+          "quote": "When other text follows, it is past the limit only if its first 8 MiB could still begin a longer document."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Reading a Hook's Reply' (file offset 0x8aa8409)",
+          "quote": "The reason is `hook reply was not read: <limit>`."
         }
       ],
-      "limits": "Stdin closing, stderr cap and process-group kill are unknown from strings/doc. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "limits": "Stdin closing, stderr cap and process-group kill are unknown from strings/doc. Whether the root value counts toward the 524,288 values and keys, and the exact reason text for that limit (a code string reads 'more than' and 'values and keys' around a formatted number), are inferred. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "test",
+      "reviewedAt": "2026-12-26T12:00:00Z"
     },
     {
       "id": "X-16@grok",
@@ -1156,11 +1278,21 @@
           "artifact": "grok-cli-macos-aarch64",
           "locator": "embedded user guide 10-hooks.md '### Output (Blocking Hooks)' (file offset 0x8aa2ca6)",
           "quote": "Within one tier the later rewrite wins, and a rewrite that loses to a higher tier is dropped with a logged warning."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Output (Blocking Hooks)' (file offset 0x8aa2d1a)",
+          "quote": "When the kept rewrite changes the tool input and came from a non-managed-policy tier (or a managed-policy tier ranked below another managed-policy `PreToolUse` hook), those strictly higher-authority managed-policy `PreToolUse` hooks re-check the rewritten input"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Enforced hooks' (file offset 0x8a9ed1f)",
+          "quote": "- The root-owned system files `/etc/grok/requirements.toml` and `/etc/grok/managed_config.toml` (`requirements/system:` and `system_managed:` names)."
         }
       ],
-      "limits": "Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "limits": "Which context, asks and messages of a re-check pass are delivered beside the first pass's is not stated. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "test",
+      "reviewedAt": "2026-12-26T12:00:00Z"
     },
     {
       "id": "X-20@grok",
@@ -1396,11 +1528,26 @@
           "artifact": "grok-cli-macos-aarch64",
           "locator": "embedded user guide 10-hooks.md '### Output (Blocking Hooks)' (file offset 0x8aa28a3)",
           "quote": "The value must be a JSON object; a non-object fails the hook, and an empty object (`{}`) is ignored as no rewrite."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Input' (file offset 0x8aa153b)",
+          "quote": "When `toolInputTruncated` is `true`, a cut string that `updatedInput` returns unchanged in its own place runs whole, even beside another string that starts the same way."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 10-hooks.md '### Input' (file offset 0x8aa15e5)",
+          "quote": "A string or key the `updatedInput` adds or changes that still holds ` [truncated]` is refused, which covers a cut string edited, wrapped, or copied or moved to another field, such as `new_string` set to `old_string`."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "hook dispatcher code string (file offset 0x95e97d6)",
+          "quote": "the updatedInput adds or changes a string that holds \" [truncated]\""
         }
       ],
-      "limits": "Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "limits": "That a refused rewrite blocks the call, as a rewrite that retargets a use_tool call does, rests on its code string sitting beside that refusal. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "test",
+      "reviewedAt": "2026-12-26T12:00:00Z"
     },
     {
       "id": "X-33@grok",

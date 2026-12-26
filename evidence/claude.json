@@ -163,7 +163,7 @@
   "claims": [
     {
       "id": "CC-1",
-      "claim": "Claude Code honours CLAUDE_CONFIG_DIR: settings, session history (projects/), plugins, user CLAUDE.md, user rules and the .claude.json file all move under it. Since v2.1.347, setting it stops ~/.claude instructions from loading at all.",
+      "claim": "Claude Code honours CLAUDE_CONFIG_DIR: settings, session history (projects/), plugins, user CLAUDE.md, user rules and the .claude.json file all move under it. Since v2.1.347, setting it stops ~/.claude instructions from loading at all. It can also be set in a settings file's env block, whose value replaces the one inherited from the shell; between settings files env values follow settings precedence, managed settings merge managed-settings.json first and then managed-settings.d/*.json in alphabetical order, and project and local settings cannot set it.",
       "status": "supported",
       "evidence": [
         {
@@ -197,15 +197,35 @@
           "file": "CHANGELOG.md",
           "locator": "CHANGELOG.md:332",
           "quote": "- Added a warning at startup when `CLAUDE_CONFIG_DIR` starts with `~`: it isn't expanded, so each project gets its own config folder"
+        },
+        {
+          "artifact": "claude-docs-env-vars",
+          "locator": "Set variables in settings files",
+          "quote": "For a variable that takes a path, such as `CLAUDE_CONFIG_DIR`, write the absolute path: `\"CLAUDE_CONFIG_DIR\": \"/home/you/.claude-work\"`."
+        },
+        {
+          "artifact": "claude-docs-env-vars",
+          "locator": "Set variables in settings files",
+          "quote": "When the same variable is set in both your shell and a settings file `env` block, the settings file value applies in most sessions. Claude Code writes each `env` entry into the process environment, replacing the value inherited from the shell."
+        },
+        {
+          "artifact": "claude-docs-env-vars",
+          "locator": "Set variables in settings files",
+          "quote": "so a managed settings entry overrides the same variable in user or project settings. Project and local settings can't set some variables, such as `CLAUDE_CONFIG_DIR` and the OpenTelemetry exporter variables."
+        },
+        {
+          "artifact": "claude-docs-managed-settings",
+          "locator": "Managed settings drop-in directory",
+          "quote": "Claude Code merges `managed-settings.json` first, then every `*.json` file in the directory in alphabetical order."
         }
       ],
-      "limits": "The docs say the variable can also be set in the `env` block of user or managed settings, which a process-env check would miss. The evidence does not show whether skills/ and commands/ move too, beyond 'all settings, session history, and plugins'.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "limits": "The user settings file that could set the variable sits in the folder the variable selects, and the docs do not say where Claude reads that env block from. The docs say the settings value applies 'in most sessions' without listing the exceptions on these pages. Admin sources other than the managed settings files (macOS managed preferences, Windows registry policy, server-managed settings) can also carry env. The evidence does not show whether skills/ and commands/ move too, beyond 'all settings, session history, and plugins'.",
+      "verification": "test",
+      "reviewedAt": "2026-12-25T12:00:00Z"
     },
     {
       "id": "CC-2",
-      "claim": "~/.claude/CLAUDE.md (or $CLAUDE_CONFIG_DIR/CLAUDE.md) holds user instructions that load in every project, before project instructions. Block-level HTML comments are stripped and @imports are expanded before it is injected.",
+      "claim": "The managed CLAUDE.md in the managed settings directory, and claudeMd in managed settings, load before user instructions and cannot be excluded. ~/.claude/CLAUDE.md (or $CLAUDE_CONFIG_DIR/CLAUDE.md) holds user instructions that load in every project, before project instructions. Block-level HTML comments are stripped and @imports are expanded before it is injected.",
       "status": "supported",
       "evidence": [
         {
@@ -217,11 +237,31 @@
           "artifact": "claude-docs-memory",
           "locator": "How CLAUDE.md files load",
           "quote": "Block-level HTML comments (`<!-- maintainer notes -->`) in CLAUDE.md files are stripped before the content is injected into Claude's context."
+        },
+        {
+          "artifact": "claude-docs-memory",
+          "locator": "Deploy organization-wide CLAUDE.md",
+          "quote": "* Linux and WSL: `/etc/claude-code/CLAUDE.md`"
+        },
+        {
+          "artifact": "claude-docs-memory",
+          "locator": "Deploy organization-wide CLAUDE.md",
+          "quote": "Developers can [exclude other CLAUDE.md files](#exclude-specific-claude-md-files) with the `claudeMdExcludes` setting, but not this one."
+        },
+        {
+          "artifact": "claude-docs-memory",
+          "locator": "Deploy organization-wide CLAUDE.md, claudeMd key",
+          "quote": "**Precedence**: same as a managed CLAUDE.md file. Loads before user and project CLAUDE.md."
+        },
+        {
+          "artifact": "claude-docs-memory",
+          "locator": "Deploy organization-wide CLAUDE.md, claudeMd key",
+          "quote": "**Where it's honored**: managed and policy settings only. Setting `claudeMd` in user, project, or local settings has no effect."
         }
       ],
-      "limits": "The docs do not say whether YAML frontmatter in a CLAUDE.md is stripped.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "limits": "The docs do not say whether YAML frontmatter in a CLAUDE.md is stripped, nor whether the managed file comes before managed claudeMd (read here as so).",
+      "verification": "test",
+      "reviewedAt": "2026-12-26T12:00:00Z"
     },
     {
       "id": "CC-3",
@@ -287,11 +327,26 @@
           "artifact": "claude-docs-tools-reference",
           "locator": "Edit tool behavior",
           "quote": "When Claude views a file this way, Claude Code also loads any"
+        },
+        {
+          "artifact": "claude-docs-memory",
+          "locator": "Claude ignores the end of my subdirectory CLAUDE.md",
+          "quote": "**1M context window**: 200,000 characters on Claude Opus 4.6 and Claude Sonnet 4.6, and 150,000 characters on later models"
+        },
+        {
+          "artifact": "claude-docs-memory",
+          "locator": "Claude ignores the end of my subdirectory CLAUDE.md",
+          "quote": "[Path-scoped rules](#path-specific-rules) in your project's `.claude/rules/` or in `~/.claude/rules/`"
+        },
+        {
+          "artifact": "claude-docs-tools-reference",
+          "locator": "Edit tool behavior",
+          "quote": "If the command printed none of the file's text, as when a search matches nothing, the read-before-edit check still applies."
         }
       ],
-      "limits": "The docs do not fix where .claude/CLAUDE.md sits relative to CLAUDE.local.md within one directory, whether a subdirectory's .claude/CLAUDE.md loads on demand, whether a file deep in a subdirectory loads the CLAUDE.md of every directory above it (read here as yes, top directory first), the wording of the size note, or how the note's limit applies to models other than those named. The Claude Code binary is compiled bytecode, so the nested-memory code could not be read.",
+      "limits": "The docs name only CLAUDE.md and CLAUDE.local.md among a subdirectory's files that load on demand, and do not say whether a subdirectory's .claude/CLAUDE.md loads (read here as no). They do not fix where .claude/CLAUDE.md sits relative to CLAUDE.local.md within one directory, whether a file deep in a subdirectory loads the CLAUDE.md of every directory above it (read here as yes, top directory first), the wording of the size note, or which model ids the limit's model names cover (read here as ids containing claude-opus-4-6 or claude-sonnet-4-6). A Bash view is read as counting when it prints some of the file's text, the condition the docs give for the read-before-edit check. The Claude Code binary is compiled bytecode, so the nested-memory code could not be read.",
       "verification": "test",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-26T12:00:00Z"
     },
     {
       "id": "CC-5",
@@ -360,8 +415,8 @@
     },
     {
       "id": "CC-8",
-      "claim": "Claude expands @path imports in CLAUDE.md (and AGENTS.md). Paths resolve relative to the importing file, imports recurse up to 4 hops, and code spans and fences are skipped. An import outside the working directory needs approval.",
-      "status": "supported",
+      "claim": "Claude expands @path imports in CLAUDE.md (and AGENTS.md). Paths resolve relative to the importing file, imports recurse up to 4 hops, and code spans and fences are skipped. An import from a project file that resolves outside the working directory, or a project rule symlinked outside it, loads only with approval: the first interactive session asks once with an approval dialog, and the decision is kept per project in Claude's config (hasClaudeMdExternalIncludesApproved, hasClaudeMdExternalIncludesWarningShown). Without a prompt, an import loads only when already approved. After approval, symlinked rules with paths still do not load.",
+      "status": "partial",
       "evidence": [
         {
           "artifact": "claude-docs-memory",
@@ -372,11 +427,46 @@
           "artifact": "claude-docs-memory",
           "locator": "Import additional files",
           "quote": "Relative paths resolve relative to the file containing the import, not the working directory. Imported files can recursively import other files, with a maximum depth of four hops."
+        },
+        {
+          "artifact": "claude-docs-memory",
+          "locator": "Import additional files",
+          "quote": "The first time you start an interactive terminal session in a project with external imports, Claude Code shows an approval dialog listing the files. If you decline, the imports stay disabled and the dialog doesn't appear again."
+        },
+        {
+          "artifact": "claude-docs-memory",
+          "locator": "Where AGENTS.md differs from CLAUDE.md",
+          "quote": "Loads only if you already approved external imports for this project, with no prompt"
+        },
+        {
+          "artifact": "claude-docs-memory",
+          "locator": "Organize rules with .claude/rules, symlinks",
+          "quote": "The linked rules don't load until you approve external imports for the project, and after that only the ones without a [`paths` field](#path-specific-rules) load."
+        },
+        {
+          "artifact": "claude-code-darwin-arm64",
+          "locator": "package/claude byte offset 83556479",
+          "quote": "update_settings: hasClaudeMdExternalIncludesApproved must be 'true' or 'false'"
+        },
+        {
+          "artifact": "claude-code-darwin-arm64",
+          "locator": "package/claude byte offset 78166903",
+          "quote": "hasClaudeMdExternalIncludesWarningShown"
+        },
+        {
+          "artifact": "claude-code-darwin-arm64",
+          "locator": "package/claude byte offset 88673678",
+          "quote": "Allow external CLAUDE.md file imports?"
+        },
+        {
+          "artifact": "claude-code-darwin-arm64",
+          "locator": "package/claude byte offset 88673537",
+          "quote": "This project's CLAUDE.md or .claude/rules imports files outside the current working directory. Never allow this for third-party repositories."
         }
       ],
-      "limits": "The external-import approval flow has no Pi equivalent.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "limits": "The config keys are recovered from binary strings: the docs do not say that hasClaudeMdExternalIncludesWarningShown true with approval false records a decline (read here as so), nor which projects entry Claude reads (read here as the working directory's, else its repository root's).",
+      "verification": "test",
+      "reviewedAt": "2026-12-26T12:00:00Z"
     },
     {
       "id": "CC-9",
@@ -392,11 +482,16 @@
           "artifact": "claude-docs-skills",
           "locator": "Resolve skills that share a name",
           "quote": "| Two of enterprise, personal, and project | Enterprise over personal, and personal over project. With `deploy` in both `~/.claude/skills/` and the project's `.claude/skills/`, `/deploy` runs the personal one |"
+        },
+        {
+          "artifact": "claude-docs-skills",
+          "locator": "Choose where skills load",
+          "quote": "| Enterprise | `.claude/skills/<skill-name>/SKILL.md` in the [managed settings directory](https://code.claude.com/docs/en/managed-settings.md#delivery-mechanisms) | All users on machines where your organization deploys it |"
         }
       ],
       "limits": "On a name clash Claude runs the personal skill over the project skill. Not checked: how Pi itself names skills.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "verification": "test",
+      "reviewedAt": "2026-12-26T12:00:00Z"
     },
     {
       "id": "CC-10",
@@ -533,11 +628,16 @@
           "artifact": "claude-docs-hooks",
           "locator": "Command hook fields",
           "quote": "| `onFailure` | no | Whether the action that triggered the hook goes ahead when the hook fails: `\"continue\"` or `\"block\"`."
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Common fields, statusMessage row",
+          "quote": "| `statusMessage` | no | Custom spinner message displayed while the hook runs |"
         }
       ],
-      "limits": "A handler with no type is reported invalid and does not run. The docs mark type as required but do not show what Claude does with a handler that omits it.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "limits": "A handler with no type is reported invalid and does not run. The docs mark type as required but do not show what Claude does with a handler that omits it, nor how it shows the status messages of several hooks that run at once.",
+      "verification": "test",
+      "reviewedAt": "2026-12-26T12:00:00Z"
     },
     {
       "id": "CC-16",
@@ -666,11 +766,36 @@
           "artifact": "claude-docs-hooks",
           "locator": "How if patterns match Bash commands",
           "quote": "When Claude Code can't split the Bash input into subcommands, it runs your hook without applying the pattern."
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Common fields, if",
+          "quote": "In an `if` condition for a file tool, a `dir/**` pattern such as `\"Edit(src/**)\"` matches only the `src` directory in the working directory and the files under it."
+        },
+        {
+          "artifact": "claude-docs-permissions",
+          "locator": "Special characters and ! negation",
+          "quote": "A deny or ask pattern that starts with `!` is a gitignore negation. It carves the paths it matches out of the `path` or `./path` rules listed before it."
+        },
+        {
+          "artifact": "claude-docs-permissions",
+          "locator": "Special characters and ! negation",
+          "quote": "A `!` rule listed first carves nothing out."
+        },
+        {
+          "artifact": "claude-docs-permissions",
+          "locator": "Tool name wildcards",
+          "quote": "Allow rules accept tool-name globs only after a literal `mcp__<server>__` prefix. The server segment must be glob-free so the rule names a specific server you configured."
+        },
+        {
+          "artifact": "claude-docs-permissions",
+          "locator": "Where a pattern anchors",
+          "quote": "On Windows, paths are normalized to POSIX form before matching. `C:\\Users\\alice` becomes `/c/Users/alice`, so use `//c/**/.env` to match `.env` files anywhere on that drive."
         }
       ],
-      "limits": "Claude's full permission-rule grammar (gitignore-style paths, ~ expansion, path anchoring at the working dir) is not reproduced here. The docs call the filter best-effort.",
+      "limits": "The docs call the filter best-effort. An if rule is read as an allow rule, as its dir/** depth is: a lone ! path pattern carves nothing out and so selects nothing, and a tool-name glob counts only after a glob-free mcp__<server>__ prefix. Whether Claude applies deny-rule tool-name globs to if is not stated.",
       "verification": "test",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-26T12:00:00Z"
     },
     {
       "id": "CC-21",
@@ -829,11 +954,26 @@
           "artifact": "claude-docs-hooks",
           "locator": "Common input fields",
           "quote": "| `prompt_id` | UUID identifying the user prompt currently being processed."
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Common input fields, effort row",
+          "quote": "| `effort` | Object whose `level` is the [effort level](https://code.claude.com/docs/en/model-config.md#adjust-effort-level) setting when the hook runs, including a skill's, subagent's, or `ultrathink` level: `\"low\"`, `\"medium\"`, `\"high\"`, `\"xhigh\"`, or `\"max\"`."
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Common input fields, effort row",
+          "quote": "Present for `PreToolUse`, `PostToolUse`, `Stop`, `SubagentStop`, and other events with a tool-use context, on models with effort. If the model doesn't support your level, `level` is the level that ran."
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Common input fields, effort row",
+          "quote": "`$CLAUDE_EFFORT` holds the same level."
         }
       ],
-      "limits": "The docs do not list exactly which events get permission_mode. A null transcript_path is outside Claude's contract.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "limits": "The docs do not list exactly which events get permission_mode, or which events besides PreToolUse, PostToolUse, Stop and SubagentStop count as having a tool-use context for effort. A null transcript_path is outside Claude's contract.",
+      "verification": "test",
+      "reviewedAt": "2026-12-25T12:00:00Z"
     },
     {
       "id": "CC-28",
@@ -916,15 +1056,27 @@
           "file": "sdk-tools.d.ts",
           "locator": "package/sdk-tools.d.ts:3626",
           "quote": "export interface FileWriteOutput {\n  /**\n   * Whether a new file was created or an existing file was updated\n   */\n  type: \"create\" | \"update\";"
+        },
+        {
+          "artifact": "claude-code-npm",
+          "file": "sdk-tools.d.ts",
+          "locator": "package/sdk-tools.d.ts:3587-3600 (FileEditOutput)",
+          "quote": "   * The original file contents before editing\n   */\n  originalFile: string | null;\n  /**\n   * Diff patch showing the changes\n   */\n  structuredPatch: {\n    oldStart: number;\n    oldLines: number;\n    newStart: number;\n    newLines: number;\n    lines: string[];\n  }[];"
+        },
+        {
+          "artifact": "claude-code-npm",
+          "file": "sdk-tools.d.ts",
+          "locator": "package/sdk-tools.d.ts:3650-3652 (FileWriteOutput)",
+          "quote": "   * The original file content before the write (null for new files, or when the previous content was too large to include)\n   */\n  originalFile: string | null;"
         }
       ],
-      "limits": "Pi cannot reproduce every field (structuredPatch, gitDiff). The common fields can be synthesised.",
+      "limits": "The number of context lines in Claude's structuredPatch hunks and the size above which originalFile is null are not documented. gitDiff is not reproduced.",
       "verification": "test",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-26T12:00:00Z"
     },
     {
       "id": "CC-31",
-      "claim": "PostToolUseFailure gets tool_name, tool_input, tool_use_id, error (a string, usually the text Claude received; for Bash the first line is `Exit code N`), an optional is_interrupt, and an optional duration_ms. It does not fire for validation rejections or permission denials.",
+      "claim": "PostToolUseFailure gets tool_name, tool_input, tool_use_id, error (a string, usually the text Claude received; for Bash the first line is `Exit code N`), an optional is_interrupt (true when the failure reached Claude as an abort rather than an error the tool reported), and an optional duration_ms. It does not fire for validation rejections, permission denials or a cancelled running tool.",
       "status": "supported",
       "evidence": [
         {
@@ -936,11 +1088,16 @@
           "artifact": "claude-docs-hooks",
           "locator": "PostToolUseFailure",
           "quote": "This event doesn't fire for tool calls rejected before execution: an unknown tool name, input that fails schema or tool-specific validation, or a permission denial."
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "PostToolUseFailure input, is_interrupt row",
+          "quote": "| `is_interrupt` | Optional boolean. True when the failure reached Claude Code as an abort rather than as an error the tool reported. Cancelling a running tool does not fire this hook; the tool result carries the interruption message instead |"
         }
       ],
-      "limits": "Pi's error text for bash may not start with 'Exit code N'.",
+      "limits": "Pi's error text for bash may not start with 'Exit code N'. The docs do not say which aborts other than a cancellation reach the hook.",
       "verification": "test",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-25T12:00:00Z"
     },
     {
       "id": "CC-32",
@@ -1235,7 +1392,7 @@
     },
     {
       "id": "CC-44",
-      "claim": "Hooks run in the current directory. CLAUDE_PROJECT_DIR is the directory the session started in (the worktree with --worktree), not the git root. SessionStart hooks get CLAUDE_ENV_FILE. Claude also removes some variables from the hook environment (OTEL_* exporter vars, CLAUDE_CODE_OAUTH_TOKEN).",
+      "claim": "Hooks run in the current directory. CLAUDE_PROJECT_DIR is the directory the session started in (the worktree with --worktree), not the git root. SessionStart hooks get CLAUDE_ENV_FILE. Hook commands get CLAUDE_EFFORT, the effort level matching effort.level, only when the model supports effort. Claude also removes some variables from the hook environment (OTEL_* exporter vars, CLAUDE_CODE_OAUTH_TOKEN).",
       "status": "supported",
       "evidence": [
         {
@@ -1257,11 +1414,21 @@
           "artifact": "claude-docs-hooks",
           "locator": "Environment variables a hook inherits",
           "quote": "A hook process inherits the parent environment. Claude Code removes variables from it, including these:"
+        },
+        {
+          "artifact": "claude-docs-env-vars",
+          "locator": "Variables table, CLAUDE_EFFORT row",
+          "quote": "| `CLAUDE_EFFORT` | Set automatically in Bash tool subprocesses and hook commands to the [effort level](https://code.claude.com/docs/en/model-config.md#adjust-effort-level) setting when the subprocess starts: `low`, `medium`, `high`, `xhigh`, or `max`."
+        },
+        {
+          "artifact": "claude-docs-env-vars",
+          "locator": "Variables table, CLAUDE_EFFORT row",
+          "quote": "Only set when the current model supports the effort parameter"
         }
       ],
-      "limits": "Pi has no built-in mechanism to apply CLAUDE_ENV_FILE exports to later bash calls.",
+      "limits": "Pi has no built-in mechanism to apply CLAUDE_ENV_FILE exports to later bash calls, or to set CLAUDE_EFFORT in its bash tool's subprocesses.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-25T12:00:00Z"
     },
     {
       "id": "CC-45",
@@ -1477,18 +1644,33 @@
     },
     {
       "id": "CC-54",
-      "claim": "StopFailure input must include `error` (the error type that matchers filter on) and may carry error_details. Its last_assistant_message is the rendered API error string.",
+      "claim": "StopFailure runs instead of Stop when the turn ends due to an API error. Its input must include `error`, the error type that matchers filter on: rate_limit, authentication_failed, oauth_org_not_allowed, account_on_hold, billing_error, invalid_request, model_not_found, server_error, max_output_tokens, cloud_credential_error or unknown, with server_error for an HTTP 529 overloaded response. It may carry error_details, and its last_assistant_message is the rendered API error string.",
       "status": "supported",
       "evidence": [
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "StopFailure",
+          "quote": "Runs instead of [Stop](#stop) when the turn ends due to an API error."
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "StopFailure input, error row",
+          "quote": "| `error` | Error type: `rate_limit`, `authentication_failed`, `oauth_org_not_allowed`, `account_on_hold`, `billing_error`, `invalid_request`, `model_not_found`, `server_error`, `max_output_tokens`, `cloud_credential_error`, or `unknown`."
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "StopFailure input, error row",
+          "quote": "For an HTTP `529` overloaded response, the value is `server_error`"
+        },
         {
           "artifact": "claude-docs-hooks",
           "locator": "StopFailure input",
           "quote": "| `last_assistant_message` | The rendered error text shown in the conversation. Unlike `Stop` and `SubagentStop`, where this field holds Claude's conversational output, for `StopFailure` it contains the API error string itself"
         }
       ],
-      "limits": "Pi's error details for the settle event are not checked here.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "limits": "The docs name the HTTP status only for server_error (529). Which other statuses, provider error types or stop reasons Claude maps to each type, including whether a 404 or an unknown model is model_not_found and whether a reply cut off at the output limit is max_output_tokens, is not documented. Pi's error details for the settle event are not checked here.",
+      "verification": "test",
+      "reviewedAt": "2026-12-25T12:00:00Z"
     },
     {
       "id": "CC-55",
@@ -1687,18 +1869,38 @@
     },
     {
       "id": "X-8@claude",
-      "claim": "A Claude skill is `.claude/skills/<skill-name>/SKILL.md` (one level), or a symlinked folder. Nested `<subdir>/.claude/skills` load lazily. Plugin skills sit under `<plugin>/skills/`.",
+      "claim": "A Claude skill is `.claude/skills/<skill-name>/SKILL.md` (one level), or a symlinked folder. A `.claude/skills` folder below the starting directory loads the first time Claude reads or edits a file in that subdirectory and then stays available for the session; before that its skills are not in the `/` menu and cannot be invoked by name. A nested skill whose name another skill already has is invoked as `/<dir>:<name>`. Plugin skills sit under `<plugin>/skills/`.",
       "status": "supported",
       "evidence": [
         {
           "artifact": "claude-docs-skills",
           "locator": "Choose where skills load",
           "quote": "| Personal | `~/.claude/skills/<skill-name>/SKILL.md` | All your projects on this machine"
+        },
+        {
+          "artifact": "claude-docs-skills",
+          "locator": "Where skills live",
+          "quote": "Skills in a `.claude/skills/` directory below where you started don't load at startup. They load the first time Claude reads or edits a file in that subdirectory and stay available for the rest of the session."
+        },
+        {
+          "artifact": "claude-docs-skills",
+          "locator": "Where skills live",
+          "quote": "Until then they don't appear in the `/` menu and you can't invoke them by name."
+        },
+        {
+          "artifact": "claude-docs-skills",
+          "locator": "Where skills live",
+          "quote": "`/apps/web:deploy` runs the nested skill on its own. Its description names the directory it applies to."
+        },
+        {
+          "artifact": "claude-docs-skills",
+          "locator": "Where skills live",
+          "quote": "`/deploy` runs the root skill. Claude Code also lists the directory-qualified variants for Claude, with an instruction to invoke the one whose directory holds the files it's working on, so the nested skill still applies to work in `apps/web/`."
         }
       ],
-      "limits": "The docs do not say when a nested <subdir>/.claude/skills folder first loads beyond 'lazily'.",
+      "limits": "The docs name reads and edits; they do not say whether creating a file or a Bash command that prints one counts. The qualified-name example starts at the repository root, so the docs do not say which directory the prefix is relative to when the session starts below it.",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-26T12:00:00Z"
     },
     {
       "id": "X-9@claude",
@@ -1729,11 +1931,51 @@
           "artifact": "claude-docs-skills",
           "locator": "Available string substitutions",
           "quote": "| `$ARGUMENTS` | All arguments passed when invoking the skill. When no placeholder receives an argument, Claude Code appends them as `ARGUMENTS: <value>`."
+        },
+        {
+          "artifact": "claude-docs-skills",
+          "locator": "Inject dynamic context",
+          "quote": "The inline form is only recognized when `!` appears at the start of a line or immediately after whitespace."
+        },
+        {
+          "artifact": "claude-docs-skills",
+          "locator": "Permission checks on injected commands",
+          "quote": "Injected commands never prompt for permission while the skill renders."
+        },
+        {
+          "artifact": "claude-docs-skills",
+          "locator": "Permission checks on injected commands",
+          "quote": "when a command's permission check returns anything other than allow, Claude Code aborts the invocation. To keep an unmatched command from aborting, pre-approve it with [`allowed-tools`](#pre-approve-tools-for-a-skill)"
+        },
+        {
+          "artifact": "claude-docs-skills",
+          "locator": "Permission checks on injected commands",
+          "quote": "A command a deny rule matches aborts the invocation with `Shell command permission check failed for pattern \"...\"`."
+        },
+        {
+          "artifact": "claude-docs-skills",
+          "locator": "When an injected command fails",
+          "quote": "A failed command aborts the entire skill invocation, not just its own placeholder. Claude never sees the skill content for that invocation. The abort shows `Shell command failed for pattern \"...\"`. The error message includes the command's output."
+        },
+        {
+          "artifact": "claude-docs-skills",
+          "locator": "Inject dynamic context",
+          "quote": "Each command is replaced with `[shell command execution disabled by policy]` instead of being run. Bundled and managed skills are not affected."
+        },
+        {
+          "artifact": "claude-docs-skills",
+          "locator": "How injected commands run",
+          "quote": "**stderr**: with the default `bash` shell, Claude Code merges stderr into stdout. Anything the command writes to stderr appears in the injected text."
+        },
+        {
+          "artifact": "claude-docs-tools-reference",
+          "locator": "Bash tool behavior, exit codes",
+          "quote": "A command that exits 1 counts as a valid result for the Bash tool only when Claude Code recognizes exit code 1 as a benign outcome for that command: `grep`, `rg`, `egrep`, `fgrep`, `find`, `diff`, `test`, and `[`, plus `git diff` and `git grep`."
         }
       ],
-      "limits": "Pi's own template semantics are not checked here. If Pi numbers positional args from $1, Claude's 0-based $0/$1 would shift.",
+      "limits": "Pi's own template semantics are not checked here. The docs do not say whether arguments are substituted before injected commands run (read here as before), whether the injected output keeps its trailing newline (read here as trimmed), or which subcommand's exit code 1 counts as benign (read here as the last one).",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-26T12:00:00Z"
     },
     {
       "id": "X-11@claude",
@@ -1824,11 +2066,16 @@
           "artifact": "claude-docs-hooks",
           "locator": "Timeouts",
           "quote": "When a command, HTTP, or MCP tool hook times out, Claude Code cancels it and discards its output"
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "JSON output, Over the limit",
+          "quote": "* **Over the limit**: except for [PreCompact stdout](#precompact-output), Claude Code saves the output to a file in the session directory. It replaces the output with the file path and a preview of up to the first 2,000 characters."
         }
       ],
-      "limits": "The kill signal and process-group handling are not documented.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "limits": "The kill signal and process-group handling are not documented, nor the wording around the saved file's path and preview.",
+      "verification": "test",
+      "reviewedAt": "2026-12-26T12:00:00Z"
     },
     {
       "id": "X-16@claude",
@@ -1915,15 +2162,30 @@
           "file": "CHANGELOG.md",
           "locator": "CHANGELOG.md:5485",
           "quote": "- Added `onFailure: \"block\"` for command and HTTP hooks: a hook that can't start, times out, or exits with an unexpected code blocks the action instead of letting it through"
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Failed hooks on Windows without Git Bash",
+          "quote": "Without Git Bash, any exit code other than 0 or 2 from that hook counts as a [failure](#block-the-action-when-a-hook-fails), even when it prints JSON that doesn't deny the call."
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Failed hooks on Windows without Git Bash",
+          "quote": "blocking because Git Bash wasn't found, so only exit code 0 or 2 counts as this hook's verdict."
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "Block the action when a hook fails, note",
+          "quote": "On Windows without Git Bash, a shell-form `PreToolUse`, `PermissionRequest`, or `PreSkillShellCommand` command hook that fails with `onFailure` unset can instead [block the action](#failed-hooks-on-windows-without-git-bash)."
         }
       ],
-      "limits": "",
+      "limits": "Since v2.1.309 the docs no longer restrict this to hooks that do not set shell to powershell, so it is read as covering every shell-form hook.",
       "verification": "test",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-26T12:00:00Z"
     },
     {
       "id": "X-21@claude",
-      "claim": "Async hooks don't block. After they exit, their additionalContext and systemMessage are delivered to Claude on the next turn. Timeout is not enforced on them. asyncRewake wakes Claude on exit 2. async is ignored on Interrupt.",
+      "claim": "Async hooks don't block. After they exit, their additionalContext and systemMessage are delivered to Claude on the next turn, and neither is shown to the user. Timeout is not enforced on them. asyncRewake wakes Claude on exit 2. async is ignored on Interrupt.",
       "status": "supported",
       "evidence": [
         {
@@ -1933,13 +2195,28 @@
         },
         {
           "artifact": "claude-docs-hooks",
+          "locator": "How async hooks execute",
+          "quote": "Unlike a synchronous hook's `systemMessage`, neither field is shown to you."
+        },
+        {
+          "artifact": "claude-docs-hooks",
           "locator": "Configure an async hook",
           "quote": "Once an async hook is running in the background, Claude Code doesn't enforce `timeout` on it."
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "How async hooks execute, async SessionStart",
+          "quote": "Claude Code skips the hook's output when the `additionalContext` and `systemMessage` text matches what Claude last received from that hook, unless a synchronous `SessionStart` hook has added other text since."
+        },
+        {
+          "artifact": "claude-docs-hooks",
+          "locator": "How async hooks execute, async SessionStart",
+          "quote": "Claude Code delivers the text when it changes, and again the next time the hook runs after a compaction or `/clear`."
         }
       ],
       "limits": "",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "verification": "test",
+      "reviewedAt": "2026-12-26T12:00:00Z"
     },
     {
       "id": "X-22@claude",
@@ -1968,8 +2245,8 @@
         }
       ],
       "limits": "",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "verification": "test",
+      "reviewedAt": "2026-12-25T12:00:00Z"
     },
     {
       "id": "X-24@claude",
@@ -2002,9 +2279,9 @@
           "quote": "The hook doesn't run while Claude Code is exiting, or when you interrupt the turn by [sending queued messages](https://code.claude.com/docs/en/interactive-mode.md#when-claude-code-sends-what-you-queued) with `Ctrl+Enter`."
         }
       ],
-      "limits": "Pi's 'error' outcome may include non-API failures. Pi's 'aborted' may include aborts during shutdown.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "limits": "The docs do not say which hook, if any, runs when a turn ends by a failure that is not an API error, or whether a credential or provider failure found before the request is sent counts as an API error. Because of the first gap, rosetta fires neither Stop nor StopFailure for a failure Pi's agent loop throws outside the model request.",
+      "verification": "test",
+      "reviewedAt": "2026-12-25T12:00:00Z"
     },
     {
       "id": "X-26@claude",
@@ -2087,9 +2364,9 @@
           "quote": "If you add a `matcher` field to an event without matcher support, it is silently ignored."
         }
       ],
-      "limits": "The docs list error types without naming the HTTP status behind each.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "limits": "The docs name the HTTP status behind an error type only for server_error (529); the other types are named without the status, provider error type or stop reason behind them.",
+      "verification": "test",
+      "reviewedAt": "2026-12-25T12:00:00Z"
     },
     {
       "id": "X-31@claude",

@@ -1,78 +1,38 @@
-import { readFileSync } from "node:fs";
-import { isAbsolute, join, resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { asNumber, asString, isFile } from "../../shared.js";
 import { readSqlite } from "../common/sqlite.js";
 import type { GoalCandidate, GoalImporter, GoalScope } from "../types.js";
-import { codexHome, systemDir } from "./config.js";
-import { GOALS, HOME } from "./profile.js";
+import { configStack, enabledLayers } from "./config.js";
+import { GOALS } from "./profile.js";
 
-const TOML_ESCAPES: Readonly<Record<string, string>> = {
-  b: "\b",
-  t: "\t",
-  n: "\n",
-  f: "\f",
-  r: "\r",
-  e: "\x1b",
-  '"': '"',
-  "\\": "\\",
-};
-
-function tomlString(raw: string): string | undefined {
-  const literal = /^'([^']*)'\s*(?:#.*)?$/.exec(raw);
-  if (literal) return literal[1];
-  const basic = /^"((?:[^"\\]|\\.)*)"\s*(?:#.*)?$/.exec(raw);
-  if (!basic) return undefined;
-  return (basic[1] ?? "").replace(
-    /\\(u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8}|.)/g,
-    (_match, code: string) =>
-      code.length > 1
-        ? String.fromCodePoint(Number.parseInt(code.slice(1), 16))
-        : (TOML_ESCAPES[code] ?? code),
-  );
-}
-
-const KEY = GOALS.homeKey.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const HOME_KEY = new RegExp(`^(?:${KEY}|"${KEY}"|'${KEY}')\\s*=\\s*(.+)$`);
-
-/**
- * The top-level `sqlite_home` string of a config.toml, read without a TOML parser (goal import
- * receives none): the key before the first table header, as a one-line string.
- */
-function configuredHome(path: string): string | undefined {
-  if (!isFile(path)) return undefined;
-  let text: string;
-  try {
-    text = readFileSync(path, "utf8");
-  } catch {
-    return undefined;
-  }
-  for (const line of text.split(/\r?\n/)) {
-    const trimmed = line.trim();
-    if (trimmed.startsWith("[")) return undefined;
-    const match = HOME_KEY.exec(trimmed);
-    if (match?.[1]) return tomlString(match[1].trim());
-  }
-  return undefined;
+/** Codex's AbsolutePathBuf: `~` and `~/...` name the home folder, anything else resolves against `base`. */
+function absolutePath(raw: string, base: string, home: string): string {
+  if (raw === "~") return home;
+  const windows = process.platform === "win32";
+  const homeRelative = raw.startsWith("~/") || (windows && raw.startsWith("~\\"));
+  if (!homeRelative) return resolve(base, raw);
+  return resolve(home, raw.slice(2).replace(windows ? /^[/\\]+/ : /^\/+/, ""));
 }
 
 export function sqliteHome(scope: GoalScope): string | undefined {
-  const home = codexHome({ env: scope.env, homeDir: scope.homeDir, cwd: scope.sessionCwd });
-  if (!home.usable) return undefined;
-  const layers = [
-    {
-      dir: systemDir({ env: scope.env, platform: process.platform }),
-      value: undefined as string | undefined,
-    },
-    { dir: home.path, value: undefined as string | undefined },
-  ].map((layer) => ({ ...layer, value: configuredHome(join(layer.dir, HOME.configFile)) }));
-  const configured = layers.filter((layer) => layer.value !== undefined).at(-1);
-  if (configured?.value !== undefined)
-    return isAbsolute(configured.value)
-      ? configured.value
-      : resolve(configured.dir, configured.value);
+  const stack = configStack({
+    cwd: scope.sessionCwd,
+    homeDir: scope.homeDir,
+    env: scope.env,
+    platform: process.platform,
+    parse: scope.parse,
+  });
+  if (!stack.home.usable) return undefined;
+  const configured = enabledLayers(stack)
+    .flatMap((layer) => {
+      const value = layer.config[GOALS.homeKey];
+      return typeof value === "string" ? [{ folder: layer.folder, value }] : [];
+    })
+    .at(-1);
+  if (configured) return absolutePath(configured.value, configured.folder, scope.homeDir);
   const fromEnv = scope.env[GOALS.homeEnv]?.trim();
-  if (fromEnv) return resolve(scope.sessionCwd, fromEnv);
-  return home.path;
+  if (fromEnv) return absolutePath(fromEnv, scope.sessionCwd, scope.homeDir);
+  return stack.home.path;
 }
 
 interface GoalRow {

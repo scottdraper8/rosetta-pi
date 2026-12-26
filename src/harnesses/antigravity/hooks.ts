@@ -1,8 +1,8 @@
 import { join } from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import { asRecord } from "../../shared.js";
 import { type ReplyRules, readReply, readStdout } from "../common/output.js";
 import { privateSessionDir } from "../common/private-dir.js";
-import { changedKeys } from "../common/values.js";
 import type {
   CombinationPolicy,
   EventBinding,
@@ -233,6 +233,25 @@ function injected(fields: Fields): { context: string[]; messages: string[] } {
       const text = stringField(step, key);
       if (text) context.push(text);
     }
+    for (const key of [s.hookUserMessage, s.hookEphemeralMessage]) {
+      const value = step[key];
+      if (value === undefined || value === null) continue;
+      const nested = asRecord(value);
+      if (!nested) throw new ReplyError(`${s.injectSteps}[${index}].${key} is not an object`);
+      const text = stringField(nested, s.content);
+      if (text) context.push(text);
+    }
+    const known = [
+      s.systemMessage,
+      s.userMessage,
+      s.ephemeralMessage,
+      s.errorMessage,
+      s.hookUserMessage,
+      s.hookEphemeralMessage,
+      ...s.unreproduced,
+    ];
+    if (!known.some((key) => step[key] !== undefined && step[key] !== null))
+      throw new ReplyError(`unknown injected step type in ${s.injectSteps}[${index}]`);
     const error = step[s.errorMessage];
     if (error !== undefined && error !== null) {
       const nested = asRecord(error);
@@ -243,6 +262,19 @@ function injected(fields: Fields): { context: string[]; messages: string[] } {
     }
   }
   return { context, messages };
+}
+
+function changedArgKeys(
+  before: Readonly<Record<string, unknown>>,
+  after: Readonly<Record<string, unknown>>,
+): string[] {
+  return [...new Set([...Object.keys(before), ...Object.keys(after)])]
+    .filter(
+      (key) =>
+        Object.hasOwn(before, key) !== Object.hasOwn(after, key) ||
+        !isDeepStrictEqual(before[key], after[key]),
+    )
+    .sort((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)));
 }
 
 function preToolUse(fields: Fields, view: ToolView | undefined): HookOutcome {
@@ -259,7 +291,7 @@ function preToolUse(fields: Fields, view: ToolView | undefined): HookOutcome {
   const overwrite = fields[r.overwrite];
   if (overwrite !== undefined && overwrite !== null && !asRecord(overwrite))
     throw new ReplyError(`${r.overwrite} is not an object`);
-  const outcome: HookOutcome & { context: string[] } = { context: [], messages: [] };
+  const outcome: HookOutcome = { context: [], messages: [] };
   if (effect === "block")
     return { ...outcome, block: reason ?? (legacyReason || "Blocked by an Antigravity hook.") };
   if (legacyDeny)
@@ -268,10 +300,11 @@ function preToolUse(fields: Fields, view: ToolView | undefined): HookOutcome {
   const changes = asRecord(overwrite);
   if (changes && view) {
     const merged = { ...view.input, ...changes };
-    const keys = changedKeys(view.input, merged);
+    const keys = changedArgKeys(view.input, merged);
     if (keys.length > 0) {
+      const n = r.notice;
       outcome.updatedInput = merged;
-      outcome.context.push(`A hook modified the tool arguments: ${keys.join(", ")}.`);
+      outcome.prepend = [`${n.lead}${n.changed}${keys.join(n.separator)}${n.end}`];
     }
   }
   return outcome;

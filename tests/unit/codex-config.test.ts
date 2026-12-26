@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { join } from "node:path";
 import { describe, test } from "node:test";
 import type { Harness } from "../../src/harnesses/types.ts";
-import { writeCodexHooksFile } from "../support/codex.ts";
+import { codexHookHash, codexHookKey, writeCodexHooksFile } from "../support/codex.ts";
 import { createTestEnv, type TestEnv } from "../support/env.ts";
 import { discoveryContext, loadHarness } from "../support/harness.ts";
 
@@ -96,5 +96,45 @@ describe("Codex hook configuration layers", () => {
       }),
       [],
     );
+  });
+
+  test("CX-7: a layer with hooks in both hooks.json and config.toml [hooks] loads both and warns with Codex's message, and a config.toml whose [hooks] holds only state does not warn (oracle: codex-rs/hooks/src/engine/discovery.rs:199-209; protocol/src/hooks.rs:44-74 is_empty)", async () => {
+    const env: TestEnv = createTestEnv();
+    try {
+      const codex: Harness = await loadHarness("codex");
+      const json = join(env.codexHome, "hooks.json");
+      const config = join(env.codexHome, "config.toml");
+      const state = writeCodexHooksFile(env, json, {
+        PreToolUse: [{ hooks: [{ command: USER }] }],
+      });
+      const warning = `loading hooks from both ${json} and ${config}; prefer a single representation for this layer`;
+      const warnings = () =>
+        codex.hooks
+          .discover(discoveryContext(env))
+          .diagnostics.filter((d) => d.message === warning);
+      env.write(config, state);
+      assert.deepEqual(warnings(), [], "control: [hooks.state] alone is no TOML hook source");
+      const toml = { command: "/bin/true toml-hook" };
+      const tomlKey = codexHookKey(config, "PreToolUse", 0, 0);
+      env.write(
+        config,
+        [
+          "[[hooks.PreToolUse]]",
+          "[[hooks.PreToolUse.hooks]]",
+          'type = "command"',
+          `command = ${JSON.stringify(toml.command)}`,
+          "",
+          state,
+          `[hooks.state.${JSON.stringify(tomlKey)}]`,
+          `trusted_hash = ${JSON.stringify(codexHookHash("PreToolUse", undefined, toml))}`,
+          "",
+        ].join("\n"),
+      );
+      const found = codex.hooks.discover(discoveryContext(env));
+      assert.deepEqual(found.handlers.map((h) => h.command).sort(), [toml.command, USER].sort());
+      assert.equal(warnings().length, 1);
+    } finally {
+      env.dispose();
+    }
   });
 });

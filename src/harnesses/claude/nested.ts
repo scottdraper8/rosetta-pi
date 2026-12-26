@@ -1,8 +1,11 @@
 import { basename, dirname, join, relative, sep } from "node:path";
+import { scanSkills } from "../../scan.js";
 import { isFile, isWithin, realOrResolved } from "../../shared.js";
 import { shellWords } from "../common/arguments.js";
+import { fmString, readFrontmatter } from "../common/frontmatter.js";
+import { skillRoots } from "../common/skills.js";
 import { ancestorDirs } from "../common/walk.js";
-import type { Discovery, DiscoveryContext, FileAccess, RuleSource } from "../types.js";
+import type { Discovery, DiscoveryContext, FileAccess, RuleSource, SkillFile } from "../types.js";
 import {
   claudeRules,
   contextSources,
@@ -10,7 +13,8 @@ import {
   memorySetup,
   ruleSources,
 } from "./memory.js";
-import { MEMORY, NESTED_MEMORY, RULES } from "./profile.js";
+import { MEMORY, NESTED_MEMORY, RULES, SKILLS } from "./profile.js";
+import { readText, renderer, SCAN } from "./resources.js";
 
 export function bashViewedFile(command: string): string | undefined {
   const views = NESTED_MEMORY.bashViews;
@@ -53,17 +57,30 @@ function accessed(access: FileAccess): Array<{ path: string; read: boolean }> {
     return typeof raw === "string" && raw
       ? [{ path: access.resolvePath(raw), read: access.toolName === NESTED_MEMORY.readTool }]
       : [];
-  if (access.toolName !== NESTED_MEMORY.shellTool || !access.output.trim()) return [];
+  if (access.toolName !== NESTED_MEMORY.shellTool) return [];
   const command = access.input.command;
   const viewed = typeof command === "string" ? bashViewedFile(command) : undefined;
-  return viewed ? [{ path: access.resolvePath(viewed), read: false }] : [];
+  if (!viewed) return [];
+  const path = access.resolvePath(viewed);
+  return printedFileText(access.output, path) ? [{ path, read: false }] : [];
 }
 
-function sizeLimit(contextWindow: number | undefined): number {
+function printedFileText(output: string, path: string): boolean {
+  const text = readText(path);
+  if (text === undefined) return false;
+  return output.split("\n").some((line) => {
+    const shown = line.replace(NESTED_MEMORY.bashViews.linePrefix, "");
+    return shown.trim() !== "" && (text.includes(line) || text.includes(shown));
+  });
+}
+
+function sizeLimit(access: FileAccess): number {
   const limit = NESTED_MEMORY.sizeLimit;
-  return contextWindow !== undefined && contextWindow >= limit.largeWindowTokens
-    ? limit.large
-    : limit.small;
+  if (access.contextWindow === undefined || access.contextWindow < limit.largeWindowTokens)
+    return limit.small;
+  return access.model !== undefined && limit.earlierModels.test(access.model)
+    ? limit.earlierLarge
+    : limit.large;
 }
 
 function clipped(rule: RuleSource, limit: number): RuleSource {
@@ -109,11 +126,10 @@ export function claudeRulesOnAccess(
         );
     }
   }
-  if (access.toolName === NESTED_MEMORY.shellTool)
-    for (const file of files)
-      for (const rule of claudeRules(ctx).items)
-        if (rule.trigger.kind === "glob" && rule.trigger.matches(file.path)) items.push(rule);
-  const limit = sizeLimit(access.contextWindow);
+  for (const file of files)
+    for (const rule of claudeRules(ctx).items)
+      if (rule.trigger.kind === "glob" && rule.trigger.matches(file.path)) items.push(rule);
+  const limit = sizeLimit(access);
   return {
     items: items.map((rule) => ({
       ...clipped(rule, limit),
@@ -137,4 +153,53 @@ function agentsInUse(setup: MemorySetup): boolean {
         return isFile(path) && !setup.isUserCopy(path);
       }),
   );
+}
+
+function belowCwd(realCwd: string, file: string): string[] {
+  const own = dirname(realOrResolved(file));
+  if (own === realCwd || !isWithin(realCwd, own)) return [];
+  const below = relative(realCwd, own).split(sep);
+  return below.map((_, index) => join(realCwd, ...below.slice(0, index + 1)));
+}
+
+export function claudeSkillsOnAccess(
+  ctx: DiscoveryContext,
+  access: FileAccess,
+): Discovery<SkillFile> {
+  const realCwd = realOrResolved(ctx.cwd);
+  const items: SkillFile[] = [];
+  const seen = new Set<string>();
+  for (const file of accessed(access))
+    for (const dir of belowCwd(realCwd, file.path))
+      for (const root of skillRoots(
+        "claude",
+        "project",
+        [join(dir, SKILLS.projectDir)],
+        SCAN,
+        seen,
+      ))
+        for (const path of scanSkills(root.path, root.scan)) {
+          const text = readText(path);
+          if (text === undefined) continue;
+          const front = readFrontmatter(ctx.parse, text);
+          const named = fmString(front.data, SKILLS.nameKey);
+          const described = fmString(front.data, SKILLS.descriptionKey);
+          const name = named.kind === "ok" && named.value ? named.value : basename(dirname(path));
+          const description =
+            described.kind === "ok" && described.value
+              ? described.value
+              : (front.body.split("\n").find((line) => line.trim()) ?? "").trim();
+          items.push({
+            harness: "claude",
+            path,
+            scope: "project",
+            name,
+            qualifiedName: `${relative(realCwd, dir).split(sep).join("/")}${SKILLS.qualifierSeparator}${name}`,
+            directory: relative(realCwd, dir).split(sep).join("/"),
+            description,
+            modelInvocable: front.data?.[SKILLS.disableModelKey] !== true,
+            render: renderer(path, ctx, "project", name),
+          });
+        }
+  return { items, diagnostics: [] };
 }

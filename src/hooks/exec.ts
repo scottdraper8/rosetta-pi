@@ -23,21 +23,30 @@ class Capture {
   private size = 0;
   private readonly limit: number;
   truncated = false;
+  overflowBlank = true;
 
   constructor(limit: number) {
     this.limit = limit;
   }
 
+  private overflow(bytes: Buffer): void {
+    this.truncated = true;
+    if (this.overflowBlank)
+      this.overflowBlank = bytes.every(
+        (byte) => byte === 32 || byte === 9 || byte === 10 || byte === 13,
+      );
+  }
+
   push(chunk: Buffer): void {
     if (this.size >= this.limit) {
-      this.truncated = true;
+      this.overflow(chunk);
       return;
     }
     const room = this.limit - this.size;
     if (chunk.length > room) {
       this.chunks.push(chunk.subarray(0, room));
       this.size = this.limit;
-      this.truncated = true;
+      this.overflow(chunk.subarray(room));
       return;
     }
     this.chunks.push(chunk);
@@ -72,6 +81,7 @@ export function execHook(plan: SpawnPlan, options: ExecOptions): Promise<ExecRes
         stdout: stdout.text(),
         stderr: stderr.text(),
         stdoutTruncated: stdout.truncated,
+        ...(stdout.truncated ? { stdoutOverflowBlank: stdout.overflowBlank } : {}),
         timedOut,
         spawnError,
         durationMs: Math.round(performance.now() - started),

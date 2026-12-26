@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { asRecord } from "../../shared.js";
 import type { MapBack, PiToolCall, PiToolResult, ToolView, ToolViewContext } from "../types.js";
 import { OUTPUT, PAYLOAD, TOOL_INPUTS, TOOLS } from "./profile.js";
@@ -515,4 +516,112 @@ export function replacementText(call: PiToolCall, value: unknown): string | unde
   let current: unknown = record;
   for (const key of path) current = asRecord(current)?.[key];
   return decoded(current);
+}
+
+const size = (value: unknown) => encoder.encode(JSON.stringify(value) ?? "").length;
+
+function prefixBytes(text: string, max: number): string {
+  let used = 0;
+  let end = 0;
+  for (const char of text) {
+    const width = encoder.encode(char).length;
+    if (used + width > max) break;
+    used += width;
+    end += char.length;
+  }
+  return text.slice(0, end);
+}
+
+function cutString(text: string, length: number): string {
+  if (encoder.encode(text).length <= length) return text;
+  const digest = createHash("sha256").update(text).digest("hex");
+  return `${prefixBytes(text, length)}${PAYLOAD.cutTag(digest)}${PAYLOAD.truncatedMark}`;
+}
+
+function cutAll(value: unknown, length: number, top: boolean): unknown {
+  if (typeof value === "string") return cutString(value, length);
+  if (Array.isArray(value)) return value.map((item) => cutAll(item, length, false));
+  const record = asRecord(value);
+  if (!record) return value;
+  return Object.fromEntries(
+    Object.entries(record).map(([key, item]) => [
+      key,
+      top && key === PAYLOAD.uncutKey ? item : cutAll(item, length, false),
+    ]),
+  );
+}
+
+function longest(value: unknown, top: boolean): number {
+  if (typeof value === "string") return encoder.encode(value).length;
+  if (Array.isArray(value)) return Math.max(0, ...value.map((item) => longest(item, false)));
+  const record = asRecord(value);
+  if (!record) return 0;
+  return Math.max(
+    0,
+    ...Object.entries(record).map(([key, item]) =>
+      top && key === PAYLOAD.uncutKey ? 0 : longest(item, false),
+    ),
+  );
+}
+
+export function cutInput(
+  call: PiToolCall,
+  input: Input,
+): { value: Record<string, unknown>; truncated: boolean } {
+  const whole = { value: { ...input }, truncated: false };
+  if (call.mcp || size(input) <= PAYLOAD.toolInputCapBytes) return whole;
+  const max = longest(input, true);
+  if (max <= PAYLOAD.minCutBytes) return whole;
+  let low = PAYLOAD.minCutBytes;
+  let high = max - 1;
+  while (low < high) {
+    const mid = Math.ceil((low + high) / 2);
+    if (size(cutAll(input, mid, true)) <= PAYLOAD.toolInputCapBytes) low = mid;
+    else high = mid - 1;
+  }
+  return { value: cutAll(input, low, true) as Record<string, unknown>, truncated: true };
+}
+
+type Restored = { ok: true; value: unknown } | { ok: false };
+
+function restore(updated: unknown, sent: unknown, original: unknown): Restored {
+  if (typeof updated === "string") {
+    if (updated === sent) return { ok: true, value: original };
+    return updated.includes(PAYLOAD.truncatedMark) ? { ok: false } : { ok: true, value: updated };
+  }
+  if (Array.isArray(updated)) {
+    const sentList = Array.isArray(sent) ? sent : [];
+    const originalList = Array.isArray(original) ? original : [];
+    const items: unknown[] = [];
+    for (const [index, item] of updated.entries()) {
+      const restored = restore(item, sentList[index], originalList[index]);
+      if (!restored.ok) return restored;
+      items.push(restored.value);
+    }
+    return { ok: true, value: items };
+  }
+  const record = asRecord(updated);
+  if (!record) return { ok: true, value: updated };
+  const sentRecord = asRecord(sent);
+  const originalRecord = asRecord(original);
+  const out: Record<string, unknown> = {};
+  for (const [key, item] of Object.entries(record)) {
+    if (key.includes(PAYLOAD.truncatedMark) && !(sentRecord && Object.hasOwn(sentRecord, key)))
+      return { ok: false };
+    const restored = restore(item, sentRecord?.[key], originalRecord?.[key]);
+    if (!restored.ok) return restored;
+    out[key] = restored.value;
+  }
+  return { ok: true, value: out };
+}
+
+export function uncutRewrite(
+  call: PiToolCall,
+  input: Input,
+  updated: Record<string, unknown>,
+): Record<string, unknown> | undefined {
+  const sent = cutInput(call, input);
+  if (!sent.truncated) return updated;
+  const restored = restore(updated, sent.value, input);
+  return restored.ok ? (restored.value as Record<string, unknown>) : undefined;
 }

@@ -87,7 +87,18 @@
         "codex-rs/state/src/model/thread_goal.rs": "12d2a78dac8990be14e2718d4427726c783916bc",
         "codex-rs/state/src/sqlite.rs": "9ec307a0404aec8f37d64b679749a4c2b2b0bbed",
         "codex-rs/tui/src/slash_command.rs": "9e5a83f313f3fc95ae7c5ff4c2833ff679eb2ec9",
-        "codex-rs/utils/home-dir/src/lib.rs": "caa43569c78bae9f5cc875092f378f4d935b8063"
+        "codex-rs/utils/home-dir/src/lib.rs": "caa43569c78bae9f5cc875092f378f4d935b8063",
+        "codex-rs/protocol/src/protocol.rs": "fbbd0679f1f10391d99032dd1347ff8cdf677c25",
+        "codex-rs/codex-api/src/sse/responses.rs": "3b1e420eeda63ecad86923b3018e5d657e33f87d",
+        "codex-rs/hooks/src/output_spill.rs": "596c3f653429c771c01fe9c773a641b3b061bbc5",
+        "codex-rs/utils/string/src/truncate.rs": "6ee66db0ff6125044a7753fe94d6c27a7487b2bd",
+        "codex-rs/utils/output-truncation/src/lib.rs": "b315b096d2b92f1c4ca19bb8126f5aa28c665909",
+        "codex-rs/skills/src/lib.rs": "482fda5adffe788812412dc31b45a00b6dcdfe5a",
+        "codex-rs/config/src/skills_config.rs": "1b88b9b84351d25fcec2d02491a04a43d4e97c9e",
+        "codex-rs/ext/skills/src/provider/host.rs": "aa2b1b2cc3a3caad762f116547106a320e3e7088",
+        "codex-rs/ext/skills/src/loader/discovery_tests.rs": "1943d25a5aefc941b35ac3f86dcdea9b7696f40f",
+        "codex-rs/exec-server/src/local_file_system.rs": "0b397f5ee0cd08a446f7c43194408945ad9b9dd0",
+        "codex-rs/utils/absolute-path/src/lib.rs": "440a15590df54797bf1911912f649ca6a1558248"
       },
       "watch": {
         "track": "latest-release",
@@ -183,7 +194,7 @@
     },
     {
       "id": "CX-4",
-      "claim": "Codex skill roots: <each project .codex layer>/skills (Repo scope); $CODEX_HOME/skills (User, marked deprecated in source); ~/.agents/skills (User); $CODEX_HOME/skills/.system (bundled System); /etc/codex/skills (Admin, the System config layer's folder); <dir>/.agents/skills for every dir from cwd up to the project root (Repo); plus plugin skill roots.",
+      "claim": "Codex skill roots: <each project .codex layer>/skills (Repo scope); $CODEX_HOME/skills (User, marked deprecated in source); ~/.agents/skills (User); $CODEX_HOME/skills/.system (bundled System); /etc/codex/skills (Admin, the System config layer's folder); <dir>/.agents/skills for every dir from cwd up to the project root (Repo); plus plugin skill roots. Bundled skills are read only while [skills.bundled] enabled is true (the default), as direct child folders, without following symlinks. A skill whose agents/openai.yaml disallows implicit invocation is kept out of the model's prompt.",
       "status": "supported",
       "evidence": [
         {
@@ -209,11 +220,41 @@
           "file": "codex-rs/ext/skills/src/host_roots.rs",
           "locator": "codex-rs/ext/skills/src/host_roots.rs:244",
           "quote": "for directory in cwd.ancestors() {\n        candidates.push(directory.join(AGENTS_DIR_NAME).join(SKILLS_DIR_NAME));\n        if directory == project_root {"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/ext/skills/src/host_roots.rs",
+          "locator": "codex-rs/ext/skills/src/host_roots.rs:168",
+          "quote": "roots.push(HostSkillRoot::host(\n                    system_cache_root_dir(&config_folder),\n                    SkillScope::System,"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/skills/src/lib.rs",
+          "locator": "codex-rs/skills/src/lib.rs:76",
+          "quote": "/// Installs embedded system skills into `CODEX_HOME/skills/.system`."
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/ext/skills/src/loader/discovery.rs",
+          "locator": "codex-rs/ext/skills/src/loader/discovery.rs:68",
+          "quote": "// Bundled skills have a fixed layout. Probe agents/openai.yaml directly.\n                    SkillDiscoveryLayout::System => 1,"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/config/src/skills_config.rs",
+          "locator": "codex-rs/config/src/skills_config.rs:16",
+          "quote": "const fn default_enabled() -> bool {\n    true"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/ext/skills/src/provider/host.rs",
+          "locator": "codex-rs/ext/skills/src/provider/host.rs:189",
+          "quote": "if !skill.allows_implicit_invocation() {\n        entry = entry.hidden_from_prompt();"
         }
       ],
       "limits": "roots_from_layer_stack iterates all_layers_high_to_low, which includes disabled (untrusted) project layers. Whether .codex/skills in an untrusted project is filtered later was not traced. Whether Pi loads .agents/skills is settled by PI-5.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "verification": "test",
+      "reviewedAt": "2026-12-26T12:00:00Z"
     },
     {
       "id": "CX-5",
@@ -277,7 +318,7 @@
     },
     {
       "id": "CX-7",
-      "claim": "For each enabled config layer (system /etc/codex, user $CODEX_HOME, trusted project .codex dirs from project root to cwd), Codex loads hooks from the layer folder's hooks.json AND from the [hooks] table of that layer's config.toml, warning if both are present. It also loads managed hooks from requirements.toml and plugin-bundled hooks. Untrusted project layers are disabled and contribute no hooks. In linked worktrees, project hooks come from the main checkout.",
+      "claim": "For each enabled config layer (system /etc/codex, user $CODEX_HOME, trusted project .codex dirs from project root to cwd), Codex loads hooks from the layer folder's hooks.json AND from the [hooks] table of that layer's config.toml, warning if both define at least one handler. It also loads managed hooks from requirements.toml and plugin-bundled hooks. Untrusted project layers are disabled and contribute no hooks. In linked worktrees, project hooks come from the main checkout.",
       "status": "supported",
       "evidence": [
         {
@@ -302,11 +343,17 @@
           "artifact": "codex-docs-hooks",
           "locator": "Where Codex looks for hooks",
           "quote": "Codex checks `.codex` directories from the project root to the working directory\nand loads hooks only from trusted project layers."
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/hooks/src/engine/discovery.rs",
+          "locator": "codex-rs/hooks/src/engine/discovery.rs:201",
+          "quote": "&& !json_events.is_empty()\n                && !toml_events.is_empty()\n            {\n                warnings.push(format!(\n                    \"loading hooks from both {} and {}; prefer a single representation for this layer\","
         }
       ],
       "limits": "The layer stack also contains MDM, cloud and session-flag layers, which have no hooks folder but can carry [hooks] TOML. The Windows system path is %ProgramData%\\OpenAI\\Codex.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "verification": "test",
+      "reviewedAt": "2026-12-26T12:00:00Z"
     },
     {
       "id": "CX-8",
@@ -724,7 +771,7 @@
     },
     {
       "id": "CX-22",
-      "claim": "goals_1.sqlite holds table thread_goals(thread_id PK, goal_id, objective, status CHECK in active/paused/blocked/usage_limited/budget_limited/complete, token_budget, tokens_used, time_used_seconds, created_at_ms, updated_at_ms). The DB lives in sqlite_home, which defaults to CODEX_HOME but can be overridden by the sqlite_home config key or the CODEX_SQLITE_HOME env var.",
+      "claim": "goals_1.sqlite holds table thread_goals(thread_id PK, goal_id, objective, status CHECK in active/paused/blocked/usage_limited/budget_limited/complete, token_budget, tokens_used, time_used_seconds, created_at_ms, updated_at_ms). The DB lives in sqlite_home, which defaults to CODEX_HOME but can be overridden by the sqlite_home config key or the CODEX_SQLITE_HOME env var. A relative sqlite_home resolves against its config layer's folder (a project layer's .codex folder), and a leading ~ expands to the home folder.",
       "status": "supported",
       "evidence": [
         {
@@ -750,11 +797,23 @@
           "file": "codex-rs/core/src/config/mod.rs",
           "locator": "codex-rs/core/src/config/mod.rs:4707",
           "quote": "let sqlite_home = cfg\n            .sqlite_home\n            .as_ref()\n            .cloned()\n            .or(sqlite_home_env)\n            .unwrap_or_else(|| codex_home.clone());"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/config/src/loader/mod.rs",
+          "locator": "codex-rs/config/src/loader/mod.rs:1970",
+          "quote": "let config = resolve_layer_paths(\n            layer.config,\n            layer.dot_codex_folder.as_path(),"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/utils/absolute-path/src/lib.rs",
+          "locator": "codex-rs/utils/absolute-path/src/lib.rs:29",
+          "quote": "if let Some(path_str) = path.to_str()\n            && let Some(rest) = path_str.strip_prefix('~')\n            && let Some(home) = AbsolutePathBufGuard::home_directory()"
         }
       ],
       "limits": "Only goals migration 0002 (deferrals table) exists after 0001 at the tag. A future goals_2.sqlite would change the filename.",
       "verification": "test",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-26T12:00:00Z"
     },
     {
       "id": "CX-23",
@@ -786,8 +845,8 @@
     },
     {
       "id": "CX-24",
-      "claim": "Codex opens new state DBs in WAL journal mode (DELETE on NFS). Whether node:sqlite DatabaseSync({readOnly:true}) can read a live WAL DB is Node/SQLite behaviour that Codex sources cannot establish. The warning-text match is Node behaviour too.",
-      "status": "unknown",
+      "claim": "Codex opens new state DBs in WAL journal mode (DELETE on NFS).",
+      "status": "supported",
       "evidence": [
         {
           "artifact": "codex-repo",
@@ -796,9 +855,9 @@
           "quote": "//! New databases use DELETE on NFS and WAL elsewhere."
         }
       ],
-      "limits": "Codex sources cannot settle this; it needs Node/SQLite documentation or a test. A read-only WAL reader typically needs the -shm file to exist or be creatable.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "limits": "Whether node:sqlite DatabaseSync({readOnly:true}) reads a WAL database whose writer still holds it open is Node/SQLite behaviour; tests/oracle/codex-goals.test.ts checks it on the Node the tests run on.",
+      "verification": "test",
+      "reviewedAt": "2026-12-26T12:00:00Z"
     },
     {
       "id": "CX-25",
@@ -933,7 +992,7 @@
     },
     {
       "id": "CX-30",
-      "claim": "Codex PreCompact cannot be blocked by exit 2 or decision:block (decision is not even a valid key, since the output has deny_unknown_fields). Only continue:false stops it, which aborts the compaction as a turn abort. PreCompact/PostCompact payloads carry turn_id, model and trigger, without custom_instructions.",
+      "claim": "Codex PreCompact cannot be blocked by exit 2 or decision:block (decision is not even a valid key, since the output has deny_unknown_fields). Only continue:false stops it, which aborts the compaction as a turn abort. A PostCompact continue:false after a successful compaction also aborts the turn. PreCompact/PostCompact payloads carry turn_id, model and trigger, without custom_instructions.",
       "status": "supported",
       "evidence": [
         {
@@ -953,15 +1012,27 @@
           "file": "codex-rs/core/src/compact.rs",
           "locator": "codex-rs/core/src/compact.rs:194",
           "quote": "PreCompactHookOutcome::Stopped => {\n            let error = CodexErr::TurnAborted;"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/core/src/compact.rs",
+          "locator": "codex-rs/core/src/compact.rs:219",
+          "quote": "if let PostCompactHookOutcome::Stopped = post_compact_outcome {"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/core/src/compact.rs",
+          "locator": "codex-rs/core/src/compact.rs:228",
+          "quote": "return Err(CodexErr::TurnAborted);"
         }
       ],
       "limits": "Overlaps CX-19 and CC-42.",
       "verification": "test",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-26T12:00:00Z"
     },
     {
       "id": "CX-31",
-      "claim": "Codex reads goals_1.sqlite and state_5.sqlite from sqlite_home: the sqlite_home config key, else the CODEX_SQLITE_HOME env var (trimmed, resolved against cwd), else CODEX_HOME.",
+      "claim": "Codex reads goals_1.sqlite and state_5.sqlite from sqlite_home: the sqlite_home config key of the highest-precedence enabled layer that sets it, else the CODEX_SQLITE_HOME env var (trimmed, resolved against cwd), else CODEX_HOME.",
       "status": "supported",
       "evidence": [
         {
@@ -979,11 +1050,11 @@
       ],
       "limits": "A managed requirements.toml sqlite_home can also apply; its precedence was not traced.",
       "verification": "test",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-26T12:00:00Z"
     },
     {
       "id": "CX-32",
-      "claim": "Codex PostModelRequest payload: kind (sampling|foreground_compaction|background_compaction), request_id, attempt_number, session_id, thread_id, turn_id, cwd, transcript_path, model, status (completed|failed|cancelled), error, token_usage, response_id. Model-request hook stdout is diagnostic only.",
+      "claim": "Codex PostModelRequest payload: kind (sampling|foreground_compaction|background_compaction), request_id, attempt_number, session_id, thread_id, turn_id, cwd, transcript_path, model, status (completed|failed|cancelled), error, token_usage, response_id. Model-request hook stdout is diagnostic only. A completed request carries error null, the response id and Codex's TokenUsage (input_tokens counting cached tokens, cached_input_tokens, cache_write_input_tokens, output_tokens, reasoning_output_tokens, total_tokens). A failed request carries the error text, with token_usage and response_id only for an incomplete response. A turn abort or interrupt is reported as cancelled.",
       "status": "supported",
       "evidence": [
         {
@@ -997,11 +1068,41 @@
           "file": "codex-rs/hooks/src/events/model_request.rs",
           "locator": "codex-rs/hooks/src/events/model_request.rs:284",
           "quote": "// Observer stdout is diagnostic, including any JSON that looks like a control directive."
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/hooks/src/events/model_request.rs",
+          "locator": "codex-rs/hooks/src/events/model_request.rs:64",
+          "quote": "pub fn completed(response_id: &str, token_usage: Option<&TokenUsage>) -> Self {\n        Self::PostModelRequest {\n            status: ModelRequestStatus::Completed,\n            error: None,\n            token_usage: token_usage.cloned(),\n            response_id: Some(response_id.to_owned()),"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/hooks/src/events/model_request.rs",
+          "locator": "codex-rs/hooks/src/events/model_request.rs:79",
+          "quote": "CodexErrorDetails::ResponseIncomplete(incomplete) => (\n                incomplete.response_id.clone(),\n                incomplete.token_usage.clone(),\n            ),\n            _ => (None, None),"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/hooks/src/events/model_request.rs",
+          "locator": "codex-rs/hooks/src/events/model_request.rs:86",
+          "quote": "status: ModelRequestStatus::Failed,\n            error: Some(error.to_string()),"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/protocol/src/protocol.rs",
+          "locator": "codex-rs/protocol/src/protocol.rs:2657",
+          "quote": "pub struct TokenUsage {\n    #[ts(type = \"number\")]\n    pub input_tokens: i64,\n    #[ts(type = \"number\")]\n    pub cached_input_tokens: i64,\n    #[serde(default)]\n    #[ts(type = \"number\")]\n    pub cache_write_input_tokens: i64,"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/codex-api/src/sse/responses.rs",
+          "locator": "codex-rs/codex-api/src/sse/responses.rs:142",
+          "quote": "TokenUsage {\n            input_tokens: val.input_tokens,\n            cached_input_tokens: input_tokens_details.cached_tokens,\n            cache_write_input_tokens: input_tokens_details.cache_write_tokens,"
         }
       ],
       "limits": "",
       "verification": "test",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-26T12:00:00Z"
     },
     {
       "id": "CX-33",
@@ -1099,7 +1200,7 @@
     },
     {
       "id": "X-8@codex",
-      "claim": "Codex walks each skill root to depth 6 (bundled system skills to depth 1), prunes hidden directories, follows directory symlinks, and collects every SKILL.md it finds. It does not stop descending at the first SKILL.md, and there is no node_modules exclusion.",
+      "claim": "Codex reaches skill folders up to 6 levels below each root (bundled system skills to depth 1), prunes hidden directories, follows directory symlinks, and collects every SKILL.md it finds. It does not stop descending at the first SKILL.md, and there is no node_modules exclusion.",
       "status": "supported",
       "evidence": [
         {
@@ -1119,11 +1220,23 @@
           "file": "codex-rs/ext/skills/src/loader/discovery.rs",
           "locator": "codex-rs/ext/skills/src/loader/discovery.rs:142",
           "quote": "if entry.path.basename().as_deref() == Some(SKILLS_FILENAME)"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/ext/skills/src/loader/discovery_tests.rs",
+          "locator": "codex-rs/ext/skills/src/loader/discovery_tests.rs:100",
+          "quote": "let within_depth = \"d0/d1/d2/d3/d4/d5\";\n    let beyond_depth = \"d0/d1/d2/d3/d4/d5/d6\";"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/exec-server/src/local_file_system.rs",
+          "locator": "codex-rs/exec-server/src/local_file_system.rs:706",
+          "quote": "if kind == WalkEntryKind::Directory && depth < options.max_depth {"
         }
       ],
-      "limits": "Exact depth counting (root at 0 vs 1) was not reconciled.",
+      "limits": "",
       "verification": "test",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-26T12:00:00Z"
     },
     {
       "id": "X-9@codex",
@@ -1210,7 +1323,7 @@
     },
     {
       "id": "X-13@codex",
-      "claim": "Codex command handler keys: type (required), command, commandWindows/command_windows (used on Windows), timeout (seconds), async, statusMessage, onFailure (continue|block), includeWorkspaceRoots, additionalContextLimit. There is no `args` and no `if`. Codex also supports type mcp_tool (server, tool, input).",
+      "claim": "Codex command handler keys: type (required), command, commandWindows/command_windows (used on Windows), timeout (seconds), async, statusMessage, onFailure (continue|block), includeWorkspaceRoots, additionalContextLimit. There is no `args` and no `if`. Codex also supports type mcp_tool (server, tool, input). A handler with includeWorkspaceRoots gets a workspace_roots array in PreToolUse, PostToolUse, Stop and SubagentStop input.",
       "status": "supported",
       "evidence": [
         {
@@ -1230,9 +1343,21 @@
           "file": "codex-rs/protocol/src/hooks.rs",
           "locator": "codex-rs/protocol/src/hooks.rs:191",
           "quote": "#[serde(rename = \"mcp_tool\")]\n    McpTool {"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/protocol/src/hooks.rs",
+          "locator": "codex-rs/protocol/src/hooks.rs:171-172",
+          "quote": "Include `workspace_roots` in PreToolUse, PostToolUse, Stop and SubagentStop input.\n        /// Defaults to the legacy payload. Opted-in handlers receive an array, including `[]`."
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/hooks/src/engine/mod.rs",
+          "locator": "codex-rs/hooks/src/engine/mod.rs:209",
+          "quote": "scoped.to_mut()[\"workspace_roots\"] = serde_json::json!(roots.as_ref());"
         }
       ],
-      "limits": "This confirms commandWindows and command_windows as upstream Codex spellings (camelCase primary, snake_case alias).",
+      "limits": "This confirms commandWindows and command_windows as upstream Codex spellings (camelCase primary, snake_case alias). The roots come from the executor's workspace_roots; which folders that holds for a local session is read from codex-rs/core/src/config/mod.rs but not quoted.",
       "verification": "test",
       "reviewedAt": "2026-12-23T15:45:00Z"
     },
@@ -1266,8 +1391,8 @@
     },
     {
       "id": "X-15@codex",
-      "claim": "Codex writes the JSON payload to stdin and closes it, collecting stdout and stderr concurrently. The timeout covers the stdin write as well. On timeout or drop, the process group is killed (kill_process_group). Local runs have no output cap; additionalContext over ~2,500 tokens is spilled to a file.",
-      "status": "partial",
+      "claim": "Codex writes the JSON payload to stdin and closes it, collecting stdout and stderr concurrently. The timeout covers the stdin write as well. On timeout or drop, the process group is killed (kill_process_group). Local runs have no output cap. Hook text that reaches the model (additionalContext, PostToolUse feedback, Stop continuation text) above its token limit (2,500 approximate tokens at 4 bytes each by default, or the handler's additionalContextLimit; 0 disables) is saved to <temp>/hook_outputs/<thread id>/<uuid>.txt and replaced by a head-and-tail preview ending in the saved path.",
+      "status": "supported",
       "evidence": [
         {
           "artifact": "codex-repo",
@@ -1280,11 +1405,53 @@
           "file": "codex-rs/hooks/src/engine/command_runner.rs",
           "locator": "codex-rs/hooks/src/engine/command_runner.rs:411",
           "quote": "let _ = codex_utils_pty::process_group::kill_process_group(process_id);"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/hooks/src/output_spill.rs",
+          "locator": "codex-rs/hooks/src/output_spill.rs:12",
+          "quote": "const HOOK_OUTPUTS_DIR: &str = \"hook_outputs\";\npub(crate) const DEFAULT_HOOK_OUTPUT_TOKEN_LIMIT: usize = 2_500;"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/hooks/src/output_spill.rs",
+          "locator": "codex-rs/hooks/src/output_spill.rs:48",
+          "quote": "output_dir: AbsolutePathBuf::resolve_path_against_base(std::env::temp_dir(), \"/\")\n                .join(HOOK_OUTPUTS_DIR)\n                .join(thread_id.to_string()),"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/hooks/src/output_spill.rs",
+          "locator": "codex-rs/hooks/src/output_spill.rs:75",
+          "quote": "let path = self.output_dir.join(format!(\"{}.txt\", Uuid::new_v4()));"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/hooks/src/output_spill.rs",
+          "locator": "codex-rs/hooks/src/output_spill.rs:131",
+          "quote": "let footer = format!(\"\\n\\nFull hook output saved to: {}\", path.display());\n    let preview_policy =\n        TruncationPolicy::Tokens(token_limit.saturating_sub(approx_token_count(&footer)));\n    format!(\"{}{footer}\", formatted_truncate_text(text, preview_policy))"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/utils/string/src/truncate.rs",
+          "locator": "codex-rs/utils/string/src/truncate.rs:6",
+          "quote": "const APPROX_BYTES_PER_TOKEN: usize = 4;"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/utils/string/src/truncate.rs",
+          "locator": "codex-rs/utils/string/src/truncate.rs:38",
+          "quote": "marker: format!(\"…{removed_tokens} tokens truncated…\"),"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/utils/output-truncation/src/lib.rs",
+          "locator": "codex-rs/utils/output-truncation/src/lib.rs:70",
+          "quote": "\"Warning: truncated output (original token count: {original_token_count})\\nTotal output lines: {total_lines}\\n\\n\""
         }
       ],
-      "limits": "Spill semantics were not traced in detail.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "limits": "If the file cannot be written, the preview is kept without a path.",
+      "verification": "test",
+      "reviewedAt": "2026-12-26T12:00:00Z"
     },
     {
       "id": "X-16@codex",
@@ -1498,9 +1665,9 @@
           "quote": "| When you interrupt an active turn | `Interrupt` (doesn't run for subagents)"
         }
       ],
-      "limits": "Whether Pi turn_start/turn_end align one-to-one with Codex model request attempts (retries, compaction) is not established by the Pi ledger.",
+      "limits": "Pi's turn events and provider hooks cannot be paired into Codex's model request attempts (PI-42).",
       "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-26T12:00:00Z"
     },
     {
       "id": "X-26@codex",

@@ -37,7 +37,7 @@ claudeSettings(env, join(env.home, ".claude", "settings.json"), {
   PreToolUse: [{ matcher: "Bash", hooks: [{ command: userHook.command }] }],
 });
 
-test("X-11@pi PI-32: a project hook does not run on Pi's automatic trust alone (oracle: Pi trusts folders without its own protected files; D3)", async () => {
+test("X-11@pi PI-32: a project hook does not run on Pi's automatic trust alone (oracle: Pi trusts folders without its own protected files; reason: rosetta does not consult Pi's automatic trust)", async () => {
   const session = await runBash(env.repo);
   assert.equal(
     session.observed.projectTrusted,
@@ -48,7 +48,7 @@ test("X-11@pi PI-32: a project hook does not run on Pi's automatic trust alone (
   assert.equal(hook.runs().length, 0);
 });
 
-test("X-11@pi: a saved Pi decision of true admits project hooks, false withholds them again (oracle: D3 decision source 1)", async () => {
+test("X-11@pi: a saved Pi decision of true admits project hooks, false withholds them again (oracle: X-11@pi, a saved Pi decision overrides automatic trust; reason: rosetta takes Pi's saved decision first)", async () => {
   saveTrust(env, env.repo, true);
   await runBash(env.repo);
   const admitted = hook.runs().length;
@@ -63,7 +63,7 @@ test("X-11@pi: a saved Pi decision of true admits project hooks, false withholds
   );
 });
 
-test("X-11@pi: with a UI and no decision, rosetta asks once and persists the answer for later sessions without a UI (oracle: D3 prompt rule)", async () => {
+test("X-11@pi: with a UI and no decision, rosetta asks once and persists the answer for later sessions without a UI (reason: with a UI and no decision rosetta asks once and saves the answer per repository)", async () => {
   const repo = env.makeRepo("prompted");
   const promptedHook = projectHook(repo);
 

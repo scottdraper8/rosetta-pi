@@ -46,7 +46,7 @@ before(async () => {
   assert.ok(loaded.includes(shallow), "precondition: rosetta passed a one-level Claude skill");
 });
 
-test("PI-5: a Claude skill with the same content as a skill Pi already loaded is not passed to Pi (oracle: Pi skills docs, .agents/skills discovery; D4 content dedupe)", () => {
+test("PI-5: a Claude skill with the same content as a skill Pi already loaded is not passed to Pi (oracle: Pi skills docs, .agents/skills discovery; reason: rosetta drops a harness skill whose text matches one Pi loaded)", () => {
   assert.equal(loaded.includes(claudeCopy), false);
   assert.deepEqual(
     diagnostics.filter((d) => d.path === claudeCopy),

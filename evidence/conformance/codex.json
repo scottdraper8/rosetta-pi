@@ -38,7 +38,7 @@
   },
   "CX-4": {
     "disposition": "diverges",
-    "note": "Roots imported: <trusted project .codex layer>/skills (nearest first), $CODEX_HOME/skills and /etc/codex/skills. ~/.agents/skills and <dir>/.agents/skills are left to Pi, which searches them natively (PI-5). Bundled $CODEX_HOME/skills/.system skills (pruned as hidden) and plugin skill roots (D6) are not imported.",
+    "note": "Roots imported: <trusted project .codex layer>/skills (nearest first), $CODEX_HOME/skills and /etc/codex/skills. ~/.agents/skills and <dir>/.agents/skills are left to Pi, which searches them natively (PI-5). Bundled $CODEX_HOME/skills/.system skills (pruned as hidden) and plugin skill roots are not imported.",
     "sites": [
       {
         "file": "src/harnesses/codex/resources.ts",
@@ -92,7 +92,7 @@
   },
   "CX-7": {
     "disposition": "diverges",
-    "note": "hooks.json and [hooks] are both read from every enabled layer (untrusted project layers contribute none), worktree project hooks come from the main checkout, and /etc/codex/requirements.toml managed hooks are read. Plugin-bundled hooks are not imported (D6); the both-present warning is not repeated.",
+    "note": "hooks.json and [hooks] are both read from every enabled layer (untrusted project layers contribute none), worktree project hooks come from the main checkout, and /etc/codex/requirements.toml managed hooks are read. Plugin-bundled hooks are not imported; the both-present warning is not repeated.",
     "sites": [
       {
         "file": "src/harnesses/codex/hooks.ts",
@@ -117,7 +117,7 @@
     ]
   },
   "CX-8": {
-    "disposition": "conforms",
+    "disposition": "diverges",
     "note": "Merged from the system, user and trusted project layers; profiles and -c overrides are command-line only and not read. With the feature off no hooks run and one disabled diagnostic names the key; plugin hooks are not imported at all.",
     "sites": [
       {
@@ -136,7 +136,7 @@
   },
   "CX-9": {
     "disposition": "conforms",
-    "note": "A file that does not deserialize (missing type, a flat handler, a wrong value type) contributes no hooks and gets an invalid diagnostic, as Codex's strict serde rejects the whole file.",
+    "note": "A file that does not deserialize (a missing type, a wrong value type) contributes no hooks and gets an invalid diagnostic, as Codex's strict serde rejects the whole file. A matcher group without a hooks array, such as a flat handler, is an empty group.",
     "sites": [
       {
         "file": "src/harnesses/codex/hooks.ts",
@@ -157,7 +157,7 @@
     ]
   },
   "CX-10": {
-    "disposition": "conforms",
+    "disposition": "diverges",
     "note": "PermissionRequest, SubagentStart and SubagentStop hooks are read but reported unsupported (no Pi moment). Pre/PostModelRequest run once per Pi turn, as Pi does not expose request attempts.",
     "sites": [
       {
@@ -227,7 +227,7 @@
   },
   "CX-14": {
     "disposition": "conforms",
-    "note": "Pi write renders as an Add File patch and Pi edit as an Update File patch of the edited lines with context.",
+    "note": "Pi write renders as an Add File patch, and Pi edit as an Update File patch with one bare @@ chunk per edited run, holding only - and + lines.",
     "sites": [
       {
         "file": "src/harnesses/codex/views.ts",
@@ -410,7 +410,7 @@
   },
   "CX-25": {
     "disposition": "conforms",
-    "note": "active imports as active (Pi warns and imports it paused), paused, blocked and usage_limited as paused, budget_limited (terminal) as cancelled, and complete as complete; an unknown status imports as unknown with the Codex status shown.",
+    "note": "active imports as paused, with a warning that the goal is still active in Codex; paused, blocked and usage_limited import as paused, budget_limited (terminal) as cancelled, and complete as complete. An unknown status imports as paused, with a warning that shows the Codex status.",
     "sites": [
       {
         "file": "src/harnesses/codex/goals.ts",
@@ -488,7 +488,7 @@
   },
   "CX-29": {
     "disposition": "diverges",
-    "note": "/etc/codex/requirements.toml managed hooks and allow_managed_hooks_only are honoured, and linked worktrees read the main checkout's project hooks. MDM and cloud requirements cannot be read statically and plugin hooks are declined (D6); both get an unsupported diagnostic.",
+    "note": "/etc/codex/requirements.toml managed hooks and allow_managed_hooks_only are honoured, and linked worktrees read the main checkout's project hooks. MDM and cloud requirements cannot be read statically and plugin hooks are not imported; both get an unsupported diagnostic.",
     "sites": [
       {
         "file": "src/harnesses/codex/config.ts",
@@ -626,7 +626,7 @@
   },
   "X-9@codex": {
     "disposition": "not-applicable",
-    "note": "Codex prompts are not imported (D5, CX-5).",
+    "note": "Codex prompts are not imported: rust-v0.180.0 has no prompt loader (CX-5).",
     "sites": [
       {
         "file": "src/harnesses/codex/resources.ts",
@@ -640,7 +640,7 @@
   },
   "X-10@codex": {
     "disposition": "not-applicable",
-    "note": "Codex prompts are not imported (D5, CX-5); skills are passed to Pi as SKILL.md roots.",
+    "note": "Codex prompts are not imported (CX-5); skills are passed to Pi as SKILL.md roots.",
     "sites": [
       {
         "file": "src/harnesses/codex/resources.ts",
@@ -688,8 +688,8 @@
     ]
   },
   "X-13@codex": {
-    "disposition": "conforms",
-    "note": "args, if and shell are ignored with a skipped diagnostic; onFailure:block sets failClosed; type has no default. mcp_tool handlers are reported unsupported.",
+    "disposition": "diverges",
+    "note": "args, if and shell are ignored with a skipped diagnostic; onFailure:block sets failClosed; type has no default. mcp_tool handlers are reported unsupported. includeWorkspaceRoots is parsed and counts toward the trust hash, but it is ignored at run time with an unsupported diagnostic, and payloads carry no workspace_roots.",
     "sites": [
       {
         "file": "src/harnesses/codex/hooks.ts",
@@ -835,7 +835,7 @@
   },
   "X-23@codex": {
     "disposition": "conforms",
-    "note": "Hooks are discovered once per Pi session.",
+    "note": "Hooks are discovered once per Pi session. Conformance is unconfirmed, because whether and when Codex rediscovers hooks during a session is unknown.",
     "sites": [
       {
         "file": "src/harnesses/codex/hooks.ts",

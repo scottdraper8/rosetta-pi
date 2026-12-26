@@ -1,6 +1,6 @@
 {
   "CC-1": {
-    "disposition": "conforms",
+    "disposition": "diverges",
     "note": "CLAUDE_CONFIG_DIR is read from the process environment only; a value set in the env block of user or managed settings is not seen.",
     "sites": [
       {
@@ -19,7 +19,7 @@
   },
   "CC-2": {
     "disposition": "diverges",
-    "note": "The managed-policy CLAUDE.md is not imported (D6); it is reported as an unsupported diagnostic.",
+    "note": "The managed-policy CLAUDE.md is not imported; it is reported as an unsupported diagnostic.",
     "sites": [
       {
         "file": "src/harnesses/claude/memory.ts",
@@ -134,7 +134,7 @@
   },
   "CC-9": {
     "disposition": "diverges",
-    "note": "Managed-directory and plugin skills are not imported (D6).",
+    "note": "Managed-directory and plugin skills are not imported.",
     "sites": [
       {
         "file": "src/harnesses/claude/resources.ts",
@@ -183,7 +183,7 @@
     ]
   },
   "CC-12": {
-    "disposition": "conforms",
+    "disposition": "diverges",
     "note": "Local scope is looked up under the real cwd, then the repository root; the Windows key spelling is not reproduced.",
     "sites": [
       {
@@ -197,8 +197,8 @@
     ]
   },
   "CC-13": {
-    "disposition": "conforms",
-    "note": "Managed settings are read from the managed-settings.json file and managed-settings.d drop-ins; MDM and server-managed settings cannot be read from disk. Plugin hooks are declined (CC-57).",
+    "disposition": "diverges",
+    "note": "Managed settings are read from the managed-settings.json file and managed-settings.d drop-ins; MDM and server-managed settings cannot be read from disk. Plugin hooks and hooks in skill or subagent frontmatter are not imported (CC-57); plugin hooks are reported unsupported.",
     "sites": [
       {
         "file": "src/harnesses/claude/settings.ts",
@@ -384,8 +384,8 @@
     ]
   },
   "CC-27": {
-    "disposition": "conforms",
-    "note": "transcript_path is Pi's session file, which is not in Claude Code's transcript format; permission_mode is always \"default\" because Pi has no permission modes.",
+    "disposition": "diverges",
+    "note": "effort is never sent. transcript_path is Pi's session file, which is not in Claude Code's transcript format, and it is omitted when Pi has no session file; permission_mode is always \"default\" because Pi has no permission modes.",
     "sites": [
       {
         "file": "src/harnesses/claude/hooks.ts",
@@ -435,7 +435,8 @@
     ]
   },
   "CC-31": {
-    "disposition": "conforms",
+    "disposition": "diverges",
+    "note": "is_interrupt is not sent.",
     "sites": [
       {
         "file": "src/harnesses/claude/hooks.ts",
@@ -449,7 +450,6 @@
   },
   "CC-32": {
     "disposition": "conforms",
-    "note": "is_interrupt is not sent on PostToolUseFailure.",
     "sites": [
       {
         "file": "src/harnesses/claude/hooks.ts",
@@ -775,7 +775,7 @@
   },
   "CC-57": {
     "disposition": "unsupported",
-    "note": "Plugin hooks, skills, commands and MCP servers, and skill or subagent frontmatter hooks, are not imported (D6).",
+    "note": "Plugin hooks, skills, commands and MCP servers, and skill or subagent frontmatter hooks, are not imported.",
     "sites": [
       {
         "file": "src/harnesses/claude/profile.ts",
@@ -869,7 +869,8 @@
     ]
   },
   "X-8@claude": {
-    "disposition": "conforms",
+    "disposition": "diverges",
+    "note": "Skills load from .claude/skills one folder level deep, following symlinked skill folders, in the user folder and the project folders the session starts with. A subdirectory's .claude/skills is not loaded when Claude works there, and plugin skills are not imported (CC-57).",
     "sites": [
       {
         "file": "src/harnesses/claude/resources.ts",
@@ -1036,7 +1037,8 @@
     ]
   },
   "X-21@claude": {
-    "disposition": "conforms",
+    "disposition": "diverges",
+    "note": "asyncRewake runs as a plain async hook and is reported unsupported, so exit 2 does not wake Pi. An async hook's additionalContext reaches the model with the next turn, but its systemMessage is shown to the user as a notification instead of being delivered to the model. Timeouts are not enforced on async hooks, and async is ignored on Interrupt.",
     "sites": [
       {
         "file": "src/harnesses/claude/hooks.ts",
@@ -1149,7 +1151,8 @@
     ]
   },
   "X-30@claude": {
-    "disposition": "conforms",
+    "disposition": "diverges",
+    "note": "The matcher fields match. StopFailure gets rate_limit for HTTP 429, server_error for 529 and unknown for every other failure, so matchers on the other error types never fire.",
     "sites": [
       {
         "file": "src/harnesses/claude/hooks.ts",

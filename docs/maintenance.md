@@ -22,20 +22,22 @@ person reviews the change.
 - `limits`: what the evidence does not establish.
 - `verification`: `test` when a test whose title starts with the id checks rosetta against the
   claim, `ledger` when the claim is kept current only by review.
+- `reviewedAt`: when the claim was last reviewed, as a UTC timestamp.
 
 Rosetta's own disposition for each claim (`conforms`, `diverges`, `unsupported`, `not-applicable`)
 and the code that implements it live in `evidence/conformance/<unit>.json`, validated by
 `evidence/conformance.schema.json`. Pi claims belong to `engine.json`, harness claims to the
-harness's file.
+harness's file. Each entry has a `disposition`, a `note` (optional only for `conforms`), and
+`sites`, a list of `{file, symbol}` naming the code (required for `conforms` and `diverges`).
 
 Artifact kinds and the identity the watch compares:
 
 | Kind | Identity | Watch observes |
 | --- | --- | --- |
-| `git` | `repo`, `revision`, `tag`, and the git blob sha of each cited file at `revision` | the commit of the latest release whose tag matches `tagPattern`, or of `branch`; when it is not `revision`, the blob sha of each cited file there |
-| `npm` | `package`, `version`, registry `integrity`, sha256 of each cited file in the tarball | `latest`; when it is not `version`, the sha256 of each cited file in the latest tarball |
-| `docs` | `url`, `retrieved`, `normalization`, sha256 of the normalized body | the same normalization of the current body |
-| `binary` | `name`, `version`, `platform`, `url`, `member`, sha256 of the reviewed file | the version named by the vendor's pointer (`watch.versionUrl`, first capture group of `watch.pattern`); binaries are not downloaded |
+| `git` | `repo`, `revision`, `tag`, and the git blob sha of each cited file at `revision` | the commit of the latest release (`unknown` when it is a draft or prerelease or its tag does not match `tagPattern`), or the head of `branch`; when the commit is not `revision` or the tag is not `tag`, the blob sha of each cited file there |
+| `npm` | `package`, `version`, registry `integrity`, sha256 of each cited file in the tarball | `latest` and its `dist.integrity`; at the reviewed version, a different integrity requires review; otherwise the sha256 of each cited file in the latest tarball, whose sha512 must equal `dist.integrity` |
+| `docs` | `url`, `retrieved`, `normalization`, sha256 of the normalized body | the same normalization of the current body, which must be `text/markdown` or `text/plain` |
+| `binary` | `name`, `version`, `platform`, `url`, `member`, sha256 of the reviewed file | the version named by the vendor's pointer (`watch.versionUrl`, the single version captured by every match of `watch.pattern`); binaries are not downloaded |
 | `local` | a `package.json` key path and the npm artifact it must equal | the pinned version in `package.json` |
 
 `markdown-v1` normalization: decode UTF-8, drop a byte-order mark, convert CRLF and CR to LF, strip
@@ -50,12 +52,15 @@ node scripts/check-evidence.ts
 
 `--ledger-only` validates the ledger files against the schema and checks that ids are well formed,
 unique and filed under their system, that every cited artifact and file exists, and that every
-artifact and file is cited. The full check also validates the conformance files, requires exactly
-one conformance entry per claim, checks that every site's file declares its symbol, that test
+artifact and file is cited. Evidence names a `file` exactly when its artifact is `git` or `npm`,
+`view` appears only on binary evidence, no claim cites a `local` pin, and each `local` pin names an
+`npm` artifact of the same package. The full check also validates the conformance files, requires
+exactly one conformance entry per claim, filed under its system, for a claim that exists, checks
+that every site's file exists and declares its symbol, that test
 titles and sensitivity mutants name only known ids, that every `verification: "test"` claim
 has a test, and that each `src/harnesses/<system>/profile.ts` `target` names the version or revision
 of one of its ledger's binary, npm or git artifacts and, as `docsRetrieved`, the latest `retrieved`
-date of its docs artifacts.
+date of its docs artifacts. The full check runs only when the ledger checks pass.
 
 ## Watch
 
@@ -81,10 +86,11 @@ never `unchanged`.
 | --- | --- | --- |
 | `unchanged` | 0, only if every artifact is unchanged | The observed identity matches the reviewed one. This says nothing about files or behavior the ledger does not cite. |
 | `review-required` | 1 | An identity or a local pin differs. The report lists the claims citing the artifact and links to the change. |
-| `check-unavailable` | 2 | Network error, timeout or non-success status. |
-| `unknown` | 2 | Unfamiliar or malformed response, a host outside the allowlist, or an invalid ledger. |
+| `check-unavailable` | 2 | Network error, redirect, timeout, failed body read or non-success status. |
+| `unknown` | 2 | Unfamiliar or malformed response, a non-https URL or a host outside the allowlist, an invalid ledger, or an unexpected error. |
 
-Exit code 2 takes precedence over 1. The watch has no acceptance or write mode.
+Exit code 2 takes precedence over 1, and the watch also exits 2 when it observes nothing or is given
+any argument. It has no acceptance or write mode.
 
 ## Review
 

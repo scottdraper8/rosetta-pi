@@ -70,7 +70,7 @@ export function antigravitySkills(ctx: DiscoveryContext): Discovery<SkillRoot> {
   return { items, diagnostics: [] };
 }
 
-/** Antigravity has no command files besides deprecated workflows, which are not imported (D6). */
+/** Antigravity has no command files besides deprecated workflows, which are not imported. */
 export function antigravityCommands(ctx: DiscoveryContext): Discovery<CommandFile> {
   const home = antigravityHome(ctx).path;
   const dirs = DECLINED.workflows.userDirs.map((dir) => join(home, dir));

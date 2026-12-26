@@ -24,7 +24,7 @@ adapter follows a specific upstream release, recorded as its `target` and shown 
 | Grok Build | Grok Build | Grok CLI 1.0.116, shell route (Grok's own agent) | 2026-12-23 |
 | Antigravity | Antigravity | Antigravity CLI (agy) 1.6.4 | 2026-12-24 |
 
-The harnesses are registered in the order Claude Code, Codex, Grok, Antigravity. That order decides
+The harnesses are registered in the order Claude Code, Codex, Grok Build, Antigravity. That order decides
 which copy wins when rules, skills, commands or hooks are deduplicated, the order of rules within a
 scope, and the order in which harnesses run gating hooks.
 
@@ -41,11 +41,11 @@ itself:
    directory itself outside a repository.
 3. Otherwise the project is undecided, which gates the same things as untrusted.
 
-Pi's automatic trust (`ctx.isProjectTrusted()`) is not consulted. Pi treats a folder as trusted
-without asking when it has none of Pi's own trust-requiring files (`.pi/settings.json`,
-`.pi/mcp.json`, `.pi/extensions`, `.pi/skills`, `.pi/prompts`, `.pi/themes`, `.pi/SYSTEM.md`,
-`.pi/APPEND_SYSTEM.md`, or a project `.agents/skills`), so a repository that holds only `.claude/`,
-`.codex/`, `.grok/` or `.agents/rules` files is trusted by Pi with no prompt.
+Pi's automatic trust (`ctx.isProjectTrusted()`) is not consulted for this decision. Pi treats a
+folder as trusted without asking when it has none of Pi's own trust-requiring files
+(`.pi/settings.json`, `.pi/mcp.json`, `.pi/extensions`, `.pi/skills`, `.pi/prompts`, `.pi/themes`,
+`.pi/SYSTEM.md`, `.pi/APPEND_SYSTEM.md`, or a project `.agents/skills`), so a repository that holds
+only `.claude/`, `.codex/`, `.grok/` or `.agents/rules` files is trusted by Pi with no prompt.
 
 The decision gates project-scope hooks, project skill folders and project command folders. It also
 gates hooks that the harness itself withholds until a folder is trusted: in sessions with a UI,
@@ -175,7 +175,7 @@ matchers, output rules, environment, timeouts and combination rules of the targe
 | Harness | Files | Switches honored |
 | --- | --- | --- |
 | Claude Code | `managed-settings.json` and `managed-settings.d/*.json` in the platform's managed folder; `settings.json` in `$CLAUDE_CONFIG_DIR` or `~/.claude`; `.claude/settings.json` in the working directory; `.claude/settings.local.json` at the repository root (and in the working directory) | `disableAllHooks` after settings precedence (from managed settings it disables every hook, elsewhere managed hooks still run); `allowManagedHooksOnly` in managed settings |
-| Codex | `[hooks]` in `/etc/codex/requirements.toml`; `hooks.json` and the `[hooks]` table of `config.toml` in `/etc/codex`, `$CODEX_HOME`, and each project `.codex` folder from the project root down to the working directory (a linked worktree uses its main checkout's project hooks) | `features.hooks` (or the legacy `features.codex_hooks`); `[hooks.state."<key>"] enabled = false`; `trusted_hash`; `allow_managed_hooks_only`; project folders count only when Codex's `[projects."<path>"] trust_level` is `trusted` |
+| Codex | `[hooks]` in `/etc/codex/requirements.toml`; `hooks.json` and the `[hooks]` table of `config.toml` in `/etc/codex`, `$CODEX_HOME`, and each project `.codex` folder from the project root down to the working directory (a linked worktree uses its main checkout's project hooks) | `features.hooks` (or its alias `features.codex_hooks`); `[hooks.state."<key>"] enabled = false`; `trusted_hash`; `allow_managed_hooks_only`; project folders count only when Codex's `[projects."<path>"] trust_level` is `trusted` |
 | Grok Build | `[hooks]` in `/etc/grok/requirements.toml`, `$GROK_HOME/requirements.toml`, `$GROK_HOME/config.toml`, `$GROK_HOME/managed_config.toml` and `/etc/grok/managed_config.toml`; `$GROK_HOME/hooks/*.json`; files and folders listed in `$GROK_HOME/hooks-paths`; `.grok/hooks/*.json` in each directory from the workspace root down to the working directory | `$GROK_HOME/disabled-hooks`; `allow_managed_hooks_only` in a policy layer or Claude Code's managed settings; no project hooks when Pi starts in `$HOME`, a filesystem root or a temporary directory |
 | Antigravity | `~/.gemini/config/hooks.json`; `hooks.json` in `.agents`, `.agent`, `_agents` and `_agent` in each directory from the repository root down to the working directory | `enabled: false` on a named hook |
 
@@ -311,7 +311,7 @@ later harnesses. Other events run every harness's hooks at once.
 | --- | --- | --- |
 | Claude Code | 600 s | `UserPromptSubmit` and `Interrupt` 30 s; `SessionEnd` hooks share 1.5 s, raised by their own timeouts up to 60 s or set by `CLAUDE_CODE_SESSIONEND_HOOKS_TIMEOUT_MS`; `async` hooks have none |
 | Codex | 600 s, at least 1 s | `SessionEnd` and `Interrupt` 1 s, clamped to 1 to 3 s |
-| Grok Build | 5 s | `UserPromptSubmit` 30 s; `PostToolUse`, `PostToolUseFailure` and `Stop` 600 s; `SessionEnd` 1.5 s (`GROK_SESSION_END_HOOKS_TIMEOUT_MS`, at most 60 s); a timeout of 0 keeps the default |
+| Grok Build | 5 s | `UserPromptSubmit` 30 s; `PostToolUse`, `PostToolUseFailure` and `Stop` 600 s; `SessionEnd` 1.5 s, or its own timeout or `GROK_SESSION_END_HOOKS_TIMEOUT_MS` up to 60 s, with all `SessionEnd` hooks sharing 10 s; a timeout of 0 keeps the default |
 | Antigravity | 30 s | Zero or negative values mean 30 s |
 
 A hook that times out, or is still running when Pi aborts the run, is killed with its process
@@ -366,7 +366,7 @@ folder; the rules loaded with their triggers, and the rules skipped with the rea
 folders with their skill counts and the ones withheld for trust; the commands; the duplicates left
 out; the hooks that run, the ones that run once as another harness's copy, and the ones withheld
 for trust; hooks not run or not run as written, with the reason; the MCP servers configured for
-each harness, marking which are present in Pi and which are disabled there; and any discovery
+each harness, marking which are present in Pi and which their own harness disables; and any discovery
 problems. It suggests `/reload` when skills or commands changed on disk.
 
 A server counts as present in Pi when it is in `<agent dir>/mcp.json`, in `.pi/mcp.json` when Pi
@@ -406,7 +406,8 @@ wildcards or Windows drive normalization. `permissionDecision: "defer"` blocks t
 `SessionStart` hook writes to `CLAUDE_ENV_FILE` is not applied to later commands. `asyncRewake`
 runs as a plain `async` hook. Hook text over 10,000 characters is cut with a marker instead of being
 saved to a file. `tool_response` objects lack patches and original files, and Bash `stderr` is
-empty because Pi merges it into the output. Without a UI, project hooks still need Rosetta's trust
+empty because Pi merges it into the output. Payloads carry no `effort`, and `PostToolUseFailure`
+carries no `is_interrupt`. Without a UI, project hooks still need Rosetta's trust
 decision, where Claude Code treats the folder as trusted.
 
 Codex: project `AGENTS.md` files are left to Pi, so Codex's project-root bound, fallback file names,

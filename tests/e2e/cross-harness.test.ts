@@ -24,7 +24,7 @@ async function bash(command: string) {
   await session.end();
 }
 
-test("D4: the same command configured for Claude and Codex runs once, as the Claude handler (oracle: decision D4, registry order claude before codex)", async () => {
+test("the same command configured for Claude and Codex runs once, as the Claude handler (reason: cross-harness hook dedupe keeps the earlier harness in registry order, Claude before Codex)", async () => {
   const shared = recorder.script("shared");
   claudeSettings(env, claudeFile, {
     PreToolUse: [{ matcher: "Bash", hooks: [{ command: shared.command }] }],
@@ -44,7 +44,7 @@ test("D4: the same command configured for Claude and Codex runs once, as the Cla
   rmSync(join(env.codexHome, "hooks.json"));
 });
 
-test("PI-13: an Antigravity PreToolUse guard sees the command as rewritten by a Claude hook, and its deny stops the rewritten call (oracle: Pi tool_call mutations are visible to later handlers; rosetta gate composition, ARCHITECTURE section 3)", async () => {
+test("PI-13: an Antigravity PreToolUse guard sees the command as rewritten by a Claude hook, and its deny stops the rewritten call (oracle: Pi tool_call mutations are visible to later handlers; rosetta gate composition: README, Combining hooks (gating events run one harness at a time; a later harness sees earlier rewrites))", async () => {
   const original = join(env.repo, "original");
   const rewritten = join(env.repo, "rewritten");
   const rewrite = recorder.script("claude-rewrite", {
@@ -79,7 +79,7 @@ test("PI-13: an Antigravity PreToolUse guard sees the command as rewritten by a 
   assert.equal(existsSync(original), false);
 });
 
-test("D4: an async Claude copy of a command does not replace a sync Codex copy, whose exit 2 still blocks (oracle: decision D4, a dropped copy never weakens a gate; CX-33 exit 2 with stderr blocks)", async () => {
+test("CX-19: an async Claude copy of a command does not replace a sync Codex copy, whose exit 2 still blocks (oracle: Codex exit 2 with non-empty stderr blocks; reason: a duplicate hook is dropped only when both copies run the same way)", async () => {
   const target = join(env.repo, "guarded");
   const guard = recorder.script("shared-guard", { exit: 2, stderr: "guarded" });
   claudeSettings(env, claudeFile, {

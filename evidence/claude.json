@@ -40,7 +40,7 @@
         "tagPattern": "^v\\d+\\.\\d+\\.\\d+$"
       },
       "reviewedAt": "2026-12-24T15:00:00Z",
-      "reviewNote": "CHANGELOG.md at the v2.1.358 release tag, the same version as the npm package and native binary reviewed here. The 2.1.358 entry changes only Windows auto mode."
+      "reviewNote": "CHANGELOG.md at the v2.1.358 release tag, the same version as the native binary reviewed here; the npm package is reviewed at 2.1.357, whose cited file sdk-tools.d.ts 2.1.358 leaves unchanged. The 2.1.358 entry changes only Windows auto mode."
     },
     "claude-docs-claude-directory": {
       "kind": "docs",
@@ -535,7 +535,7 @@
           "quote": "| `onFailure` | no | Whether the action that triggered the hook goes ahead when the hook fails: `\"continue\"` or `\"block\"`."
         }
       ],
-      "limits": "Defaulting a missing type to command is lenient. The docs do not show how Claude treats a handler with no type.",
+      "limits": "A handler with no type is reported invalid and does not run. The docs mark type as required but do not show what Claude does with a handler that omits it.",
       "verification": "ledger",
       "reviewedAt": "2026-12-24T15:00:00Z"
     },
@@ -613,7 +613,7 @@
     },
     {
       "id": "CC-19",
-      "claim": "MultiEdit is no longer a Claude Code tool. The 2.1.357 tool input schemas and the tools reference have no MultiEdit, and the permissions docs call it 'legacy'. The binary keeps the name only in legacy file-tool lists. Hooks never see tool_name MultiEdit.",
+      "claim": "MultiEdit is not a Claude Code tool. The 2.1.357 tool input schemas and the tools reference have no MultiEdit, and the permissions docs call it 'legacy'. The binary keeps the name only in legacy file-tool lists. Hooks never see tool_name MultiEdit.",
       "status": "supported",
       "evidence": [
         {
@@ -633,7 +633,7 @@
           "quote": "Read|Write|Edit|MultiEdit|NotebookEdit|Grep|Glob"
         }
       ],
-      "limits": "The CHANGELOG does not record when MultiEdit was removed. The binary string shows the name is still recognised somewhere (probably permission-rule aliasing), not that a tool exists.",
+      "limits": "The binary string shows only that the name is recognised somewhere (probably permission-rule aliasing), not that a tool exists.",
       "verification": "test",
       "reviewedAt": "2026-12-24T15:00:00Z"
     },
@@ -715,7 +715,7 @@
           "quote": "file_path: string;\n  /**\n   * The line number to start reading from. Only provide if the file is too large to read at once\n   */\n  offset?: number;"
         }
       ],
-      "limits": "Field names match. Passing Pi's relative path breaks path-matching hooks and lets a relative spelling bypass them.",
+      "limits": "rosetta resolves Pi's path (expanding ~, file:// URLs and relative paths against the session cwd) before the hook sees file_path. pages and allow_large have no Pi counterpart, so a hook can set them only to false.",
       "verification": "test",
       "reviewedAt": "2026-12-24T15:00:00Z"
     },
@@ -736,7 +736,7 @@
           "quote": "| `replace_all` | boolean | `false` | Whether to replace all occurrences |"
         }
       ],
-      "limits": "The single-edit mapping is right. Only the multi-edit (and zero-edit) branch uses an obsolete shape.",
+      "limits": "A Pi edit call can carry several edits; each becomes its own Edit view with replace_all false, and a hook can change file_path only when the call has one edit. A call with no edits produces no Edit view.",
       "verification": "test",
       "reviewedAt": "2026-12-24T15:00:00Z"
     },
@@ -806,7 +806,7 @@
           "quote": "- Renamed tools for consistency: LSTool -> LS, View -> Read, etc."
         }
       ],
-      "limits": "The current tool list (tools-reference table and sdk-tools.d.ts) has no LS. The CHANGELOG does not record when it was removed.",
+      "limits": "The current tool list (tools-reference table and sdk-tools.d.ts) has no LS.",
       "verification": "test",
       "reviewedAt": "2026-12-24T15:00:00Z"
     },
@@ -1305,7 +1305,7 @@
     },
     {
       "id": "CC-47",
-      "claim": "The docs do not document transcript record fields and call the format internal. The 2.1.357 binary holds parsing regexes that are consistent with a top-level \"timestamp\" field and user content strings that start with <command-name>.",
+      "claim": "The docs do not document transcript record fields and call the format internal. The 2.1.358 binary holds parsing regexes that are consistent with a top-level \"timestamp\" field and user content strings that start with <command-name>.",
       "status": "unknown",
       "evidence": [
         {
@@ -1406,7 +1406,7 @@
           "quote": "- Improved `/goal`: it takes up to 8,000 characters, up from 4,000, Claude stops sooner once the goal is met"
         }
       ],
-      "limits": "The goal docs still say the condition can be up to 4,000 characters; the 2.1.354 CHANGELOG entry is newer. Whether the alias match is case-insensitive is not documented.",
+      "limits": "The goal docs give a 4,000-character limit for the condition, while the 2.1.354 CHANGELOG entry gives 8,000, which the claim follows. Whether the alias match is case-insensitive is not documented.",
       "verification": "ledger",
       "reviewedAt": "2026-12-24T15:00:00Z"
     },
@@ -1421,7 +1421,7 @@
           "quote": "The goal's turn count and timer reset."
         }
       ],
-      "limits": "Whether every achieved/failed goal record contains the string 'goal' is unverified.",
+      "limits": "The docs say the timer resets on resume but not how Claude measures elapsed time.",
       "verification": "ledger",
       "reviewedAt": "2026-12-23T15:31:51Z"
     },
@@ -1636,7 +1636,7 @@
           "quote": "If the YAML between the markers doesn't parse, Claude Code ignores the frontmatter and loads the rule as if it had no `paths`."
         }
       ],
-      "limits": "The minimal parser is enough for rules. It is not enough for skill hooks or block-scalar descriptions, but those are passed raw to Pi.",
+      "limits": "Rule frontmatter is parsed with the yaml library; when it does not parse, the rule applies as if it had no paths, as in Claude. Skill frontmatter is parsed by Pi when it loads the skill.",
       "verification": "test",
       "reviewedAt": "2026-12-24T15:00:00Z"
     },
@@ -1696,7 +1696,7 @@
           "quote": "| Personal | `~/.claude/skills/<skill-name>/SKILL.md` | All your projects on this machine"
         }
       ],
-      "limits": "Recursing to depth 4 can pick up SKILL.md files deeper than Claude would.",
+      "limits": "The docs do not say when a nested <subdir>/.claude/skills folder first loads beyond 'lazily'.",
       "verification": "test",
       "reviewedAt": "2026-12-21T12:00:00Z"
     },
@@ -1841,7 +1841,7 @@
           "quote": "* `${CLAUDE_PROJECT_DIR}`: the directory the session started in, which is the worktree when you start with the [`--worktree` flag]"
         }
       ],
-      "limits": "Using the git root agrees with Claude only when launched at the root.",
+      "limits": "rosetta sets CLAUDE_PROJECT_DIR to the real path of the directory the Pi session started in. Whether Claude resolves symlinks in this value is not documented.",
       "verification": "test",
       "reviewedAt": "2026-12-24T15:00:00Z"
     },
@@ -2087,7 +2087,7 @@
           "quote": "If you add a `matcher` field to an event without matcher support, it is silently ignored."
         }
       ],
-      "limits": "A fixed 'unknown' error type means rate_limit and other matchers never fire.",
+      "limits": "The docs list error types without naming the HTTP status behind each.",
       "verification": "ledger",
       "reviewedAt": "2026-12-24T15:00:00Z"
     },

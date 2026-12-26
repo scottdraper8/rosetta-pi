@@ -161,7 +161,7 @@ describe("Claude hook output", () => {
     );
   });
 
-  test("CC-35: hookSpecificOutput without, or with a different, hookEventName does not decide (oracle: Claude hooks docs, JSON output; Claude Code 2.1.357 missing-field message)", () => {
+  test("CC-35: hookSpecificOutput without, or with a different, hookEventName does not decide (oracle: Claude hooks docs, JSON output; Claude Code 2.1.358 missing-field message)", () => {
     const missing = JSON.stringify({
       hookSpecificOutput: { permissionDecision: "deny", permissionDecisionReason: "x" },
     });

@@ -95,7 +95,7 @@ describe("Antigravity agents", () => {
     );
   });
 
-  test("AG-60: model tiers flash, pro and flash_lite (trimmed, any case) become Pi's google latest-alias models and inherit keeps the parent's model (oracle: subagents docs, '`model` | `string` | `inherit` | Model tier used when invoked (`inherit`, `flash`, or `pro`)'; agy 1.6.4 MODEL_TIER_FLASH_LITE)", () => {
+  test("AG-60: model tiers flash, pro and flash_lite (trimmed, any case) name the Gemini family of the tier under google and google-vertex, and inherit keeps the parent's model (oracle: subagents docs, '`model` | `string` | `inherit` | Model tier used when invoked (`inherit`, `flash`, or `pro`)'; agy 1.6.4 MODEL_TIER_FLASH_LITE)", () => {
     const repo = env.makeRepo("agent-model");
     const dir = join(repo, ".agents", "agents");
     env.write(join(dir, "fast.md"), agentFile("fast", "model: ' Flash '\n"));
@@ -103,13 +103,13 @@ describe("Antigravity agents", () => {
     env.write(join(dir, "lite.md"), agentFile("lite", "model: flash_lite\n"));
     env.write(join(dir, "parent.md"), agentFile("parent", "model: inherit\n"));
     const items = agents(repo).items;
-    assert.deepEqual(named(items, "fast").model, {
-      provider: "google",
-      ids: ["gemini-flash-latest"],
-      written: " Flash ",
-    });
-    assert.deepEqual(named(items, "smart").model?.ids, ["gemini-pro-latest"]);
-    assert.deepEqual(named(items, "lite").model?.ids, ["gemini-flash-lite-latest"]);
+    const fast = named(items, "fast").model;
+    assert.deepEqual(fast?.providers, ["google", "google-vertex"]);
+    assert.equal(fast?.written, " Flash ");
+    assert.deepEqual(
+      ["fast", "smart", "lite"].map((name) => named(items, name).model?.family?.name),
+      ["flash", "pro", "flash_lite"],
+    );
     assert.equal(named(items, "parent").model, undefined);
   });
 

@@ -87,9 +87,14 @@ export function agentModel(value: unknown): AgentModel | undefined | string {
   if (typeof value !== "string") return `its ${AGENTS.modelKey} is not a tier name`;
   const tier = value.trim().toLowerCase();
   if (tier === "" || tier === AGENT_MODEL.inherit) return undefined;
-  const ids = AGENT_MODEL.tiers[tier];
-  if (!ids) return `its ${AGENTS.modelKey} ${value} is not an Antigravity model tier`;
-  return { provider: AGENT_MODEL.provider, ids, written: value };
+  const pattern = Object.hasOwn(AGENT_MODEL.tiers, tier) ? AGENT_MODEL.tiers[tier] : undefined;
+  if (!pattern) return `its ${AGENTS.modelKey} ${value} is not an Antigravity model tier`;
+  return {
+    providers: AGENT_MODEL.providers,
+    ids: [],
+    family: { name: tier, pattern },
+    written: value,
+  };
 }
 
 function readAgent(

@@ -23,7 +23,11 @@
         "dist/api/anthropic-messages.js": "ca324a711d1cd97d82801d6e155a2b618ce490518ecc3dbc73f2a46a934b2ee7",
         "dist/types.d.ts": "00a1cb4f061b4a9191b680311bc36582936d77ef3e1b6ef884141e201a6f4959",
         "dist/utils/validation.js": "5d26e3a8b3621d895f96f94b917b69c3ffc0f5b882cd1a899ed490ebca284e3f",
-        "dist/api/openai-responses-shared.js": "b3a84cba157b7284d56ecf1b32d5204076d93e41668a7f05a747d069bbff9e43"
+        "dist/api/openai-responses-shared.js": "b3a84cba157b7284d56ecf1b32d5204076d93e41668a7f05a747d069bbff9e43",
+        "dist/providers/data/anthropic.json": "3d0427b081c438e29e4e72216c5d0bb89f605730e259378ea4f51ec49756732f",
+        "dist/providers/data/openrouter.json": "6ab2ca0d499283cdd4fe5cd6123f4ec1b24858e774fd196190db359c748622ed",
+        "dist/providers/data/github-copilot.json": "26dcba5e21c9c362050a8051d5f2cabbb9e77cf160b2d735537c8285cc66a7dc",
+        "dist/providers/data/amazon-bedrock.json": "31d0307ee976371ad30c4a387ecd08472cf4325a955f4db7032141fc728f646f"
       },
       "reviewedAt": "2026-12-23T15:45:00Z",
       "reviewNote": "@earendil-works/pi-ai 1.11.0 from npm (integrity checked against the downloaded tarball); the cited file is byte-identical to 1.10.0, and every quote citing it was re-read."
@@ -131,10 +135,22 @@
         "README.md": "1173672aa15e645f7b00f84934c06a6503cdf1f5d02f63d3ef8ac5c82250ccac",
         "src/named-agents.ts": "29cd374ee645fa591cd0288546e7d1153a1babe3cbe29ff725dc929e76209ce6",
         "src/named-agent-launch.ts": "a9cce6797f9723c0106f7c041bef3b3e56a2bc3a26fb8e0d0330091600edbb02",
-        "src/subagent.ts": "2b5f8e80b351228606f1578b227dd42aa3bc3cc17283990509e8f230b3d5f9f6"
+        "src/subagent.ts": "2b5f8e80b351228606f1578b227dd42aa3bc3cc17283990509e8f230b3d5f9f6",
+        "src/schemas.ts": "ca3d49fe09c32efea1a53ecd24c73e53f64d900818348f461cc0c5510bf704ca"
       },
       "reviewedAt": "2026-12-27T12:00:00Z",
       "reviewNote": "pi-subagentura 4.8.0 from npm (npm pack; the tarball's sha512 equals the registry's dist.integrity), read without running it. The runtime agent registration event, the named-agent checks, the file-profile lookup and the launch-time model resolution are quoted from its README and sources."
+    },
+    "pi-subagentura-dev-pin": {
+      "kind": "local",
+      "package": "pi-subagentura",
+      "pin": [
+        "devDependencies",
+        "pi-subagentura"
+      ],
+      "artifact": "pi-subagentura-npm",
+      "reviewedAt": "2026-12-27T21:30:00Z",
+      "reviewNote": "Rosetta's tests run against this development pin of pi-subagentura, which must equal the reviewed npm artifact version."
     }
   },
   "claims": [
@@ -1787,6 +1803,102 @@
       "limits": "A listener that awaits before writing to the event payload would write after `emit` returns; pi-subagentura's listener does not.",
       "verification": "test",
       "reviewedAt": "2026-12-27T12:00:00Z"
+    },
+    {
+      "id": "PI-48",
+      "claim": "Pi's model registry names one model differently under each provider that serves it: Claude Sonnet 5.6 is claude-sonnet-5-6 under anthropic and anthropic/claude-sonnet-5.6 under openrouter, Sonnet 5.5 is claude-sonnet-5.5 under github-copilot and us.anthropic.claude-sonnet-5-5 under amazon-bedrock, where older models also carry a date and revision. `ModelRegistry.hasConfiguredAuth(model)` says whether Pi has credentials for the model's provider.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-ai-npm",
+          "file": "dist/providers/data/anthropic.json",
+          "locator": "model catalog, byte offset 12446",
+          "quote": "\"id\":\"claude-sonnet-5-6\",\"name\""
+        },
+        {
+          "artifact": "pi-ai-npm",
+          "file": "dist/providers/data/openrouter.json",
+          "locator": "model catalog, byte offset 15138",
+          "quote": "\"id\":\"anthropic/claude-sonnet-5.6\",\"name\""
+        },
+        {
+          "artifact": "pi-ai-npm",
+          "file": "dist/providers/data/github-copilot.json",
+          "locator": "model catalog, byte offset 7070",
+          "quote": "\"id\":\"claude-sonnet-5.5\",\"name\""
+        },
+        {
+          "artifact": "pi-ai-npm",
+          "file": "dist/providers/data/amazon-bedrock.json",
+          "locator": "model catalog, byte offset 101282",
+          "quote": "\"id\":\"us.anthropic.claude-sonnet-5-5\",\"name\""
+        },
+        {
+          "artifact": "pi-ai-npm",
+          "file": "dist/providers/data/amazon-bedrock.json",
+          "locator": "model catalog, byte offset 8486",
+          "quote": "\"id\":\"anthropic.claude-sonnet-4-5-20250929-v1:0\",\"name\""
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/model-registry.d.ts",
+          "locator": "ModelRegistry, line 32",
+          "quote": "    hasConfiguredAuth(model: Model<Api>): boolean;"
+        }
+      ],
+      "limits": "The naming forms are those of Pi 1.11.0's catalog; a provider that names models in another form is not covered.",
+      "verification": "test",
+      "reviewedAt": "2026-12-27T21:30:00Z"
+    },
+    {
+      "id": "PI-50",
+      "claim": "Pi fires `model_select` when the model changes through /model, model cycling or `pi.setModel()`, with the new model in `event.model`.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "docs/extensions.md",
+          "locator": "Model Events, model_select, line 935",
+          "quote": "Fired when the model changes via `/model` command, model cycling (`Ctrl+P`), or `pi.setModel()`."
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "docs/extensions.md",
+          "locator": "Model Events, model_select, line 939",
+          "quote": "  // event.model - newly selected model"
+        }
+      ],
+      "limits": "Restoring a session does not fire it.",
+      "verification": "test",
+      "reviewedAt": "2026-12-27T21:30:00Z"
+    },
+    {
+      "id": "PI-49",
+      "claim": "pi-subagentura does not show the model which named agents exist: the `agent` parameter description names none, and the only listing of named agents is the /subagentura-agents command, which shows each name and description to the user.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-subagentura-npm",
+          "file": "src/schemas.ts",
+          "locator": "agentProfile, lines 34-35",
+          "quote": "    description:\n      \"Named agent profile. Its instructions precede persona. Explicit model and thinkingLevel override profile defaults. Named agents require an exact registered provider/id or a unique bare ID.\","
+        },
+        {
+          "artifact": "pi-subagentura-npm",
+          "file": "src/named-agents.ts",
+          "locator": "registerNamedAgents, lines 260-265",
+          "quote": "  registerCommandWithTelemetry(pi, \"subagentura-agents\", {\n    description: \"List available named sub-agents\",\n    handler: async (_, ctx) => {\n      const lines = listNamedAgents(pi, ctx).map(\n        (agent) => agent.name + \": \" + agent.description,\n      );"
+        },
+        {
+          "artifact": "pi-subagentura-npm",
+          "file": "README.md",
+          "locator": "Named agents, line 181",
+          "quote": "| `/subagentura-agents` | List available named agent profiles                               |"
+        }
+      ],
+      "limits": "A negative claim: it rests on listNamedAgents having no other caller and on no tool or prompt text naming agents in 4.8.0.",
+      "verification": "test",
+      "reviewedAt": "2026-12-27T21:30:00Z"
     }
   ]
 }

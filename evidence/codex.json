@@ -114,7 +114,8 @@
         "codex-rs/utils/absolute-path/src/lib.rs": "440a15590df54797bf1911912f649ca6a1558248",
         "codex-rs/utils/home-dir/src/lib.rs": "caa43569c78bae9f5cc875092f378f4d935b8063",
         "codex-rs/utils/output-truncation/src/lib.rs": "b315b096d2b92f1c4ca19bb8126f5aa28c665909",
-        "codex-rs/utils/string/src/truncate.rs": "6ee66db0ff6125044a7753fe94d6c27a7487b2bd"
+        "codex-rs/utils/string/src/truncate.rs": "6ee66db0ff6125044a7753fe94d6c27a7487b2bd",
+        "codex-rs/core/src/tools/handlers/multi_agents_spec.rs": "04e0d85dd81731b650b7dfddd492b6593145c167"
       },
       "watch": {
         "track": "latest-release",
@@ -2112,6 +2113,40 @@
       "limits": "",
       "verification": "test",
       "reviewedAt": "2026-12-27T12:00:00Z"
+    },
+    {
+      "id": "CX-42",
+      "claim": "Codex lists its agent roles to the model in the description of spawn_agent's agent_type parameter, under 'Available roles:', each as its name and description (and a locked model or effort); without user-defined roles the parameter, and so the list, is left out.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/core/src/agent/role.rs",
+          "locator": "codex-rs/core/src/agent/role.rs:270",
+          "quote": "format!(\"Available roles:\\n{}\", formatted_roles.join(\"\\n\"))"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/core/src/agent/role.rs",
+          "locator": "codex-rs/core/src/agent/role.rs:309",
+          "quote": "format!(\"{name}: {{\\n{description}{locked_settings_note}\\n}}\")"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/core/src/tools/handlers/multi_agents_spec.rs",
+          "locator": "codex-rs/core/src/tools/handlers/multi_agents_spec.rs:706",
+          "quote": "\"Agent type override for the new agent. Omit unless explicitly asked. The selected role applies regardless of how much parent history is inherited.\\n{agent_type_description}\""
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/core/src/tools/spec_plan.rs",
+          "locator": "codex-rs/core/src/tools/spec_plan.rs:1930",
+          "quote": "expose_agent_type: !turn_context.config.agent_roles.is_empty(),"
+        }
+      ],
+      "limits": "Codex lists no tools per role.",
+      "verification": "test",
+      "reviewedAt": "2026-12-27T21:30:00Z"
     }
   ]
 }

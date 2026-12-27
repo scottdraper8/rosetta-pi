@@ -69,7 +69,9 @@ not). A test that can pass because nothing ran at all is not evidence.
 Each layer establishes no more than its setup reaches:
 
 - `tests/e2e/`: real Pi (`createAgentSession`, `SessionManager.inMemory()`, the pi-ai faux
-  provider), real `sh` hook scripts, a temporary `HOME` and real git repositories. One scenario
+  provider, Pi's own model registry), real `sh` hook scripts, a temporary `HOME` and real git
+  repositories. Subagent tests load the pinned pi-subagentura from its package manifest, as Pi
+  loads an installed package, and launch its subagents. One scenario
   per file, so each file's process keeps its own `HOME`. These establish how rosetta behaves as a
   Pi extension.
 - `tests/oracle/`: harness objects checked against upstream artifacts (schemas, scenario
@@ -90,7 +92,7 @@ ledger; the tests establish that rosetta matches the ledger.
 | temporary `HOME`, `CODEX_HOME`, `GROK_HOME` | the user's homes | existing user configuration and managed settings |
 | synthetic `ExecResult` (unit checks) | a spawned hook | process timing, signals, output limits |
 | captured schema strings, migrations, scenarios | the running harness | behavior the artifact does not encode |
-| `tests/support/subagentura.ts` registry double | pi-subagentura's runtime agent registry | its value checks (names, description, prompt, model), file profiles, the agent limit, launching subagents |
+| test UI context | Pi's interactive UI | rendering; it answers confirmations as set and records notifications, widgets and working messages |
 
 A claim whose truth depends on an omitted semantic is not settled by the substitute; it stays a
 ledger-only claim or needs a different experiment.

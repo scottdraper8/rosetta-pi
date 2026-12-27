@@ -158,7 +158,7 @@ describe("Codex custom agents", () => {
     });
     const deep = named(found, "deep");
     assert.deepEqual(deep?.model, {
-      provider: "openai",
+      providers: ["openai", "openai-codex"],
       ids: ["gpt-6.2-sol"],
       written: "gpt-6.2-sol",
     });

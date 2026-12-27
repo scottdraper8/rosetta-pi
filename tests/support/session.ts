@@ -1,4 +1,5 @@
 import {
+  type FauxModelDefinition,
   type FauxResponseStep,
   fauxAssistantMessage,
   fauxProvider,
@@ -29,17 +30,25 @@ export const reply = (text: string) => fauxAssistantMessage(text);
 
 export interface PiObservation {
   projectTrusted: boolean | undefined;
-  toolResults: { toolName: string; isError: boolean; text: string }[];
+  toolResults: { toolName: string; isError: boolean; text: string; details: unknown }[];
   systemPrompts: string[];
   requests: { role: string; text: string }[][];
+  /** The tools offered with each model request, by name and description. */
+  requestTools: { name: string; description: string }[][];
+  /** The reasoning level each model request asked for. */
+  requestReasoning: (string | undefined)[];
 }
 
 export interface StartOptions {
   env: TestEnv;
   cwd?: string;
   responses?: FauxResponseStep[];
+  /** The scripted models to register; the first is the session's model. */
+  fauxModels?: FauxModelDefinition[];
   extension?: ExtensionFactory;
   extensions?: ExtensionFactory[];
+  /** Extension entry files Pi loads itself, as it loads installed packages. */
+  extensionPaths?: string[];
   confirm?: boolean;
   tools?: string[];
   mode?: "print";
@@ -52,6 +61,7 @@ export interface TestSession {
   confirms: { title: string; message: string }[];
   workingMessages: (string | undefined)[];
   widgets: Map<string, readonly string[]>;
+  notifications: string[];
   prompt(text: string): Promise<void>;
   end(): Promise<void>;
 }
@@ -77,11 +87,10 @@ export async function loadRosetta(): Promise<ExtensionFactory> {
 export async function startSession(options: StartOptions): Promise<TestSession> {
   const { env } = options;
   const cwd = options.cwd ?? env.repo;
-  const faux = fauxProvider();
+  const faux = fauxProvider(options.fauxModels ? { models: options.fauxModels } : undefined);
   const modelRuntime = await ModelRuntime.create({
     authPath: `${env.agentDir}/auth.json`,
     modelsPath: null,
-    refreshOnCreate: false,
   });
   modelRuntime.registerNativeProvider(faux.provider);
   const model = faux.getModel();
@@ -95,6 +104,8 @@ export async function startSession(options: StartOptions): Promise<TestSession> 
     toolResults: [],
     systemPrompts: [],
     requests: [],
+    requestTools: [],
+    requestReasoning: [],
   };
   const observer: ExtensionFactory = (pi: ExtensionAPI) => {
     pi.on("session_start", (_event, ctx) => {
@@ -105,6 +116,7 @@ export async function startSession(options: StartOptions): Promise<TestSession> 
         toolName: event.toolName,
         isError: event.isError,
         text: textOf(event.content),
+        details: event.details,
       });
     });
   };
@@ -115,6 +127,7 @@ export async function startSession(options: StartOptions): Promise<TestSession> 
     agentDir: env.agentDir,
     settingsManager,
     extensionFactories: [observer, ...(options.extensions ?? []), rosetta],
+    additionalExtensionPaths: options.extensionPaths ?? [],
   });
   await resourceLoader.reload();
 
@@ -130,7 +143,8 @@ export async function startSession(options: StartOptions): Promise<TestSession> 
     tools: options.tools ?? ["read", "bash", "edit", "write"],
   });
 
-  const recordRequest: FauxResponseStep = (context) => {
+  const recordRequest: FauxResponseStep = (context, streamOptions) => {
+    observed.requestReasoning.push(streamOptions?.reasoning);
     const messages = context.messages.map((message) => {
       const sections = (message as { sections?: Record<string, string | null> }).sections ?? {};
       const extra = Object.values(sections).filter((value) => typeof value === "string");
@@ -146,6 +160,17 @@ export async function startSession(options: StartOptions): Promise<TestSession> 
         .join("\n"),
     );
     observed.requests.push(messages);
+    const tools = new Map<string, string>();
+    for (const message of context.messages) {
+      if (message.role !== "system") continue;
+      const system = message as {
+        toolsAdded?: { name: string; description: string }[];
+        toolsRemoved?: { name: string }[];
+      };
+      for (const tool of system.toolsRemoved ?? []) tools.delete(tool.name);
+      for (const tool of system.toolsAdded ?? []) tools.set(tool.name, tool.description);
+    }
+    observed.requestTools.push([...tools].map(([name, description]) => ({ name, description })));
     return fauxAssistantMessage("");
   };
   const wrap = (step: FauxResponseStep): FauxResponseStep => {
@@ -159,6 +184,7 @@ export async function startSession(options: StartOptions): Promise<TestSession> 
   const confirms: { title: string; message: string }[] = [];
   const workingMessages: (string | undefined)[] = [];
   const widgets = new Map<string, readonly string[]>();
+  const notifications: string[] = [];
   const bindings: Parameters<AgentSession["bindExtensions"]>[0] = {};
   if (options.confirm !== undefined) {
     const answer = options.confirm;
@@ -172,6 +198,7 @@ export async function startSession(options: StartOptions): Promise<TestSession> 
         if (Array.isArray(lines)) widgets.set(key, [...lines]);
         else widgets.delete(key);
       },
+      (message) => notifications.push(message),
     );
   }
   if (options.mode === "print") {
@@ -197,6 +224,7 @@ export async function startSession(options: StartOptions): Promise<TestSession> 
     confirms,
     workingMessages,
     widgets,
+    notifications,
     async prompt(text) {
       await session.prompt(text);
       if (options.mode !== "print") await session.waitForIdle();
@@ -212,13 +240,14 @@ function uiContext(
   confirm: (title: string, message: string) => Promise<boolean>,
   setWorkingMessage: (message?: string) => void,
   setWidget: (key: string, lines: unknown) => void,
+  notify: (message: string) => void,
 ): ExtensionUIContext {
   const noop = () => {};
   const base = {
     select: async () => undefined,
     confirm,
     input: async () => undefined,
-    notify: noop,
+    notify,
     onTerminalInput: () => noop,
     setStatus: noop,
     setWorkingMessage,

@@ -178,8 +178,11 @@ Each harness's custom agent definitions become named agents in Pi when the
 start, after `/reload` and after a trust change, Rosetta registers each agent on Pi's event bus
 with `pi-subagentura:runtime-agent-register:v1`, giving its description, prompt, Pi tool names,
 model and thinking level. The model calls it by name, for example `subagent_isolated` with
-`{ "agent": "reviewer", "task": "..." }`, and `/subagentura-agents` lists it. Without
-pi-subagentura, `/rosetta` still lists the agents it found and says that none were registered.
+`{ "agent": "reviewer", "task": "..." }`, and `/subagentura-agents` lists it. Because
+pi-subagentura does not tell the model which named agents exist, Rosetta adds the registered agents
+to Pi's system prompt, one `- name: description (tools: ...)` line each, as each harness shows its
+own agents to its model. Without pi-subagentura, `/rosetta` still lists the agents it found and
+says that none were registered.
 
 | Harness | Agent files, in order | Format |
 | --- | --- | --- |
@@ -193,9 +196,10 @@ without `name` is documentation, and a name starting with `-`, containing `:` or
 characters is skipped. Read, Edit and MultiEdit, Write, Bash, PowerShell, Grep and Glob become
 Pi's `read`, `edit`, `write`, `bash` and `ls`, `powershell`, `grep` and `find`; a specifier such
 as `Bash(git *)` is dropped, `disallowedTools` is removed first, and `disallowedTools` alone
-narrows Pi's built-in tools. `model` aliases become `anthropic` models (`opus` and `sonnet` the
-5.6 versions, `haiku` Haiku 5.5, `fable` Fable 5.2) unless `ANTHROPIC_DEFAULT_<FAMILY>_MODEL` pins
-another id; `inherit` keeps the parent's model, and `CLAUDE_CODE_SUBAGENT_MODEL` and
+narrows Pi's built-in tools. The `model` aliases `opus`, `sonnet`, `haiku` and `fable` select the
+newest model of that family Pi knows, unless `ANTHROPIC_DEFAULT_<FAMILY>_MODEL` pins another id;
+while the session runs a model of the family, the alias runs on that model, following model
+switches. `inherit` keeps the parent's model, and `CLAUDE_CODE_SUBAGENT_MODEL` and
 `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` apply as in Claude Code. `effort` becomes the thinking level of
 the same name, overridden by `CLAUDE_CODE_EFFORT_LEVEL` and filled in by
 `CLAUDE_CODE_SUBAGENT_EFFORT`; these variables are read from the `env` blocks of managed and user
@@ -205,8 +209,8 @@ keeps agents from registering.
 Codex roles follow Codex's own rules: a standalone file needs `name`, `description` and
 `developer_instructions`; a file a `[agents.<name>]` table names may omit the name and instructions;
 within a folder the first role of a name wins, and a later folder's role keeps the description and
-file it lacks from an earlier one. `developer_instructions` becomes the prompt, `model` an `openai`
-model, and `model_reasoning_effort` the thinking level (`none` is `off`), each falling back to
+file it lacks from an earlier one. `developer_instructions` becomes the prompt, `model` the model,
+and `model_reasoning_effort` the thinking level (`none` is `off`), each falling back to
 `agents.default_subagent_model` and `agents.default_subagent_reasoning_effort`.
 `features.shell_tool = false` leaves only `edit` and `write`. Sandbox, approval, provider and MCP
 settings in a role file are ignored, as in Codex. `agents.enabled = false` loads no Codex agent
@@ -222,8 +226,8 @@ after a Grok built-in such as `explore` or `plan` is skipped. `tools` takes Grok
 Code names, which become Pi's `bash`, `read`, `write`, `edit`, `grep`, and `find` and `ls`; a name
 Grok does not know keeps every tool, as in Grok. `disallowedTools` removes tools by Grok name
 only. `capabilityMode` keeps Pi's reading tools (`read-only`) and adds `edit` and `write`
-(`read-write`) or `bash` (`execute`). `model` becomes an `xai` model, after a `[subagents.models]`
-pin in `$GROK_HOME/config.toml`, and `effort` the thinking level of the same name.
+(`read-write`) or `bash` (`execute`). `model` becomes the model, after a `[subagents.models]` pin
+in `$GROK_HOME/config.toml`, and `effort` the thinking level of the same name.
 `GROK_SUBAGENTS` or `[subagents] enabled = false` turns Grok agents off, and `[subagents.toggle]`
 turns off one. Grok's `.claude/agents` folders are left to the Claude Code adapter.
 
@@ -233,23 +237,26 @@ unknown `model` tier or `commandExecutionPolicy` skips the file. `tools` counts 
 `excludeDefaultComponents: true`, and then `run_command`, `read_file`, `write_file`, `edit_file`,
 `grep_search`, `find_by_name` and `list_dir` become Pi's `bash`, `read`, `write`, `edit`, `grep`,
 `find` and `ls`, and no other tool is given; otherwise the agent keeps Pi's usual tools. The tiers
-`flash`, `pro` and `flash_lite` become the `google` models `gemini-flash-latest`,
-`gemini-pro-latest` and `gemini-flash-lite-latest`, and `inherit` keeps the parent's model.
+`flash`, `pro` and `flash_lite` select the newest Gemini model of the tier Pi knows
+(`gemini-<version>-flash`, `gemini-<version>-pro` or its preview, `gemini-<version>-flash-lite`),
+and `inherit` keeps the parent's model.
 
 Tool names are translated to Pi's, and a tool or setting a Pi subagent cannot apply is listed as
-unsupported in `/rosetta`. A model is resolved against Pi's model registry: the first candidate id
-Pi knows under the harness's provider, else that exact id under any one provider, looking first
-among providers Pi has credentials for (so a Codex model resolves to `openai-codex` when that is the
-provider you are signed in to); when none matches, the agent is registered without a model and
-`/rosetta` reports the dropped model. Project agents load only when the project is trusted;
-otherwise they are listed as withheld. When two agents share a name, the one from the highest scope
-(managed, then project, then user) wins, and within a scope the earlier harness in registry order;
-the others are listed as duplicates. An agent whose name is also a pi-subagentura profile file
-(`agents/<name>.md` in Pi's agent directory, or `.pi/agents/<name>.md` in a project Pi trusts when
-`PI_SUBAGENTURA_PROJECT_AGENTS=1`) is not registered, so that profile stays usable, and `/rosetta`
-reports the clash. An agent whose name or prompt pi-subagentura would refuse is reported instead of
-registered. A description becomes one line, cut at 1024 characters, and a tool name or thinking
-level pi-subagentura would refuse is dropped and reported.
+unsupported in `/rosetta`. A model is resolved against Pi's model registry, whatever a provider
+calls it: `claude-sonnet-5-6`, `anthropic/claude-sonnet-5.6` and `claude-sonnet-5.6` are the same
+model. Providers Pi has credentials for come first, preferring the session's own provider and then
+the harness's (`anthropic`, `openai` and `openai-codex`, `xai`, `google` and `google-vertex`), so a
+Claude agent runs on OpenRouter or Bedrock when that is where you are signed in; without
+credentials, the harness's own provider is used. When no provider has the model, the agent is
+registered without one and `/rosetta` reports the dropped model. Project agents load only when the
+project is trusted; otherwise they are listed as withheld. When two agents share a name, the one
+from the highest scope (managed, then project, then user) wins, and within a scope the earlier
+harness in registry order; the others are listed as duplicates. An agent whose name is also a
+pi-subagentura profile file (`agents/<name>.md` in Pi's agent directory, or `.pi/agents/<name>.md`
+in a project Pi trusts when `PI_SUBAGENTURA_PROJECT_AGENTS=1`) is not registered, so that profile
+stays usable, and `/rosetta` reports the clash. An agent pi-subagentura refuses is reported with its
+error. A description becomes one line, cut at 1024 characters, because pi-subagentura accepts no
+longer or multi-line description.
 
 ## Deduplication
 

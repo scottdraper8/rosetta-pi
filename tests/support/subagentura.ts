@@ -1,121 +1,86 @@
-import type { ExtensionAPI, ExtensionFactory } from "@earendil-works/pi-coding-agent";
+import { readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import type { TestEnv } from "./env.ts";
+import { reply, startSession, type TestSession, toolTurn } from "./session.ts";
 
-export const REGISTER_EVENT = "pi-subagentura:runtime-agent-register:v1";
+const ROOT = resolve(import.meta.dirname, "..", "..");
 
-export interface RuntimeDefinition {
-  description: string;
+/** pi-subagentura's extension entry, as its package manifest names it for Pi. */
+export function subagenturaExtension(): string {
+  const dir = join(ROOT, "node_modules", "pi-subagentura");
+  const manifest = JSON.parse(readFileSync(join(dir, "package.json"), "utf8")) as {
+    pi: { extensions: string[] };
+  };
+  const [entry] = manifest.pi.extensions;
+  if (!entry) throw new Error("pi-subagentura names no Pi extension");
+  return resolve(dir, entry);
+}
+
+/** Rosetta's extension entry, as its package manifest names it for Pi. */
+export function rosettaExtension(): string {
+  const manifest = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as {
+    pi: { extensions: string[] };
+  };
+  const [entry] = manifest.pi.extensions;
+  if (!entry) throw new Error("rosetta names no Pi extension");
+  return resolve(ROOT, entry);
+}
+
+/** The named agents pi-subagentura's /subagentura-agents command lists, by name. */
+export async function listedAgents(session: TestSession): Promise<Map<string, string>> {
+  const before = session.notifications.length;
+  await session.prompt("/subagentura-agents");
+  const [message] = session.notifications.slice(before);
+  if (message === undefined) throw new Error("/subagentura-agents notified nothing");
+  const agents = new Map<string, string>();
+  if (message === "No named agents available.") return agents;
+  for (const line of message.split("\n")) {
+    const split = line.indexOf(": ");
+    agents.set(line.slice(0, split), line.slice(split + 2));
+  }
+  return agents;
+}
+
+export interface Launch {
+  /** What /subagentura-agents listed before the launch. */
+  listed: Map<string, string>;
+  isError: boolean;
+  text: string;
+  /** The subagent's first model request: its system prompt, tools and reasoning level. */
   systemPrompt: string;
-  tools?: string[];
-  model?: string;
-  thinkingLevel?: string;
+  tools: string[];
+  reasoning: string | undefined;
 }
-
-export interface SubagenturaStore {
-  agents: Map<string, RuntimeDefinition>;
-  log: string[];
-  requests: Array<{ name: unknown; definition: unknown; version: unknown }>;
-}
-
-export function subagenturaStore(): SubagenturaStore {
-  return { agents: new Map(), log: [], requests: [] };
-}
-
-const DEFINITION_FIELDS = new Set([
-  "description",
-  "systemPrompt",
-  "tools",
-  "model",
-  "thinkingLevel",
-]);
 
 /**
- * A stand-in for pi-subagentura 4.8.0's runtime agent registry, built from its README (Named agents,
- * lines 708-717):
- *
- * > pi.events.emit("pi-subagentura:runtime-agent-register:v1", request);
- * > if (!request.result) throw new Error("pi-subagentura is not loaded");
- * > if (!request.result.ok) throw request.result.error;
- * > const { registration } = request.result;
- * >
- * > Call `registration.dispose()` to remove the profile. Runtime definitions take
- * > an optional tool array, `model` and `thinkingLevel`. A second registration with
- * > the same name fails.
- *
- * The store outlives a reload, so a registration that was never disposed still holds its name.
+ * Starts a Pi session with the installed pi-subagentura and rosetta, has the scripted model launch
+ * the named agent with subagent_isolated, and returns what the subagent's model request carried.
  */
-export function subagenturaDouble(store: SubagenturaStore): ExtensionFactory {
-  return (pi: ExtensionAPI) => {
-    pi.events.on(REGISTER_EVENT, (data) => {
-      const request = data as {
-        version?: unknown;
-        name?: unknown;
-        definition?: unknown;
-        result?: unknown;
-      };
-      if (typeof request !== "object" || request === null || request.result !== undefined) return;
-      store.requests.push({
-        version: request.version,
-        name: request.name,
-        definition: structuredClone(request.definition),
-      });
-      const name = request.name;
-      const definition = request.definition as RuntimeDefinition | undefined;
-      if (
-        request.version !== 1 ||
-        typeof name !== "string" ||
-        typeof definition !== "object" ||
-        definition === null ||
-        Object.keys(definition).some((key) => !DEFINITION_FIELDS.has(key))
-      ) {
-        store.log.push(`refuse ${String(name)}`);
-        request.result = { ok: false, error: new Error("Invalid named agent definition") };
-        return;
-      }
-      if (store.agents.has(name)) {
-        store.log.push(`refuse ${name}`);
-        request.result = { ok: false, error: new Error(`Ambiguous named agent: ${name}`) };
-        return;
-      }
-      const stored = structuredClone(definition);
-      store.agents.set(name, stored);
-      store.log.push(`register ${name}`);
-      request.result = {
-        ok: true,
-        registration: {
-          dispose() {
-            store.log.push(`dispose ${name}`);
-            if (store.agents.get(name) === stored) store.agents.delete(name);
-          },
-        },
-      };
-    });
+export async function launchAgent(env: TestEnv, cwd: string, name: string): Promise<Launch> {
+  const session = await startSession({
+    env,
+    cwd,
+    confirm: true,
+    tools: ["read", "bash", "edit", "write", "subagent_isolated"],
+    extensionPaths: [subagenturaExtension()],
+    fauxModels: [{ id: "faux-1", reasoning: true }],
+    responses: [
+      toolTurn("subagent_isolated", { agent: name, task: "do the job", async: false }),
+      reply("child done"),
+      reply("parent done"),
+    ],
+  });
+  const listed = await listedAgents(session);
+  await session.prompt("go");
+  await session.end();
+  const [result] = session.observed.toolResults;
+  const child = listed.has(name) && result && !result.isError ? 1 : -1;
+  return {
+    listed,
+    isError: result?.isError ?? true,
+    text: result?.text ?? "",
+    systemPrompt: session.observed.systemPrompts[child] ?? "",
+    tools: session.observed.requestTools[child]?.map((tool) => tool.name) ?? [],
+    reasoning: session.observed.requestReasoning[child],
   };
-}
-
-/** Records every registration request and answers none, as Pi's event bus does without pi-subagentura. */
-export function registrationObserver(store: SubagenturaStore): ExtensionFactory {
-  return (pi: ExtensionAPI) => {
-    pi.events.on(REGISTER_EVENT, (data) => {
-      const request = data as { version?: unknown; name?: unknown; definition?: unknown };
-      store.requests.push({
-        version: request.version,
-        name: request.name,
-        definition: structuredClone(request.definition),
-      });
-    });
-  };
-}
-
-/** pi-subagentura 4.8.0 `resolveNamedModel` as its README states it (lines 665-667). */
-export function launchModel(
-  known: ReadonlyArray<{ provider: string; id: string }>,
-  requested: string,
-): string | Error {
-  const qualified = requested.includes("/");
-  const matches = known.filter(
-    ({ provider, id }) => (qualified ? `${provider}/${id}` : id) === requested,
-  );
-  const [only] = matches;
-  if (matches.length === 1 && only) return `${only.provider}/${only.id}`;
-  return new Error(matches.length ? `Ambiguous model ${requested}` : `Unknown model ${requested}`);
 }

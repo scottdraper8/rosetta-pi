@@ -923,7 +923,7 @@
   },
   "CC-63": {
     "disposition": "diverges",
-    "note": "opus, sonnet, haiku and fable become the anthropic ids claude-opus-5-6, claude-sonnet-5-6, claude-haiku-5-5 and claude-fable-5-2, or the id ANTHROPIC_DEFAULT_<FAMILY>_MODEL pins; any other value is tried as written; inherit and no model inherit the parent's. CLAUDE_CODE_SUBAGENT_MODEL fills in a missing field, and CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1 replaces the field with it or with the parent's model. These variables are read from the env blocks of managed, then user settings, then the environment. Deliberate: project and local settings env blocks are not read for them, because agent discovery does not wait for Rosetta's trust decision. Deliberate: aliases resolve as on the Anthropic API whatever provider Pi uses. Not reproducible in Pi: pi-subagentura fixes a profile's model at registration, so a family alias cannot follow a parent running another version of that family.",
+    "note": "opus, sonnet, haiku and fable select the newest model of that family Pi knows (PI-48), or the id ANTHROPIC_DEFAULT_<FAMILY>_MODEL pins; while the parent session runs a model of the family, the alias runs on that model, and agents are registered again when the parent's model changes (PI-50). Any other value is tried as written; inherit and no model inherit the parent's. CLAUDE_CODE_SUBAGENT_MODEL fills in a missing field, and CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1 replaces the field with it or with the parent's model. These variables are read from the env blocks of managed, then user settings, then the environment. Deliberate: project and local settings env blocks are not read for them, because agent discovery does not wait for Rosetta's trust decision. Deliberate: an alias takes the newest version Pi knows under whichever provider serves it, instead of each Claude provider's own version table, so it stays current as Pi's catalog changes. Deliberate: a parent running a model of the family wins over ANTHROPIC_DEFAULT_<FAMILY>_MODEL, because the docs do not order the two.",
     "sites": [
       {
         "file": "src/harnesses/claude/agents.ts",
@@ -936,6 +936,10 @@
       {
         "file": "src/harnesses/claude/profile.ts",
         "symbol": "AGENT_MODELS"
+      },
+      {
+        "file": "src/models.ts",
+        "symbol": "resolveModel"
       }
     ]
   },
@@ -1427,6 +1431,20 @@
       {
         "file": "src/harnesses/claude/hooks.ts",
         "symbol": "RULES"
+      }
+    ]
+  },
+  "CC-67": {
+    "disposition": "diverges",
+    "note": "Each agent pi-subagentura registered is listed in a rosetta-agents section of Pi's system prompt as `- name: description (tools: ...)`, under a heading that says to pass the name as pi-subagentura's `agent` parameter (PI-49). The list is rebuilt before every agent run. Deliberate: the agents of all four harnesses share one list in Claude Code's line format, because one pi-subagentura tool launches them all. Not reproducible in Pi: the list goes in the system prompt rather than in system messages, because the launching tool is pi-subagentura's.",
+    "sites": [
+      {
+        "file": "src/agents.ts",
+        "symbol": "AGENT_LIST"
+      },
+      {
+        "file": "src/agents.ts",
+        "symbol": "registerAgents"
       }
     ]
   }

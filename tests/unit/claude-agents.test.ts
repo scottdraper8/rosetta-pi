@@ -5,6 +5,9 @@ import type { AgentFile, Harness } from "../../src/harnesses/types.ts";
 import { createTestEnv, json } from "../support/env.ts";
 import { discoveryContext, loadHarness } from "../support/harness.ts";
 
+const modelName = (model: AgentFile["model"]) =>
+  model === undefined ? "inherit" : (model.ids[0] ?? `family ${model.family?.name}`);
+
 const env = createTestEnv();
 after(() => env.dispose());
 
@@ -133,25 +136,25 @@ test("CC-62: tools map to Pi tools (Read, Grep, Glob, Bash) and specifiers are d
   assert.equal((await s.named("everything")).tools, undefined, "no tools field keeps every tool");
 });
 
-test("CC-63: model aliases select Opus 5.6, Sonnet 5.6, Haiku 5.5 and Fable 5.2 on Anthropic unless ANTHROPIC_DEFAULT_<FAMILY>_MODEL pins another id; a full id passes through; inherit and no model inherit (oracle: Claude model-config docs, Model aliases; sub-agents docs, Choose a model)", async () => {
+test("CC-63: a model alias names its Claude family under anthropic and follows the parent's model, unless ANTHROPIC_DEFAULT_<FAMILY>_MODEL pins an id; a full id passes through; inherit and no model inherit (oracle: Claude model-config docs, Model aliases; sub-agents docs, Choose a model and Which version a model alias selects)", async () => {
   const s = setup("cc63-alias");
   for (const model of ["opus", "sonnet", "haiku", "fable", "claude-opus-5-5", "inherit"])
     s.agentFile(s.projectAgents, `${model}.md`, { name: `m-${model}`, description: "d", model });
   s.agentFile(s.projectAgents, "none.md", { name: "m-none", description: "d" });
   const ids = async (vars: Record<string, string> = {}) =>
-    Object.fromEntries(
-      (await s.agents(vars)).map((agent) => [agent.name, agent.model?.ids[0] ?? "inherit"]),
-    );
+    Object.fromEntries((await s.agents(vars)).map((agent) => [agent.name, modelName(agent.model)]));
   assert.deepEqual(await ids(), {
-    "m-opus": "claude-opus-5-6",
-    "m-sonnet": "claude-sonnet-5-6",
-    "m-haiku": "claude-haiku-5-5",
-    "m-fable": "claude-fable-5-2",
+    "m-opus": "family opus",
+    "m-sonnet": "family sonnet",
+    "m-haiku": "family haiku",
+    "m-fable": "family fable",
     "m-claude-opus-5-5": "claude-opus-5-5",
     "m-inherit": "inherit",
     "m-none": "inherit",
   });
-  assert.equal((await s.named("m-sonnet")).model?.provider, "anthropic");
+  const sonnet = (await s.named("m-sonnet")).model;
+  assert.deepEqual(sonnet?.providers, ["anthropic"]);
+  assert.equal(sonnet?.followParent, true);
   assert.equal(
     (await ids({ ANTHROPIC_DEFAULT_OPUS_MODEL: "claude-opus-4-8" }))["m-opus"],
     "claude-opus-4-8",
@@ -164,17 +167,15 @@ test("CC-63: CLAUDE_CODE_SUBAGENT_MODEL fills in only when the model field is ab
   s.agentFile(s.projectAgents, "b.md", { name: "inheriting", description: "d", model: "inherit" });
   s.agentFile(s.projectAgents, "c.md", { name: "unset", description: "d" });
   const ids = async (vars: Record<string, string>) =>
-    Object.fromEntries(
-      (await s.agents(vars)).map((agent) => [agent.name, agent.model?.ids[0] ?? "inherit"]),
-    );
+    Object.fromEntries((await s.agents(vars)).map((agent) => [agent.name, modelName(agent.model)]));
   assert.deepEqual(await ids({ CLAUDE_CODE_SUBAGENT_MODEL: "haiku" }), {
-    fielded: "claude-opus-5-6",
+    fielded: "family opus",
     inheriting: "inherit",
-    unset: "claude-haiku-5-5",
+    unset: "family haiku",
   });
   assert.deepEqual(
     await ids({ CLAUDE_CODE_SUBAGENT_MODEL: "haiku", CLAUDE_CODE_SUBAGENT_MODEL_FORCE: "1" }),
-    { fielded: "claude-haiku-5-5", inheriting: "claude-haiku-5-5", unset: "claude-haiku-5-5" },
+    { fielded: "family haiku", inheriting: "family haiku", unset: "family haiku" },
   );
   assert.deepEqual(await ids({ CLAUDE_CODE_SUBAGENT_MODEL_FORCE: "1" }), {
     fielded: "inherit",
@@ -185,7 +186,7 @@ test("CC-63: CLAUDE_CODE_SUBAGENT_MODEL fills in only when the model field is ab
     join(s.config, "settings.json"),
     json({ env: { CLAUDE_CODE_SUBAGENT_MODEL: "sonnet" } }),
   );
-  assert.equal((await ids({ CLAUDE_CODE_SUBAGENT_MODEL: "haiku" })).unset, "claude-sonnet-5-6");
+  assert.equal((await ids({ CLAUDE_CODE_SUBAGENT_MODEL: "haiku" })).unset, "family sonnet");
 });
 
 test("CC-63: project settings env blocks do not choose agent models (reason: agent discovery runs before Rosetta's trust decision applies)", async () => {
@@ -197,8 +198,8 @@ test("CC-63: project settings env blocks do not choose agent models (reason: age
   );
   assert.equal((await s.named("unset")).model, undefined);
   assert.equal(
-    (await s.named("unset", { CLAUDE_CODE_SUBAGENT_MODEL: "haiku" })).model?.ids[0],
-    "claude-haiku-5-5",
+    modelName((await s.named("unset", { CLAUDE_CODE_SUBAGENT_MODEL: "haiku" })).model),
+    "family haiku",
     "control: the shell variable applies",
   );
 });

@@ -2660,6 +2660,41 @@
       "limits": "These rules are documented only for Claude. Async hooks follow separate one-line rules.",
       "verification": "ledger",
       "reviewedAt": "2026-12-24T15:00:00Z"
+    },
+    {
+      "id": "CC-67",
+      "claim": "Claude Code shows the model its available subagents: Claude picks one by its description, and the Agent tool says the available agent types are listed in system messages headed 'Available agent types for the Agent tool:', each entry naming the agent's tools.",
+      "status": "partial",
+      "evidence": [
+        {
+          "artifact": "claude-docs-sub-agents",
+          "locator": "Create custom subagents",
+          "quote": "Claude uses each subagent's description to decide when to delegate tasks. When you create a subagent, write a clear description so Claude knows when to use it."
+        },
+        {
+          "artifact": "claude-docs-sub-agents",
+          "locator": "Understand automatic delegation",
+          "quote": "Claude automatically delegates tasks based on the task description in your request, the `description` field in subagent configurations, and current context."
+        },
+        {
+          "artifact": "claude-code-darwin-arm64",
+          "locator": "package/claude byte offset 81310951",
+          "quote": "Available agent types are listed in <system-reminder> messages in the conversation."
+        },
+        {
+          "artifact": "claude-code-darwin-arm64",
+          "locator": "package/claude byte offset 82428479",
+          "quote": "Available agent types for the Agent tool:"
+        },
+        {
+          "artifact": "claude-code-darwin-arm64",
+          "locator": "package/claude byte offset 82411797",
+          "quote": "(Tools: All tools except "
+        }
+      ],
+      "limits": "The binary gives the heading and a tools fragment; the full entry layout `- name: description (Tools: ...)` is not established by these strings.",
+      "verification": "test",
+      "reviewedAt": "2026-12-27T21:30:00Z"
     }
   ]
 }

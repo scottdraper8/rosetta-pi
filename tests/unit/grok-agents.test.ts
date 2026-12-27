@@ -271,7 +271,7 @@ describe("Grok agents", () => {
     const found = grok.agents(s.context());
     assert.equal(byName(found.items, "parent").model, undefined);
     assert.deepEqual(byName(found.items, "direct").model, {
-      provider: "xai",
+      providers: ["xai"],
       ids: ["grok-4.6"],
       written: "grok-4.6",
     });

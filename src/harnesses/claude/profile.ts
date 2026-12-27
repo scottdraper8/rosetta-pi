@@ -734,16 +734,16 @@ export const AGENT_TOOLS = {
 } as const;
 
 export const AGENT_MODELS = {
-  claims: ["CC-63"],
+  claims: ["CC-63", "PI-48"],
   key: "model",
   inherit: "inherit",
-  provider: "anthropic",
+  providers: ["anthropic"],
   aliases: {
-    opus: { id: "claude-opus-5-6", env: "ANTHROPIC_DEFAULT_OPUS_MODEL" },
-    sonnet: { id: "claude-sonnet-5-6", env: "ANTHROPIC_DEFAULT_SONNET_MODEL" },
-    haiku: { id: "claude-haiku-5-5", env: "ANTHROPIC_DEFAULT_HAIKU_MODEL" },
-    fable: { id: "claude-fable-5-2", env: "ANTHROPIC_DEFAULT_FABLE_MODEL" },
-  } as Readonly<Record<string, { id: string; env: string }>>,
+    opus: { family: /^claude-opus-(\d+(?:-\d+)*)$/, env: "ANTHROPIC_DEFAULT_OPUS_MODEL" },
+    sonnet: { family: /^claude-sonnet-(\d+(?:-\d+)*)$/, env: "ANTHROPIC_DEFAULT_SONNET_MODEL" },
+    haiku: { family: /^claude-haiku-(\d+(?:-\d+)*)$/, env: "ANTHROPIC_DEFAULT_HAIKU_MODEL" },
+    fable: { family: /^claude-fable-(\d+(?:-\d+)*)$/, env: "ANTHROPIC_DEFAULT_FABLE_MODEL" },
+  } as Readonly<Record<string, { family: RegExp; env: string }>>,
   defaultEnv: "CLAUDE_CODE_SUBAGENT_MODEL",
   forceEnv: "CLAUDE_CODE_SUBAGENT_MODEL_FORCE",
   forceOn: "1",

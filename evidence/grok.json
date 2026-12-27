@@ -33,7 +33,9 @@
         "crates/codegen/xai-grok-shell/src/config/mod.rs": "568b51d0631e3fb2f1331b107501a5f9b1b72ea3",
         "crates/codegen/xai-grok-shell/src/session/acp_session_impl/turn_end.rs": "15b706f7fe4ab8f1b6295ff01c0add230b3d7902",
         "crates/codegen/xai-grok-subagent-resolution/src/definition.rs": "b6e04c96e4fdc0ed5d678d38fcbdf398eb726b47",
-        "crates/codegen/xai-grok-tools/src/types/claude_alias.rs": "dd5c166fb1359171d1f012a7fcbf6c82a57503c7"
+        "crates/codegen/xai-grok-tools/src/types/claude_alias.rs": "dd5c166fb1359171d1f012a7fcbf6c82a57503c7",
+        "crates/codegen/xai-grok-tools/src/implementations/grok_build/task/model_policy.rs": "508a81542311b887073a8c323713ef7b034f64c8",
+        "crates/codegen/xai-grok-agent/src/builder.rs": "e67add806f224c1a4011c1975ab270f99688c8c6"
       },
       "watch": {
         "track": "branch",
@@ -1808,6 +1810,39 @@
       "limits": "The accepted spellings come from the 2bdd1d6 source. Whether managed_config.toml or requirements.toml can set [subagents] is not established. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
       "verification": "test",
       "reviewedAt": "2026-12-27T12:00:00Z"
+    },
+    {
+      "id": "GK-43",
+      "claim": "Grok Build lists project and user agents to the model in its task tool's subagent_type description, one `- name: description` line each, with the description's line breaks removed and cut at 200 bytes; built-in agents and agents shadowing a built-in name are left out.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-build-repo",
+          "file": "crates/codegen/xai-grok-tools/src/implementations/grok_build/task/model_policy.rs",
+          "locator": "crates/codegen/xai-grok-tools/src/implementations/grok_build/task/model_policy.rs:150",
+          "quote": "\"Omit for a general-purpose subagent. Set it to hand the task to one of these agents:\\n{}\","
+        },
+        {
+          "artifact": "grok-build-repo",
+          "file": "crates/codegen/xai-grok-tools/src/implementations/grok_build/task/model_policy.rs",
+          "locator": "crates/codegen/xai-grok-tools/src/implementations/grok_build/task/model_policy.rs:165",
+          "quote": "format!(\"- {}: {description}\", t.name)"
+        },
+        {
+          "artifact": "grok-build-repo",
+          "file": "crates/codegen/xai-grok-agent/src/builder.rs",
+          "locator": "crates/codegen/xai-grok-agent/src/builder.rs:218",
+          "quote": "/// The list leaves out built-in agents, xAI-bundled agents, and any agent that shadows a built-in name."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "task tool subagent_type description (file offset 0x9e42d10)",
+          "quote": "Omit for a general-purpose subagent. Set it to hand the task to one of these agents:"
+        }
+      ],
+      "limits": "Grok lists no tools per agent and at most 64 agents.",
+      "verification": "test",
+      "reviewedAt": "2026-12-27T21:30:00Z"
     }
   ]
 }

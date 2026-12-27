@@ -123,11 +123,22 @@ export interface SkillFile {
 
 export type AgentThinkingLevel = "off" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max";
 
+export interface AgentModelFamily {
+  /** The harness's name for the family, such as `sonnet`. */
+  name: string;
+  /** Matches a canonical model id of the family; its first group is the version. */
+  pattern: RegExp;
+}
+
 export interface AgentModel {
-  /** The Pi provider the harness's models come from, such as `anthropic`. */
-  provider: string;
-  /** Pi model ids to try in order; the first one Pi knows is used. */
+  /** The Pi providers that serve the harness's own models, preferred first. */
+  providers: readonly string[];
+  /** Model ids to try in order, as the harness names them. */
   ids: readonly string[];
+  /** A family to fall back on when no id is known. */
+  family?: AgentModelFamily;
+  /** Whether a parent session running a model of the family runs the agent on that model. */
+  followParent?: boolean;
   /** The value as the harness file wrote it, for reports. */
   written: string;
 }

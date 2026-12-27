@@ -132,10 +132,13 @@ export function agentTools(
 
 function modelFor(written: string, files: readonly SettingsFile[], ctx: DiscoveryContext) {
   const alias = own(AGENT_MODELS.aliases, written);
-  const pinned = alias && settingsEnv(files, AGENTS.envLayers, ctx.env, alias.env);
+  if (!alias) return { providers: AGENT_MODELS.providers, ids: [written], written };
+  const pinned = settingsEnv(files, AGENTS.envLayers, ctx.env, alias.env);
   const model: AgentModel = {
-    provider: AGENT_MODELS.provider,
-    ids: [alias ? (pinned ?? alias.id) : written],
+    providers: AGENT_MODELS.providers,
+    ids: pinned ? [pinned] : [],
+    family: { name: written, pattern: alias.family },
+    followParent: true,
     written,
   };
   return model;

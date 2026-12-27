@@ -105,8 +105,7 @@ For each `review-required` artifact:
 2. Re-check every claim the report lists. Each quote must still appear verbatim in the new
    content, and the claim, its status and its limits must still describe what the new content
    shows. For a binary, obtain the new build, check its integrity against the vendor's published
-   checksum or signature where one exists, and re-derive the quotes from its bytes without running
-   it.
+   checksum or signature where one exists, and re-derive the quotes from its bytes.
 3. In one reviewed commit, update the artifact's identity, `reviewedAt` and `reviewNote`, and every
    affected claim (new quote, locator, status, limits, `reviewedAt`). Compute identities from the
    content you read: `git rev-parse <commit>:<path>` for blob shas, the registry's `dist.integrity`

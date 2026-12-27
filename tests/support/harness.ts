@@ -1,6 +1,4 @@
 import { isAbsolute, resolve } from "node:path";
-import { parse as parseToml } from "smol-toml";
-import { parse as parseYaml } from "yaml";
 import type {
   EventBinding,
   EventData,
@@ -16,42 +14,7 @@ import type {
 import type { TestEnv } from "./env.ts";
 import { importSource } from "./source.ts";
 
-const failure = (error: unknown) => ({
-  ok: false as const,
-  error: error instanceof Error ? error.message : String(error),
-});
-
-export const parsers: Parsers = {
-  toml(text) {
-    try {
-      return { ok: true, value: parseToml(text) as Record<string, unknown> };
-    } catch (error) {
-      return failure(error);
-    }
-  },
-  yaml(text) {
-    try {
-      return { ok: true, value: parseYaml(text) as unknown };
-    } catch (error) {
-      return failure(error);
-    }
-  },
-  frontmatter(text) {
-    const match = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(text);
-    if (!match) return { data: undefined, body: text };
-    const body = text.slice(match[0].length);
-    try {
-      const value = parseYaml(match[1] ?? "") as unknown;
-      if (value === null || value === undefined) return { data: { ok: true, value: {} }, body };
-      if (typeof value !== "object" || Array.isArray(value)) {
-        return { data: { ok: false, error: "frontmatter is not a mapping" }, body };
-      }
-      return { data: { ok: true, value: value as Record<string, unknown> }, body };
-    } catch (error) {
-      return { data: failure(error), body };
-    }
-  },
-};
+export const { parsers } = await importSource<{ parsers: Parsers }>("parse.ts");
 
 export async function loadHarness(id: HarnessId): Promise<Harness> {
   const module = await importSource<Record<string, Harness>>(`harnesses/${id}/index.ts`);

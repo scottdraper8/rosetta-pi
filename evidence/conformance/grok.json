@@ -1216,7 +1216,7 @@
   },
   "GK-41": {
     "disposition": "diverges",
-    "note": "The model becomes xai candidate ids, the [subagents.models] pin first and then the file's model, and Pi uses the first it knows, as Grok falls through an unknown id; inherit or no model inherits the parent's; effort becomes the Pi thinking level of the same name. Deliberate: subagent roles and personas, which can set the model and effort above the file's, are not applied, because rosetta reads no Grok roles or personas.",
+    "note": "The model becomes candidate ids, the [subagents.models] pin first and then the file's model, looked up under xai or a provider with credentials (PI-48), and the first Pi knows is used, as Grok falls through an unknown id; inherit or no model inherits the parent's; effort becomes the Pi thinking level of the same name. Deliberate: subagent roles and personas, which can set the model and effort above the file's, are not applied, because rosetta reads no Grok roles or personas.",
     "sites": [
       {
         "file": "src/harnesses/grok/agents.ts",
@@ -1233,6 +1233,10 @@
       {
         "file": "src/harnesses/grok/profile.ts",
         "symbol": "SUBAGENTS"
+      },
+      {
+        "file": "src/models.ts",
+        "symbol": "resolveModel"
       }
     ]
   },
@@ -1251,6 +1255,20 @@
       {
         "file": "src/harnesses/grok/profile.ts",
         "symbol": "SUBAGENTS"
+      }
+    ]
+  },
+  "GK-43": {
+    "disposition": "diverges",
+    "note": "Registered agents appear in rosetta's list of agents in the system prompt (CC-67) as `- name: description`. Not reproducible in Pi: Grok lists them in its task tool's subagent_type description, but the launching tool is pi-subagentura's. Deliberate: descriptions are kept up to pi-subagentura's 1024 characters (PI-44) instead of Grok's 200 bytes, the list is not capped at 64 agents, and each line names the agent's Pi tools, because the list is shared with the other harnesses' agents.",
+    "sites": [
+      {
+        "file": "src/agents.ts",
+        "symbol": "AGENT_LIST"
+      },
+      {
+        "file": "src/agents.ts",
+        "symbol": "registerAgents"
       }
     ]
   }

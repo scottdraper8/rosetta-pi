@@ -401,7 +401,7 @@ function agentFile(
   const model: AgentModel | undefined =
     modelId === undefined
       ? undefined
-      : { provider: AGENT_ROLE.provider, ids: [modelId], written: modelId };
+      : { providers: AGENT_ROLE.providers, ids: [modelId], written: modelId };
   const effort =
     (data[AGENT_ROLE.effortKey] as string | undefined) ??
     (typeof defaults[AGENT_ROLE.defaultEffortKey] === "string"

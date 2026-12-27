@@ -579,7 +579,7 @@
   },
   "PI-44": {
     "disposition": "diverges",
-    "note": "Agents that fail pi-subagentura's name, description, prompt or tool-count checks are reported instead of registered. Deliberate: a description's whitespace runs become single spaces and a description over 1024 characters is shortened, so harness agents with multi-line or long descriptions stay usable; tools and thinking levels pi-subagentura would refuse are dropped and reported.",
+    "note": "An agent pi-subagentura refuses is reported with pi-subagentura's error instead of registered. Not reproducible in Pi: pi-subagentura refuses a description with a line break or over 1024 characters, so rosetta turns whitespace runs into single spaces and shortens a longer description, rather than leave a harness agent with a multi-line or long description unregistered.",
     "sites": [
       {
         "file": "src/agents.ts",
@@ -603,17 +603,63 @@
   },
   "PI-46": {
     "disposition": "conforms",
-    "note": "A harness model is sent as an exact provider/id that Pi's registry knows: the first candidate under the harness's provider, else a candidate id only one provider has, looked for first among the models whose provider Pi has credentials for and then among all of them; otherwise the agent is registered without a model and /rosetta reports the dropped model.",
+    "note": "A harness model is sent as a provider/id that Pi's registry has, found as PI-48 describes, so pi-subagentura resolves it exactly; otherwise the agent is registered without a model and /rosetta reports the dropped model.",
     "sites": [
       {
         "file": "src/agents.ts",
-        "symbol": "resolveAgentModel"
+        "symbol": "registerAgents"
+      },
+      {
+        "file": "src/models.ts",
+        "symbol": "resolveModel"
       }
     ]
   },
   "PI-47": {
     "disposition": "conforms",
-    "note": "The registration result is read right after emit, and registrations from before a reload are disposed at session_shutdown.",
+    "note": "The registration result is read right after emit. A reload brings new extension instances, so rosetta registers the agents again at the new session_start on the reloaded pi-subagentura; a trust change disposes the registrations made before it, then registers again.",
+    "sites": [
+      {
+        "file": "src/agents.ts",
+        "symbol": "registerAgents"
+      }
+    ]
+  },
+  "PI-48": {
+    "disposition": "conforms",
+    "note": "Model ids are compared in one canonical form: lower case, without a router path or vendor prefix, without a batch, revision or date suffix, with version parts joined by hyphens. Exact ids are tried first, then a family's newest version. Models of providers Pi has credentials for are searched first, preferring the parent session's provider and then the harness's own providers; failing that, the harness's own providers are searched without credentials.",
+    "sites": [
+      {
+        "file": "src/models.ts",
+        "symbol": "MODEL_IDS"
+      },
+      {
+        "file": "src/models.ts",
+        "symbol": "canonicalModelId"
+      },
+      {
+        "file": "src/models.ts",
+        "symbol": "resolveModel"
+      }
+    ]
+  },
+  "PI-49": {
+    "disposition": "conforms",
+    "note": "Because pi-subagentura shows the model no named agents, rosetta adds a rosetta-agents section to Pi's system prompt listing each agent pi-subagentura registered (CC-67, CX-42, GK-43, AG-61).",
+    "sites": [
+      {
+        "file": "src/agents.ts",
+        "symbol": "AGENT_LIST"
+      },
+      {
+        "file": "src/agents.ts",
+        "symbol": "registerAgents"
+      }
+    ]
+  },
+  "PI-50": {
+    "disposition": "conforms",
+    "note": "On model_select rosetta registers the agents again when one follows the parent's model (CC-63), resolving it against the newly selected model.",
     "sites": [
       {
         "file": "src/agents.ts",

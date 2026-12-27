@@ -1598,7 +1598,7 @@ export const mutants: readonly Mutant[] = [
     mustFail: [
       {
         file: "tests/e2e/subagents.test.ts",
-        title: "PI-43 PI-47: a harness agent is registered on pi-subagentura's runtime event",
+        title: "PI-43 CC-62 CC-64: at session start a Claude agent file is registered",
       },
     ],
   },
@@ -1614,7 +1614,7 @@ export const mutants: readonly Mutant[] = [
     mustFail: [
       {
         file: "tests/e2e/subagents.test.ts",
-        title: "PI-43: without a pi-subagentura listener",
+        title: "PI-43: without pi-subagentura no agent is registered",
       },
     ],
   },
@@ -1716,33 +1716,37 @@ export const mutants: readonly Mutant[] = [
   },
   {
     name: "agent-model-ignores-credentials",
-    claims: ["PI-46"],
+    claims: ["PI-48"],
     change: {
       kind: "needle",
-      file: "agents.ts",
-      find: "const found = pick(known.filter((item) => item.available)) ?? pick(known);",
-      replace: "const found = pick(known);",
-    },
-    mustFail: [
-      {
-        file: "tests/unit/agent-model.test.ts",
-        title: "PI-46: a provider Pi has credentials for is preferred",
-      },
-    ],
-  },
-  {
-    name: "agent-model-provider-ignored",
-    claims: ["PI-46"],
-    change: {
-      kind: "needle",
-      file: "agents.ts",
-      find: "if (pool.some((item) => item.provider === model.provider && item.id === id))",
-      replace: `if (pool.some((item) => item.provider === model.provider && item.id === \`\${id}?\`))`,
+      file: "models.ts",
+      find: "    pick(all.filter((item) => item.available)) ??\n",
+      replace: "",
     },
     mustFail: [
       {
         file: "tests/e2e/subagents.test.ts",
-        title: "PI-46: a harness model is registered as the exact provider/id",
+        title: "PI-48: a harness model resolves on a Pi provider that has credentials",
+      },
+    ],
+  },
+  {
+    name: "agent-model-own-provider-skipped",
+    claims: ["PI-46", "PI-48"],
+    change: {
+      kind: "needle",
+      file: "models.ts",
+      find: "    pick(all.filter((item) => model.providers.includes(item.provider)));",
+      replace: "    undefined;",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/subagents.test.ts",
+        title: "PI-46 PI-48 CC-63 CX-37 GK-41 AG-60: each harness's model is resolved",
+      },
+      {
+        file: "tests/e2e/subagents.test.ts",
+        title: "PI-48 CC-63 AG-60: every Claude alias and Antigravity tier resolves",
       },
     ],
   },
@@ -1751,30 +1755,103 @@ export const mutants: readonly Mutant[] = [
     claims: ["PI-46"],
     change: {
       kind: "needle",
-      file: "agents.ts",
-      find: `if (usable(model.provider, id)) return { value: \`\${model.provider}/\${id}\` };`,
-      replace: "if (usable(model.provider, id)) return { value: id };",
+      file: "models.ts",
+      find: "  if (found) return { value: value(found) };",
+      replace: "  if (found) return { value: found.id };",
     },
     mustFail: [
       {
         file: "tests/e2e/subagents.test.ts",
-        title: "PI-46: a harness model is registered as the exact provider/id",
+        title: "PI-46 PI-48 CC-63 CX-37 GK-41 AG-60: each harness's model is resolved",
       },
     ],
   },
   {
-    name: "agent-model-ambiguous-accepted",
-    claims: ["PI-46"],
+    name: "agent-model-oldest-version",
+    claims: ["PI-48", "CC-63"],
     change: {
       kind: "needle",
-      file: "agents.ts",
-      find: "if (matches.length === 1 && only && usable(only.provider, id))",
-      replace: "if (matches.length >= 1 && only && usable(only.provider, id))",
+      file: "models.ts",
+      find: "members.sort((a, b) => compareVersions(b.version, a.version) || byProvider(a.item, b.item));",
+      replace:
+        "members.sort((a, b) => compareVersions(a.version, b.version) || byProvider(a.item, b.item));",
     },
     mustFail: [
       {
         file: "tests/e2e/subagents.test.ts",
-        title: "PI-46: a harness model is registered as the exact provider/id",
+        title: "PI-46 PI-48 CC-63 CX-37 GK-41 AG-60: each harness's model is resolved",
+      },
+    ],
+  },
+  {
+    name: "agent-model-dotted-version",
+    claims: ["PI-48"],
+    change: {
+      kind: "needle",
+      file: "models.ts",
+      find: '  return text.replace(MODEL_IDS.versionDot, "$1-");',
+      replace: "  return text;",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/subagents.test.ts",
+        title: "PI-48: a harness model resolves on a Pi provider that has credentials",
+      },
+      {
+        file: "tests/unit/model-ids.test.ts",
+        title: "PI-48: the ids Pi's own registry gives one Claude model",
+      },
+    ],
+  },
+  {
+    name: "agent-model-router-prefix",
+    claims: ["PI-48"],
+    change: {
+      kind: "needle",
+      file: "models.ts",
+      find: '  text = text.slice(text.lastIndexOf("/") + 1).replace(MODEL_IDS.vendorPrefix, "");',
+      replace: '  text = text.replace(MODEL_IDS.vendorPrefix, "");',
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/subagents.test.ts",
+        title: "PI-48: a harness model resolves on a Pi provider that has credentials",
+      },
+      {
+        file: "tests/unit/model-ids.test.ts",
+        title: "PI-48: the ids Pi's own registry gives one Claude model",
+      },
+    ],
+  },
+  {
+    name: "agent-model-parent-ignored",
+    claims: ["CC-63"],
+    change: {
+      kind: "needle",
+      file: "models.ts",
+      find: "    model.followParent &&\n",
+      replace: "    false &&\n",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/subagents.test.ts",
+        title: "CC-63 PI-50: a Claude family alias runs on the parent's model",
+      },
+    ],
+  },
+  {
+    name: "agent-model-switch-ignored",
+    claims: ["PI-50", "CC-63"],
+    change: {
+      kind: "needle",
+      file: "agents.ts",
+      find: "      refresh(ctx, { provider: event.model.provider, id: event.model.id });",
+      replace: "      void ctx;",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/subagents.test.ts",
+        title: "CC-63 PI-50: a Claude family alias runs on the parent's model",
       },
     ],
   },
@@ -1785,32 +1862,12 @@ export const mutants: readonly Mutant[] = [
       kind: "needle",
       file: "agents.ts",
       find: `  return { definition, droppedModel: \`\${agent.model.written} (\${resolved.problem})\`, notes };`,
-      replace: `  return \`\${agent.model.written} (\${resolved.problem})\`;`,
+      replace: "  throw new Error(resolved.problem);",
     },
     mustFail: [
       {
         file: "tests/e2e/subagents.test.ts",
-        title: "PI-46: a harness model is registered as the exact provider/id",
-      },
-    ],
-  },
-  {
-    name: "agent-shutdown-keeps-registrations",
-    claims: ["PI-47", "PI-43"],
-    change: {
-      kind: "needle",
-      file: "agents.ts",
-      find: '  pi.on("session_shutdown", () => {\n    dispose();\n  });',
-      replace: '  pi.on("session_shutdown", () => {});',
-    },
-    mustFail: [
-      {
-        file: "tests/e2e/subagents.test.ts",
-        title: "PI-47 PI-43: a reload disposes the agents registered before it",
-      },
-      {
-        file: "tests/e2e/subagents.test.ts",
-        title: "PI-43 PI-47: a harness agent is registered on pi-subagentura's runtime event",
+        title: "PI-46 PI-48 CC-63 CX-37 GK-41 AG-60: each harness's model is resolved",
       },
     ],
   },
@@ -1820,8 +1877,8 @@ export const mutants: readonly Mutant[] = [
     change: {
       kind: "needle",
       file: "agents.ts",
-      find: "    dispose();\n    const trusted =",
-      replace: "    const trusted =",
+      find: "    dispose();\n    const parent =",
+      replace: "    const parent =",
     },
     mustFail: [
       {
@@ -1842,7 +1899,7 @@ export const mutants: readonly Mutant[] = [
     mustFail: [
       {
         file: "tests/e2e/subagents.test.ts",
-        title: "PI-44: every registration request passes pi-subagentura's checks",
+        title: "PI-44: an agent pi-subagentura refuses is reported with its error",
       },
     ],
   },
@@ -1858,39 +1915,39 @@ export const mutants: readonly Mutant[] = [
     mustFail: [
       {
         file: "tests/e2e/subagents.test.ts",
-        title: "PI-44: every registration request passes pi-subagentura's checks",
+        title: "PI-44: an agent pi-subagentura refuses is reported with its error",
       },
     ],
   },
   {
-    name: "agent-tools-unfiltered",
-    claims: ["PI-44"],
+    name: "agent-list-missing",
+    claims: ["PI-49", "CC-67"],
     change: {
       kind: "needle",
       file: "agents.ts",
-      find: "const tools = agent.tools.filter((tool) => SUBAGENTURA.identifier.test(tool));",
-      replace: "const tools = [...agent.tools];",
+      find: "    sections[AGENT_LIST.section] = [",
+      replace: "    void [AGENT_LIST.section, ",
     },
     mustFail: [
       {
         file: "tests/e2e/subagents.test.ts",
-        title: "PI-44: every registration request passes pi-subagentura's checks",
+        title: "PI-49 CC-67 CX-42 GK-43 AG-61: the model is shown each registered agent",
       },
     ],
   },
   {
-    name: "agent-name-unchecked",
-    claims: ["PI-44"],
+    name: "agent-list-unfiltered",
+    claims: ["PI-49"],
     change: {
       kind: "needle",
       file: "agents.ts",
-      find: "  if (!SUBAGENTURA.identifier.test(agent.name))\n",
-      replace: "  if (!agent.name)\n",
+      find: '    const listed = (report?.entries ?? []).filter((entry) => entry.status.kind === "registered");',
+      replace: "    const listed = report?.entries ?? [];",
     },
     mustFail: [
       {
         file: "tests/e2e/subagents.test.ts",
-        title: "PI-44: every registration request passes pi-subagentura's checks",
+        title: "PI-49 CC-67 CX-42 GK-43 AG-61: the model is shown each registered agent",
       },
     ],
   },
@@ -2060,8 +2117,8 @@ export const mutants: readonly Mutant[] = [
     change: {
       kind: "needle",
       file: "harnesses/codex/profile.ts",
-      find: 'provider: "openai",',
-      replace: 'provider: "openai-codex",',
+      find: 'providers: ["openai", "openai-codex"],',
+      replace: 'providers: ["openai-codex"],',
     },
     mustFail: [
       {
@@ -2198,7 +2255,7 @@ export const mutants: readonly Mutant[] = [
       },
       {
         file: "tests/e2e/claude-agents.test.ts",
-        title: "CC-60 CC-62 CC-63 CC-64: a Claude project agent waits",
+        title: "CC-60 CC-62 CC-64: a Claude project agent waits",
       },
     ],
   },
@@ -2214,7 +2271,7 @@ export const mutants: readonly Mutant[] = [
     mustFail: [
       {
         file: "tests/e2e/claude-agents.test.ts",
-        title: "CC-60 CC-62 CC-63 CC-64: a Claude project agent waits",
+        title: "CC-60 CC-62 CC-64: a Claude project agent waits",
       },
     ],
   },
@@ -2257,7 +2314,7 @@ export const mutants: readonly Mutant[] = [
       { file: "tests/unit/claude-agents.test.ts", title: "CC-62: tools map to Pi tools" },
       {
         file: "tests/e2e/claude-agents.test.ts",
-        title: "CC-60 CC-62 CC-63 CC-64: a Claude project agent waits",
+        title: "CC-60 CC-62 CC-64: a Claude project agent waits",
       },
     ],
   },
@@ -2284,19 +2341,18 @@ export const mutants: readonly Mutant[] = [
     mustFail: [{ file: "tests/unit/claude-agents.test.ts", title: "CC-62: tools map to Pi tools" }],
   },
   {
-    name: "claude-agents-old-sonnet",
+    name: "claude-agents-sonnet-family-wrong",
     claims: ["CC-63"],
     change: {
       kind: "needle",
       file: "harnesses/claude/profile.ts",
-      find: 'sonnet: { id: "claude-sonnet-5-6",',
-      replace: 'sonnet: { id: "claude-sonnet-5-5",',
+      find: "sonnet: { family: /^claude-sonnet-",
+      replace: "sonnet: { family: /^claude-haiku-",
     },
     mustFail: [
-      { file: "tests/unit/claude-agents.test.ts", title: "CC-63: model aliases select" },
       {
-        file: "tests/e2e/claude-agents.test.ts",
-        title: "CC-60 CC-62 CC-63 CC-64: a Claude project agent waits",
+        file: "tests/e2e/subagents.test.ts",
+        title: "PI-46 PI-48 CC-63 CX-37 GK-41 AG-60: each harness's model is resolved",
       },
     ],
   },
@@ -2306,10 +2362,15 @@ export const mutants: readonly Mutant[] = [
     change: {
       kind: "needle",
       file: "harnesses/claude/agents.ts",
-      find: "ids: [alias ? (pinned ?? alias.id) : written],",
-      replace: "ids: [alias ? alias.id : written],",
+      find: "ids: pinned ? [pinned] : [],",
+      replace: "ids: [],",
     },
-    mustFail: [{ file: "tests/unit/claude-agents.test.ts", title: "CC-63: model aliases select" }],
+    mustFail: [
+      {
+        file: "tests/unit/claude-agents.test.ts",
+        title: "CC-63: a model alias names its Claude family",
+      },
+    ],
   },
   {
     name: "claude-agents-force-ignored",

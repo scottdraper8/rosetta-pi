@@ -385,7 +385,7 @@ export function grokAgents(ctx: DiscoveryContext): Discovery<AgentFile> {
         (id): id is string => id !== undefined,
       );
       const model: AgentModel | undefined = ids.length
-        ? { provider: AGENT_MODEL.provider, ids: [...new Set(ids)], written: ids.join(", then ") }
+        ? { providers: AGENT_MODEL.providers, ids: [...new Set(ids)], written: ids.join(", then ") }
         : undefined;
       const effort = data[AGENT_MODEL.effortKey];
       const agent: AgentFile = {

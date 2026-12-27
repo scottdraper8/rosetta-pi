@@ -652,7 +652,7 @@
   },
   "CX-37": {
     "disposition": "diverges",
-    "note": "developer_instructions becomes the prompt pi-subagentura appends to Pi's system prompt, as Codex adds it to its base instructions; model becomes an `openai` model and model_reasoning_effort a thinking level, each falling back to the `[agents]` default; features.shell_tool = false leaves the agent only Pi's edit and write tools, because rosetta presents read, grep, find, ls and bash to Codex as shell commands (CX-15). Settings Codex ignores in a role file are ignored. Not reproducible in Pi: reasoning summary, verbosity, personality, service tier, turned-off skills and nickname candidates have no pi-subagentura counterpart and are listed as unsupported; pi-subagentura needs a prompt, so a role without developer_instructions, which Codex runs with the parent's developer instructions, is reported instead of registered; an explicit tool list also drops MCP tools, which Codex keeps; when a default model comes without an effort, Pi keeps its own thinking level where Codex uses the model's default effort. Deliberate: turning off apps, plugins, memory_tool or request_permissions_tool changes nothing, because a Pi subagent has none of those Codex tools.",
+    "note": "developer_instructions becomes the prompt pi-subagentura appends to Pi's system prompt, as Codex adds it to its base instructions; model is looked up under openai and openai-codex or a provider with credentials (PI-48) and model_reasoning_effort becomes a thinking level, each falling back to the `[agents]` default; features.shell_tool = false leaves the agent only Pi's edit and write tools, because rosetta presents read, grep, find, ls and bash to Codex as shell commands (CX-15). Settings Codex ignores in a role file are ignored. Not reproducible in Pi: reasoning summary, verbosity, personality, service tier, turned-off skills and nickname candidates have no pi-subagentura counterpart and are listed as unsupported; pi-subagentura needs a prompt, so a role without developer_instructions, which Codex runs with the parent's developer instructions, is reported instead of registered; an explicit tool list also drops MCP tools, which Codex keeps; when a default model comes without an effort, Pi keeps its own thinking level where Codex uses the model's default effort. Deliberate: turning off apps, plugins, memory_tool or request_permissions_tool changes nothing, because a Pi subagent has none of those Codex tools.",
     "sites": [
       {
         "file": "src/harnesses/codex/agents.ts",
@@ -665,6 +665,10 @@
       {
         "file": "src/harnesses/codex/profile.ts",
         "symbol": "AGENT_ROLE"
+      },
+      {
+        "file": "src/models.ts",
+        "symbol": "resolveModel"
       }
     ]
   },
@@ -1153,6 +1157,20 @@
       {
         "file": "src/harnesses/codex/output.ts",
         "symbol": "looksLikeJson"
+      }
+    ]
+  },
+  "CX-42": {
+    "disposition": "diverges",
+    "note": "Registered roles appear in rosetta's list of agents in the system prompt (CC-67), with their names and descriptions. Not reproducible in Pi: Codex lists them in spawn_agent's agent_type description, but the launching tool is pi-subagentura's. Deliberate: each line also names the role's Pi tools, which Codex does not list, because the list is shared with Claude Code agents.",
+    "sites": [
+      {
+        "file": "src/agents.ts",
+        "symbol": "AGENT_LIST"
+      },
+      {
+        "file": "src/agents.ts",
+        "symbol": "registerAgents"
       }
     ]
   }

@@ -244,8 +244,8 @@ export const AGENT_TOOLS = {
 } as const;
 
 export const AGENT_MODEL = {
-  claims: ["GK-41"],
-  provider: "xai",
+  claims: ["GK-41", "PI-48"],
+  providers: ["xai"],
   modelKey: "model",
   effortKey: "effort",
   inherit: "inherit",

@@ -664,14 +664,14 @@ export const AGENT_TOOLS = {
 } as const;
 
 export const AGENT_MODEL = {
-  claims: ["AG-60"],
-  provider: "google",
+  claims: ["AG-60", "PI-48"],
+  providers: ["google", "google-vertex"],
   inherit: "inherit",
   tiers: {
-    flash: ["gemini-flash-latest"],
-    pro: ["gemini-pro-latest"],
-    flash_lite: ["gemini-flash-lite-latest"],
-  } as Readonly<Record<string, readonly string[]>>,
+    flash: /^gemini-(\d+(?:-\d+)*)-flash$/,
+    pro: /^gemini-(\d+(?:-\d+)*)-pro(?:-preview)?$/,
+    flash_lite: /^gemini-(\d+(?:-\d+)*)-flash-lite$/,
+  } as Readonly<Record<string, RegExp>>,
 } as const;
 
 export const DECLINED = {

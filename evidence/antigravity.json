@@ -2533,6 +2533,31 @@
       "limits": "Edge cases such as a UTF-8 BOM were not checked.",
       "verification": "ledger",
       "reviewedAt": "2026-12-24T22:30:00Z"
+    },
+    {
+      "id": "AG-61",
+      "claim": "agy puts an 'Available subagents:' roster with invoke_subagent instructions into the system prompt of an agent that can invoke subagents; agents with subagent: false are left off it.",
+      "status": "partial",
+      "evidence": [
+        {
+          "artifact": "agy-darwin-arm64",
+          "locator": "system prompt string (file offset 0x52efa55)",
+          "quote": "Available subagents:"
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "locator": "embedded changelog (file offset 0x5df37d5)",
+          "quote": "Added automatic subagent guidance for custom agents defined in Markdown: agents that list `invoke_subagent` in their tools now receive the roster of available subagents and usage instructions in their system prompt, so they can actually delegate to the subagents they declared."
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "locator": "subagent instructions string (file offset 0x556c825)",
+          "quote": "Subagents can be invoked using the %[1]s tool. You can invoke an existing subagent by name, or define a new subagent for this conversation using the %[2]s tool, and then invoke it."
+        }
+      ],
+      "limits": "The strings do not show whether a roster entry carries the description or tools, and the changelog entry is not tied to 1.6.4.",
+      "verification": "test",
+      "reviewedAt": "2026-12-27T21:30:00Z"
     }
   ]
 }

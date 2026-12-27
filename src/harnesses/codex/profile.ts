@@ -106,8 +106,8 @@ export const AGENT_ROLE = {
   effortKey: "model_reasoning_effort",
   defaultModelKey: "default_subagent_model",
   defaultEffortKey: "default_subagent_reasoning_effort",
-  /** Codex's own provider id; a role cannot change the parent's provider. */
-  provider: "openai",
+  /** Codex's own providers; a role cannot change the parent's provider. */
+  providers: ["openai", "openai-codex"],
   efforts: {
     none: "off",
     minimal: "minimal",

@@ -14,6 +14,7 @@ export const grok: Harness & { target: typeof target } = {
   rulesOnAccess: () => ({ items: [], diagnostics: [] }),
   skills: grokSkills,
   commands: grokCommands,
+  agents: () => ({ items: [], diagnostics: [] }),
   hooks: grokHooks,
   goals: grokGoals,
 };

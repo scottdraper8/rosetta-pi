@@ -15,6 +15,7 @@ export const antigravity: Harness & { target: typeof target } = {
   rulesOnAccess: () => ({ items: [], diagnostics: [] }),
   skills: antigravitySkills,
   commands: antigravityCommands,
+  agents: () => ({ items: [], diagnostics: [] }),
   hooks: antigravityHooks,
   goals: antigravityGoals,
 };

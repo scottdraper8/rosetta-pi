@@ -121,6 +121,33 @@ export interface SkillFile {
   render: NonNullable<CommandFile["render"]>;
 }
 
+export type AgentThinkingLevel = "off" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max";
+
+export interface AgentModel {
+  /** The Pi provider the harness's models come from, such as `anthropic`. */
+  provider: string;
+  /** Pi model ids to try in order; the first one Pi knows is used. */
+  ids: readonly string[];
+  /** The value as the harness file wrote it, for reports. */
+  written: string;
+}
+
+export interface AgentFile {
+  harness: HarnessId;
+  path: string;
+  scope: Scope;
+  name: string;
+  description: string;
+  systemPrompt: string;
+  /** Pi tool names; undefined keeps the subagent's usual tools. */
+  tools?: readonly string[];
+  /** Undefined inherits the parent's model. */
+  model?: AgentModel;
+  thinkingLevel?: AgentThinkingLevel;
+  /** Settings the harness file sets that a Pi subagent cannot apply, each a short phrase. */
+  unsupported: readonly string[];
+}
+
 export type ImportedGoalStatus = "active" | "paused" | "complete" | "cancelled" | "unknown";
 
 export interface GoalScope {
@@ -467,6 +494,7 @@ export interface Harness {
   skills(ctx: DiscoveryContext): Discovery<SkillRoot>;
   skillsOnAccess?(ctx: DiscoveryContext, access: FileAccess): Discovery<SkillFile>;
   commands(ctx: DiscoveryContext): Discovery<CommandFile>;
+  agents(ctx: DiscoveryContext): Discovery<AgentFile>;
   hooks: HookProtocol;
   goals: GoalImporter;
   /** Asks what the harness's own startup dialogs would ask before rules load; answers last for the process. */

@@ -17,6 +17,7 @@ export const claude: Harness & { target: typeof target } = {
   skillsOnAccess: claudeSkillsOnAccess,
   skills: claudeSkills,
   commands: claudeCommands,
+  agents: () => ({ items: [], diagnostics: [] }),
   hooks: claudeHooks,
   goals: claudeGoals,
   consent: claudeConsent,

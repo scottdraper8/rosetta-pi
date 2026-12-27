@@ -14,6 +14,7 @@ export const codex: Harness & { target: typeof target } = {
   rulesOnAccess: () => ({ items: [], diagnostics: [] }),
   skills: codexSkills,
   commands: codexCommands,
+  agents: () => ({ items: [], diagnostics: [] }),
   hooks: codexHooks,
   goals: codexGoals,
 };

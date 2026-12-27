@@ -6,13 +6,13 @@ import type {
   ExtensionContext,
 } from "@earendil-works/pi-coding-agent";
 import type { AutocompleteItem, AutocompleteProvider } from "@earendil-works/pi-tui";
+import type { AgentsState } from "./agents.js";
 import type {
   CommandFile,
   Diagnostic,
   Discovery,
   FileAccess,
   Harness,
-  McpListing,
   RuleSource,
   Scope,
   SkillFile,
@@ -22,13 +22,7 @@ import { discoverHooks, type HookEngine } from "./hooks/engine.js";
 import { diagnosticLine, hookReport, trustLines } from "./hooks/report.js";
 import { showPanel } from "./panel.js";
 import { parsers } from "./parse.js";
-import {
-  discoveryContext,
-  piCommandFiles,
-  piMcpServers,
-  piProjectTrusted,
-  resolvePiPath,
-} from "./pi.js";
+import { discoveryContext, piCommandFiles, resolvePiPath } from "./pi.js";
 import { scanSkills } from "./scan.js";
 import { contentKey, displayPath, errorMessage, normalizeText, realOrResolved } from "./shared.js";
 import { readTrust, saveTrust } from "./trust.js";
@@ -270,31 +264,6 @@ export function discoverResources(
   return resources;
 }
 
-export interface McpReport {
-  listings: Array<{ harness: Harness; listing: McpListing }>;
-  inPi: Map<string, boolean>;
-  diagnostics: Diagnostic[];
-}
-
-function mcpReport(
-  pi: ExtensionAPI,
-  harnesses: readonly Harness[],
-  ctx: ExtensionContext,
-): McpReport {
-  const listings: McpReport["listings"] = [];
-  const diagnostics: Diagnostic[] = [];
-  for (const harness of harnesses) {
-    const found = collect(harness, "MCP", () => harness.mcp(discoveryContext(ctx.cwd)));
-    diagnostics.push(...found.diagnostics);
-    for (const listing of found.items)
-      if (listing.servers.length) listings.push({ harness, listing });
-  }
-  const inPi = new Map(
-    piMcpServers(pi, ctx.cwd, piProjectTrusted(ctx)).map((server) => [server.name, server.enabled]),
-  );
-  return { listings, inPi, diagnostics };
-}
-
 function commandCompletions(
   current: AutocompleteProvider,
   commands: ReadonlyMap<string, CommandFile>,
@@ -333,6 +302,7 @@ export function registerSources(
   pi: ExtensionAPI,
   harnesses: readonly Harness[],
   hooks: HookEngine,
+  agents?: AgentsState,
 ): SourcesState {
   let rules: RuleSource[] = [];
   let contextFiles: ContextFile[] = [];
@@ -684,7 +654,6 @@ export function registerSources(
     const native = piCommandFiles(pi);
     const fresh = discoverResources(harnesses, ctx.cwd, isTrusted, native.skills, native.prompts);
     const hookState = discoverHooks(harnesses, ctx.cwd, ctx.hasUI);
-    const mcp = mcpReport(pi, harnesses, ctx);
     const lines = ["**Rosetta**", "", ...trustLines(hookState.trust), ""];
     lines.push("**Harnesses**");
     if (harnesses.length === 0) lines.push("- none");
@@ -765,31 +734,12 @@ export function registerSources(
     )
       lines.push("", "Run /reload to load skill and command changes.");
     lines.push("", ...hookReport(hookState, hooks.runtimeDiagnostics(), harnesses));
-    lines.push("", "**MCP servers in other harnesses**");
-    if (mcp.listings.length === 0) lines.push("- none");
-    for (const { harness, listing } of mcp.listings) {
-      const names = listing.servers.map((server) => {
-        const pi = mcp.inPi.has(server.name) ? "in Pi" : "not in Pi";
-        return `${server.name} (${pi}${server.enabled ? "" : ", disabled there"})`;
-      });
-      lines.push(
-        `- ${harness.label} ${listing.label} (${displayPath(listing.path)}): ${names.join(", ")}`,
-      );
-    }
-    if (
-      mcp.listings.some(({ listing }) =>
-        listing.servers.some((server) => !mcp.inPi.has(server.name)),
-      )
-    )
-      lines.push(
-        "",
-        "Add missing servers with `pi mcp add` or by copying entries into Pi's mcp.json.",
-      );
+    if (agents) lines.push("", ...agents.lines());
     const problems = [
       ...ruleSet.diagnostics,
       ...accessDiagnostics,
       ...fresh.diagnostics,
-      ...mcp.diagnostics,
+      ...(agents?.diagnostics() ?? []),
     ];
     if (problems.length)
       lines.push(
@@ -818,6 +768,7 @@ export function registerSources(
         }
         const decision = readTrust(ctx.cwd);
         hooks.refresh(ctx);
+        agents?.refresh(ctx);
         if (
           decision.source === "pi" &&
           decision.state !== (action === "trust" ? "trusted" : "untrusted")
@@ -829,8 +780,8 @@ export function registerSources(
         else
           ctx.ui.notify(
             action === "trust"
-              ? "Project trusted: project hooks run now; run /reload to load project skills and commands."
-              : "Project not trusted: project hooks, skills, and commands stay off.",
+              ? "Project trusted: project hooks and agents load now; run /reload to load project skills and commands."
+              : "Project not trusted: project hooks, skills, commands, and agents stay off.",
             "info",
           );
         return;

@@ -96,15 +96,6 @@
       "reviewedAt": "2026-12-24T15:00:00Z",
       "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
     },
-    "claude-docs-mcp": {
-      "kind": "docs",
-      "url": "https://code.claude.com/docs/en/mcp.md",
-      "retrieved": "2026-12-23",
-      "normalization": "markdown-v1",
-      "sha256": "b751131fc9e1525de33a9a43650be09287921fac8bdfd8e2822cc798e30fc758",
-      "reviewedAt": "2026-12-23T15:31:51Z",
-      "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
-    },
     "claude-docs-memory": {
       "kind": "docs",
       "url": "https://code.claude.com/docs/en/memory.md",
@@ -112,6 +103,15 @@
       "normalization": "markdown-v1",
       "sha256": "c2346ef5fafe7e7c6a7db4b319ca75dbdd0ef120f1a3e399211bd32c90a7bd1f",
       "reviewedAt": "2026-12-24T15:00:00Z",
+      "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
+    },
+    "claude-docs-model-config": {
+      "kind": "docs",
+      "url": "https://code.claude.com/docs/en/model-config.md",
+      "retrieved": "2026-12-27",
+      "normalization": "markdown-v1",
+      "sha256": "98edd75bbee36199df565ef3368bd9ff7a6fff6c1e658252e2d61026a74ee6c3",
+      "reviewedAt": "2026-12-27T12:00:00Z",
       "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
     },
     "claude-docs-permissions": {
@@ -148,6 +148,15 @@
       "normalization": "markdown-v1",
       "sha256": "d6488dd722900ad86c403c8e276a272e35220aab835ab2060ca97d9398c1a999",
       "reviewedAt": "2026-12-21T12:00:00Z",
+      "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
+    },
+    "claude-docs-sub-agents": {
+      "kind": "docs",
+      "url": "https://code.claude.com/docs/en/sub-agents.md",
+      "retrieved": "2026-12-27",
+      "normalization": "markdown-v1",
+      "sha256": "02a5dfd79e92ad89f6c24b9409ac5580075fe1861dcf4522565e7ee8419e03c5",
+      "reviewedAt": "2026-12-27T12:00:00Z",
       "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
     },
     "claude-docs-tools-reference": {
@@ -512,57 +521,6 @@
       "limits": "The docs do not say whether .claude/commands in parent dirs up to the repo root are scanned, as they are for skills.",
       "verification": "test",
       "reviewedAt": "2026-12-21T12:00:00Z"
-    },
-    {
-      "id": "CC-11",
-      "claim": "Project-scope MCP servers live in .mcp.json at the project root under the key `mcpServers`.",
-      "status": "supported",
-      "evidence": [
-        {
-          "artifact": "claude-docs-mcp",
-          "locator": "Project scope",
-          "quote": "Project-scoped servers enable team collaboration by storing configurations in a `.mcp.json` file at your project's root directory."
-        },
-        {
-          "artifact": "claude-docs-mcp",
-          "locator": "Project scope (example)",
-          "quote": "\"mcpServers\": {\n    \"shared-server\": {"
-        }
-      ],
-      "limits": "The docs say 'project root', not 'git root'. The `servers` key is not a Claude key; it comes from VS Code. managed-mcp.json, plugin .mcp.json and --mcp-config are further Claude sources.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:31:51Z"
-    },
-    {
-      "id": "CC-12",
-      "claim": "~/.claude.json holds user-scope servers at top-level `mcpServers` and local-scope servers at `projects[<project path>].mcpServers`. Local scope exists outside git repos too. With CLAUDE_CONFIG_DIR set, the file is $CLAUDE_CONFIG_DIR/.claude.json.",
-      "status": "supported",
-      "evidence": [
-        {
-          "artifact": "claude-docs-mcp",
-          "locator": "Local scope",
-          "quote": "Local scope is the default. A local-scoped server loads only in the project where you added it and stays private to you. Claude Code stores it in `~/.claude.json` under that project's path."
-        },
-        {
-          "artifact": "claude-docs-mcp",
-          "locator": "Local scope (example)",
-          "quote": "\"projects\": {\n    \"/path/to/your/project\": {\n      \"mcpServers\": {"
-        },
-        {
-          "artifact": "claude-docs-mcp",
-          "locator": "User scope",
-          "quote": "User-scoped servers are stored in `~/.claude.json` and provide cross-project accessibility"
-        },
-        {
-          "artifact": "claude-code-repo",
-          "file": "CHANGELOG.md",
-          "locator": "CHANGELOG.md:4629",
-          "quote": "- Fixed `claude mcp add`, `claude mcp remove` and `/mcp` naming the current folder instead of the project entry in `~/.claude.json` that holds a local-scope server when run below a repository root"
-        }
-      ],
-      "limits": "The changelog entry implies the project entry can be the repo root when Claude runs below it. The exact key derivation (realpath, a git-root versus cwd fallback, '/' on Windows per CHANGELOG:821) is not documented.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
     },
     {
       "id": "CC-13",
@@ -1756,6 +1714,296 @@
       "limits": "",
       "verification": "ledger",
       "reviewedAt": "2026-12-24T15:00:00Z"
+    },
+    {
+      "id": "CC-60",
+      "claim": "Claude Code reads subagent definitions from `.claude/agents/` in the managed settings directory, from every `.claude/agents/` between the working directory and the repository root, and from `agents/` in the user's Claude folder (`~/.claude`, or `$CLAUDE_CONFIG_DIR`). It scans these folders recursively for Markdown files. When names clash, managed definitions win over `--agents`, project, user and plugin ones in that order, and among project folders the one closest to the working directory wins.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-sub-agents",
+          "locator": "Choose the subagent scope, table",
+          "quote": "| Managed settings | Organization-wide | 1 (highest) | Deployed via [managed settings](https://code.claude.com/docs/en/settings.md) |"
+        },
+        {
+          "artifact": "claude-docs-sub-agents",
+          "locator": "Choose the subagent scope, table",
+          "quote": "| `.claude/agents/` | Current project | 3 | Ask Claude, or create the file manually |"
+        },
+        {
+          "artifact": "claude-docs-sub-agents",
+          "locator": "Choose the subagent scope, table",
+          "quote": "| `~/.claude/agents/` | All your projects | 4 | Ask Claude, or create the file manually |"
+        },
+        {
+          "artifact": "claude-docs-sub-agents",
+          "locator": "Choose the subagent scope",
+          "quote": "Project subagents are discovered by walking up from the current working directory, so every `.claude/agents/` between there and the repository root is scanned."
+        },
+        {
+          "artifact": "claude-docs-sub-agents",
+          "locator": "Choose the subagent scope",
+          "quote": "When more than one of these nested directories defines the same `name`, Claude Code uses the definition closest to the working directory."
+        },
+        {
+          "artifact": "claude-docs-sub-agents",
+          "locator": "Choose the subagent scope",
+          "quote": "Claude Code scans `.claude/agents/` and `~/.claude/agents/` recursively, so you can organize definitions into subfolders such as `agents/review/` or `agents/research/`."
+        },
+        {
+          "artifact": "claude-docs-sub-agents",
+          "locator": "Choose the subagent scope, Managed subagents",
+          "quote": "Place markdown files in `.claude/agents/` inside the [managed settings directory](https://code.claude.com/docs/en/managed-settings.md#delivery-mechanisms), using the same frontmatter format as project and user subagents."
+        }
+      ],
+      "limits": "The docs do not say whether hidden files and folders or symlinked folders are scanned, which `.claude/agents/` counts outside a repository, or how a user folder that is also a project folder ranks. `--add-dir` folders and `--agents` JSON have no counterpart in Pi.",
+      "verification": "test",
+      "reviewedAt": "2026-12-27T12:00:00Z"
+    },
+    {
+      "id": "CC-61",
+      "claim": "A subagent file is YAML frontmatter followed by a Markdown body that becomes the subagent's system prompt. `name` and `description` are required and the name, not the filename, identifies the subagent. A file without frontmatter or without `name` is documentation. A file whose name starts with `-`, contains `:` or is longer than 256 characters, whose `description` is missing, or whose YAML does not parse is skipped. Two files in one folder with the same name load only one of them.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-sub-agents",
+          "locator": "Write subagent files",
+          "quote": "The frontmatter defines the subagent's metadata and configuration. The body becomes the system prompt that guides the subagent's behavior."
+        },
+        {
+          "artifact": "claude-docs-sub-agents",
+          "locator": "Subagent files Claude Code skips",
+          "quote": "* **No `name`**: Claude Code treats the file as documentation kept beside your agents."
+        },
+        {
+          "artifact": "claude-docs-sub-agents",
+          "locator": "Subagent files Claude Code skips",
+          "quote": "* **A `name` that starts with `-`, contains `:`, or is longer than 256 characters**: Claude Code skips the file and writes an error to the debug log."
+        },
+        {
+          "artifact": "claude-docs-sub-agents",
+          "locator": "Subagent files Claude Code skips",
+          "quote": "* **A `name` but no `description`**: Claude Code skips the file and writes the reason to the debug log."
+        },
+        {
+          "artifact": "claude-docs-sub-agents",
+          "locator": "Subagent files Claude Code skips",
+          "quote": "* **YAML that doesn't parse**: Claude Code reads no fields from the file, skips it, and writes the parse error to the debug log."
+        },
+        {
+          "artifact": "claude-docs-sub-agents",
+          "locator": "Choose the subagent scope, note",
+          "quote": "If two files under the same `.claude/agents/` directory declare the same name, Claude Code loads only one of them."
+        },
+        {
+          "artifact": "claude-code-darwin-arm64",
+          "locator": "package/claude byte offset 83667820",
+          "quote": "Invalid \"name\": names must not start with \"-\""
+        },
+        {
+          "artifact": "claude-code-darwin-arm64",
+          "locator": "package/claude byte offset 83667916",
+          "quote": "Invalid \"name\": names must not contain \":\" (reserved for plugin namespacing)"
+        },
+        {
+          "artifact": "claude-code-darwin-arm64",
+          "locator": "package/claude byte offset 83667865",
+          "quote": "Missing required \"description\" field in frontmatter"
+        }
+      ],
+      "limits": "Which of two same-named files in one folder loads is not documented. The docs do not say whether an empty description counts as missing.",
+      "verification": "test",
+      "reviewedAt": "2026-12-27T12:00:00Z"
+    },
+    {
+      "id": "CC-62",
+      "claim": "`tools` and `disallowedTools` take a comma-separated string or a YAML list. Without `tools` a subagent inherits every tool available to subagents. `disallowedTools` is applied first and `tools` resolves against what remains, so a tool in both is removed. A `disallowedTools` entry with a specifier removes the whole tool. Listing `Agent` (formerly `Task`) lets a subagent spawn subagents; `mcp__` entries name MCP tools.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-sub-agents",
+          "locator": "Frontmatter reference, tools",
+          "quote": "[Tools](#available-tools) the subagent can use, as a comma-separated string such as `Read, Grep, Bash` or a YAML list. Inherits every tool available to subagents if omitted."
+        },
+        {
+          "artifact": "claude-docs-sub-agents",
+          "locator": "Restrict which tools a subagent can use",
+          "quote": "To restrict a subagent's tools, use the `tools` or `disallowedTools` field. If both are set, `disallowedTools` is applied first, then `tools` is resolved against the remaining pool. A tool listed in both is removed."
+        },
+        {
+          "artifact": "claude-docs-sub-agents",
+          "locator": "Restrict which tools a subagent can use",
+          "quote": "A `disallowedTools` entry with a specifier, such as `Bash(git push *)`, still removes the whole tool from the subagent, not only the matching commands."
+        },
+        {
+          "artifact": "claude-docs-sub-agents",
+          "locator": "Restrict which subagents can be spawned, note",
+          "quote": "In version 2.1.63, the Task tool was renamed to Agent. Existing `Task(...)` references in settings and agent definitions still work as aliases."
+        },
+        {
+          "artifact": "claude-docs-sub-agents",
+          "locator": "Restrict which tools a subagent can use, table",
+          "quote": "| Give the subagent every tool from one server | `tools` | `mcp__github__*` |"
+        },
+        {
+          "artifact": "claude-docs-tools-reference",
+          "locator": "Tools available to Claude, table",
+          "quote": "| `Glob` | Finds files based on pattern matching. Absent by default on macOS, Linux, and WSL. See [Glob tool behavior](#glob-tool-behavior) |"
+        },
+        {
+          "artifact": "claude-code-darwin-arm64",
+          "locator": "package/claude byte offset 81283551",
+          "quote": "Read|Write|Edit|MultiEdit|NotebookEdit|Grep|Glob"
+        }
+      ],
+      "limits": "When no `tools` entry resolves, Claude Code usually refuses to launch the subagent; the docs do not list every name it resolves. How a `tools` entry with a specifier other than `Agent(...)` is read is not documented.",
+      "verification": "test",
+      "reviewedAt": "2026-12-27T12:00:00Z"
+    },
+    {
+      "id": "CC-63",
+      "claim": "A subagent's `model` is an alias (`sonnet`, `opus`, `haiku`, `fable`), a full model ID, or `inherit`. The field wins over `CLAUDE_CODE_SUBAGENT_MODEL`, which wins over the parent's model; with `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` the field is ignored and the variable, else the parent's model, applies. On the Anthropic API `opus`, `sonnet` and `haiku` select Opus 5.6, Sonnet 5.6 and Haiku 5.5 and `fable` selects Fable 5.2, unless `ANTHROPIC_DEFAULT_<FAMILY>_MODEL` pins another ID. A family alias runs on the parent's model when the parent is in that family. Settings `env` values replace the shell's.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-sub-agents",
+          "locator": "Frontmatter reference, model",
+          "quote": "[Model](#choose-a-model) to use: `sonnet`, `opus`, `haiku`, `fable`, a full model ID such as `claude-opus-5-5`, or `inherit`."
+        },
+        {
+          "artifact": "claude-docs-sub-agents",
+          "locator": "Choose a model",
+          "quote": "2. The `model` field in the subagent's definition, including `inherit`\n3. The [`CLAUDE_CODE_SUBAGENT_MODEL`](https://code.claude.com/docs/en/model-config#environment-variables) environment variable"
+        },
+        {
+          "artifact": "claude-docs-sub-agents",
+          "locator": "Run every subagent on one model",
+          "quote": "While `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` is [on](https://code.claude.com/docs/en/env-vars.md), Claude Code ignores the `model` field in subagent definitions, and Claude can't pass a model when it starts a subagent."
+        },
+        {
+          "artifact": "claude-docs-sub-agents",
+          "locator": "Run every subagent on one model",
+          "quote": "If you set only `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`, subagents run on the main conversation's model,"
+        },
+        {
+          "artifact": "claude-docs-sub-agents",
+          "locator": "Which version a model alias selects",
+          "quote": "* **Same family**: for example, if your main conversation runs on `claude-opus-4-7`, a subagent with `model: opus` runs on that version too."
+        },
+        {
+          "artifact": "claude-docs-model-config",
+          "locator": "Model aliases, provider table",
+          "quote": "| Anthropic API | Opus 5.6 | Sonnet 5.6 | Haiku 5.5 |"
+        },
+        {
+          "artifact": "claude-docs-model-config",
+          "locator": "Model aliases",
+          "quote": "The `fable` alias gives you Fable 5.2, or Fable 5 in [Claude apps gateway](https://code.claude.com/docs/en/claude-apps-gateway) sessions."
+        },
+        {
+          "artifact": "claude-docs-env-vars",
+          "locator": "Variables, ANTHROPIC_DEFAULT_OPUS_MODEL",
+          "quote": "| `ANTHROPIC_DEFAULT_OPUS_MODEL` | Model ID that the `opus` alias resolves to, and that `opusplan` uses while Plan Mode is active."
+        },
+        {
+          "artifact": "claude-docs-env-vars",
+          "locator": "Variables, CLAUDE_CODE_SUBAGENT_MODEL_FORCE",
+          "quote": "| `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` | Set to `1` to force one model onto subagents, teammates, and workflow agents."
+        },
+        {
+          "artifact": "claude-docs-env-vars",
+          "locator": "Precedence",
+          "quote": "When the same variable is set in both your shell and a settings file `env` block, the settings file value applies in most sessions."
+        },
+        {
+          "artifact": "claude-code-darwin-arm64",
+          "locator": "package/claude byte offset 78137810",
+          "quote": "claude-opus-5-6"
+        }
+      ],
+      "limits": "Model IDs are read from the vendor's model names (Opus 5.6 as `claude-opus-5-6`); the binary holds those IDs but its alias table could not be read statically. Other providers, organization restrictions and `availableModels` change what an alias selects. Spellings of the force variable other than `1` are not checked.",
+      "verification": "test",
+      "reviewedAt": "2026-12-27T12:00:00Z"
+    },
+    {
+      "id": "CC-64",
+      "claim": "A subagent's `effort` is `low`, `medium`, `high`, `xhigh` or `max` and overrides the session's level. `CLAUDE_CODE_EFFORT_LEVEL` takes precedence over the field, and without the field `CLAUDE_CODE_SUBAGENT_EFFORT` sets the level after the spawning subagent's own effort.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-sub-agents",
+          "locator": "Frontmatter reference, effort",
+          "quote": "Effort level when this subagent is active. Overrides the session effort level, but not the [`CLAUDE_CODE_EFFORT_LEVEL`](https://code.claude.com/docs/en/env-vars#variables) environment variable. Options: `low`, `medium`, `high`, `xhigh`, `max`; available levels depend on the model."
+        },
+        {
+          "artifact": "claude-docs-sub-agents",
+          "locator": "When a subagent has no effort field or parameter",
+          "quote": "3. The level in [`CLAUDE_CODE_SUBAGENT_EFFORT`](https://code.claude.com/docs/en/env-vars#variables), if you set it"
+        },
+        {
+          "artifact": "claude-docs-env-vars",
+          "locator": "Variables, CLAUDE_CODE_SUBAGENT_EFFORT",
+          "quote": "| `CLAUDE_CODE_SUBAGENT_EFFORT` | The default [effort level](https://code.claude.com/docs/en/model-config.md#adjust-effort-level) for [subagents](https://code.claude.com/docs/en/sub-agents.md#choose-an-effort-level)"
+        }
+      ],
+      "limits": "What the field does when `CLAUDE_CODE_EFFORT_LEVEL` is `auto` or `unset` is not documented for subagents.",
+      "verification": "test",
+      "reviewedAt": "2026-12-27T12:00:00Z"
+    },
+    {
+      "id": "CC-65",
+      "claim": "Subagent frontmatter also sets `permissionMode`, `maxTurns`, `autoCompactWindow`, `skills` (preloaded skill content), `mcpServers`, `hooks`, `memory` (which also adds Read, Write and Edit), `background`, `omitClaudeMd`, `effort`, `isolation: worktree`, `color`, `initialPrompt` and `experimental`. `initialPrompt` applies only when the agent runs as the main session agent. Claude Code ignores fields it does not recognize.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-sub-agents",
+          "locator": "Frontmatter reference",
+          "quote": "Multi-word field names use camelCase, such as `maxTurns` and `disallowedTools`, and must match the table exactly: Claude Code ignores a field it doesn't recognize without reporting an error."
+        },
+        {
+          "artifact": "claude-docs-sub-agents",
+          "locator": "Frontmatter reference, initialPrompt",
+          "quote": "Auto-submitted as the first user turn when this agent runs as the main session agent (via `--agent` or the `agent` setting)."
+        },
+        {
+          "artifact": "claude-docs-sub-agents",
+          "locator": "Frontmatter reference, isolation",
+          "quote": "Set to `worktree` to run the subagent in a temporary [git worktree](https://code.claude.com/docs/en/worktrees.md), giving it an isolated copy of the repository."
+        },
+        {
+          "artifact": "claude-docs-sub-agents",
+          "locator": "Enable persistent memory",
+          "quote": "* Claude Code adds Read, Write, and Edit to the subagent's tools, and they work outside the memory directory too."
+        },
+        {
+          "artifact": "claude-code-darwin-arm64",
+          "locator": "package/claude byte offset 80928208",
+          "quote": "Scope for auto-loading agent memory files."
+        }
+      ],
+      "limits": "The table is read from the docs; the per-field semantics beyond the quoted sentences are not restated here.",
+      "verification": "test",
+      "reviewedAt": "2026-12-27T12:00:00Z"
+    },
+    {
+      "id": "CC-66",
+      "claim": "A `permissions.deny` rule `Agent(<name>)` in Claude's settings stops Claude from starting that subagent, and the bare tool name `Agent` stops it from starting any subagent.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-sub-agents",
+          "locator": "Disable specific subagents",
+          "quote": "Use the format `Agent(subagent-name)` where `subagent-name` matches the subagent's name field."
+        },
+        {
+          "artifact": "claude-docs-sub-agents",
+          "locator": "Built-in subagents",
+          "quote": "* To stop Claude from starting any subagent with the Agent tool, add the tool name `Agent` to the [`permissions.deny`](https://code.claude.com/docs/en/permissions#tool-specific-permission-rules) array."
+        }
+      ],
+      "limits": "`Agent(model:...)` and `Agent(isolation:...)` rules gate the parameters of one Agent call rather than a definition. `--disallowedTools` has no counterpart in Pi.",
+      "verification": "test",
+      "reviewedAt": "2026-12-27T12:00:00Z"
     },
     {
       "id": "X-1@claude",

@@ -1345,6 +1345,1271 @@ export const mutants: readonly Mutant[] = [
     },
     mustFail: [{ file: "tests/unit/grok-workspace.test.ts", title: "GK-3:" }],
   },
+  {
+    name: "grok-agents-parent-first",
+    claims: ["GK-38"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/agents.ts",
+      find: "    ...project,\n",
+      replace: "    ...project.reverse(),\n",
+    },
+    mustFail: [
+      {
+        file: "tests/unit/grok-agents.test.ts",
+        title: "GK-38: Grok takes .grok/agents in the working directory before its parents",
+      },
+    ],
+  },
+  {
+    name: "grok-agents-duplicates-kept",
+    claims: ["GK-38"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/agents.ts",
+      find: "const winner = seen.get(name);",
+      replace: "const winner = undefined;",
+    },
+    mustFail: [
+      {
+        file: "tests/unit/grok-agents.test.ts",
+        title: "GK-38: Grok takes .grok/agents in the working directory before its parents",
+      },
+    ],
+  },
+  {
+    name: "grok-agents-no-bundled",
+    claims: ["GK-38"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/agents.ts",
+      find: '    ...homes.map((dir) => ({ dir: join(dir, AGENTS.bundledDir), scope: "user" as const })),\n',
+      replace: "",
+    },
+    mustFail: [
+      {
+        file: "tests/unit/grok-agents.test.ts",
+        title: "GK-38: Grok takes .grok/agents in the working directory before its parents",
+      },
+    ],
+  },
+  {
+    name: "grok-agents-no-legacy-home",
+    claims: ["GK-38"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/agents.ts",
+      find: "const homes = realOrResolved(home) === realOrResolved(legacy) ? [home] : [home, legacy];",
+      replace: "const homes = [home];",
+    },
+    mustFail: [
+      { file: "tests/unit/grok-agents.test.ts", title: "GK-38: when GROK_HOME points elsewhere" },
+    ],
+  },
+  {
+    name: "grok-agents-user-shadows-builtin",
+    claims: ["GK-38"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/agents.ts",
+      find: 'if (scope !== "project" && (AGENTS.builtinNames',
+      replace: "if (false && (AGENTS.builtinNames",
+    },
+    mustFail: [
+      {
+        file: "tests/unit/grok-agents.test.ts",
+        title: "GK-38: a user or bundled Grok agent named after a built-in",
+      },
+    ],
+  },
+  {
+    name: "grok-agents-claude-folders",
+    claims: ["GK-38"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/agents.ts",
+      find: "configRoots(ctx, [AGENTS.projectDir], [])",
+      replace: "configRoots(ctx, [AGENTS.projectDir, ...AGENTS.declined], [])",
+    },
+    mustFail: [
+      { file: "tests/unit/grok-agents.test.ts", title: "GK-38: Grok's Claude Code agent folders" },
+    ],
+  },
+  {
+    name: "grok-agents-enums-unchecked",
+    claims: ["GK-39"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/agents.ts",
+      find: "for (const [key, allowed] of Object.entries(AGENTS.enums)) {",
+      replace: "for (const [key, allowed] of Object.entries({} as Record<string, string[]>)) {",
+    },
+    mustFail: [
+      {
+        file: "tests/unit/grok-agents.test.ts",
+        title: "GK-39: a Grok agent file is YAML frontmatter",
+      },
+    ],
+  },
+  {
+    name: "grok-agents-any-file-name",
+    claims: ["GK-39"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/agents.ts",
+      find: "!== fileKey(path)) {",
+      replace: "!== fileKey(path) && false) {",
+    },
+    mustFail: [
+      { file: "tests/unit/grok-agents.test.ts", title: "GK-39: Grok runs an agent by opening" },
+    ],
+  },
+  {
+    name: "grok-agents-settings-dropped",
+    claims: ["GK-39"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/agents.ts",
+      find: "    if (isSet(data[key])) found.push(phrase);\n",
+      replace: "",
+    },
+    mustFail: [
+      {
+        file: "tests/unit/grok-agents.test.ts",
+        title: "GK-39: Grok agent settings a Pi subagent cannot apply",
+      },
+    ],
+  },
+  {
+    name: "grok-agents-no-claude-tool-names",
+    claims: ["GK-40"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/agents.ts",
+      find: "const tools = nativeTools(entry) ?? AGENT_TOOLS.vendor[entry];",
+      replace: "const tools = nativeTools(entry);",
+    },
+    mustFail: [
+      {
+        file: "tests/unit/grok-agents.test.ts",
+        title: "GK-40: a Grok tools allowlist takes Grok tool names",
+      },
+    ],
+  },
+  {
+    name: "grok-agents-unknown-tool-restricts",
+    claims: ["GK-40"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/agents.ts",
+      find: "    if (!unknown.length) {\n",
+      replace: "    if (true) {\n",
+    },
+    mustFail: [
+      {
+        file: "tests/unit/grok-agents.test.ts",
+        title: "GK-40: a Grok tools allowlist that names a tool Grok does not know",
+      },
+    ],
+  },
+  {
+    name: "grok-agents-deny-claude-names",
+    claims: ["GK-40"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/agents.ts",
+      find: "for (const tool of nativeTools(entry) ?? [])",
+      replace: "for (const tool of nativeTools(entry) ?? AGENT_TOOLS.vendor[entry] ?? [])",
+    },
+    mustFail: [
+      { file: "tests/unit/grok-agents.test.ts", title: "GK-40: Grok's disallowedTools removes" },
+    ],
+  },
+  {
+    name: "grok-agents-capability-ignored",
+    claims: ["GK-40"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/agents.ts",
+      find: "const allowed = mode === undefined ? all :",
+      replace: "const allowed = true ? all :",
+    },
+    mustFail: [
+      { file: "tests/unit/grok-agents.test.ts", title: "GK-40: a Grok capabilityMode limits" },
+    ],
+  },
+  {
+    name: "grok-agents-file-model-first",
+    claims: ["GK-41"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/agents.ts",
+      find: "[modelOf(subagents.models[name]), modelOf(data[AGENT_MODEL.modelKey])]",
+      replace: "[modelOf(data[AGENT_MODEL.modelKey]), modelOf(subagents.models[name])]",
+    },
+    mustFail: [{ file: "tests/unit/grok-agents.test.ts", title: "GK-41: a Grok agent's model" }],
+  },
+  {
+    name: "grok-agents-effort-dropped",
+    claims: ["GK-41"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/agents.ts",
+      find: 'if (typeof effort === "string") agent.thinkingLevel = effort as AgentThinkingLevel;',
+      replace: "",
+    },
+    mustFail: [{ file: "tests/unit/grok-agents.test.ts", title: "GK-41: a Grok agent's model" }],
+  },
+  {
+    name: "grok-agents-env-ignored",
+    claims: ["GK-42"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/agents.ts",
+      find: "  if (fromEnv !== undefined)\n",
+      replace: "  if (fromEnv === false)\n",
+    },
+    mustFail: [
+      { file: "tests/unit/grok-agents.test.ts", title: "GK-42: GROK_SUBAGENTS overrides" },
+    ],
+  },
+  {
+    name: "grok-agents-toggle-ignored",
+    claims: ["GK-42"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/agents.ts",
+      find: "if (subagents.toggle[name] === false) {",
+      replace: "if (false) {",
+    },
+    mustFail: [
+      { file: "tests/unit/grok-agents.test.ts", title: "GK-42: GROK_SUBAGENTS overrides" },
+    ],
+  },
+  {
+    name: "agent-register-skipped",
+    claims: ["PI-43"],
+    change: {
+      kind: "needle",
+      file: "agents.ts",
+      find: "      pi.events.emit(SUBAGENTURA.event, request);\n",
+      replace: "",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/subagents.test.ts",
+        title: "PI-43 PI-47: a harness agent is registered on pi-subagentura's runtime event",
+      },
+    ],
+  },
+  {
+    name: "agent-not-loaded-unreported",
+    claims: ["PI-43"],
+    change: {
+      kind: "needle",
+      file: "agents.ts",
+      find: 'if (status.kind === "not-loaded") next.notLoaded = true;',
+      replace: 'if (status.kind === "not-loaded") next.notLoaded = false;',
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/subagents.test.ts",
+        title: "PI-43: without a pi-subagentura listener",
+      },
+    ],
+  },
+  {
+    name: "agent-trust-ignored",
+    claims: ["PI-43"],
+    change: {
+      kind: "needle",
+      file: "agents.ts",
+      find: 'if (agent.scope === "project" && !trusted) {',
+      replace: 'if (agent.scope === "project" && trusted === undefined) {',
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/subagents-trust.test.ts",
+        title: "PI-43: a project agent waits for Rosetta's trust decision",
+      },
+    ],
+  },
+  {
+    name: "agent-trust-change-ignored",
+    claims: ["PI-43"],
+    change: {
+      kind: "needle",
+      file: "sources.ts",
+      find: "        agents?.refresh(ctx);\n",
+      replace: "",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/subagents-trust.test.ts",
+        title: "PI-43: a project agent waits for Rosetta's trust decision",
+      },
+    ],
+  },
+  {
+    name: "agent-user-scope-first",
+    claims: ["PI-43"],
+    change: {
+      kind: "needle",
+      file: "agents.ts",
+      find: "{ managed: 0, project: 1, user: 2 }",
+      replace: "{ managed: 0, project: 2, user: 1 }",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/subagents.test.ts",
+        title: "PI-43: two harness agents with one name are registered once",
+      },
+    ],
+  },
+  {
+    name: "agent-dedupe-off",
+    claims: ["PI-43"],
+    change: {
+      kind: "needle",
+      file: "agents.ts",
+      find: "      if (winner) {",
+      replace: '      if (winner && agent.name === "") {',
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/subagents.test.ts",
+        title: "PI-43: two harness agents with one name are registered once",
+      },
+    ],
+  },
+  {
+    name: "agent-profile-clash-ignored",
+    claims: ["PI-45"],
+    change: {
+      kind: "needle",
+      file: "agents.ts",
+      find: "const clash = profileClash(ctx, agent.name);",
+      replace: 'const clash = profileClash(ctx, "") && undefined;',
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/subagents.test.ts",
+        title: "PI-45: an agent named like a pi-subagentura profile file",
+      },
+    ],
+  },
+  {
+    name: "agent-project-profile-ignored",
+    claims: ["PI-45"],
+    change: {
+      kind: "needle",
+      file: "agents.ts",
+      find: "    dirs.unshift(join(ctx.cwd, ...SUBAGENTURA.projectProfileDir));",
+      replace: "    dirs.slice(0);",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/subagents.test.ts",
+        title: "PI-45: an agent named like a pi-subagentura profile file",
+      },
+    ],
+  },
+  {
+    name: "agent-model-ignores-credentials",
+    claims: ["PI-46"],
+    change: {
+      kind: "needle",
+      file: "agents.ts",
+      find: "const found = pick(known.filter((item) => item.available)) ?? pick(known);",
+      replace: "const found = pick(known);",
+    },
+    mustFail: [
+      {
+        file: "tests/unit/agent-model.test.ts",
+        title: "PI-46: a provider Pi has credentials for is preferred",
+      },
+    ],
+  },
+  {
+    name: "agent-model-provider-ignored",
+    claims: ["PI-46"],
+    change: {
+      kind: "needle",
+      file: "agents.ts",
+      find: "if (pool.some((item) => item.provider === model.provider && item.id === id))",
+      replace: `if (pool.some((item) => item.provider === model.provider && item.id === \`\${id}?\`))`,
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/subagents.test.ts",
+        title: "PI-46: a harness model is registered as the exact provider/id",
+      },
+    ],
+  },
+  {
+    name: "agent-model-bare-id",
+    claims: ["PI-46"],
+    change: {
+      kind: "needle",
+      file: "agents.ts",
+      find: `if (usable(model.provider, id)) return { value: \`\${model.provider}/\${id}\` };`,
+      replace: "if (usable(model.provider, id)) return { value: id };",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/subagents.test.ts",
+        title: "PI-46: a harness model is registered as the exact provider/id",
+      },
+    ],
+  },
+  {
+    name: "agent-model-ambiguous-accepted",
+    claims: ["PI-46"],
+    change: {
+      kind: "needle",
+      file: "agents.ts",
+      find: "if (matches.length === 1 && only && usable(only.provider, id))",
+      replace: "if (matches.length >= 1 && only && usable(only.provider, id))",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/subagents.test.ts",
+        title: "PI-46: a harness model is registered as the exact provider/id",
+      },
+    ],
+  },
+  {
+    name: "agent-model-drop-unregistered",
+    claims: ["PI-46"],
+    change: {
+      kind: "needle",
+      file: "agents.ts",
+      find: `  return { definition, droppedModel: \`\${agent.model.written} (\${resolved.problem})\`, notes };`,
+      replace: `  return \`\${agent.model.written} (\${resolved.problem})\`;`,
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/subagents.test.ts",
+        title: "PI-46: a harness model is registered as the exact provider/id",
+      },
+    ],
+  },
+  {
+    name: "agent-shutdown-keeps-registrations",
+    claims: ["PI-47", "PI-43"],
+    change: {
+      kind: "needle",
+      file: "agents.ts",
+      find: '  pi.on("session_shutdown", () => {\n    dispose();\n  });',
+      replace: '  pi.on("session_shutdown", () => {});',
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/subagents.test.ts",
+        title: "PI-47 PI-43: a reload disposes the agents registered before it",
+      },
+      {
+        file: "tests/e2e/subagents.test.ts",
+        title: "PI-43 PI-47: a harness agent is registered on pi-subagentura's runtime event",
+      },
+    ],
+  },
+  {
+    name: "agent-refresh-keeps-registrations",
+    claims: ["PI-43"],
+    change: {
+      kind: "needle",
+      file: "agents.ts",
+      find: "    dispose();\n    const trusted =",
+      replace: "    const trusted =",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/subagents-trust.test.ts",
+        title: "PI-43: a project agent waits for Rosetta's trust decision",
+      },
+    ],
+  },
+  {
+    name: "agent-description-raw",
+    claims: ["PI-44"],
+    change: {
+      kind: "needle",
+      file: "agents.ts",
+      find: 'let description = agent.description.replace(/\\s+/g, " ").trim();',
+      replace: "let description = agent.description.trim();",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/subagents.test.ts",
+        title: "PI-44: every registration request passes pi-subagentura's checks",
+      },
+    ],
+  },
+  {
+    name: "agent-description-unshortened",
+    claims: ["PI-44"],
+    change: {
+      kind: "needle",
+      file: "agents.ts",
+      find: "if (description.length > SUBAGENTURA.descriptionMax) {",
+      replace: "if (description.length > SUBAGENTURA.descriptionMax * 1000) {",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/subagents.test.ts",
+        title: "PI-44: every registration request passes pi-subagentura's checks",
+      },
+    ],
+  },
+  {
+    name: "agent-tools-unfiltered",
+    claims: ["PI-44"],
+    change: {
+      kind: "needle",
+      file: "agents.ts",
+      find: "const tools = agent.tools.filter((tool) => SUBAGENTURA.identifier.test(tool));",
+      replace: "const tools = [...agent.tools];",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/subagents.test.ts",
+        title: "PI-44: every registration request passes pi-subagentura's checks",
+      },
+    ],
+  },
+  {
+    name: "agent-name-unchecked",
+    claims: ["PI-44"],
+    change: {
+      kind: "needle",
+      file: "agents.ts",
+      find: "  if (!SUBAGENTURA.identifier.test(agent.name))\n",
+      replace: "  if (!agent.name)\n",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/subagents.test.ts",
+        title: "PI-44: every registration request passes pi-subagentura's checks",
+      },
+    ],
+  },
+  {
+    name: "agent-trust-question-silent",
+    claims: ["PI-43"],
+    change: {
+      kind: "needle",
+      file: "rosetta.ts",
+      find: "      ...(agents?.withheld(ctx) ?? []),\n",
+      replace: "",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/subagents-trust.test.ts",
+        title: "PI-43: a project agent waits for Rosetta's trust decision",
+      },
+    ],
+  },
+  {
+    name: "codex-agents-not-recursive",
+    claims: ["CX-35"],
+    change: {
+      kind: "needle",
+      file: "harnesses/codex/agents.ts",
+      find: "if (directory) pending.push(path);",
+      replace: "if (directory) void path;",
+    },
+    mustFail: [
+      {
+        file: "tests/unit/codex-agents.test.ts",
+        title: "CX-35 CX-36: a standalone role file anywhere below CODEX_HOME/agents",
+      },
+    ],
+  },
+  {
+    name: "codex-agents-untrusted-project",
+    claims: ["CX-35"],
+    change: {
+      kind: "needle",
+      file: "harnesses/codex/agents.ts",
+      find: "loadRoles(ctx, enabledLayers(stack), diagnostics)",
+      replace: "loadRoles(ctx, stack.layers, diagnostics)",
+    },
+    mustFail: [
+      {
+        file: "tests/unit/codex-agents.test.ts",
+        title: "CX-35: a project's .codex/agents loads only when Codex trusts the project",
+      },
+    ],
+  },
+  {
+    name: "codex-agents-declared-file-twice",
+    claims: ["CX-35"],
+    change: {
+      kind: "needle",
+      file: "harnesses/codex/agents.ts",
+      find: "    if (declaredFiles.has(path)) continue;\n",
+      replace: "",
+    },
+    mustFail: [
+      {
+        file: "tests/unit/codex-agents.test.ts",
+        title: "CX-35 CX-36: an [agents.<name>] table's relative config_file",
+      },
+    ],
+  },
+  {
+    name: "codex-agents-table-description-wins",
+    claims: ["CX-36"],
+    change: {
+      kind: "needle",
+      file: "harnesses/codex/agents.ts",
+      find: "description: file.description ?? role.description,",
+      replace: "description: role.description ?? file.description,",
+    },
+    mustFail: [
+      {
+        file: "tests/unit/codex-agents.test.ts",
+        title: "CX-35 CX-36: an [agents.<name>] table's relative config_file",
+      },
+    ],
+  },
+  {
+    name: "codex-agents-instructions-optional",
+    claims: ["CX-36"],
+    change: {
+      kind: "needle",
+      file: "harnesses/codex/agents.ts",
+      find: "if (instructions === undefined && hint === undefined)",
+      replace: "if (instructions === undefined && hint === null)",
+    },
+    mustFail: [
+      {
+        file: "tests/unit/codex-agents.test.ts",
+        title: "CX-36: a standalone file without developer_instructions",
+      },
+    ],
+  },
+  {
+    name: "codex-agents-last-file-wins",
+    claims: ["CX-36"],
+    change: {
+      kind: "needle",
+      file: "harnesses/codex/agents.ts",
+      find: "if (found.has(file.name)) {",
+      replace: "if (found.size < 0) {",
+    },
+    mustFail: [
+      {
+        file: "tests/unit/codex-agents.test.ts",
+        title: "CX-36: within a layer the first role of a name wins",
+      },
+    ],
+  },
+  {
+    name: "codex-agents-no-lower-fields",
+    claims: ["CX-36"],
+    change: {
+      kind: "needle",
+      file: "harnesses/codex/agents.ts",
+      find: "description: role.description ?? lower?.description,",
+      replace: "description: role.description,",
+    },
+    mustFail: [
+      {
+        file: "tests/unit/codex-agents.test.ts",
+        title: "CX-36: within a layer the first role of a name wins",
+      },
+    ],
+  },
+  {
+    name: "codex-agents-effort-verbatim",
+    claims: ["CX-41"],
+    change: {
+      kind: "needle",
+      file: "harnesses/codex/agents.ts",
+      find: "return Object.hasOwn(AGENT_ROLE.efforts, written) ? AGENT_ROLE.efforts[written] : undefined;",
+      replace: "return written as AgentThinkingLevel;",
+    },
+    mustFail: [
+      {
+        file: "tests/unit/codex-agents.test.ts",
+        title: "CX-37 CX-41: model becomes an openai model",
+      },
+    ],
+  },
+  {
+    name: "codex-agents-shell-tool-ignored",
+    claims: ["CX-37"],
+    change: {
+      kind: "needle",
+      file: "harnesses/codex/agents.ts",
+      find: "...(shellOff ? { tools: AGENT_ROLE.toolsWithoutShell } : {}),",
+      replace: "...{},",
+    },
+    mustFail: [
+      {
+        file: "tests/unit/codex-agents.test.ts",
+        title: "CX-37 CX-41: model becomes an openai model",
+      },
+    ],
+  },
+  {
+    name: "codex-agents-provider-codex",
+    claims: ["CX-37"],
+    change: {
+      kind: "needle",
+      file: "harnesses/codex/profile.ts",
+      find: 'provider: "openai",',
+      replace: 'provider: "openai-codex",',
+    },
+    mustFail: [
+      {
+        file: "tests/unit/codex-agents.test.ts",
+        title: "CX-37 CX-41: model becomes an openai model",
+      },
+    ],
+  },
+  {
+    name: "codex-agents-no-defaults",
+    claims: ["CX-37"],
+    change: {
+      kind: "needle",
+      file: "harnesses/codex/agents.ts",
+      find: "const defaults = asRecord(config[AGENTS.table]) ?? {};",
+      replace: "const defaults: Record<string, unknown> = {};",
+    },
+    mustFail: [
+      {
+        file: "tests/unit/codex-agents.test.ts",
+        title: "CX-37: agents.default_subagent_model",
+      },
+    ],
+  },
+  {
+    name: "codex-agents-enabled-ignored",
+    claims: ["CX-39"],
+    change: {
+      kind: "needle",
+      file: "harnesses/codex/agents.ts",
+      find: "if (agentsDisabled(config)) {",
+      replace: "if (agentsDisabled({})) {",
+    },
+    mustFail: [
+      {
+        file: "tests/unit/codex-agents.test.ts",
+        title: "CX-39: agents.enabled = false",
+      },
+    ],
+  },
+  {
+    name: "codex-agents-v2-ignored",
+    claims: ["CX-39"],
+    change: {
+      kind: "needle",
+      file: "harnesses/codex/agents.ts",
+      find: "return !v2Enabled && asRecord",
+      replace: "return asRecord",
+    },
+    mustFail: [
+      {
+        file: "tests/unit/codex-agents.test.ts",
+        title: "CX-39: agents.enabled = false",
+      },
+    ],
+  },
+  {
+    name: "codex-agents-symlink-followed",
+    claims: ["CX-40"],
+    change: {
+      kind: "needle",
+      file: "harnesses/codex/agents.ts",
+      find: "if (lstatSync(role.configFile, { throwIfNoEntry: false })?.isSymbolicLink()) {",
+      replace: "if (lstatSync(role.configFile, { throwIfNoEntry: false })?.isFIFO()) {",
+    },
+    mustFail: [
+      {
+        file: "tests/unit/codex-agents.test.ts",
+        title: "CX-40: a role whose file is a symlink",
+      },
+    ],
+  },
+  {
+    name: "codex-agents-folder-error-ignored",
+    claims: ["CX-35"],
+    change: {
+      kind: "needle",
+      file: "harnesses/codex/agents.ts",
+      find: "      throw new LoadError(\n",
+      replace: "      continue;\n      throw new LoadError(\n",
+    },
+    mustFail: [
+      {
+        file: "tests/unit/codex-agents.test.ts",
+        title: "CX-35: an agents path that cannot be read as a folder",
+      },
+    ],
+  },
+  {
+    name: "claude-agents-no-managed",
+    claims: ["CC-60"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/agents.ts",
+      find: '{ scope: "managed", path: join(managedDir(ctx), AGENTS.projectDir) },',
+      replace: "",
+    },
+    mustFail: [
+      {
+        file: "tests/unit/claude-agents.test.ts",
+        title: "CC-60: agents load from the managed folder's .claude/agents",
+      },
+    ],
+  },
+  {
+    name: "claude-agents-farthest-first",
+    claims: ["CC-60"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/agents.ts",
+      find: "for (const dir of projectDirs(ctx.cwd)) {",
+      replace: "for (const dir of projectDirs(ctx.cwd).reverse()) {",
+    },
+    mustFail: [
+      {
+        file: "tests/unit/claude-agents.test.ts",
+        title: "CC-60: agents load from the managed folder's .claude/agents",
+      },
+    ],
+  },
+  {
+    name: "claude-agents-not-recursive",
+    claims: ["CC-60"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/agents.ts",
+      find: "if (stats.isDirectory()) files.push(...agentFiles(path, visited));",
+      replace: "if (stats.isDirectory()) continue;",
+    },
+    mustFail: [
+      {
+        file: "tests/unit/claude-agents.test.ts",
+        title: "CC-60: agents load from the managed folder's .claude/agents",
+      },
+      {
+        file: "tests/e2e/claude-agents.test.ts",
+        title: "CC-60 CC-62 CC-63 CC-64: a Claude project agent waits",
+      },
+    ],
+  },
+  {
+    name: "claude-agents-project-as-user",
+    claims: ["CC-60"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/agents.ts",
+      find: 'roots.push({ scope: "project", path });',
+      replace: 'roots.push({ scope: "user", path });',
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/claude-agents.test.ts",
+        title: "CC-60 CC-62 CC-63 CC-64: a Claude project agent waits",
+      },
+    ],
+  },
+  {
+    name: "claude-agents-colon-allowed",
+    claims: ["CC-61"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/agents.ts",
+      find: "if (name.includes(AGENTS.nameCharacterRefused))",
+      replace: "if (false)",
+    },
+    mustFail: [
+      { file: "tests/unit/claude-agents.test.ts", title: "CC-61: the body is the system prompt" },
+    ],
+  },
+  {
+    name: "claude-agents-description-optional",
+    claims: ["CC-61"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/agents.ts",
+      find: 'if (description.kind !== "ok" || !description.value.trim()) {',
+      replace: "if (false) {",
+    },
+    mustFail: [
+      { file: "tests/unit/claude-agents.test.ts", title: "CC-61: the body is the system prompt" },
+    ],
+  },
+  {
+    name: "claude-agents-glob-as-grep",
+    claims: ["CC-62"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/profile.ts",
+      find: 'Glob: ["find"],',
+      replace: 'Glob: ["grep"],',
+    },
+    mustFail: [
+      { file: "tests/unit/claude-agents.test.ts", title: "CC-62: tools map to Pi tools" },
+      {
+        file: "tests/e2e/claude-agents.test.ts",
+        title: "CC-60 CC-62 CC-63 CC-64: a Claude project agent waits",
+      },
+    ],
+  },
+  {
+    name: "claude-agents-deny-after-tools",
+    claims: ["CC-62"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/agents.ts",
+      find: "for (const tool of mapped) if (!deniedPi.has(tool) && !tools.includes(tool)) tools.push(tool);",
+      replace: "for (const tool of mapped) if (!tools.includes(tool)) tools.push(tool);",
+    },
+    mustFail: [{ file: "tests/unit/claude-agents.test.ts", title: "CC-62: tools map to Pi tools" }],
+  },
+  {
+    name: "claude-agents-deny-only-ignored",
+    claims: ["CC-62"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/agents.ts",
+      find: "if (deniedPi.size === 0 && !deniesMcp) return { tools: undefined, unsupported };",
+      replace: "return { tools: undefined, unsupported };",
+    },
+    mustFail: [{ file: "tests/unit/claude-agents.test.ts", title: "CC-62: tools map to Pi tools" }],
+  },
+  {
+    name: "claude-agents-old-sonnet",
+    claims: ["CC-63"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/profile.ts",
+      find: 'sonnet: { id: "claude-sonnet-5-6",',
+      replace: 'sonnet: { id: "claude-sonnet-5-5",',
+    },
+    mustFail: [
+      { file: "tests/unit/claude-agents.test.ts", title: "CC-63: model aliases select" },
+      {
+        file: "tests/e2e/claude-agents.test.ts",
+        title: "CC-60 CC-62 CC-63 CC-64: a Claude project agent waits",
+      },
+    ],
+  },
+  {
+    name: "claude-agents-alias-pin-ignored",
+    claims: ["CC-63"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/agents.ts",
+      find: "ids: [alias ? (pinned ?? alias.id) : written],",
+      replace: "ids: [alias ? alias.id : written],",
+    },
+    mustFail: [{ file: "tests/unit/claude-agents.test.ts", title: "CC-63: model aliases select" }],
+  },
+  {
+    name: "claude-agents-force-ignored",
+    claims: ["CC-63"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/agents.ts",
+      find: "env(AGENT_MODELS.forceEnv) === AGENT_MODELS.forceOn",
+      replace: "false",
+    },
+    mustFail: [
+      {
+        file: "tests/unit/claude-agents.test.ts",
+        title: "CC-63: CLAUDE_CODE_SUBAGENT_MODEL fills in only",
+      },
+    ],
+  },
+  {
+    name: "claude-agents-inherit-falls-through",
+    claims: ["CC-63"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/agents.ts",
+      find: ": (field ?? fallback);",
+      replace: ": field === AGENT_MODELS.inherit ? fallback : (field ?? fallback);",
+    },
+    mustFail: [
+      {
+        file: "tests/unit/claude-agents.test.ts",
+        title: "CC-63: CLAUDE_CODE_SUBAGENT_MODEL fills in only",
+      },
+    ],
+  },
+  {
+    name: "claude-agents-settings-env-ignored",
+    claims: ["CC-63"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/settings.ts",
+      find: "if (last !== undefined) return last || undefined;",
+      replace: "",
+    },
+    mustFail: [
+      {
+        file: "tests/unit/claude-agents.test.ts",
+        title: "CC-63: CLAUDE_CODE_SUBAGENT_MODEL fills in only",
+      },
+    ],
+  },
+  {
+    name: "claude-agents-project-env-read",
+    claims: ["CC-63"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/profile.ts",
+      find: 'envLayers: ["managed", "user"],',
+      replace: 'envLayers: ["managed", "project", "user"],',
+    },
+    mustFail: [
+      { file: "tests/unit/claude-agents.test.ts", title: "CC-63: project settings env blocks" },
+    ],
+  },
+  {
+    name: "claude-agents-effort-env-after-field",
+    claims: ["CC-64"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/agents.ts",
+      find: "return env(AGENT_EFFORT.overrideEnv) ?? level(field) ?? env(AGENT_EFFORT.defaultEnv);",
+      replace:
+        "return level(field) ?? env(AGENT_EFFORT.overrideEnv) ?? env(AGENT_EFFORT.defaultEnv);",
+    },
+    mustFail: [{ file: "tests/unit/claude-agents.test.ts", title: "CC-64: effort becomes" }],
+  },
+  {
+    name: "claude-agents-false-switch-listed",
+    claims: ["CC-65"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/agents.ts",
+      find: "if (value === undefined || value === null || value === false) return [];",
+      replace: "if (value === undefined || value === null) return [];",
+    },
+    mustFail: [
+      {
+        file: "tests/unit/claude-agents.test.ts",
+        title: "CC-65: settings a Pi subagent cannot apply",
+      },
+    ],
+  },
+  {
+    name: "claude-agents-deny-names-ignored",
+    claims: ["CC-66"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/agents.ts",
+      find: "else names.add(rule.pattern.trim());",
+      replace: "else void rule;",
+    },
+    mustFail: [
+      { file: "tests/unit/claude-agents.test.ts", title: "CC-66: a permissions.deny rule" },
+    ],
+  },
+  {
+    name: "claude-agents-prototype-lookup",
+    claims: ["CC-62", "CC-64"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/agents.ts",
+      find: "return Object.hasOwn(record, key) ? record[key] : undefined;",
+      replace: "return record[key];",
+    },
+    mustFail: [
+      {
+        file: "tests/unit/claude-agents.test.ts",
+        title: "CC-62 CC-64: tool, model and effort values named like Object.prototype members",
+      },
+    ],
+  },
+  {
+    name: "claude-agents-task-alias-ignored",
+    claims: ["CC-66"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/profile.ts",
+      find: '  tools: ["Agent", "Task"],',
+      replace: '  tools: ["Agent"],',
+    },
+    mustFail: [
+      { file: "tests/unit/claude-agents.test.ts", title: "CC-66: a permissions.deny rule" },
+    ],
+  },
+  {
+    name: "agy-workflow-global-folder",
+    claims: ["AG-10", "AG-56"],
+    change: {
+      kind: "needle",
+      file: "harnesses/antigravity/profile.ts",
+      find: 'userDir: "config/global_workflows",',
+      replace: 'userDir: "config/workflows",',
+    },
+    mustFail: [
+      {
+        file: "tests/unit/antigravity-workflows.test.ts",
+        title: "AG-10 AG-56: workflows load from the personal folder's .agents/workflows",
+      },
+    ],
+  },
+  {
+    name: "agy-workflow-no-name-key",
+    claims: ["AG-56"],
+    change: {
+      kind: "needle",
+      file: "harnesses/antigravity/resources.ts",
+      find: "const name = workflow.name ?? entry.slice(0, -WORKFLOWS.extension.length);",
+      replace: "const name = entry.slice(0, -WORKFLOWS.extension.length);",
+    },
+    mustFail: [
+      {
+        file: "tests/unit/antigravity-workflows.test.ts",
+        title: "AG-56: the frontmatter name names the command",
+      },
+      {
+        file: "tests/e2e/antigravity-workflows.test.ts",
+        title: "AG-57 AG-56: typing /<name> with text",
+      },
+    ],
+  },
+  {
+    name: "agy-workflow-body-first-part",
+    claims: ["AG-56"],
+    change: {
+      kind: "needle",
+      file: "harnesses/antigravity/resources.ts",
+      find: "body: parts.slice(2).join(WORKFLOWS.separator).trim(),",
+      replace: 'body: (parts[2] ?? "").trim(),',
+    },
+    mustFail: [
+      {
+        file: "tests/unit/antigravity-workflows.test.ts",
+        title: "AG-56: the frontmatter name names the command",
+      },
+    ],
+  },
+  {
+    name: "agy-workflow-no-description-quoting",
+    claims: ["AG-56"],
+    change: {
+      kind: "needle",
+      file: "harnesses/antigravity/resources.ts",
+      find: "return quoted === text ? first : read(quoted);",
+      replace: "return first;",
+    },
+    mustFail: [
+      {
+        file: "tests/unit/antigravity-workflows.test.ts",
+        title: "AG-56: an unquoted description holding ': ' still parses",
+      },
+    ],
+  },
+  {
+    name: "agy-workflow-over-skill",
+    claims: ["AG-58"],
+    change: {
+      kind: "needle",
+      file: "harnesses/antigravity/resources.ts",
+      find: "else if (skills.has(name)) skip(",
+      replace: 'else if (skills.has("")) skip(',
+    },
+    mustFail: [
+      {
+        file: "tests/unit/antigravity-workflows.test.ts",
+        title: "AG-58: a skill takes precedence over a workflow",
+      },
+    ],
+  },
+  {
+    name: "agy-workflow-args-one-newline",
+    claims: ["AG-57"],
+    change: {
+      kind: "needle",
+      file: "harnesses/antigravity/profile.ts",
+      find: 'argumentSeparator: "\\n\\n",',
+      replace: 'argumentSeparator: "\\n",',
+    },
+    mustFail: [
+      {
+        file: "tests/unit/antigravity-workflows.test.ts",
+        title: "AG-57: the rendered command is the body",
+      },
+      {
+        file: "tests/e2e/antigravity-workflows.test.ts",
+        title: "AG-57 AG-56: typing /<name> with text",
+      },
+    ],
+  },
+  {
+    name: "agy-agent-root-first",
+    claims: ["AG-59"],
+    change: {
+      kind: "needle",
+      file: "harnesses/antigravity/agents.ts",
+      find: ".reverse()",
+      replace: ".slice()",
+    },
+    mustFail: [
+      {
+        file: "tests/unit/antigravity-agents.test.ts",
+        title: "AG-59: agents/<name>.md and agents/<name>/agent.md load one level deep",
+      },
+    ],
+  },
+  {
+    name: "agy-agent-subagent-false-kept",
+    claims: ["AG-60"],
+    change: {
+      kind: "needle",
+      file: "harnesses/antigravity/agents.ts",
+      find: "if (data[AGENTS.subagentKey] === false)",
+      replace: 'if (data[AGENTS.subagentKey] === "no")',
+    },
+    mustFail: [
+      {
+        file: "tests/unit/antigravity-agents.test.ts",
+        title: "AG-60: disabled: true and subagent: false leave the agent out",
+      },
+    ],
+  },
+  {
+    name: "agy-agent-tools-without-exclude",
+    claims: ["AG-60"],
+    change: {
+      kind: "needle",
+      file: "harnesses/antigravity/agents.ts",
+      find: "return { tools: excludeDefaults ? tools : undefined, unsupported };",
+      replace: "return { tools, unsupported };",
+    },
+    mustFail: [
+      {
+        file: "tests/unit/antigravity-agents.test.ts",
+        title: "AG-60: with excludeDefaultComponents the listed Antigravity tools",
+      },
+    ],
+  },
+  {
+    name: "agy-agent-tier-case-sensitive",
+    claims: ["AG-60"],
+    change: {
+      kind: "needle",
+      file: "harnesses/antigravity/agents.ts",
+      find: "const tier = value.trim().toLowerCase();",
+      replace: "const tier = value;",
+    },
+    mustFail: [
+      {
+        file: "tests/unit/antigravity-agents.test.ts",
+        title: "AG-60: model tiers flash, pro and flash_lite",
+      },
+    ],
+  },
 ];
 
 function withoutEnableState(parse: Parsers): Parsers {

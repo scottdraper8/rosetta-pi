@@ -149,3 +149,23 @@ export function mergedStrings(files: readonly SettingsFile[], key: string): stri
       : [];
   });
 }
+
+export function settingsEnv(
+  files: readonly SettingsFile[],
+  layers: readonly SettingsLayer[],
+  env: Readonly<Record<string, string | undefined>>,
+  name: string,
+): string | undefined {
+  for (const layer of SETTINGS.precedence) {
+    if (!layers.includes(layer)) continue;
+    const values = files
+      .filter((file) => file.layer === layer)
+      .flatMap((file) => {
+        const value = asRecord(file.data?.[SETTINGS.envKey])?.[name];
+        return typeof value === "string" ? [value] : [];
+      });
+    const last = values.at(-1);
+    if (last !== undefined) return last || undefined;
+  }
+  return env[name] || undefined;
+}

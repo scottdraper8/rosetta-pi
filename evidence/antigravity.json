@@ -34,6 +34,15 @@
       "reviewedAt": "2026-12-24T22:30:00Z",
       "reviewNote": "Vendor documentation page fetched as markdown; the Agent Plugins 1.1.0 line now names Antigravity App with no version (1.0.0 names App and CLI). Every quote citing it is present in this body."
     },
+    "antigravity-docs-cli-commands-agents": {
+      "kind": "docs",
+      "url": "https://antigravity.google/docs/cli/commands/agents.md",
+      "retrieved": "2026-12-27",
+      "normalization": "markdown-v1",
+      "sha256": "4b3e0f39258492fa7df24351c10b9488cfee0f8d26a7660b881587be794d5ab8",
+      "reviewedAt": "2026-12-27T12:00:00Z",
+      "reviewNote": "Vendor documentation page for the CLI /agents command fetched as markdown and read in full against AG-59; every quote citing it is present in this body."
+    },
     "antigravity-docs-cli-conversations": {
       "kind": "docs",
       "url": "https://antigravity.google/docs/cli/conversations.md",
@@ -79,15 +88,6 @@
       "reviewedAt": "2026-12-24T22:30:00Z",
       "reviewNote": "Vendor documentation page fetched as markdown and read in full against AG-10; every quote citing it is present in this body."
     },
-    "antigravity-docs-mcp": {
-      "kind": "docs",
-      "url": "https://antigravity.google/docs/mcp.md",
-      "retrieved": "2026-12-21",
-      "normalization": "markdown-v1",
-      "sha256": "ff96d998428e659cc61b9856c0fba910e3f8459b2084b54c33649cc753dc92d4",
-      "reviewedAt": "2026-12-21T12:00:00Z",
-      "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
-    },
     "antigravity-docs-migration-workflows-to-skills": {
       "kind": "docs",
       "url": "https://antigravity.google/docs/migration/workflows-to-skills.md",
@@ -114,6 +114,15 @@
       "sha256": "805a8df24f363136ad47f193bbe94c5def674809f59a3f3763e27ec805e6d7d5",
       "reviewedAt": "2026-12-21T12:00:00Z",
       "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
+    },
+    "antigravity-docs-subagents": {
+      "kind": "docs",
+      "url": "https://antigravity.google/docs/subagents.md",
+      "retrieved": "2026-12-27",
+      "normalization": "markdown-v1",
+      "sha256": "6f90865254296178ca62023a932434050840fab5204e4f4ce5186a7dd85c4aa6",
+      "reviewedAt": "2026-12-27T12:00:00Z",
+      "reviewNote": "Vendor documentation page fetched as markdown and read in full against AG-59 and AG-60; every quote citing it is present in this body."
     },
     "antigravity-docs-workspace-trust": {
       "kind": "docs",
@@ -416,57 +425,9 @@
           "quote": "Scans both global (`~/.gemini/config/global_workflows/` and `~/.gemini/config/workflows/`) and workspace-level (`.agents/workflows/`) directories."
         }
       ],
-      "limits": "No doc names '.agent/workflows'; it is plausible through the legacy folder alias but unverified.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
-    },
-    {
-      "id": "AG-11",
-      "claim": "MCP servers are configured in ~/.gemini/config/mcp_config.json and the workspace file <workspace>/.agents/mcp_config.json, under the key mcpServers. The file is read as HuJSON: a leading UTF-8 BOM is dropped, and comments and trailing commas are accepted.",
-      "status": "partial",
-      "evidence": [
-        {
-          "artifact": "antigravity-docs-mcp",
-          "locator": "MCP configuration locations",
-          "quote": "*   **Global configuration**: `~/.gemini/config/mcp_config.json`, which applies to all your projects.\n*   **Workspace configuration**: `<workspace>/.agents/mcp_config.json`, which applies only to that workspace."
-        },
-        {
-          "artifact": "antigravity-docs-mcp",
-          "locator": "MCP configuration locations",
-          "quote": "Enabled [plugins](/docs/plugins) can also add MCP servers (defined in a plugin’s `<plugin-root>/mcp_config.json` file; see [Build plugins](/docs/build-plugins#mcp-servers))."
-        },
-        {
-          "artifact": "antigravity-docs-mcp",
-          "locator": "Remote servers",
-          "quote": "Set the server’s endpoint in `serverUrl` (`url` also works). The legacy HTTP+SSE transport and the `httpUrl` and `sseUrl` fields aren’t supported."
-        },
-        {
-          "artifact": "agy-darwin-arm64",
-          "view": "disassembly",
-          "locator": "utils/mcp.extractSpecsFromBytes @0x1016d8c10; instruction 0x1016d8c34 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (the config bytes from McpManager.getSpecsFromConfig via ExtractSpecsFromJSON are standardized before json.Unmarshal)",
-          "quote": "1016d8c34: bl\t0x1016d8b40 ; utils/mcp/mcp.standardizeJSON"
-        },
-        {
-          "artifact": "agy-darwin-arm64",
-          "view": "disassembly",
-          "locator": "utils/mcp.standardizeJSON @0x1016d8b40; instruction 0x1016d8b98 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (a leading EF BB BF is dropped: 0xefbb is compared at 0x1016d8b90, then byte 0xbf)",
-          "quote": "1016d8b98: cmp\tw4, #0xbf"
-        },
-        {
-          "artifact": "agy-darwin-arm64",
-          "view": "disassembly",
-          "locator": "utils/mcp.standardizeJSON @0x1016d8b40; instruction 0x1016d8bc8 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
-          "quote": "1016d8bc8: bl\t0x1010141f0 ; google3/third_party/golang/github_com/tailscale/hujson/v/v0/hujson.Standardize"
-        },
-        {
-          "artifact": "agy-darwin-arm64",
-          "locator": "embedded CLI changelog text in rodata, 1.6.2 entry (file offset 0x5dab1d4); the runtime loader already standardized the file in 1.6.1",
-          "quote": "Fixed `agy mcp` commands rejecting an `mcp_config.json` that contains comments, trailing commas, or a UTF-8 byte order mark."
-        }
-      ],
-      "limits": "~/.gemini/antigravity/mcp_config.json and ~/.gemini/antigravity-cli/mcp_config.json are not documented as config locations; they may be legacy paths, not traced in code. No evidence of a `servers` key upstream was found.",
+      "limits": "The .agent, _agents and _agent aliases for workflows follow from the shared customization folder table (AG-56), not a doc.",
       "verification": "test",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-27T12:00:00Z"
     },
     {
       "id": "AG-12",
@@ -1878,6 +1839,225 @@
       "limits": "The syntax details beyond these instructions come from Go's public go1.28rc1 sources of regexp/syntax (doc.go, parse.go) and unicode (tables.go, Version 17.0.0), whose functions match the linked package's by name; those sources are not a ledger artifact, and the internal go1.28 RC build linked into agy may differ from them.",
       "verification": "test",
       "reviewedAt": "2026-12-26T12:00:00Z"
+    },
+    {
+      "id": "AG-56",
+      "claim": "A Markdown workflow is a <name>.md file directly inside the workflows folder of a customization folder (.agents and its aliases) or ~/.gemini/config/global_workflows; a folder holding workflow.json is a Python workflow. agy 1.6.4 splits the file on ---, needs at least three parts, reads the YAML of the second (name, description, disable-model-invocation, disable-slash-command, metadata), quotes an unquoted description holding \": \" when it does not parse, and takes the remaining parts, rejoined and trimmed, as the body. The name defaults to the file name without .md. The spec content is truncated at 24,000 characters; the docs limit files to 12,000.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "antigravity-docs-ide-workflows",
+          "locator": "Workflows",
+          "quote": "Workflows are saved as Markdown files and contain a title, a description, and a series of steps with specific instructions for the agent to follow. Workflow files are limited to 12,000 characters each."
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "view": "disassembly",
+          "locator": "workflowparse.ParseWorkflowContent @0x10119bb90; instruction 0x10119bbe0 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (the separator \"---\" is stored at 0x10119bbbc-0x10119bbc8 and n = -1; fewer than three parts (0x10119bbe4) return \"invalid frontmatter format\" (0x10119bd58); parts[2:] are rejoined with \"---\" (0x10119bc0c) and passed to strings.TrimSpace (0x10119bc20))",
+          "quote": "10119bbe0: bl\t0x10012cf50 ; bytes.genSplit"
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "view": "disassembly",
+          "locator": "workflowparse.ParseWorkflowContent @0x10119bb90; instruction 0x10119bd58 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name)",
+          "quote": "10119bd58: add\tx1, x1, #0x59a ; 0x10533b59a invalid frontmatter format"
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "locator": "workflowparse frontmatter struct tag of field DisableSlashCommand (file offset 0xe8924b2)",
+          "quote": "yaml:\"disable-slash-command\""
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "view": "disassembly",
+          "locator": "customizations.DefaultSkillName @0x101a6d090; instruction 0x101a6d0b4 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (a file not named SKILL.md is named by its base name without .md; customizations.workflowSpecFromParsed @0x101a6d700 takes the parsed name when it is not empty, else this default, and truncates the content with go_utils.Truncate at 24000 (0x101a6d764))",
+          "quote": "101a6d0b4: add\tx2, x2, #0x1c6 ; 0x1051ae1c6 SKILL.md"
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "view": "disassembly",
+          "locator": "customizations.getWorkflows.func1; instruction 0x101a89f98 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (Markdown workflow files are read through the same path conversion as skills; customizations.collectWorkflows.func1 sends folders holding workflow.json to convertWorkflowPath, the Python workflow loader)",
+          "quote": "101a89f98: bl\t0x101a6d150 ; customizations.convertSkillPath"
+        }
+      ],
+      "limits": "The folder list comes from the customization kind table (kind \"workflow\", folder \"workflows\", global folder \"global_workflows\") shared with skills and agents; that the .agent, _agents and _agent aliases apply to workflows is inferred from that shared table rather than a doc. The description quoting regex was read from workflowparse.NormalizeFrontmatterDescription's init and is reproduced, not tested against agy.",
+      "verification": "test",
+      "reviewedAt": "2026-12-27T12:00:00Z"
+    },
+    {
+      "id": "AG-57",
+      "claim": "The docs say a saved workflow is invoked by typing /workflow-name. agy 1.6.4 does not register Markdown workflows as slash commands (its slash command types are SKILL and SYSTEM, and an unknown single-line /command is reported as unknown); it lists them in the system prompt as \"- /name (path): description\" under \"Legacy markdown workflows\" and tells the model to view the workflow file when the user types its slash command.",
+      "status": "partial",
+      "evidence": [
+        {
+          "artifact": "antigravity-docs-ide-workflows",
+          "locator": "Workflows",
+          "quote": "Once saved, you can invoke workflows in the agent using a slash command with the format `/workflow-name`."
+        },
+        {
+          "artifact": "antigravity-docs-ide-workflows",
+          "locator": "page header",
+          "quote": "Available on: Antigravity IDE"
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "locator": "mixins.(*WorkflowsSection).Content system prompt instruction (file offset 0x54f81b6)",
+          "quote": "If a workflow looks relevant, or the user explicitly uses a slash command like /slash-command to invoke a workflow, then view the workflow file."
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "locator": "mixins.(*WorkflowsSection).Content entry format (file offset 0x5278aaa)",
+          "quote": "- /%s (%s): %s"
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "locator": "model.PromptModel.handleInputWithOptions message after commands.(*Registry).Lookup fails (file offset 0x52a864c)",
+          "quote": "Unknown command: /"
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "locator": "slash command type enum names (file offset 0x531c49c)",
+          "quote": "SLASH_COMMAND_TYPE_SKILL"
+        }
+      ],
+      "limits": "Static inspection only: whether the App or IDE expands a workflow into the conversation, and what agy shows for a typed /name that is only a workflow, were not observed.",
+      "verification": "test",
+      "reviewedAt": "2026-12-27T12:00:00Z"
+    },
+    {
+      "id": "AG-58",
+      "claim": "A skill takes precedence over a Markdown workflow of the same name. Repository Markdown workflows, like rules and skills, are allowed in Restricted Mode.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "antigravity-docs-migration-workflows-to-skills",
+          "locator": "FAQ",
+          "quote": "Skills take precedence over legacy workflows. If both `.agents/skills/deploy/` and `.agents/workflows/deploy.md` exist, Antigravity executes the skill."
+        },
+        {
+          "artifact": "antigravity-docs-workspace-trust",
+          "locator": "What is blocked and what is allowed",
+          "quote": "| [Rules](/docs/rules), [agent skills](/docs/skills), and Markdown workflows | None | Repository rules, agent skills, and legacy Markdown workflows |"
+        }
+      ],
+      "limits": "Docs only. agy's deduplicateAndSortWorkflows drops a second copy of the same file or content; which of two distinct workflows with one name wins is not documented.",
+      "verification": "test",
+      "reviewedAt": "2026-12-27T12:00:00Z"
+    },
+    {
+      "id": "AG-59",
+      "claim": "Custom agents are agents/<name>.md or agents/<name>/agent.md one level deep in a customization folder or ~/.gemini/config/agents (agent.json folders and agents.json manifests also exist). The frontmatter needs a name and a description and the body is the system prompt. Of two agents with one name the personal folder wins, then the workspace, then ~/.gemini/config. Workspace agent files are blocked in Restricted Mode.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "antigravity-docs-subagents",
+          "locator": "Custom subagent locations",
+          "quote": "| **Workspace Customizations** | `.agents/agents/<name>.md` or `.agents/agents/<name>/agent.md` | Workspace / Repository Root |"
+        },
+        {
+          "artifact": "antigravity-docs-subagents",
+          "locator": "Custom subagent locations",
+          "quote": "| **Global Customizations** | `~/.gemini/config/agents/<name>.md` or `.../agents/<name>/agent.md` | Machine-wide / All Projects |"
+        },
+        {
+          "artifact": "antigravity-docs-cli-commands-agents",
+          "locator": "Custom agents",
+          "quote": "The CLI scans `.agents/agents/` and `~/.gemini/config/agents/` one level deep for `<name>.md` and `<name>/agent.md` files."
+        },
+        {
+          "artifact": "antigravity-docs-subagents",
+          "locator": "System prompt",
+          "quote": "The content following the YAML `---` delimiter defines the subagent’s system prompt."
+        },
+        {
+          "artifact": "antigravity-docs-customization-discovery",
+          "locator": "Which customization wins",
+          "quote": "When two skills or two custom agents have the same name, Antigravity keeps one of them, in this order of priority:"
+        },
+        {
+          "artifact": "antigravity-docs-workspace-trust",
+          "locator": "What is blocked and what is allowed",
+          "quote": "| [Custom agents](/docs/subagents) | Agent files inside the workspace or listed by a repository manifest | User-global, organization-managed, built-in, and conversation-created agents |"
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "view": "disassembly",
+          "locator": "customizations.loadMDAgent; instruction 0x1019fa4a8 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name)",
+          "quote": "1019fa4a8: add\tx6, x6, #0xfed ; 0x10547dfed Markdown agent at %s is missing name or description in frontmatter"
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "view": "disassembly",
+          "locator": "customizations.deduplicateAgentsByName; instruction 0x1019f9114 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name)",
+          "quote": "1019f9114: add\tx6, x6, #0x5b3 ; 0x1053f05b3 customizations: dropping duplicate agent %q"
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "view": "disassembly",
+          "locator": "customizations.newAgentsCustomization @0x1019f6b40; instruction 0x1019f6c30 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (the folder marker files are agent.json, when the caller allows JSON agents, and agent.md (0x1019f6cdc); top-level files end in .md (0x1019f6d50))",
+          "quote": "1019f6c30: add\tx5, x5, #0x9aa ; 0x1051e19aa agent.json"
+        }
+      ],
+      "limits": "The order of project folders between the working directory and the repository root, and of the .agent, _agents and _agent aliases, is taken from the shared customization walk used for skills (AG-9), not from an agent-specific doc. JSON agents (agent.json) were not decoded.",
+      "verification": "test",
+      "reviewedAt": "2026-12-27T12:00:00Z"
+    },
+    {
+      "id": "AG-60",
+      "claim": "Agent frontmatter fields are name, description, disabled, tools, excludeDefaultComponents, mainAgent, subagent, hidden, inheritCustomizations, inheritScopes, inheritMcp, model, commandExecutionPolicy, mcpServers, skills, preloadSkills, plugins, rules, agents and hooks. tools adds to the default tool set unless excludeDefaultComponents is true, which also drops the default prompt sections; find_by_name, grep_search and list_dir are only available when listed. model is a tier (inherit, flash, pro, flash_lite) parsed after trimming and lower-casing, and an unknown tier or execution policy (off, auto, eager, sandbox) fails the agent. subagent: false keeps an agent from being invoked as a subagent.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "antigravity-docs-subagents",
+          "locator": "Frontmatter fields",
+          "quote": "| `tools` | `string[]` | `[]` | Explicit list of tools permitted for this subagent (for example, `read_file`, `edit_file`, `write_file`, `run_command`). |"
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "locator": "embedded changelog 1.2.7 (file offset 0x5df26b7)",
+          "quote": "Improved the default agent and subagent toolset by retiring the legacy `find_by_name`, `grep_search`, and `list_dir` tools from the default baseline while keeping them available to custom agents that explicitly list them in `tools`"
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "locator": "embedded changelog 1.2.1 (file offset 0x5df5106)",
+          "quote": "Added support for `excludeDefaultComponents: true` in custom agent Markdown frontmatter, allowing custom agents to opt out of default prompt sections and built-in tools while preserving post-invocation hooks."
+        },
+        {
+          "artifact": "antigravity-docs-subagents",
+          "locator": "Frontmatter fields",
+          "quote": "| `model` | `string` | `inherit` | Model tier used when invoked (`inherit`, `flash`, or `pro`). |"
+        },
+        {
+          "artifact": "antigravity-docs-subagents",
+          "locator": "Frontmatter fields",
+          "quote": "| `commandExecutionPolicy` | `string` | `sandbox` | Auto-execution policy for shell commands (`off`, `auto`, `eager`, `sandbox`). |"
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "locator": "embedded changelog 1.1.5 (file offset 0x5e04406)",
+          "quote": "Fixed custom agents that declare `subagent: false` still appearing in the available-subagents list and being invocable as subagents."
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "locator": "customizations agent frontmatter struct tag of field Subagent, after Disabled (file offset 0xe7c3376)",
+          "quote": "yaml:\"subagent,omitempty\""
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "view": "disassembly",
+          "locator": "customizations.ParseAgentScriptItemFromMarkdown; instruction 0x1019fd7d8 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (an error returns from the parse; utils.ParseCommandExecutionPolicy is called the same way at 0x1019fd800)",
+          "quote": "1019fd7d8: bl\t0x101984b50 ; modelutils.ParseModelTier"
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "view": "disassembly",
+          "locator": "modelutils.ParseModelTier @0x101984b50; instruction 0x101984bb8 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (the value is trimmed and lower-cased first; the enum names MODEL_TIER_FLASH_LITE besides flash and pro)",
+          "quote": "101984bb8: add\tx1, x1, #0xe67 ; 0x1052e2e67 Invalid model tier %v"
+        }
+      ],
+      "limits": "The full field list comes from the agent frontmatter struct's yaml tags; what mainAgent, hidden and the inherit* fields do is not documented. Which models the tiers resolve to is decided by Antigravity's service, not the binary.",
+      "verification": "test",
+      "reviewedAt": "2026-12-27T12:00:00Z"
     },
     {
       "id": "X-1@antigravity",

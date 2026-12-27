@@ -176,30 +176,20 @@
     ]
   },
   "AG-10": {
-    "disposition": "unsupported",
-    "note": "Deliberate: workflows are not imported, because Antigravity deprecates them in favour of skills; existing workflow folders are reported as unsupported, with a note to convert them to skills.",
+    "disposition": "diverges",
+    "note": "Markdown workflows load as commands from the workflows folder of the personal customization folder's .agents (AG-53), of each project .agents, .agent, _agents and _agent folder from the working directory out to the repository root, and of ~/.gemini/config/global_workflows; ~/.gemini/config/workflows, which only the migration tool scans, is not read. Deliberate: the 12,000-character limit is not enforced, so a longer workflow is sent whole.",
     "sites": [
       {
         "file": "src/harnesses/antigravity/resources.ts",
         "symbol": "antigravityCommands"
       },
       {
-        "file": "src/harnesses/antigravity/profile.ts",
-        "symbol": "DECLINED"
-      }
-    ]
-  },
-  "AG-11": {
-    "disposition": "conforms",
-    "note": "Listings come from ~/.gemini/config/mcp_config.json and <cwd>/.agents/mcp_config.json (the workspace is the session directory), key mcpServers, read as HuJSON (a leading BOM dropped; comments and trailing commas allowed). The undocumented ~/.gemini/antigravity/ and ~/.gemini/antigravity-cli/ copies are not read; whether the binary reads them was not traced. Plugin MCP servers are not listed.",
-    "sites": [
-      {
         "file": "src/harnesses/antigravity/resources.ts",
-        "symbol": "antigravityMcp"
+        "symbol": "workflowDirs"
       },
       {
         "file": "src/harnesses/antigravity/profile.ts",
-        "symbol": "MCP"
+        "symbol": "WORKFLOWS"
       }
     ]
   },
@@ -831,7 +821,7 @@
   },
   "AG-53": {
     "disposition": "diverges",
-    "note": "The personal customization folder named by .gemini/config.json at the repository root (the working directory outside a repository) is read: its first {user} becomes $USER (USERNAME on Windows, else the account name), the path resolves from that root, and the AGENTS.md, GEMINI.md, rules/*.md and skills/ of its .agents/ folder load as project customizations, its skills ahead of the project's own. Deliberate: hooks.json and mcp_config.json in that folder are not read, because the docs establish only that its rules, skills and custom agents load, and rosetta runs no executable configuration on inference. Deliberate: rules.json, skills.json, agents.json, plugins.json and workflows.json manifests are not read, because the docs leave open how an inherited manifest outside an .agents/ folder resolves relative paths, whether manifests in .agent/, _agents/ and _agent/ count, how include_only and exclude name a versioned skill package, and what an invalid or cyclic manifest does, while a manifest's top-level exclude hides customizations in every folder, which rosetta's skill roots cannot express; agents.json and plugins.json name custom agents and plugins, which rosetta does not load for any harness. Deliberate: plugin rules are not read, because rosetta loads no harness's plugins. Each declined file is reported as unsupported where it exists.",
+    "note": "The personal customization folder named by .gemini/config.json at the repository root (the working directory outside a repository) is read: its first {user} becomes $USER (USERNAME on Windows, else the account name), the path resolves from that root, and the AGENTS.md, GEMINI.md, rules/*.md, skills/, workflows/ and agents/ of its .agents/ folder load as project customizations, its skills, workflows and agents ahead of the project's own. Deliberate: hooks.json and mcp_config.json in that folder are not read, because the docs establish only that its rules, skills and custom agents load, and rosetta runs no executable configuration on inference. Deliberate: rules.json, skills.json, agents.json, plugins.json and workflows.json manifests are not read, because the docs leave open how an inherited manifest outside an .agents/ folder resolves relative paths, whether manifests in .agent/, _agents/ and _agent/ count, how include_only and exclude name a versioned skill package, and what an invalid or cyclic manifest does, while a manifest's top-level exclude hides customizations in every folder, which rosetta's skill roots cannot express; plugins.json names plugins, which rosetta does not load for any harness. Deliberate: plugin rules are not read, because rosetta loads no harness's plugins. Each declined file is reported as unsupported where it exists.",
     "sites": [
       {
         "file": "src/harnesses/antigravity/paths.ts",
@@ -880,6 +870,108 @@
       {
         "file": "src/harnesses/common/re2.ts",
         "symbol": "re2Source"
+      }
+    ]
+  },
+  "AG-56": {
+    "disposition": "diverges",
+    "note": "A <name>.md file in those folders is split on --- as agy splits it: fewer than three parts is reported invalid and not loaded, the second part is YAML (an unquoted description holding \": \" is quoted and parsed again when it does not parse), and the remaining parts, rejoined with --- and trimmed, are the body. The command is /<name> from the frontmatter name, else the file name without .md, described by the frontmatter description; disable-slash-command: true skips it. A folder with workflow.json is reported as unsupported. Deliberate: the body is not truncated at 24,000 characters. Not reproducible in Pi: Python workflows need Antigravity's workflow runtime.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/resources.ts",
+        "symbol": "antigravityCommands"
+      },
+      {
+        "file": "src/harnesses/antigravity/resources.ts",
+        "symbol": "parseWorkflow"
+      },
+      {
+        "file": "src/harnesses/antigravity/resources.ts",
+        "symbol": "parseYamlBlock"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "WORKFLOWS"
+      }
+    ]
+  },
+  "AG-57": {
+    "disposition": "diverges",
+    "note": "Typing /<name> with optional text sends the workflow body as the user message, with the typed text after a blank line, as the docs describe invoking a workflow with /workflow-name and as rosetta renders Claude Code and Grok Build commands. Deliberate: agy 1.6.4 instead lists workflows in its system prompt and leaves the model to read the file when the user names it; rosetta expands the body so that the typed command behaves the same in Pi whatever the model does, and the system prompt carries no workflow list.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/resources.ts",
+        "symbol": "workflowRenderer"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "WORKFLOWS"
+      }
+    ]
+  },
+  "AG-58": {
+    "disposition": "diverges",
+    "note": "A workflow named like any Antigravity skill rosetta finds is skipped with a diagnostic, so the skill keeps /<name>. Of two workflows with one name the first folder in the order above wins, through rosetta's command registry. Deliberate: project workflows, the personal folder's included, wait for rosetta's project trust decision, while Antigravity allows them in Restricted Mode, as rosetta holds back every harness's project commands and skills (X-11@antigravity). Deliberate: agy lists both of two distinct workflows with one name, which a single /<name> command cannot express.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/resources.ts",
+        "symbol": "antigravityCommands"
+      },
+      {
+        "file": "src/harnesses/antigravity/resources.ts",
+        "symbol": "skillName"
+      }
+    ]
+  },
+  "AG-59": {
+    "disposition": "diverges",
+    "note": "Agents load from agents/<name>.md and agents/<name>/agent.md in the personal customization folder's .agents, then each project .agents, .agent, _agents and _agent folder from the working directory out to the repository root, then ~/.gemini/config/agents, in that precedence; a file without a name and a description is reported invalid, and the trimmed body is the system prompt. A folder with only agent.json is reported as unsupported. Deliberate: JSON agents and agents.json manifests are not read (AG-53), and plugin agents are not read, because rosetta loads no harness's plugins. Project agents wait for rosetta's trust decision, as Antigravity blocks workspace agent files in Restricted Mode.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/agents.ts",
+        "symbol": "antigravityAgents"
+      },
+      {
+        "file": "src/harnesses/antigravity/agents.ts",
+        "symbol": "agentDirs"
+      },
+      {
+        "file": "src/harnesses/antigravity/agents.ts",
+        "symbol": "readAgent"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "AGENTS"
+      }
+    ]
+  },
+  "AG-60": {
+    "disposition": "diverges",
+    "note": "disabled: true and subagent: false leave the agent out with a diagnostic; an unknown model tier or commandExecutionPolicy makes it invalid, as in agy. With excludeDefaultComponents: true the listed run_command, read_file, write_file, edit_file, grep_search, find_by_name and list_dir become Pi bash, read, write, edit, grep, find and ls, and nothing else. The tiers flash, pro and flash_lite become the google models gemini-flash-latest, gemini-pro-latest and gemini-flash-lite-latest; inherit keeps the parent's model. Deliberate: without excludeDefaultComponents the subagent keeps Pi's usual tools in place of Antigravity's default set, so a listed tool outside them, such as grep_search, is not added. Deliberate: Antigravity's service picks each tier's model, so rosetta names Pi's latest-alias model of that tier. Not reproducible in Pi: listed tools Pi lacks, MCP tools, commandExecutionPolicy, mcpServers, skills, preloadSkills, plugins, rules, agents, hooks, the inherit* switches and hidden have no pi-subagentura setting and are listed as unsupported; Antigravity's default prompt sections, which excludeDefaultComponents drops, have no Pi counterpart; mainAgent selects a primary agent, which Pi does not have.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/agents.ts",
+        "symbol": "readAgent"
+      },
+      {
+        "file": "src/harnesses/antigravity/agents.ts",
+        "symbol": "agentTools"
+      },
+      {
+        "file": "src/harnesses/antigravity/agents.ts",
+        "symbol": "agentModel"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "AGENTS"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "AGENT_TOOLS"
+      },
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "AGENT_MODEL"
       }
     ]
   },

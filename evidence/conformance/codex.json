@@ -76,24 +76,6 @@
       }
     ]
   },
-  "CX-6": {
-    "disposition": "diverges",
-    "note": "mcp_servers is read from the system, user and trusted project layers with enabled=false listed as disabled. Not reproducible in Pi: selected profiles and -c overrides are not read, since they exist only on a Codex command line, which a Pi session does not have.",
-    "sites": [
-      {
-        "file": "src/harnesses/codex/resources.ts",
-        "symbol": "codexMcp"
-      },
-      {
-        "file": "src/harnesses/codex/profile.ts",
-        "symbol": "MCP"
-      },
-      {
-        "file": "src/harnesses/codex/config.ts",
-        "symbol": "configStack"
-      }
-    ]
-  },
   "CX-7": {
     "disposition": "diverges",
     "note": "hooks.json and [hooks] are both read from every enabled layer (untrusted project layers contribute none), worktree project hooks come from the main checkout, and /etc/codex/requirements.toml managed hooks are read. A layer whose hooks.json and [hooks] both define handlers gets Codex's warning, loading hooks from both files. Deliberate: plugin-bundled hooks are not imported, because rosetta loads no harness's plugins.",
@@ -613,6 +595,128 @@
       {
         "file": "src/harnesses/codex/resources.ts",
         "symbol": "codexSkills"
+      }
+    ]
+  },
+  "CX-35": {
+    "disposition": "diverges",
+    "note": "Roles come from the enabled system, CODEX_HOME and project layers of rosetta's Codex config stack, so an untrusted project's agents are not loaded and get an untrusted diagnostic, and an unreadable agents folder yields no Codex agents and an invalid diagnostic. Deliberate: `[agents]` tables in MDM, cloud-managed and legacy managed layers are not read, as for every other Codex setting (DECLINED.managedSources), and a folder reached twice through symlinks under agents/ is read once, where Codex would not finish loading.",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/agents.ts",
+        "symbol": "codexAgents"
+      },
+      {
+        "file": "src/harnesses/codex/agents.ts",
+        "symbol": "layerRoles"
+      },
+      {
+        "file": "src/harnesses/codex/agents.ts",
+        "symbol": "declaredRoles"
+      },
+      {
+        "file": "src/harnesses/codex/agents.ts",
+        "symbol": "roleFiles"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "AGENTS"
+      }
+    ]
+  },
+  "CX-36": {
+    "disposition": "conforms",
+    "note": "A malformed or duplicate role, or one left without a description, gets an invalid diagnostic with Codex's reason.",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/agents.ts",
+        "symbol": "readRoleFile"
+      },
+      {
+        "file": "src/harnesses/codex/agents.ts",
+        "symbol": "declaredRole"
+      },
+      {
+        "file": "src/harnesses/codex/agents.ts",
+        "symbol": "layerRoles"
+      },
+      {
+        "file": "src/harnesses/codex/agents.ts",
+        "symbol": "loadRoles"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "AGENTS"
+      }
+    ]
+  },
+  "CX-37": {
+    "disposition": "diverges",
+    "note": "developer_instructions becomes the prompt pi-subagentura appends to Pi's system prompt, as Codex adds it to its base instructions; model becomes an `openai` model and model_reasoning_effort a thinking level, each falling back to the `[agents]` default; features.shell_tool = false leaves the agent only Pi's edit and write tools, because rosetta presents read, grep, find, ls and bash to Codex as shell commands (CX-15). Settings Codex ignores in a role file are ignored. Not reproducible in Pi: reasoning summary, verbosity, personality, service tier, turned-off skills and nickname candidates have no pi-subagentura counterpart and are listed as unsupported; pi-subagentura needs a prompt, so a role without developer_instructions, which Codex runs with the parent's developer instructions, is reported instead of registered; an explicit tool list also drops MCP tools, which Codex keeps; when a default model comes without an effort, Pi keeps its own thinking level where Codex uses the model's default effort. Deliberate: turning off apps, plugins, memory_tool or request_permissions_tool changes nothing, because a Pi subagent has none of those Codex tools.",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/agents.ts",
+        "symbol": "agentFile"
+      },
+      {
+        "file": "src/harnesses/codex/agents.ts",
+        "symbol": "skillsDisabled"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "AGENT_ROLE"
+      }
+    ]
+  },
+  "CX-38": {
+    "disposition": "diverges",
+    "note": "Deliberate: the built-in default, explorer and worker roles are not registered. They are not files, default and worker set nothing and explorer's embedded file is empty, so each would be a plain Pi subagent with a Codex-specific description, which pi-subagentura's own subagent tools already provide. A custom role with a built-in's name is registered like any other.",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/agents.ts",
+        "symbol": "codexAgents"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "AGENTS"
+      }
+    ]
+  },
+  "CX-39": {
+    "disposition": "conforms",
+    "note": "With agents.enabled = false and features.multi_agent_v2 not enabled, no Codex agent is returned and a disabled diagnostic names the switch.",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/agents.ts",
+        "symbol": "agentsDisabled"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "AGENTS"
+      }
+    ]
+  },
+  "CX-40": {
+    "disposition": "conforms",
+    "note": "A role whose file is a symlink is not returned and gets a skipped diagnostic.",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/agents.ts",
+        "symbol": "agentFile"
+      }
+    ]
+  },
+  "CX-41": {
+    "disposition": "diverges",
+    "note": "none becomes Pi's off and minimal through max keep their names. Not reproducible in Pi: ultra, persistent and model-defined efforts have no Pi thinking level, so they are listed as unsupported and the agent keeps Pi's level.",
+    "sites": [
+      {
+        "file": "src/harnesses/codex/agents.ts",
+        "symbol": "effortLevel"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "AGENT_ROLE"
       }
     ]
   },

@@ -204,34 +204,6 @@
       }
     ]
   },
-  "CC-11": {
-    "disposition": "conforms",
-    "note": "`.mcp.json` is read in cwd and in the repository root when they differ.",
-    "sites": [
-      {
-        "file": "src/harnesses/claude/resources.ts",
-        "symbol": "claudeMcp"
-      },
-      {
-        "file": "src/harnesses/claude/profile.ts",
-        "symbol": "MCP"
-      }
-    ]
-  },
-  "CC-12": {
-    "disposition": "diverges",
-    "note": "Local-scope servers are looked up in ~/.claude.json under the real working directory, then the repository root. Deliberate: Windows uses the same keys, because no checked source says how Claude Code spells the project key on Windows (CC-12 limits), so its spelling is not guessed.",
-    "sites": [
-      {
-        "file": "src/harnesses/claude/resources.ts",
-        "symbol": "claudeMcp"
-      },
-      {
-        "file": "src/harnesses/claude/settings.ts",
-        "symbol": "claudeConfigFile"
-      }
-    ]
-  },
   "CC-13": {
     "disposition": "diverges",
     "note": "Managed settings are read from the managed-settings.json file and managed-settings.d drop-ins. Not reproducible in Pi: MDM and server-managed settings cannot be read from disk, and hooks in skill or subagent frontmatter are not imported, because Pi has no skill activation or subagent events (CC-57). Deliberate: plugin hooks are not imported, because rosetta loads no harness's plugins; they are reported unsupported.",
@@ -884,6 +856,132 @@
       {
         "file": "src/harnesses/claude/profile.ts",
         "symbol": "TOOLS"
+      }
+    ]
+  },
+  "CC-60": {
+    "disposition": "diverges",
+    "note": "The managed folder's .claude/agents, every .claude/agents from the working directory up to the repository root (closest first) and the agents folder of the Claude home are scanned recursively for .md files and returned in that order, so Rosetta's name precedence keeps the managed, then the closest project, then the user definition. Project agents wait for Rosetta's trust decision, as project skills do. Deliberate: plugin subagents are not imported, because Rosetta loads no harness's plugins (CC-57). Deliberate: hidden files and folders are skipped and symlinked folders are followed, as for commands; outside a repository only the working directory's .claude/agents is read; and a folder that is both the user folder and a project folder counts as the user folder. Deliberate: a changed agent file takes effect at the next session start or /reload, where Claude Code picks it up within seconds. Not reproducible in Pi: --agents JSON and --add-dir folders have no counterpart in a Pi session.",
+    "sites": [
+      {
+        "file": "src/harnesses/claude/agents.ts",
+        "symbol": "claudeAgents"
+      },
+      {
+        "file": "src/harnesses/claude/agents.ts",
+        "symbol": "agentRoots"
+      },
+      {
+        "file": "src/harnesses/claude/agents.ts",
+        "symbol": "agentFiles"
+      },
+      {
+        "file": "src/harnesses/claude/profile.ts",
+        "symbol": "AGENTS"
+      },
+      {
+        "file": "src/harnesses/claude/profile.ts",
+        "symbol": "DECLINED"
+      }
+    ]
+  },
+  "CC-61": {
+    "disposition": "diverges",
+    "note": "The body is the system prompt and the name field names the agent. Files without frontmatter or without a name are passed over silently; a name starting with '-', containing ':' or longer than 256 characters, a missing or empty description and unparsable YAML are reported as invalid and skipped. Of two files with one name in one folder, the first in path order wins and the other is listed as a duplicate. Not reproducible in Pi: pi-subagentura accepts only names of letters, digits, '_', '.', ':' and '-' up to 128 characters and refuses an empty prompt, so such an agent is reported instead of registered.",
+    "sites": [
+      {
+        "file": "src/harnesses/claude/agents.ts",
+        "symbol": "claudeAgents"
+      },
+      {
+        "file": "src/harnesses/claude/agents.ts",
+        "symbol": "nameProblem"
+      },
+      {
+        "file": "src/harnesses/claude/profile.ts",
+        "symbol": "AGENTS"
+      }
+    ]
+  },
+  "CC-62": {
+    "disposition": "diverges",
+    "note": "tools and disallowedTools are read as a comma-separated string or a list, a specifier is dropped from each entry, and denied tools are removed first. Read maps to read, Edit and MultiEdit to edit, Write to write, Bash to bash and ls (Claude hooks see Pi's ls as Bash), PowerShell to powershell, Grep to grep and Glob to find; no tools field keeps the subagent's usual tools. Not reproducible in Pi: Claude tools without a Pi counterpart, the Agent tool and mcp__ entries are dropped and listed as unsupported. Deliberate: a list in which nothing maps gives the agent no tools, where Claude Code runs it with the tools Pi lacks or refuses to launch it. Deliberate: disallowedTools without tools narrows Pi's built-in tools (read, bash, edit, write, grep, find, ls), and a denied mcp__ entry withholds every MCP tool, so such an agent also loses the MCP and extension tools it would otherwise keep.",
+    "sites": [
+      {
+        "file": "src/harnesses/claude/agents.ts",
+        "symbol": "agentTools"
+      },
+      {
+        "file": "src/harnesses/claude/agents.ts",
+        "symbol": "claudeAgents"
+      },
+      {
+        "file": "src/harnesses/claude/profile.ts",
+        "symbol": "AGENT_TOOLS"
+      }
+    ]
+  },
+  "CC-63": {
+    "disposition": "diverges",
+    "note": "opus, sonnet, haiku and fable become the anthropic ids claude-opus-5-6, claude-sonnet-5-6, claude-haiku-5-5 and claude-fable-5-2, or the id ANTHROPIC_DEFAULT_<FAMILY>_MODEL pins; any other value is tried as written; inherit and no model inherit the parent's. CLAUDE_CODE_SUBAGENT_MODEL fills in a missing field, and CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1 replaces the field with it or with the parent's model. These variables are read from the env blocks of managed, then user settings, then the environment. Deliberate: project and local settings env blocks are not read for them, because agent discovery does not wait for Rosetta's trust decision. Deliberate: aliases resolve as on the Anthropic API whatever provider Pi uses. Not reproducible in Pi: pi-subagentura fixes a profile's model at registration, so a family alias cannot follow a parent running another version of that family.",
+    "sites": [
+      {
+        "file": "src/harnesses/claude/agents.ts",
+        "symbol": "agentModel"
+      },
+      {
+        "file": "src/harnesses/claude/settings.ts",
+        "symbol": "settingsEnv"
+      },
+      {
+        "file": "src/harnesses/claude/profile.ts",
+        "symbol": "AGENT_MODELS"
+      }
+    ]
+  },
+  "CC-64": {
+    "disposition": "diverges",
+    "note": "effort becomes the Pi thinking level of the same name, whose Anthropic level map sends that effort (PI-38). CLAUDE_CODE_EFFORT_LEVEL overrides the field and CLAUDE_CODE_SUBAGENT_EFFORT applies without one, read as for CC-63; an unknown level is listed as unsupported. Deliberate: CLAUDE_CODE_EFFORT_LEVEL set to auto or unset leaves the field in force. Not reproducible in Pi: the spawning subagent's own effort is not inherited, because a profile's thinking level is fixed at registration.",
+    "sites": [
+      {
+        "file": "src/harnesses/claude/agents.ts",
+        "symbol": "agentEffort"
+      },
+      {
+        "file": "src/harnesses/claude/settings.ts",
+        "symbol": "settingsEnv"
+      },
+      {
+        "file": "src/harnesses/claude/profile.ts",
+        "symbol": "AGENT_EFFORT"
+      }
+    ]
+  },
+  "CC-65": {
+    "disposition": "unsupported",
+    "note": "Not reproducible in Pi: a pi-subagentura profile carries only a description, prompt, tools, model and thinking level, so permissionMode, maxTurns, autoCompactWindow, skills, mcpServers, hooks, memory, background, omitClaudeMd, isolation, color and experimental are listed in /rosetta as not applied when set. Deliberate: memory is not applied, so the Read, Write and Edit tools it adds are not added either. initialPrompt, which applies only to the main session agent, and unknown fields are ignored as in Claude Code.",
+    "sites": [
+      {
+        "file": "src/harnesses/claude/agents.ts",
+        "symbol": "unsupportedSettings"
+      },
+      {
+        "file": "src/harnesses/claude/profile.ts",
+        "symbol": "AGENT_SETTINGS"
+      }
+    ]
+  },
+  "CC-66": {
+    "disposition": "conforms",
+    "note": "Agent(<name>) and Task(<name>) rules in permissions.deny of any Claude settings file disable that agent, and a bare Agent or Task rule disables every agent; disabled agents are reported and not registered.",
+    "sites": [
+      {
+        "file": "src/harnesses/claude/agents.ts",
+        "symbol": "deniedAgents"
+      },
+      {
+        "file": "src/harnesses/claude/profile.ts",
+        "symbol": "AGENT_DENY"
       }
     ]
   },

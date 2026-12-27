@@ -28,20 +28,35 @@
       "reviewedAt": "2026-12-21T12:00:00Z",
       "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
     },
+    "codex-docs-subagents": {
+      "kind": "docs",
+      "url": "https://learn.chatgpt.com/docs/agent-configuration/subagents.md",
+      "retrieved": "2026-12-27",
+      "normalization": "markdown-v1",
+      "sha256": "ca479d45f41a21fa7681c8b6bb450ff430e6d746bfecffb8e5dae4d3447b9e26",
+      "reviewedAt": "2026-12-27T12:00:00Z",
+      "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
+    },
     "codex-repo": {
       "kind": "git",
       "repo": "openai/codex",
       "revision": "cc8ab2ea5654c15673ca3095fee461c88429a0c3",
       "tag": "rust-v0.180.0",
       "files": {
+        "codex-rs/agent-roles/src/agent_role_config.rs": "0e53a71957c78a99e6dd2607c4bcd332da353e2e",
+        "codex-rs/agent-roles/src/discovery.rs": "79d4aae05a34ef76faea89ce759dfdbcb2192482",
+        "codex-rs/agent-roles/src/loader.rs": "a82649b8e10debe7a2b3c7e21e2e861d557ea3b7",
         "codex-rs/apply-patch/src/lib.rs": "884ca75703d38ce477053ca70747fc27e2eefa97",
         "codex-rs/apply-patch/src/parser.rs": "619532c8a58119e5d23c1cd2b1b3b0606200b0e2",
+        "codex-rs/codex-api/src/sse/responses.rs": "3b1e420eeda63ecad86923b3018e5d657e33f87d",
         "codex-rs/codex-home/src/instructions/mod.rs": "a16ad668af3c19f3d8bc148109b055da3594e8a6",
-        "codex-rs/codex-mcp/src/rmcp_client.rs": "9dfa90bb355385020c21171481d52e6400919a89",
         "codex-rs/config/src/config_toml.rs": "b876e30558a38220c61b82437209fca24d25f95e",
         "codex-rs/config/src/loader/mod.rs": "2ce5530c1bcce7a3e7c5e2c62dcb7d40c94ed104",
         "codex-rs/config/src/project_root_markers.rs": "3061dacc6b793cc33265a81ed704d8369240bbfc",
+        "codex-rs/config/src/skills_config.rs": "1b88b9b84351d25fcec2d02491a04a43d4e97c9e",
         "codex-rs/config/src/state.rs": "dfeddeaae2fbb52279a8aa47af863a903be56f14",
+        "codex-rs/core/src/agent/child_config.rs": "67b186125bb516beb613bb2fc7976713cd93cddd",
+        "codex-rs/core/src/agent/role.rs": "d9bde4a986e8c69f1147f950a135cf5abd4bd925",
         "codex-rs/core/src/agents_md.rs": "35fb8bbc6b4581080a321162d7abf4258ba33623",
         "codex-rs/core/src/compact.rs": "f1d9085ab49e60991e8eebeada8afd1bdac36bed",
         "codex-rs/core/src/config/mod.rs": "0a0afddc1b595df4df78e32c62fa5c5c874a5544",
@@ -55,10 +70,15 @@
         "codex-rs/core/src/tools/handlers/unified_exec/exec_command.rs": "53850b65b76c4eea04d1708e3d157a44f7b7a7b8",
         "codex-rs/core/src/tools/hook_names.rs": "92ebe8aa56de1ad7fe62be417666eb169c2c3b24",
         "codex-rs/core/src/tools/registry.rs": "38face3b3bca3bc90759a7ff1e8f671db439b88d",
+        "codex-rs/core/src/tools/spec_plan.rs": "cf59a01c0aa9c09be7828ceb08b08b284df21528",
+        "codex-rs/exec-server/src/local_file_system.rs": "0b397f5ee0cd08a446f7c43194408945ad9b9dd0",
+        "codex-rs/exec-server/src/regular_file.rs": "d7edf36dad8f1da7abf175a1f219b8086d5559dd",
         "codex-rs/ext/goal/src/api.rs": "a2bd783dc8b08c14bedec1e4c37fc2d141022e8f",
         "codex-rs/ext/skills/src/host_roots.rs": "69bdf9bc9b63e2cf40d8ac64563f285781acb958",
         "codex-rs/ext/skills/src/loader/discovery.rs": "2a00d4503f583f3495af438b9cf05831cc0b557e",
+        "codex-rs/ext/skills/src/loader/discovery_tests.rs": "1943d25a5aefc941b35ac3f86dcdea9b7696f40f",
         "codex-rs/ext/skills/src/loader/mod.rs": "506b92488b3dcdb4e8ca7ef3da20515c3fe5263d",
+        "codex-rs/ext/skills/src/provider/host.rs": "aa2b1b2cc3a3caad762f116547106a320e3e7088",
         "codex-rs/features/src/legacy.rs": "3e6df58ed1852665c58c3173550d18dbe43f2d06",
         "codex-rs/features/src/lib.rs": "3c4a1f44269391d2705bc3abf1f5468fb5435735",
         "codex-rs/git-utils/src/trust.rs": "d7c91481b0317ca86aec7fc0c0cfea11609b8337",
@@ -78,27 +98,23 @@
         "codex-rs/hooks/src/events/stop.rs": "26f96e713edea4ab5fa7be9661704ddefa977289",
         "codex-rs/hooks/src/events/user_prompt_submit.rs": "a0f6fb0dbf865f545e5d43e55f08b73da44956c6",
         "codex-rs/hooks/src/lib.rs": "5e13e9c52789f2013cd32b287f709fe1c292fa48",
+        "codex-rs/hooks/src/output_spill.rs": "596c3f653429c771c01fe9c773a641b3b061bbc5",
         "codex-rs/hooks/src/registry.rs": "d8a3a369a28573c1375348485140b56c1cc2d9dd",
         "codex-rs/hooks/src/schema.rs": "bacedf874ce09548b4eaa8a8618a0547542820b6",
         "codex-rs/protocol/src/hooks.rs": "fdeddfb718f6dad83366e3d30359c388f3cd6c7d",
+        "codex-rs/protocol/src/openai_models.rs": "14c8e74fd32e47699e655efe9f899d85c86d3135",
+        "codex-rs/protocol/src/protocol.rs": "fbbd0679f1f10391d99032dd1347ff8cdf677c25",
+        "codex-rs/skills/src/lib.rs": "482fda5adffe788812412dc31b45a00b6dcdfe5a",
         "codex-rs/state/goals_migrations/0001_thread_goals.sql": "943226ee8a19ff4341e1b22f1892e3a13cb19dcc",
         "codex-rs/state/migrations/0001_threads.sql": "7063ce11a45be508749bfe70de23bc64ac2a03d0",
         "codex-rs/state/src/lib.rs": "67002eafa4693da00ca9dbe25730429d9d72960f",
         "codex-rs/state/src/model/thread_goal.rs": "12d2a78dac8990be14e2718d4427726c783916bc",
         "codex-rs/state/src/sqlite.rs": "9ec307a0404aec8f37d64b679749a4c2b2b0bbed",
         "codex-rs/tui/src/slash_command.rs": "9e5a83f313f3fc95ae7c5ff4c2833ff679eb2ec9",
+        "codex-rs/utils/absolute-path/src/lib.rs": "440a15590df54797bf1911912f649ca6a1558248",
         "codex-rs/utils/home-dir/src/lib.rs": "caa43569c78bae9f5cc875092f378f4d935b8063",
-        "codex-rs/protocol/src/protocol.rs": "fbbd0679f1f10391d99032dd1347ff8cdf677c25",
-        "codex-rs/codex-api/src/sse/responses.rs": "3b1e420eeda63ecad86923b3018e5d657e33f87d",
-        "codex-rs/hooks/src/output_spill.rs": "596c3f653429c771c01fe9c773a641b3b061bbc5",
-        "codex-rs/utils/string/src/truncate.rs": "6ee66db0ff6125044a7753fe94d6c27a7487b2bd",
         "codex-rs/utils/output-truncation/src/lib.rs": "b315b096d2b92f1c4ca19bb8126f5aa28c665909",
-        "codex-rs/skills/src/lib.rs": "482fda5adffe788812412dc31b45a00b6dcdfe5a",
-        "codex-rs/config/src/skills_config.rs": "1b88b9b84351d25fcec2d02491a04a43d4e97c9e",
-        "codex-rs/ext/skills/src/provider/host.rs": "aa2b1b2cc3a3caad762f116547106a320e3e7088",
-        "codex-rs/ext/skills/src/loader/discovery_tests.rs": "1943d25a5aefc941b35ac3f86dcdea9b7696f40f",
-        "codex-rs/exec-server/src/local_file_system.rs": "0b397f5ee0cd08a446f7c43194408945ad9b9dd0",
-        "codex-rs/utils/absolute-path/src/lib.rs": "440a15590df54797bf1911912f649ca6a1558248"
+        "codex-rs/utils/string/src/truncate.rs": "6ee66db0ff6125044a7753fe94d6c27a7487b2bd"
       },
       "watch": {
         "track": "latest-release",
@@ -279,40 +295,6 @@
         }
       ],
       "limits": "This rests on finding nothing in the source (grep over codex-rs at the tag). The shipped binary was not inspected, and the shallow clone has no commit history to search. The docs page states the intended format, not what the build does.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
-    },
-    {
-      "id": "CX-6",
-      "claim": "Codex reads mcp_servers (a map of name to server config with stdio command/args/env/env_vars/cwd or url/bearer_token_env_var/http_headers, plus enabled, required, etc.) from the merged config: system /etc/codex/config.toml, $CODEX_HOME/config.toml, selected profiles, trusted project .codex/config.toml, and -c overrides. mcp_servers is not on the project-config denylist. Server names may contain '.', since the validator allows [a-zA-Z0-9_:@/.-].",
-      "status": "supported",
-      "evidence": [
-        {
-          "artifact": "codex-repo",
-          "file": "codex-rs/config/src/config_toml.rs",
-          "locator": "codex-rs/config/src/config_toml.rs:310",
-          "quote": "pub mcp_servers: HashMap<String, McpServerConfig>,"
-        },
-        {
-          "artifact": "codex-repo",
-          "file": "codex-rs/codex-mcp/src/rmcp_client.rs",
-          "locator": "codex-rs/codex-mcp/src/rmcp_client.rs:1243",
-          "quote": "let re = regex_lite::Regex::new(r\"^[a-zA-Z0-9_:@/.-]+$\")?;"
-        },
-        {
-          "artifact": "codex-repo",
-          "file": "codex-rs/config/src/loader/mod.rs",
-          "locator": "codex-rs/config/src/loader/mod.rs:165",
-          "quote": "const PROJECT_LOCAL_CONFIG_DENYLIST: &[&str] = &[\n    \"openai_base_url\",\n    \"chatgpt_base_url\",\n    \"apps_mcp_product_sku\","
-        },
-        {
-          "artifact": "codex-repo",
-          "file": "codex-rs/config/src/loader/mod.rs",
-          "locator": "codex-rs/config/src/loader/mod.rs:199",
-          "quote": "/// - system    `/etc/codex/config.toml` (Unix) or"
-        }
-      ],
-      "limits": "No later filter that drops project-layer mcp_servers was found, but the search was not exhaustive. The enabled=false semantics were not traced past the struct field.",
       "verification": "ledger",
       "reviewedAt": "2026-12-23T15:45:00Z"
     },
@@ -1829,6 +1811,307 @@
       "limits": "",
       "verification": "test",
       "reviewedAt": "2026-12-23T15:45:00Z"
+    },
+    {
+      "id": "CX-35",
+      "claim": "Codex loads custom agent roles from each enabled config layer, lowest precedence first: system (/etc/codex), CODEX_HOME and trusted project .codex folders. A layer contributes its `[agents.<name>]` tables (description, config_file resolved against the layer's folder with ~ expanded, nickname_candidates; the other `[agents]` keys are settings) and every regular `.toml` file found recursively under the layer folder's `agents/`, symlinks followed, in sorted path order, except files one of its tables names as config_file. A folder read error other than not-found stops Codex from loading its configuration.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/agent-roles/src/loader.rs",
+          "locator": "codex-rs/agent-roles/src/loader.rs:38-39",
+          "quote": "let config_folder = layer.config_folder();\n        let agents_toml = match agents_toml_from_layer(&layer.config, config_folder.as_deref()) {"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/agent-roles/src/loader.rs",
+          "locator": "codex-rs/agent-roles/src/loader.rs:75-81",
+          "quote": "if let Some(config_folder) = layer.config_folder() {\n            for (role_name, role) in discover_agent_roles_in_dir(\n                fs,\n                &config_folder.join(\"agents\"),\n                &declared_role_files,\n                startup_warnings,\n            )"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/config/src/state.rs",
+          "locator": "codex-rs/config/src/state.rs:1104-1106",
+          "quote": "pub fn layers_low_to_high(&self) -> impl DoubleEndedIterator<Item = &ConfigLayerEntry> {\n        self.all_layers_low_to_high()\n            .filter(|layer| !layer.is_disabled())"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/config/src/state.rs",
+          "locator": "codex-rs/config/src/state.rs:251-254",
+          "quote": "ConfigLayerSource::System { file } => file.parent(),\n            ConfigLayerSource::EnterpriseManaged { .. } => None,\n            ConfigLayerSource::User { file, .. } => file.parent(),\n            ConfigLayerSource::Project { dot_codex_folder } => Some(dot_codex_folder.clone()),"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/agent-roles/src/discovery.rs",
+          "locator": "codex-rs/agent-roles/src/discovery.rs:17-18",
+          "quote": "Err(err) if err.kind() == ErrorKind::NotFound => continue,\n            Err(err) => return Err(err),"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/agent-roles/src/discovery.rs",
+          "locator": "codex-rs/agent-roles/src/discovery.rs:27-33",
+          "quote": "if entry.is_file\n                && path\n                    .as_path()\n                    .extension()\n                    .is_some_and(|extension| extension == \"toml\")\n            {\n                files.push(path);"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/agent-roles/src/loader.rs",
+          "locator": "codex-rs/agent-roles/src/loader.rs:298-301",
+          "quote": "for agent_file in collect_agent_role_files(fs, agents_dir).await? {\n        if declared_role_files.contains(agent_file.as_path()) {\n            continue;\n        }"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/config/src/config_toml.rs",
+          "locator": "codex-rs/config/src/config_toml.rs:871-873",
+          "quote": "/// Path to a role-specific config layer.\n    /// Relative paths are resolved relative to the `config.toml` that defines them.\n    pub config_file: Option<AbsolutePathBuf>,"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/utils/absolute-path/src/lib.rs",
+          "locator": "codex-rs/utils/absolute-path/src/lib.rs:28-31",
+          "quote": "fn maybe_expand_home_directory(path: &Path) -> PathBuf {\n        if let Some(path_str) = path.to_str()\n            && let Some(rest) = path_str.strip_prefix('~')\n            && let Some(home) = AbsolutePathBufGuard::home_directory()"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/exec-server/src/local_file_system.rs",
+          "locator": "codex-rs/exec-server/src/local_file_system.rs:527-531",
+          "quote": "if file_type.is_symlink() {\n                let Ok(metadata) = tokio::fs::metadata(entry.path()).await else {\n                    continue;\n                };\n                file_type = metadata.file_type();"
+        }
+      ],
+      "limits": "MDM, cloud-managed, session-flag and legacy managed layers have no folder but can declare `[agents]` tables with config_file; profile-v2 user layers are not modeled. A wrongly typed `[agents]` table drops that layer's table roles.",
+      "verification": "test",
+      "reviewedAt": "2026-12-27T12:00:00Z"
+    },
+    {
+      "id": "CX-36",
+      "claim": "A standalone role file must define a non-empty `name`, a `description` and `developer_instructions`; a file named by `[agents.<name>].config_file` may omit both name (the table key is used) and developer_instructions, and its own name and description win over the table's. A blank description or developer_instructions, or bad nickname_candidates (empty, blank, duplicate, or other than ASCII letters, digits, space, - and _), makes the role malformed, and Codex ignores it with a warning. Within a layer the first role of a name is kept, tables before files; a higher layer's role replaces a lower one of the same name, taking description, config_file and nickname_candidates it lacks from the lower one, and a role still without a description is ignored.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/agent-roles/src/agent_role_config.rs",
+          "locator": "codex-rs/agent-roles/src/agent_role_config.rs:73-79",
+          "quote": "let role_name = parsed\n        .name\n        .as_deref()\n        .map(str::trim)\n        .filter(|name| !name.is_empty())\n        .map(ToOwned::to_owned)\n        .or_else(|| role_name_hint.map(ToOwned::to_owned))"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/agent-roles/src/agent_role_config.rs",
+          "locator": "codex-rs/agent-roles/src/agent_role_config.rs:148-154",
+          "quote": "None if require_present => Err(std::io::Error::new(\n            std::io::ErrorKind::InvalidInput,\n            format!(\n                \"agent role file at {} must define `developer_instructions`\",\n                role_file_label.display()\n            ),\n        )),"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/agent-roles/src/agent_role_config.rs",
+          "locator": "codex-rs/agent-roles/src/agent_role_config.rs:193-195",
+          "quote": "if !normalized_nickname\n            .chars()\n            .all(|c| c.is_ascii_alphanumeric() || matches!(c, ' ' | '-' | '_'))"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/agent-roles/src/loader.rs",
+          "locator": "codex-rs/agent-roles/src/loader.rs:158-159",
+          "quote": "role_name = parsed_file.role_name;\n        role.description = parsed_file.description.or(role.description);"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/agent-roles/src/loader.rs",
+          "locator": "codex-rs/agent-roles/src/loader.rs:59",
+          "quote": "if layer_roles.contains_key(&role_name) {"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/agent-roles/src/loader.rs",
+          "locator": "codex-rs/agent-roles/src/loader.rs:65",
+          "quote": "\"duplicate agent role name `{role_name}` declared in the same config layer\""
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/agent-roles/src/loader.rs",
+          "locator": "codex-rs/agent-roles/src/loader.rs:100-104",
+          "quote": "for (role_name, role) in layer_roles {\n            let mut merged_role = role;\n            if let Some(existing_role) = roles.get(&role_name) {\n                merge_missing_role_fields(&mut merged_role, existing_role);\n            }"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/agent-roles/src/loader.rs",
+          "locator": "codex-rs/agent-roles/src/loader.rs:166-168",
+          "quote": "fn merge_missing_role_fields(role: &mut AgentRoleConfig, fallback: &AgentRoleConfig) {\n    role.description = role.description.clone().or(fallback.description.clone());\n    role.config_file = role.config_file.clone().or(fallback.config_file.clone());"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/agent-roles/src/loader.rs",
+          "locator": "codex-rs/agent-roles/src/loader.rs:105-111",
+          "quote": "if let Err(err) = validate_required_agent_role_description(\n                &role_name,\n                merged_role.description.as_deref(),\n            ) {\n                push_agent_role_warning(startup_warnings, err);\n                continue;\n            }"
+        },
+        {
+          "artifact": "codex-docs-subagents",
+          "locator": "Custom agents",
+          "quote": "Every standalone custom agent file must define:\n\n- `name`\n- `description`\n- `developer_instructions`"
+        }
+      ],
+      "limits": "Other config keys in a role file must deserialize as Codex config (a wrong type makes the role malformed); rosetta checks only the keys it reads.",
+      "verification": "test",
+      "reviewedAt": "2026-12-27T12:00:00Z"
+    },
+    {
+      "id": "CX-37",
+      "claim": "Spawning a role applies only these settings from its role file on top of the parent's config: developer_instructions (replacing the parent's, while Codex's base instructions stay), model, model_reasoning_effort, model_reasoning_summary, model_verbosity, personality, service_tier, features shell_tool, apps, plugins, memory_tool and request_permissions_tool set to false, and skills turned off. sandbox_mode, approval_policy, model_provider, mcp_servers and other settings in the file do not override the parent. Before the role, agents.default_subagent_model and agents.default_subagent_reasoning_effort apply. A role without config_file changes nothing.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/core/src/agent/role.rs",
+          "locator": "codex-rs/core/src/agent/role.rs:3-4",
+          "quote": "//! Roles may customize the child or reduce its capabilities, but never replace the parent\n//! session's authority. A projected layer keeps existing layer-based consumers in sync."
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/core/src/agent/role.rs",
+          "locator": "codex-rs/core/src/agent/role.rs:35-41",
+          "quote": "developer_instructions: Option<String>,\n    model: Option<String>,\n    model_reasoning_effort: Option<ReasoningEffort>,\n    model_reasoning_summary: Option<ReasoningSummary>,\n    model_verbosity: Option<Verbosity>,\n    personality: Option<Personality>,\n    service_tier: Option<String>,"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/core/src/agent/role.rs",
+          "locator": "codex-rs/core/src/agent/role.rs:90-96",
+          "quote": "if !enabled\n                && let Some(\n                    feature @ (Feature::ShellTool\n                    | Feature::Apps\n                    | Feature::Plugins\n                    | Feature::MemoryTool\n                    | Feature::RequestPermissionsTool),"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/core/src/agent/role.rs",
+          "locator": "codex-rs/core/src/agent/role.rs:72-74",
+          "quote": "let Some(config_file) = role.config_file.as_ref() else {\n        return Ok(());\n    };"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/core/src/agent/role.rs",
+          "locator": "codex-rs/core/src/agent/role.rs:187-189",
+          "quote": "if let Some(instructions) = &overrides.developer_instructions {\n            next_config.developer_instructions = Some(instructions.clone());\n        }"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/core/src/agent/child_config.rs",
+          "locator": "codex-rs/core/src/agent/child_config.rs:254-256",
+          "quote": "let requested_model = requested_model.or(turn.config.agent_default_subagent_model.as_deref());\n    let requested_reasoning_effort = requested_reasoning_effort\n        .or_else(|| turn.config.agent_default_subagent_reasoning_effort.clone());"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/core/src/tools/spec_plan.rs",
+          "locator": "codex-rs/core/src/tools/spec_plan.rs:1519-1523",
+          "quote": "if !features.enabled(Feature::ShellTool)\n        || matches!(context.model_info.shell_type, ConfigShellToolType::Disabled)\n    {\n        return;\n    }"
+        },
+        {
+          "artifact": "codex-docs-subagents",
+          "locator": "Custom agent file schema",
+          "quote": "Other session settings, including `sandbox_mode`, `approval_policy`,\n`model_provider`, and `mcp_servers`, don't override the parent configuration\nwhen placed in a custom agent file."
+        }
+      ],
+      "limits": "When a default model is selected without an effort, Codex uses that model's default effort from its model catalog. The provider is the parent's, which is `openai` unless model_provider says otherwise.",
+      "verification": "test",
+      "reviewedAt": "2026-12-27T12:00:00Z"
+    },
+    {
+      "id": "CX-38",
+      "claim": "Codex has built-in roles compiled into the binary: `default` (no settings), `explorer` (an embedded role file) and `worker` (no settings). A user-defined role with the same name takes precedence over a built-in one.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/core/src/agent/role.rs",
+          "locator": "codex-rs/core/src/agent/role.rs:162-170",
+          "quote": "pub(crate) fn resolve_role_config<'a>(\n    config: &'a Config,\n    role_name: &str,\n) -> Option<&'a AgentRoleConfig> {\n    config\n        .agent_roles\n        .get(role_name)\n        .or_else(|| built_in::configs().get(role_name))\n}"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/core/src/agent/role.rs",
+          "locator": "codex-rs/core/src/agent/role.rs:320-324",
+          "quote": "pub(super) fn configs() -> &'static BTreeMap<String, AgentRoleConfig> {\n        static CONFIG: LazyLock<BTreeMap<String, AgentRoleConfig>> = LazyLock::new(|| {\n            BTreeMap::from([\n                (\n                    DEFAULT_ROLE_NAME.to_string(),"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/core/src/agent/role.rs",
+          "locator": "codex-rs/core/src/agent/role.rs:385",
+          "quote": "const EXPLORER: &str = include_str!(\"../../assets/agent/builtins/explorer.toml\");"
+        },
+        {
+          "artifact": "codex-docs-subagents",
+          "locator": "Global settings, Notes",
+          "quote": "If a custom agent name matches a built-in agent such as `explorer`, your custom agent takes precedence."
+        }
+      ],
+      "limits": "The embedded explorer.toml is empty at this revision.",
+      "verification": "ledger",
+      "reviewedAt": "2026-12-27T12:00:00Z"
+    },
+    {
+      "id": "CX-39",
+      "claim": "`agents.enabled = false` in the merged configuration turns multi-agent tools off, so no role can be spawned, unless features.multi_agent_v2 is enabled, which takes precedence.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/core/src/config/mod.rs",
+          "locator": "codex-rs/core/src/config/mod.rs:1909",
+          "quote": "if self.features.enabled(Feature::MultiAgentV2) {"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/core/src/config/mod.rs",
+          "locator": "codex-rs/core/src/config/mod.rs:1916-1917",
+          "quote": "} else if !self.agents_enabled {\n            Some(MultiAgentVersion::Disabled)"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/config/src/config_toml.rs",
+          "locator": "codex-rs/config/src/config_toml.rs:830-832",
+          "quote": "/// Whether multi-agent tools are enabled. Defaults to true.\n    /// An enabled `features.multi_agent_v2` setting takes precedence.\n    pub enabled: Option<bool>,"
+        }
+      ],
+      "limits": "With agents.enabled unset, whether subagents are available also depends on features.multi_agent and the model catalog's multi_agent_version, which rosetta does not evaluate.",
+      "verification": "test",
+      "reviewedAt": "2026-12-27T12:00:00Z"
+    },
+    {
+      "id": "CX-40",
+      "claim": "Codex reads a user-defined role's file when spawning it without following a symlink at the final path component, so a role whose config_file is a symlink is listed but cannot be spawned.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/core/src/agent/role.rs",
+          "locator": "codex-rs/core/src/agent/role.rs:141",
+          "quote": "let role_config_contents = read_sensitive_file_to_string(config_file).await?;"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/exec-server/src/regular_file.rs",
+          "locator": "codex-rs/exec-server/src/regular_file.rs:40-42",
+          "quote": "/// Reads a regular UTF-8 file without following a symlink at its final path component.\npub async fn read_sensitive_file_to_string(path: &Path) -> io::Result<String> {\n    let mut file = open_with_mode(path, RegularFileMode::ReadNoFollow).await?;"
+        }
+      ],
+      "limits": "",
+      "verification": "test",
+      "reviewedAt": "2026-12-27T12:00:00Z"
+    },
+    {
+      "id": "CX-41",
+      "claim": "Codex's reasoning effort values are none, minimal, low, medium, high, xhigh, max, ultra and persistent; any other non-empty string is kept as a model-defined effort.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/protocol/src/openai_models.rs",
+          "locator": "codex-rs/protocol/src/openai_models.rs:165-169",
+          "quote": "\"none\" => Ok(Self::None),\n            \"minimal\" => Ok(Self::Minimal),\n            \"low\" => Ok(Self::Low),\n            \"medium\" => Ok(Self::Medium),\n            \"high\" => Ok(Self::High),"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/protocol/src/openai_models.rs",
+          "locator": "codex-rs/protocol/src/openai_models.rs:170-175",
+          "quote": "\"xhigh\" => Ok(Self::XHigh),\n            \"max\" => Ok(Self::Max),\n            \"ultra\" => Ok(Self::Ultra),\n            \"persistent\" => Ok(Self::Persistent),\n            \"\" => Err(\"reasoning_effort must not be empty\".to_string()),\n            effort => Ok(Self::Custom(effort.to_string())),"
+        }
+      ],
+      "limits": "",
+      "verification": "test",
+      "reviewedAt": "2026-12-27T12:00:00Z"
     }
   ]
 }

@@ -8,14 +8,12 @@ import type {
   Diagnostic,
   Discovery,
   DiscoveryContext,
-  McpListing,
-  McpServerEntry,
   RuleSource,
   Scope,
   SkillRoot,
 } from "../types.js";
 import { homePath, readToml, type TomlFile, workspace } from "./paths.js";
-import { COMMANDS, MCP, RULES, SKILLS } from "./profile.js";
+import { COMMANDS, CONFIG, RULES, SKILLS } from "./profile.js";
 
 const SCAN = scanPolicy({
   maxDepth: SKILLS.maxDepth,
@@ -53,7 +51,7 @@ function configDirs(value: unknown, homeDir: string): string[] {
 }
 
 function userConfig(ctx: DiscoveryContext): TomlFile {
-  return readToml(ctx.parse, join(homePath(ctx), MCP.configFile));
+  return readToml(ctx.parse, join(homePath(ctx), CONFIG.file));
 }
 
 function markdownIn(dir: string): string[] {
@@ -69,7 +67,7 @@ function markdownIn(dir: string): string[] {
 }
 
 /** Identity of a file on disk, so names that reach one file on a case-insensitive volume count once. */
-function fileKey(path: string): string {
+export function fileKey(path: string): string {
   try {
     const stat = statSync(path);
     return `${stat.dev}:${stat.ino}`;
@@ -160,7 +158,7 @@ export function grokRules(ctx: DiscoveryContext): Discovery<RuleSource> {
   return { items, diagnostics };
 }
 
-function configRoots(
+export function configRoots(
   ctx: DiscoveryContext,
   project: readonly string[],
   user: readonly string[],
@@ -301,58 +299,5 @@ export function grokCommands(ctx: DiscoveryContext): Discovery<CommandFile> {
       }
     }
   }
-  return { items, diagnostics };
-}
-
-function servers(table: unknown, disabled: ReadonlySet<string>): McpServerEntry[] {
-  const record = asRecord(table);
-  if (!record) return [];
-  return Object.entries(record).map(([name, value]) => ({
-    name,
-    enabled: asRecord(value)?.[MCP.enabledKey] !== false && !disabled.has(name),
-  }));
-}
-
-export function grokMcp(ctx: DiscoveryContext): Discovery<McpListing> {
-  const items: McpListing[] = [];
-  const diagnostics: Diagnostic[] = [];
-  const userPath = join(homePath(ctx), MCP.configFile);
-  const user = readToml(ctx.parse, userPath);
-  const disabledList = user.kind === "ok" ? user.value[MCP.disabledKey] : undefined;
-  const disabled = new Set(
-    Array.isArray(disabledList) ? disabledList.filter((item) => typeof item === "string") : [],
-  );
-  const listing = (path: string, file: TomlFile, scope: Scope, label: string) => {
-    if (file.kind === "invalid") {
-      diagnostics.push(diagnostic("invalid", path, undefined, `not valid TOML: ${file.error}`));
-      return;
-    }
-    if (file.kind !== "ok") return;
-    items.push({
-      harness: "grok",
-      label,
-      path,
-      scope,
-      servers: servers(file.value[MCP.serversKey], disabled),
-    });
-  };
-  const ws = workspace(ctx);
-  for (const dir of [...ws.rulesDirs].reverse()) {
-    const path = join(dir, MCP.projectConfig);
-    listing(path, readToml(ctx.parse, path), "project", `${basename(dir)}/${MCP.projectConfig}`);
-    for (const name of MCP.declined) {
-      const declined = join(dir, name);
-      if (isFile(declined))
-        diagnostics.push(
-          diagnostic(
-            "unsupported",
-            declined,
-            name,
-            "Grok reads MCP servers here through its compatibility; rosetta does not",
-          ),
-        );
-    }
-  }
-  listing(userPath, user, "user", `${MCP.configFile} (user)`);
   return { items, diagnostics };
 }

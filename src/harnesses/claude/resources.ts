@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
-import { basename, dirname, join, relative } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { asRecord, errorMessage, isDirectory, isFile, realOrResolved } from "../../shared.js";
 import { type ArgumentSyntax, renderArguments } from "../common/arguments.js";
 import { fmString, fmStringList, readFrontmatter } from "../common/frontmatter.js";
@@ -12,19 +12,16 @@ import type {
   Diagnostic,
   Discovery,
   DiscoveryContext,
-  McpListing,
   ParseResult,
   Parsers,
   Scope,
   SkillRoot,
 } from "../types.js";
 import { commandPattern, parseRule, subcommands } from "./condition.js";
-import { COMMANDS, DECLINED, ENV, INJECTION, MCP, SKILLS } from "./profile.js";
+import { COMMANDS, DECLINED, ENV, INJECTION, SKILLS } from "./profile.js";
 import {
-  claudeConfigFile,
   claudeHome,
   managedDir,
-  mergedStrings,
   repoRoot,
   resolvedBoolean,
   type SettingsFile,
@@ -42,7 +39,7 @@ function diagnostic(
   return { harness: "claude", kind, path, subject, message };
 }
 
-function projectDirs(cwd: string): string[] {
+export function projectDirs(cwd: string): string[] {
   const real = realOrResolved(cwd);
   return ancestorDirs({ from: real, to: repoRoot(real) ?? real, filesystemRoot: true });
 }
@@ -374,7 +371,7 @@ export function claudeCommands(ctx: DiscoveryContext): Discovery<CommandFile> {
   return { items, diagnostics };
 }
 
-function readJsonFile(path: string): ParseResult<unknown> | undefined {
+function _readJsonFile(path: string): ParseResult<unknown> | undefined {
   if (!isFile(path)) return undefined;
   const text = readText(path);
   if (text === undefined) return { ok: false, error: `${path} cannot be read` };
@@ -383,71 +380,4 @@ function readJsonFile(path: string): ParseResult<unknown> | undefined {
   } catch (error) {
     return { ok: false, error: errorMessage(error) };
   }
-}
-
-function servers(
-  value: unknown,
-  disabled: ReadonlySet<string>,
-): Array<{ name: string; enabled: boolean }> {
-  const record = asRecord(value);
-  if (!record) return [];
-  return Object.keys(record)
-    .filter((name) => asRecord(record[name]))
-    .map((name) => ({ name, enabled: !disabled.has(name) }));
-}
-
-function stringSet(value: unknown): Set<string> {
-  return new Set(Array.isArray(value) ? value.filter((item) => typeof item === "string") : []);
-}
-
-export function claudeMcp(ctx: DiscoveryContext): Discovery<McpListing> {
-  const items: McpListing[] = [];
-  const diagnostics: Diagnostic[] = [];
-  const cwd = realOrResolved(ctx.cwd);
-  const root = repoRoot(cwd);
-  const disabled = new Set(mergedStrings(settingsFiles(ctx), MCP.projectDisabledKey));
-  const dirs = root && root !== cwd ? [cwd, root] : [cwd];
-  for (const dir of dirs) {
-    const path = join(dir, MCP.projectFile);
-    const read = readJsonFile(path);
-    if (read === undefined) continue;
-    if (!read.ok) {
-      diagnostics.push(diagnostic("invalid", path, undefined, read.error));
-      continue;
-    }
-    items.push({
-      harness: "claude",
-      label: `${basename(dir)}/${MCP.projectFile}`,
-      path,
-      scope: "project",
-      servers: servers(asRecord(read.value)?.[MCP.serversKey], disabled),
-    });
-  }
-  const configPath = claudeConfigFile(ctx);
-  const config = readJsonFile(configPath);
-  if (config && !config.ok)
-    diagnostics.push(diagnostic("invalid", configPath, undefined, config.error));
-  const data = config?.ok ? asRecord(config.value) : undefined;
-  if (data) {
-    const projects = asRecord(data[MCP.projectsKey]);
-    const keys = root && root !== cwd ? [cwd, root] : [cwd];
-    const project = keys.map((key) => asRecord(projects?.[key])).find(Boolean);
-    const disabled = stringSet(project?.[MCP.disabledKey]);
-    items.push({
-      harness: "claude",
-      label: `${basename(configPath)} (user)`,
-      path: configPath,
-      scope: "user",
-      servers: servers(data[MCP.serversKey], disabled),
-    });
-    if (project)
-      items.push({
-        harness: "claude",
-        label: `${basename(configPath)} (local)`,
-        path: configPath,
-        scope: "user",
-        servers: servers(project[MCP.serversKey], disabled),
-      });
-  }
-  return { items, diagnostics };
 }

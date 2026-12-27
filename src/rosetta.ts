@@ -1,4 +1,5 @@
 import type { ExtensionContext } from "@earendil-works/pi-coding-agent";
+import { type AgentsState, registerAgents } from "./agents.js";
 import { registerParityCommands } from "./commands.js";
 import { registerGoals } from "./goals/index.js";
 import type { RegisterRosetta } from "./harnesses/types.js";
@@ -24,6 +25,7 @@ export const registerRosetta: RegisterRosetta = (pi, harnesses) => {
   registerParityCommands(pi);
   let hooks: HookEngine | undefined;
   let sources: SourcesState | undefined;
+  let agents: AgentsState | undefined;
 
   const askTrust = async (ctx: ExtensionContext) => {
     if (!ctx.hasUI || readTrust(ctx.cwd).state !== "undecided") return;
@@ -34,12 +36,13 @@ export const registerRosetta: RegisterRosetta = (pi, harnesses) => {
           `${labels.get(handler.harness) ?? handler.harness} ${handler.nativeEvent} hook: ${handler.command} (${displayPath(handler.source)})`,
       ),
       ...(sources?.withheld(ctx) ?? []),
+      ...(agents?.withheld(ctx) ?? []),
     ];
     if (items.length === 0) return;
     const listed = items.slice(0, MAX_LISTED);
     if (items.length > listed.length) listed.push(`… and ${items.length - listed.length} more`);
     const trusted = await ctx.ui.confirm(
-      "Trust this project for other harnesses' hooks, skills, and commands?",
+      "Trust this project for other harnesses' hooks, skills, commands, and agents?",
       [
         `${displayPath(readTrust(ctx.cwd).key)} has project files from other agent harnesses that run commands or add instructions:`,
         "",
@@ -63,6 +66,7 @@ export const registerRosetta: RegisterRosetta = (pi, harnesses) => {
   });
 
   hooks = registerHooks(pi, harnesses);
-  sources = registerSources(pi, harnesses, hooks);
+  agents = registerAgents(pi, harnesses);
+  sources = registerSources(pi, harnesses, hooks, agents);
   registerGoals(pi, harnesses);
 };

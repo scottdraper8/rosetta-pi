@@ -562,5 +562,63 @@
         "symbol": "registerHooks"
       }
     ]
+  },
+  "PI-43": {
+    "disposition": "conforms",
+    "note": "Each discovered agent is registered at session start, after a trust change and after a reload, never at extension load; an undefined result records that pi-subagentura is not loaded, and every registration is disposed before the next registration pass and at session shutdown.",
+    "sites": [
+      {
+        "file": "src/agents.ts",
+        "symbol": "registerAgents"
+      },
+      {
+        "file": "src/rosetta.ts",
+        "symbol": "registerRosetta"
+      }
+    ]
+  },
+  "PI-44": {
+    "disposition": "diverges",
+    "note": "Agents that fail pi-subagentura's name, description, prompt or tool-count checks are reported instead of registered. Deliberate: a description's whitespace runs become single spaces and a description over 1024 characters is shortened, so harness agents with multi-line or long descriptions stay usable; tools and thinking levels pi-subagentura would refuse are dropped and reported.",
+    "sites": [
+      {
+        "file": "src/agents.ts",
+        "symbol": "SUBAGENTURA"
+      },
+      {
+        "file": "src/agents.ts",
+        "symbol": "registerAgents"
+      }
+    ]
+  },
+  "PI-45": {
+    "disposition": "conforms",
+    "note": "An agent whose name has a profile file in Pi's agent directory, or in the project's .pi/agents when PI_SUBAGENTURA_PROJECT_AGENTS=1 and Pi reports the project trusted, is not registered, so the file profile stays usable, and /rosetta reports the clash.",
+    "sites": [
+      {
+        "file": "src/agents.ts",
+        "symbol": "registerAgents"
+      }
+    ]
+  },
+  "PI-46": {
+    "disposition": "conforms",
+    "note": "A harness model is sent as an exact provider/id that Pi's registry knows: the first candidate under the harness's provider, else a candidate id only one provider has, looked for first among the models whose provider Pi has credentials for and then among all of them; otherwise the agent is registered without a model and /rosetta reports the dropped model.",
+    "sites": [
+      {
+        "file": "src/agents.ts",
+        "symbol": "resolveAgentModel"
+      }
+    ]
+  },
+  "PI-47": {
+    "disposition": "conforms",
+    "note": "The registration result is read right after emit, and registrations from before a reload are disposed at session_shutdown.",
+    "sites": [
+      {
+        "file": "src/agents.ts",
+        "symbol": "registerAgents"
+      }
+    ]
   }
 }

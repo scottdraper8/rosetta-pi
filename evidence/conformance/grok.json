@@ -67,24 +67,6 @@
       }
     ]
   },
-  "GK-5": {
-    "disposition": "diverges",
-    "note": "[mcp_servers.<name>] listings from $GROK_HOME/config.toml and .grok/config.toml from cwd up to the repo root, with enabled = false and disabled_mcp_servers marked disabled. Deliberate: Grok's Claude and Cursor compatibility sources are not read: .mcp.json and .cursor/mcp.json in those directories are reported as unsupported when present, and Claude's MCP sources and ~/.cursor/mcp.json get no diagnostic.",
-    "sites": [
-      {
-        "file": "src/harnesses/grok/resources.ts",
-        "symbol": "grokMcp"
-      },
-      {
-        "file": "src/harnesses/grok/resources.ts",
-        "symbol": "servers"
-      },
-      {
-        "file": "src/harnesses/grok/profile.ts",
-        "symbol": "MCP"
-      }
-    ]
-  },
   "GK-6": {
     "disposition": "diverges",
     "note": "Config [hooks] layers (both requirements.toml, config.toml, both managed_config.toml), ~/.grok/hooks, hooks-paths targets and .grok/hooks from the repo root down to cwd load, with disabled-hooks and the managed-only pin applied. Project .grok/config.toml files contribute no hooks, as in Grok. A repository git cannot open (a .git file naming no repository, or a repository owned by another user that no safe.directory entry in the system or global git config admits) loads no project hooks and is reported. Not reproducible in Pi: a signed ~/.grok/requirements.toml always loads as requirements/user, and team_hooks.json never loads as enforced, because neither server signature can be verified; the MDM pin cannot be read from disk; and agent hooks have no Pi counterpart. Deliberate: the per-project form of a disable is not emulated, because Grok's stored format is unknown, so names match in every project; team_hooks.json and Cursor hooks.json entries are Cursor-format hooks, which rosetta does not run; plugin hooks are not read, because rosetta loads no harness's plugins; and Claude settings hooks are run once by the Claude Code harness instead. Each of these is reported unsupported.",
@@ -1163,6 +1145,112 @@
       {
         "file": "src/harnesses/grok/reply.ts",
         "symbol": "typeProblem"
+      }
+    ]
+  },
+  "GK-38": {
+    "disposition": "diverges",
+    "note": "Agents load from .grok/agents in the working directory and each parent up to the repo root, then $GROK_HOME/agents, ~/.grok/agents when GROK_HOME points elsewhere, and the bundled folders; the first file of a name wins, and a user or bundled agent named after a Grok built-in is skipped. Deliberate: .claude/agents and ~/.claude/agents, part of Grok's Claude Code compatibility, are left to the Claude Code adapter and reported as unsupported diagnostics, so a Claude Code agent no longer takes its place among Grok's folders; plugin agents are not read, because rosetta loads no harness's plugins; and project agents wait for rosetta's trust decision, as every harness's project agents do.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/agents.ts",
+        "symbol": "grokAgents"
+      },
+      {
+        "file": "src/harnesses/grok/agents.ts",
+        "symbol": "folders"
+      },
+      {
+        "file": "src/harnesses/grok/agents.ts",
+        "symbol": "declined"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "AGENTS"
+      }
+    ]
+  },
+  "GK-39": {
+    "disposition": "diverges",
+    "note": "A file loads as Grok parses it: frontmatter required, name and description strings, the enumerated fields within their values, the trimmed body as the prompt; a file whose name is not its file name is skipped because Grok cannot run it. Not reproducible in Pi: pi-subagentura appends the prompt to Pi's own system prompt, so promptMode full cannot replace it, and permission modes, skills preload and the skill, project-instruction and default-tool switches, max turns, worktree isolation, background, color, initial prompt, MCP servers and inheritance, hooks, memory, completion requirements, tool overrides and user message templates have no pi-subagentura setting; each is listed as unsupported. Deliberate: name checks beyond the file name are pi-subagentura's, since the 1.0.116 checks are not recoverable.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/agents.ts",
+        "symbol": "grokAgents"
+      },
+      {
+        "file": "src/harnesses/grok/agents.ts",
+        "symbol": "problem"
+      },
+      {
+        "file": "src/harnesses/grok/agents.ts",
+        "symbol": "unsupportedSettings"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "AGENTS"
+      }
+    ]
+  },
+  "GK-40": {
+    "disposition": "diverges",
+    "note": "Allowlist entries map Grok names (run_terminal_command, read_file, write, search_replace, grep, list_dir, the hashline tools, with or without GrokBuild:) and Claude Code names to Pi bash, read, write, edit, grep, find and ls; an entry Grok does not know keeps every tool and is reported; disallowedTools removes Pi tools by Grok name only; capabilityMode narrows the tools to Pi's reading, editing or shell tools. Not reproducible in Pi: Grok tools Pi lacks (web search and fetch, todo list, LSP, MCP search, background task and scheduler tools), mcp__ entries and Agent or Task spawn rules have no Pi tool and are listed as unsupported.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/agents.ts",
+        "symbol": "translateTools"
+      },
+      {
+        "file": "src/harnesses/grok/agents.ts",
+        "symbol": "nativeTools"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "AGENT_TOOLS"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "TOOLS"
+      }
+    ]
+  },
+  "GK-41": {
+    "disposition": "diverges",
+    "note": "The model becomes xai candidate ids, the [subagents.models] pin first and then the file's model, and Pi uses the first it knows, as Grok falls through an unknown id; inherit or no model inherits the parent's; effort becomes the Pi thinking level of the same name. Deliberate: subagent roles and personas, which can set the model and effort above the file's, are not applied, because rosetta reads no Grok roles or personas.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/agents.ts",
+        "symbol": "grokAgents"
+      },
+      {
+        "file": "src/harnesses/grok/agents.ts",
+        "symbol": "modelOf"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "AGENT_MODEL"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "SUBAGENTS"
+      }
+    ]
+  },
+  "GK-42": {
+    "disposition": "conforms",
+    "note": "GROK_SUBAGENTS, [subagents] enabled and [subagents.toggle] in $GROK_HOME/config.toml turn agents off as Grok reads them; a turned-off agent or a turned-off set is reported as disabled.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/agents.ts",
+        "symbol": "settings"
+      },
+      {
+        "file": "src/harnesses/grok/agents.ts",
+        "symbol": "grokAgents"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "SUBAGENTS"
       }
     ]
   }

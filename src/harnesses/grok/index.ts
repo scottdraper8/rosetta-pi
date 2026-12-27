@@ -1,9 +1,10 @@
 import type { Harness } from "../types.js";
+import { grokAgents } from "./agents.js";
 import { grokGoals } from "./goals.js";
 import { grokHooks } from "./hooks.js";
 import { grokHome } from "./paths.js";
 import { target } from "./profile.js";
-import { grokCommands, grokMcp, grokRules, grokSkills } from "./resources.js";
+import { grokCommands, grokRules, grokSkills } from "./resources.js";
 
 export const grok: Harness & { target: typeof target } = {
   id: "grok",
@@ -14,7 +15,7 @@ export const grok: Harness & { target: typeof target } = {
   rulesOnAccess: () => ({ items: [], diagnostics: [] }),
   skills: grokSkills,
   commands: grokCommands,
-  mcp: grokMcp,
+  agents: grokAgents,
   hooks: grokHooks,
   goals: grokGoals,
 };

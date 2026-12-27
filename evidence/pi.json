@@ -38,9 +38,11 @@
         "dist/config.js": "08a766271736065c0f0dc978766bc93fbcea5f44dfc58020fafb50c2084c5713",
         "dist/core/agent-session-runtime.js": "9a1453cc830744dacb62dc241a36af227003af0ad8538cc92165bc3f625a7710",
         "dist/core/agent-session.js": "42588b99d34df4d394907941e724936febcbd54d71eb63d3518c05bbfba545ec",
+        "dist/core/event-bus.js": "f96a9a13071b2832955608387bf2482bcaf5310ce667f32f85a0d5bca44f08e3",
         "dist/core/extensions/loader.js": "347bbc437415c32e82d7da4f5bdfc9ae54fb333bc602d72566b98d6b37dfb784",
         "dist/core/extensions/runner.js": "814277a2f35bb22bb950a5b73a61958936f790a2d6c2ad51cf94b6f73252649b",
         "dist/core/extensions/types.d.ts": "90c17806874e2d9f8706493c52af3618c0976cf70deab7fa19a6bd5063520907",
+        "dist/core/model-registry.d.ts": "ef3a3fb74b9b15bd7ca58c187367382116db6f24ea7fbda2b56898c849ef9aad",
         "dist/core/package-manager.js": "4f9d8810175b0f2503f91b2f4181bdf2cfe176e0ccad84d94af06cc8de536253",
         "dist/core/project-trust.js": "9687c079bc0e15812668a51c9a49885ff55b3e623188bda1684c54f69ffc4334",
         "dist/core/resource-loader.js": "4c18e9dbf909c8b8cfeea4b4c9f7f8da2e9e985c9a1d7e3c2bbca37d48f291c3",
@@ -119,6 +121,20 @@
       "artifact": "pi-tui-npm",
       "reviewedAt": "2026-12-23T15:45:00Z",
       "reviewNote": "Rosetta's development pin of @earendil-works/pi-tui must equal the reviewed npm artifact version, so the claims above describe the Pi that rosetta is typechecked and tested against."
+    },
+    "pi-subagentura-npm": {
+      "kind": "npm",
+      "package": "pi-subagentura",
+      "version": "4.8.0",
+      "integrity": "sha512-gFVJKCW1dQyjY0EZiDv+YcIWZpw6pWo+gGG2FXjuFKXb62i/BYcldpQiLTOdWEAe7GYze+DGcDj3h+ZnUHxWXg==",
+      "files": {
+        "README.md": "1173672aa15e645f7b00f84934c06a6503cdf1f5d02f63d3ef8ac5c82250ccac",
+        "src/named-agents.ts": "29cd374ee645fa591cd0288546e7d1153a1babe3cbe29ff725dc929e76209ce6",
+        "src/named-agent-launch.ts": "a9cce6797f9723c0106f7c041bef3b3e56a2bc3a26fb8e0d0330091600edbb02",
+        "src/subagent.ts": "2b5f8e80b351228606f1578b227dd42aa3bc3cc17283990509e8f230b3d5f9f6"
+      },
+      "reviewedAt": "2026-12-27T12:00:00Z",
+      "reviewNote": "pi-subagentura 4.8.0 from npm (npm pack; the tarball's sha512 equals the registry's dist.integrity), read without running it. The runtime agent registration event, the named-agent checks, the file-profile lookup and the launch-time model resolution are quoted from its README and sources."
     }
   },
   "claims": [
@@ -1577,6 +1593,200 @@
       "limits": "The quotes cover Pi 1.11.0; AfterProviderResponseEvent's fields are quoted in PI-40.",
       "verification": "ledger",
       "reviewedAt": "2026-12-26T12:00:00Z"
+    },
+    {
+      "id": "PI-43",
+      "claim": "pi-subagentura registers runtime named agents from Pi's event bus: an extension emits `pi-subagentura:runtime-agent-register:v1` with `{ version: 1, name, definition }`; pi-subagentura sets `request.result` to `{ ok: true, registration }` (whose `dispose()` removes the agent) or `{ ok: false, error }`, and leaves it undefined when it is not loaded. A second registration of a name fails. The listener is added when the extension loads.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-subagentura-npm",
+          "file": "README.md",
+          "locator": "Named agents, lines 708-711",
+          "quote": "pi.events.emit(\"pi-subagentura:runtime-agent-register:v1\", request);\nif (!request.result) throw new Error(\"pi-subagentura is not loaded\");\nif (!request.result.ok) throw request.result.error;\nconst { registration } = request.result;"
+        },
+        {
+          "artifact": "pi-subagentura-npm",
+          "file": "README.md",
+          "locator": "Named agents, lines 714-716",
+          "quote": "Call `registration.dispose()` to remove the profile. Runtime definitions take\nan optional tool array, `model` and `thinkingLevel`. A second registration with\nthe same name fails. If a file has the same name, lookup fails instead of"
+        },
+        {
+          "artifact": "pi-subagentura-npm",
+          "file": "src/named-agents.ts",
+          "locator": "registerNamedAgents, lines 239-240",
+          "quote": "  pi.events?.on?.(RUNTIME_AGENT_REGISTER_EVENT, (request) => {\n    if (!record(request) || request.result !== undefined) return;"
+        },
+        {
+          "artifact": "pi-subagentura-npm",
+          "file": "src/named-agents.ts",
+          "locator": "registerNamedAgents, lines 245-246",
+          "quote": "      if (agents.has(name)) throw ambiguous(name);\n      if (agents.size >= MAX_AGENTS) throw new Error(\"Too many runtime agents\");"
+        },
+        {
+          "artifact": "pi-subagentura-npm",
+          "file": "src/named-agents.ts",
+          "locator": "registerNamedAgents, lines 247-254",
+          "quote": "      const agent = definition(name, request.definition);\n      const registration = {\n        dispose() {\n          if (agents.get(name) === agent) agents.delete(name);\n        },\n      };\n      request.result = { ok: true, registration };\n      agents.set(name, agent);"
+        },
+        {
+          "artifact": "pi-subagentura-npm",
+          "file": "src/subagent.ts",
+          "locator": "default export, lines 219-220",
+          "quote": "export default function (pi: ExtensionAPI) {\n  registerNamedAgents(pi);"
+        }
+      ],
+      "limits": "Read from the 4.8.0 package; the agents are held per Pi extension API object, so a reload starts with none.",
+      "verification": "test",
+      "reviewedAt": "2026-12-27T12:00:00Z"
+    },
+    {
+      "id": "PI-44",
+      "claim": "pi-subagentura accepts a runtime agent only when its name and each tool match `^[a-zA-Z0-9_][a-zA-Z0-9_.:-]{0,127}$`, its description is non-empty, at most 1024 characters and free of control characters, its prompt is non-empty, free of NUL and at most 64 KiB, its model matches `^[a-zA-Z0-9_][a-zA-Z0-9_.:/-]{0,255}$`, its thinking level is one of off, minimal, low, medium, high, xhigh, max, it lists at most 128 tools, and fewer than 256 runtime agents exist. Description and prompt are trimmed.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-subagentura-npm",
+          "file": "src/named-agents.ts",
+          "locator": "constants, lines 35-46",
+          "quote": "const MAX_AGENTS = 256;\nconst MAX_BYTES = 64 * 1024;\nconst literal = /^[a-zA-Z0-9_][a-zA-Z0-9_.:-]{0,127}$/;\nconst levels: readonly ThinkingLevel[] = [\n  \"off\",\n  \"minimal\",\n  \"low\",\n  \"medium\",\n  \"high\",\n  \"xhigh\",\n  \"max\",\n];"
+        },
+        {
+          "artifact": "pi-subagentura-npm",
+          "file": "src/named-agents.ts",
+          "locator": "definition, lines 74-80",
+          "quote": "  if (\n    typeof description !== \"string\" ||\n    !description.trim() ||\n    description.length > 1024 ||\n    /[\\x00-\\x1f\\x7f-\\x9f]/.test(description)\n  )\n    throw new Error(\"Invalid named agent description\");"
+        },
+        {
+          "artifact": "pi-subagentura-npm",
+          "file": "src/named-agents.ts",
+          "locator": "definition, lines 81-87",
+          "quote": "  if (\n    typeof systemPrompt !== \"string\" ||\n    !systemPrompt.trim() ||\n    systemPrompt.includes(\"\\0\") ||\n    Buffer.byteLength(systemPrompt) > MAX_BYTES\n  )\n    throw new Error(\"Invalid named agent prompt\");"
+        },
+        {
+          "artifact": "pi-subagentura-npm",
+          "file": "src/named-agents.ts",
+          "locator": "definition, lines 93-99",
+          "quote": "  if (model !== undefined) {\n    if (\n      typeof model !== \"string\" ||\n      !/^[a-zA-Z0-9_][a-zA-Z0-9_.:/-]{0,255}$/.test(model)\n    )\n      throw new Error(\"Invalid named agent model\");\n    agent.model = model;"
+        },
+        {
+          "artifact": "pi-subagentura-npm",
+          "file": "src/named-agents.ts",
+          "locator": "definition, lines 101-104",
+          "quote": "  if (thinkingLevel !== undefined) {\n    const level = levels.find((value) => value === thinkingLevel);\n    if (!level) throw new Error(\"Invalid named agent thinking level\");\n    agent.thinkingLevel = level;"
+        },
+        {
+          "artifact": "pi-subagentura-npm",
+          "file": "src/named-agents.ts",
+          "locator": "definition, lines 106-110",
+          "quote": "  if (tools !== undefined) {\n    if (!Array.isArray(tools) || tools.length > 128)\n      throw new Error(\"Invalid named agent tools\");\n    agent.tools = Array.from(tools, identifier);\n  }"
+        },
+        {
+          "artifact": "pi-subagentura-npm",
+          "file": "README.md",
+          "locator": "Named agents, lines 676-678",
+          "quote": "- Use up to 128 literal tool names in a YAML list or comma-separated string.\n  Agent and tool names start with an ASCII letter, digit or underscore. They\n  can also contain `.`, `:` and `-` after the first character (128 characters total)."
+        }
+      ],
+      "limits": "Read from the 4.8.0 source; whether a description counts characters or bytes follows JavaScript string length.",
+      "verification": "test",
+      "reviewedAt": "2026-12-27T12:00:00Z"
+    },
+    {
+      "id": "PI-45",
+      "claim": "pi-subagentura looks up a named agent among file profiles `<name>.md` in `agents` under Pi's agent directory, and in the project's `.pi/agents` first when `PI_SUBAGENTURA_PROJECT_AGENTS=1` and Pi reports the project trusted; when any entry by that name exists in those folders and a runtime agent has the same name, lookup fails as ambiguous.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-subagentura-npm",
+          "file": "src/named-agents.ts",
+          "locator": "directories, lines 149-156",
+          "quote": "function directories(ctx: Context): string[] {\n  const dirs = [join(getAgentDir(), \"agents\")];\n  if (\n    process.env.PI_SUBAGENTURA_PROJECT_AGENTS === \"1\" &&\n    ctx.cwd &&\n    isAbsolute(ctx.cwd) &&\n    ctx.isProjectTrusted?.() === true\n  ) {"
+        },
+        {
+          "artifact": "pi-subagentura-npm",
+          "file": "src/named-agents.ts",
+          "locator": "lookup, lines 176-180",
+          "quote": "  for (const dir of dirs) {\n    const path = join(dir, name + \".md\");\n    const stat = lstatSync(path, { throwIfNoEntry: false });\n    if (!stat) continue;\n    if (registered) return ambiguous(name);"
+        },
+        {
+          "artifact": "pi-subagentura-npm",
+          "file": "README.md",
+          "locator": "Named agents, lines 685-687",
+          "quote": "- Project profiles are off by default. Set `PI_SUBAGENTURA_PROJECT_AGENTS=1`\n  before starting Pi to enable them. Pi must also report the parent project as\n  trusted. Only then can `.pi/agents/<name>.md` in that project override a user"
+        },
+        {
+          "artifact": "pi-subagentura-npm",
+          "file": "README.md",
+          "locator": "Named agents, lines 714-717",
+          "quote": "Call `registration.dispose()` to remove the profile. Runtime definitions take\nan optional tool array, `model` and `thinkingLevel`. A second registration with\nthe same name fails. If a file has the same name, lookup fails instead of\nsilently selecting one definition."
+        }
+      ],
+      "limits": "Project trust here is Pi's `isProjectTrusted()`, not Rosetta's decision.",
+      "verification": "test",
+      "reviewedAt": "2026-12-27T12:00:00Z"
+    },
+    {
+      "id": "PI-46",
+      "claim": "When a named agent is launched, pi-subagentura resolves its model against `ctx.modelRegistry.getAll()`: a value with a slash must equal one model's `provider/id`, a bare id must match exactly one provider's model, and an unknown or ambiguous value stops the launch.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-subagentura-npm",
+          "file": "src/named-agent-launch.ts",
+          "locator": "resolveNamedModel, lines 16-23",
+          "quote": "  const qualified = requested.includes(\"/\");\n  const matches = ctx.modelRegistry\n    .getAll()\n    .filter(\n      ({ provider, id }) =>\n        (qualified ? provider + \"/\" + id : id) === requested,\n    );\n  if (matches.length === 1) return matches[0];"
+        },
+        {
+          "artifact": "pi-subagentura-npm",
+          "file": "README.md",
+          "locator": "Named agents, lines 665-667",
+          "quote": "- For named agents, specify an exact registered `provider/id`, including any\n  slashes in the model ID. A bare ID must match exactly one provider. Empty,\n  unknown, or ambiguous values stop the launch. An ambiguity error lists the"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/model-registry.d.ts",
+          "locator": "ModelRegistry, line 27",
+          "quote": "    getAll(): Model<Api>[];"
+        }
+      ],
+      "limits": "Resolution happens at launch, not at registration, so a registered model that Pi stops knowing fails only when the agent runs.",
+      "verification": "test",
+      "reviewedAt": "2026-12-27T12:00:00Z"
+    },
+    {
+      "id": "PI-47",
+      "claim": "`pi.events` is one event bus shared by every extension, built on Node's EventEmitter, so `emit` runs the listeners before it returns. A reload fires `session_shutdown` with reason `reload` on the old extensions, then removes their event bus subscriptions, then fires `session_start` with reason `reload` on the new ones.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "docs/extensions.md",
+          "locator": "pi.events, line 1998",
+          "quote": "Shared event bus for communication between extensions:"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/event-bus.js",
+          "locator": "createEventBus, lines 1-7",
+          "quote": "import { EventEmitter } from \"node:events\";\nexport function createEventBus() {\n    const emitter = new EventEmitter();\n    return {\n        emit: (channel, data) => {\n            emitter.emit(channel, data);\n        },"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/agent-session.js",
+          "locator": "reload, lines 3202-3203",
+          "quote": "        await emitSessionShutdownEvent(oldRunner, { type: \"session_shutdown\", reason: \"reload\" });\n        oldRunner.invalidate();"
+        },
+        {
+          "artifact": "pi-coding-agent-npm",
+          "file": "dist/core/extensions/loader.js",
+          "locator": "invalidate, lines 154-156",
+          "quote": "            for (const unsubscribe of eventBusUnsubscribers)\n                unsubscribe();\n            eventBusUnsubscribers.clear();"
+        }
+      ],
+      "limits": "A listener that awaits before writing to the event payload would write after `emit` returns; pi-subagentura's listener does not.",
+      "verification": "test",
+      "reviewedAt": "2026-12-27T12:00:00Z"
     }
   ]
 }

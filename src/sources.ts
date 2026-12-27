@@ -523,15 +523,6 @@ export function registerSources(
             sessionId: ctx.sessionManager.getSessionId(),
             cwd: ctx.cwd,
             launchCwd,
-            hasUI: ctx.hasUI,
-            confirm: async (title, message) => {
-              if (!ctx.hasUI) return false;
-              try {
-                return await ctx.ui.confirm(title, message);
-              } catch {
-                return false;
-              }
-            },
           })
         : `${readFile(command.path) ?? ""}${args.trim() ? `\n\n${args.trim()}` : ""}`;
       return { action: "transform" as const, text };

@@ -1102,7 +1102,7 @@ export const mutants: readonly Mutant[] = [
     mustFail: [
       {
         file: "tests/unit/command-render.test.ts",
-        title: "X-10@claude: a !`command` that nothing allows aborts",
+        title: "X-10@claude: a !`command` that nothing allows aborts the invocation before it runs",
       },
     ],
   },

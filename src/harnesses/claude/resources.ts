@@ -39,7 +39,7 @@ function diagnostic(
   return { harness: "claude", kind, path, subject, message };
 }
 
-function projectDirs(cwd: string): string[] {
+export function projectDirs(cwd: string): string[] {
   const real = realOrResolved(cwd);
   return ancestorDirs({ from: real, to: repoRoot(real) ?? real, filesystemRoot: true });
 }

@@ -19,10 +19,10 @@ adapter follows a specific upstream release, recorded as its `target` and shown 
 
 | Harness | Label in Rosetta | Target | Vendor docs read |
 | --- | --- | --- | --- |
-| Claude Code | Claude Code | Claude Code 2.1.358 | 2026-12-24 |
-| Codex | Codex | Codex CLI `rust-v0.180.0` (commit `cc8ab2ea5654c15673ca3095fee461c88429a0c3`) | 2026-12-21 |
+| Claude Code | Claude Code | Claude Code 2.1.358 | 2026-12-27 |
+| Codex | Codex | Codex CLI `rust-v0.180.0` (commit `cc8ab2ea5654c15673ca3095fee461c88429a0c3`) | 2026-12-27 |
 | Grok Build | Grok Build | Grok CLI 1.0.116, shell route (Grok's own agent) | 2026-12-23 |
-| Antigravity | Antigravity | Antigravity CLI (agy) 1.6.4 | 2026-12-24 |
+| Antigravity | Antigravity | Antigravity CLI (agy) 1.6.4 | 2026-12-27 |
 
 The harnesses are registered in the order Claude Code, Codex, Grok Build, Antigravity. That order decides
 which copy wins when rules, skills, commands or hooks are deduplicated, the order of rules within a
@@ -30,7 +30,7 @@ scope, and the order in which harnesses run gating hooks.
 
 ## Project trust
 
-Project hooks, project skills and project commands from other harnesses run commands or add
+Project hooks, skills, commands and agents from other harnesses run commands or add
 instructions, so Rosetta loads them only when the project is trusted. Rosetta makes this decision
 itself:
 
@@ -47,7 +47,7 @@ folder as trusted without asking when it has none of Pi's own trust-requiring fi
 `.pi/SYSTEM.md`, `.pi/APPEND_SYSTEM.md`, or a project `.agents/skills`), so a repository that holds
 only `.claude/`, `.codex/`, `.grok/` or `.agents/rules` files is trusted by Pi with no prompt.
 
-The decision gates project-scope hooks, project skill folders and project command folders. It also
+The decision gates project-scope hooks, skill folders, command folders and agents. It also
 gates hooks that the harness itself withholds until a folder is trusted: in sessions with a UI,
 every Claude Code settings hook (user and managed ones included), and every Grok hook outside
 `managed_config.toml` and `/etc/grok/requirements.toml` unless Grok's folder trust is off or Pi was
@@ -55,11 +55,12 @@ started in `$HOME` or a filesystem root. Rules and context files are not gated: 
 Pi's own `AGENTS.md` and `CLAUDE.md`, they load whatever the trust state.
 
 When the project is undecided, Pi has a UI, and something is withheld, Rosetta asks once at session
-start: "Trust this project for other harnesses' hooks, skills, and commands?", listing up to twelve
-withheld hooks, skill folders and commands. The answer is saved for the repository. Without a UI
-nothing is asked and gated content stays off. `/rosetta trust` and `/rosetta untrust` change the
-saved answer; Pi's own saved decision still takes precedence, and Rosetta says so. Hooks follow a
-changed decision at once; skills and commands are discovered at session start and on `/reload`.
+start: "Trust this project for other harnesses' hooks, skills, commands, and agents?", listing up
+to twelve withheld hooks, skill folders, commands and agents. The answer is saved for the
+repository. Without a UI nothing is asked and gated content stays off. `/rosetta trust` and
+`/rosetta untrust` change the saved answer; Pi's own saved decision still takes precedence, and
+Rosetta says so. Hooks and agents follow a changed decision at once; skills and commands are
+discovered at session start and on `/reload`.
 
 Each harness's own switches apply on top of Rosetta's decision and are always honored; they are
 listed under [Hook sources](#hook-sources-and-switches).
@@ -138,7 +139,7 @@ are scanned with that harness's rules, in its precedence order:
 | Grok Build | `.grok/skills` and `.agents/skills` from the working directory up to the repository root, `$GROK_HOME/skills`, `~/.agents/skills`, `[skills] paths` in `$GROK_HOME/config.toml`, `$GROK_HOME/bundled/skills` | Nested, up to six levels |
 | Antigravity | `~/.gemini/antigravity-cli/skills`, `~/.gemini/skills`, `.agents/skills` in the personal folder, `skills` in the project's `.agents`, `.agent`, `_agents` and `_agent` folders (working directory outward), `~/.gemini/config/skills`, `~/.gemini/antigravity/skills`, `~/.agents/skills` | `<folder>/<name>/SKILL.md`, plus `<package>/<version>/SKILL.md`, which loads the highest stable version |
 
-Commands come from Claude Code and Grok Build:
+Commands come from Claude Code, Grok Build and Antigravity:
 
 - Claude Code: `*.md` under `commands` in `$CLAUDE_CONFIG_DIR` or `~/.claude`, then under
   `.claude/commands` in the working directory and each parent up to the repository root. A file in a
@@ -148,10 +149,15 @@ Commands come from Claude Code and Grok Build:
   up to the repository root, then `$GROK_HOME/commands` and `~/.agents/commands`. The command is
   named by a valid frontmatter `name` (spaces and underscores become hyphens), else by the file
   name, and a skill of that name in the sibling `skills` folder takes precedence.
+- Antigravity: Markdown workflows, the top-level `*.md` in `.agents/workflows` of the personal
+  folder, then `workflows` in the project's `.agents`, `.agent`, `_agents` and `_agent` folders
+  (working directory outward), then `~/.gemini/config/global_workflows`. A file needs
+  frontmatter between two `---` lines; the command is named by its `name`, else by the file name,
+  `disable-slash-command: true` hides it, and an Antigravity skill of that name takes precedence.
+  Python workflows (`workflow.json`) are reported, not run.
 
 Codex `rust-v0.180.0` has no custom prompt loader, so `$CODEX_HOME/prompts` is not imported and
-`/rosetta` reports the folder. Antigravity has no command files besides workflows, which are not
-imported.
+`/rosetta` reports the folder.
 
 These commands use their harness's argument syntax (and Claude Code's namespaced names), so Rosetta
 renders them itself instead of handing them to Pi as prompt templates. When you submit
@@ -163,6 +169,87 @@ prompt; Rosetta also adds the names to Pi's slash-command autocomplete. A name P
 | --- | --- |
 | Claude Code | `$ARGUMENTS`; `$ARGUMENTS[N]` and `$N`, counted from 0, with arguments split like a shell; `$name` for names listed in an `arguments` frontmatter field; `${CLAUDE_SESSION_ID}`, `${CLAUDE_SKILL_DIR}` (the file's folder) and `${CLAUDE_PROJECT_DIR}` (the launch directory). Arguments no placeholder used are appended after `ARGUMENTS:`. Then each `` !`command` `` and ` ```! ` block runs with `bash` in the working directory, stderr included, and its output replaces it. A command runs when every part matches a `Bash` rule in the file's `allowed-tools` or an allow rule in Claude's settings; a deny or ask rule, a failure (exit 1 from a search or comparison command is not one) or a 2-minute timeout cancels the whole command file, and so does a command nothing allows. `disableSkillShellExecution` replaces each command with Claude Code's policy text, except in managed files. |
 | Grok Build | `$ARGUMENTS`, `${ARGUMENTS}`, `$ARGUMENTS[N]` and `$N`, counted from 0, with arguments split on whitespace; `${SKILL_DIR}`, `${CLAUDE_SKILL_DIR}`, `${SESSION_ID}` and `${CLAUDE_SESSION_ID}`. Unused arguments are appended after `**ARGUMENTS:**`. |
+| Antigravity | None. The workflow's body, after its frontmatter, is the prompt, and any arguments follow it after a blank line. |
+
+## Subagents
+
+Each harness's custom agent definitions become named agents in Pi when the
+[pi-subagentura](https://www.npmjs.com/package/pi-subagentura) extension is installed. At session
+start, after `/reload` and after a trust change, Rosetta registers each agent on Pi's event bus
+with `pi-subagentura:runtime-agent-register:v1`, giving its description, prompt, Pi tool names,
+model and thinking level. The model calls it by name, for example `subagent_isolated` with
+`{ "agent": "reviewer", "task": "..." }`, and `/subagentura-agents` lists it. Without
+pi-subagentura, `/rosetta` still lists the agents it found and says that none were registered.
+
+| Harness | Agent files, in order | Format |
+| --- | --- | --- |
+| Claude Code | `.claude/agents` in the managed settings folder, each `.claude/agents` from the working directory up to the repository root (closest first), then `~/.claude/agents` (or `$CLAUDE_CONFIG_DIR/agents`), each searched recursively for `*.md` | Markdown with YAML frontmatter: `name`, `description`, `tools`, `disallowedTools`, `model`, `effort`; the body is the prompt |
+| Codex | `[agents.<name>]` tables and `agents/**/*.toml` in `/etc/codex`, `$CODEX_HOME`, then each trusted project `.codex` folder from the root down; a later folder's role replaces an earlier one | TOML: `name`, `description`, `developer_instructions`, `model`, `model_reasoning_effort` |
+| Grok Build | `.grok/agents` in the working directory and each parent up to the repository root (closest first), then `$GROK_HOME/agents` (and `~/.grok/agents` when `GROK_HOME` points elsewhere), then `$GROK_HOME/bundled/agents`, each holding `*.md` files directly | Markdown with YAML frontmatter: `name`, `description`, `tools`, `disallowedTools`, `capabilityMode`, `model`, `effort`; the body is the prompt |
+| Antigravity | `agents` in the personal folder's `.agents`, then in the project's `.agents`, `.agent`, `_agents` and `_agent` folders (working directory outward), then `~/.gemini/config/agents`, each holding `<name>.md` or `<name>/agent.md` | Markdown with YAML frontmatter: `name`, `description`, `tools`, `excludeDefaultComponents`, `model`, `subagent`, `disabled`; the body is the prompt |
+
+Claude Code agents follow Claude Code's rules: `name` and `description` are required, a file
+without `name` is documentation, and a name starting with `-`, containing `:` or longer than 256
+characters is skipped. Read, Edit and MultiEdit, Write, Bash, PowerShell, Grep and Glob become
+Pi's `read`, `edit`, `write`, `bash` and `ls`, `powershell`, `grep` and `find`; a specifier such
+as `Bash(git *)` is dropped, `disallowedTools` is removed first, and `disallowedTools` alone
+narrows Pi's built-in tools. `model` aliases become `anthropic` models (`opus` and `sonnet` the
+5.6 versions, `haiku` Haiku 5.5, `fable` Fable 5.2) unless `ANTHROPIC_DEFAULT_<FAMILY>_MODEL` pins
+another id; `inherit` keeps the parent's model, and `CLAUDE_CODE_SUBAGENT_MODEL` and
+`CLAUDE_CODE_SUBAGENT_MODEL_FORCE` apply as in Claude Code. `effort` becomes the thinking level of
+the same name, overridden by `CLAUDE_CODE_EFFORT_LEVEL` and filled in by
+`CLAUDE_CODE_SUBAGENT_EFFORT`; these variables are read from the `env` blocks of managed and user
+settings, then the environment. An `Agent(<name>)` rule, or a bare `Agent`, in `permissions.deny`
+keeps agents from registering.
+
+Codex roles follow Codex's own rules: a standalone file needs `name`, `description` and
+`developer_instructions`; a file a `[agents.<name>]` table names may omit the name and instructions;
+within a folder the first role of a name wins, and a later folder's role keeps the description and
+file it lacks from an earlier one. `developer_instructions` becomes the prompt, `model` an `openai`
+model, and `model_reasoning_effort` the thinking level (`none` is `off`), each falling back to
+`agents.default_subagent_model` and `agents.default_subagent_reasoning_effort`.
+`features.shell_tool = false` leaves only `edit` and `write`. Sandbox, approval, provider and MCP
+settings in a role file are ignored, as in Codex. `agents.enabled = false` loads no Codex agent
+unless `features.multi_agent_v2` is on, and Codex's built-in `default`, `explorer` and `worker`
+roles are not registered.
+
+Grok Build agents follow Grok's rules: frontmatter with `name` and `description` is required, an
+`effort`, `permissionMode`, `isolation`, `memory`, `promptMode` or `capabilityMode` outside its
+values skips the file, and so does a `name` that differs from the file name, because Grok runs an
+agent by opening `<name>.md`. The first file of a name wins, and a user or bundled agent named
+after a Grok built-in such as `explore` or `plan` is skipped. `tools` takes Grok names
+(`run_terminal_command`, `read_file`, `write`, `search_replace`, `grep`, `list_dir`) and Claude
+Code names, which become Pi's `bash`, `read`, `write`, `edit`, `grep`, and `find` and `ls`; a name
+Grok does not know keeps every tool, as in Grok. `disallowedTools` removes tools by Grok name
+only. `capabilityMode` keeps Pi's reading tools (`read-only`) and adds `edit` and `write`
+(`read-write`) or `bash` (`execute`). `model` becomes an `xai` model, after a `[subagents.models]`
+pin in `$GROK_HOME/config.toml`, and `effort` the thinking level of the same name.
+`GROK_SUBAGENTS` or `[subagents] enabled = false` turns Grok agents off, and `[subagents.toggle]`
+turns off one. Grok's `.claude/agents` folders are left to the Claude Code adapter.
+
+Antigravity agents follow Antigravity's rules: `name` and `description` are required, the first
+folder's agent of a name wins, and `disabled: true` or `subagent: false` leaves an agent out. An
+unknown `model` tier or `commandExecutionPolicy` skips the file. `tools` counts only with
+`excludeDefaultComponents: true`, and then `run_command`, `read_file`, `write_file`, `edit_file`,
+`grep_search`, `find_by_name` and `list_dir` become Pi's `bash`, `read`, `write`, `edit`, `grep`,
+`find` and `ls`, and no other tool is given; otherwise the agent keeps Pi's usual tools. The tiers
+`flash`, `pro` and `flash_lite` become the `google` models `gemini-flash-latest`,
+`gemini-pro-latest` and `gemini-flash-lite-latest`, and `inherit` keeps the parent's model.
+
+Tool names are translated to Pi's, and a tool or setting a Pi subagent cannot apply is listed as
+unsupported in `/rosetta`. A model is resolved against Pi's model registry: the first candidate id
+Pi knows under the harness's provider, else that exact id under any one provider, looking first
+among providers Pi has credentials for (so a Codex model resolves to `openai-codex` when that is the
+provider you are signed in to); when none matches, the agent is registered without a model and
+`/rosetta` reports the dropped model. Project agents load only when the project is trusted;
+otherwise they are listed as withheld. When two agents share a name, the one from the highest scope
+(managed, then project, then user) wins, and within a scope the earlier harness in registry order;
+the others are listed as duplicates. An agent whose name is also a pi-subagentura profile file
+(`agents/<name>.md` in Pi's agent directory, or `.pi/agents/<name>.md` in a project Pi trusts when
+`PI_SUBAGENTURA_PROJECT_AGENTS=1`) is not registered, so that profile stays usable, and `/rosetta`
+reports the clash. An agent whose name or prompt pi-subagentura would refuse is reported instead of
+registered. A description becomes one line, cut at 1024 characters, and a tool name or thinking
+level pi-subagentura would refuse is dropped and reported.
 
 ## Deduplication
 
@@ -407,9 +494,11 @@ goal records where its source conversation is stored, and the `goal` tool report
 folder; the rules loaded with their triggers, and the rules skipped with the reason; the skill
 folders with their skill counts and the ones withheld for trust; the commands; the duplicates left
 out; the hooks that run, the ones that run once as another harness's copy, and the ones withheld
-for trust; hooks not run or not run as written, with the reason; and any discovery problems. It
-suggests `/reload` when skills or commands changed on disk. The arrow and page keys scroll the
-panel, and Escape or Enter closes it.
+for trust; hooks not run or not run as written, with the reason; the agents (each with its
+harness, scope, path, status, model or dropped model, and the settings not applied), the ones
+withheld for trust or left out as duplicates, and whether pi-subagentura is loaded; and any
+discovery problems. It suggests `/reload` when skills or commands changed on disk. The arrow and
+page keys scroll the panel, and Escape or Enter closes it.
 
 ## Other commands
 
@@ -452,7 +541,13 @@ status Claude Code maps by number, such as 403 or 404, gives `unknown`. A run th
 model request fires neither `Stop` nor `StopFailure`, and quitting Pi while an earlier shutdown
 handler is slow can fire `Interrupt`. `CLAUDE_CONFIG_DIR` is read from managed settings files and
 the environment only. Without a UI, project hooks still need Rosetta's trust decision, where Claude
-Code treats the folder as trusted.
+Code treats the folder as trusted. Plugin subagents are not imported. Agent settings a Pi subagent
+cannot hold (permission mode, turn limit, hooks, MCP servers, preloaded skills, memory, worktree
+isolation, background, color) are not applied; a `tools` list naming only tools Pi lacks gives the
+agent no tools, and `disallowedTools` alone also withholds MCP and extension tools. A model alias
+always selects the listed version, even when the parent runs another version of that family;
+project settings `env` blocks do not choose agent models or effort; and a changed agent file takes
+effect after `/reload`.
 
 Codex: project `AGENTS.md` files are left to Pi, so Codex's project-root bound, fallback file names,
 size limit and project-trust gate do not apply to them. `~/.agents/skills` and `.agents/skills` are
@@ -466,6 +561,11 @@ Payload values Pi cannot supply are filled in: `turn_id` is Pi's prompt or turn 
 `kind` `sampling`; a failed one never carries the usage Codex reports for an incomplete response.
 `PreCompact` cancels compaction only with `continue: false`.
 `workspace_roots` lists only Pi's working directory.
+Codex's built-in agent roles are not registered. A role's reasoning summary, verbosity,
+personality, service tier, turned-off skills and nicknames are listed as unsupported, and
+`ultra`, `persistent` and model-defined efforts as well. A role without
+`developer_instructions` is reported instead of registered, because pi-subagentura needs a
+prompt. A role whose tools are limited by `features.shell_tool = false` gets no MCP tools.
 
 Grok Build: rules, skills, commands, MCP servers and hooks that Grok reads through its Claude Code
 and Cursor compatibility are not read by the Grok adapter; Claude Code settings hooks run once
@@ -478,11 +578,23 @@ Rosetta's own tag. `StopCancelled` reports only `user_interrupt`, `hook_blocked`
 `hook_stopped`, and a reply cut off at the output limit is never continued by Grok's length
 salvage. Rosetta's trust decision stands in for Grok's trusted folders, and project hooks stay
 gated by it even when Grok's folder trust is off. On Windows an inline hook command still runs
-under `sh -c`. Grok Build's agent-host route is not emulated.
+under `sh -c`. Grok Build's agent-host route is not emulated. Plugin agents, subagent roles and
+personas are not read, so a role or persona never changes an agent's model, effort or tools. A
+`promptMode: full` prompt is added to Pi's system prompt instead of replacing it, and agent
+settings a Pi subagent cannot hold (permission mode, preloaded skills, turn limit, worktree
+isolation, background, color, initial prompt, MCP servers, hooks, memory, completion requirement)
+are not applied. Project agents wait for Rosetta's trust decision, which Grok does not document
+for them.
 
-Antigravity: plugin rules, skills and hooks, `rules.json`, `skills.json`, `agents.json`,
-`plugins.json` and `workflows.json` manifests, `hooks.json` and `mcp_config.json` in the personal
-folder, and workflows are not read. When a
+Antigravity: plugin rules, skills, workflows, agents and hooks, `rules.json`, `skills.json`,
+`agents.json`, `plugins.json` and `workflows.json` manifests, JSON agents (`agent.json`), Python
+workflows, and `hooks.json` and `mcp_config.json` in the personal folder are not read. Typing a
+workflow's `/name` sends its body as the prompt, while agy lists workflows in its system prompt
+and lets the model open the file; the 12,000-character limit is not enforced, and project
+workflows wait for Rosetta's trust decision, which Antigravity does not require. An agent's
+listed tools are not added to Pi's usual tools unless `excludeDefaultComponents` is set, a model
+tier names Pi's latest model of that tier, and the execution policy, MCP servers, skills, rules,
+hooks and Antigravity's default prompt sections are not applied. When a
 global context file resolves to a project file that Antigravity would load as well, such as a
 project rule that is not `always_on`, Rosetta loads the text once, as the global file. Matcher
 `\p` classes and case folding use Node's Unicode tables, which can be older than Go 1.28's Unicode
@@ -498,10 +610,11 @@ Antigravity's conversation store.
 ## Evidence
 
 Every upstream fact Rosetta depends on is a claim in `evidence/<system>.json` (`claude`, `codex`,
-`grok`, `antigravity`, `pi`). A claim quotes the upstream artifact that establishes it (source at a
-commit, an npm package, a documentation page, or a release binary) and states what the evidence does
-not establish. `evidence/conformance/<unit>.json` records Rosetta's disposition for each claim
-(`conforms`, `diverges`, `unsupported`, `not-applicable`), a note, and the code that implements it.
+`grok`, `antigravity`, `pi`; the pi-subagentura contract is recorded with `pi`). A claim quotes the
+upstream artifact that establishes it (source at a commit, an npm package, a documentation page, or
+a release binary) and states what the evidence does not establish.
+`evidence/conformance/<unit>.json` records Rosetta's disposition for each claim (`conforms`,
+`diverges`, `unsupported`, `not-applicable`), a note, and the code that implements it.
 
 `node scripts/check-evidence.ts` validates the ledgers and conformance files against their schemas
 and checks that every claim has exactly one conformance entry, that every cited code site declares

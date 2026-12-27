@@ -4,7 +4,7 @@ import type { BindingRole, Moment } from "../types.js";
 export const target = {
   product: "Antigravity CLI (agy)",
   version: "1.6.4",
-  docsRetrieved: "2026-12-24",
+  docsRetrieved: "2026-12-27",
 } as const;
 
 export const HOME = {
@@ -598,16 +598,88 @@ export const GOALS = {
   metadataSuffix: ".metadata.json",
 } as const;
 
+export const WORKFLOWS = {
+  claims: ["AG-10", "AG-56", "AG-57", "AG-58"],
+  userDir: "config/global_workflows",
+  projectDir: "workflows",
+  extension: ".md",
+  separator: "---",
+  nameKey: "name",
+  descriptionKey: "description",
+  disableSlashKey: "disable-slash-command",
+  /** workflowparse.NormalizeFrontmatterDescription: quotes an unquoted description holding ": ". */
+  descriptionLine:
+    /^([ \t]*description[ \t]*:[ \t]*)([^"'>|\-[{\s\n][^\n\r]*(?::[ \t][^\n\r]*|:))\r?$/gm,
+  argumentSeparator: "\n\n",
+  pythonManifest: "workflow.json",
+  pythonMessage: "Antigravity Python workflows (workflow.json) are not run by rosetta",
+} as const;
+
+export const AGENTS = {
+  claims: ["AG-59", "AG-60"],
+  userDir: "config/agents",
+  projectDir: "agents",
+  extension: ".md",
+  folderFile: "agent.md",
+  jsonFile: "agent.json",
+  jsonMessage: "Antigravity JSON agents (agent.json) are not loaded",
+  nameKey: "name",
+  descriptionKey: "description",
+  disabledKey: "disabled",
+  subagentKey: "subagent",
+  toolsKey: "tools",
+  excludeDefaultsKey: "excludeDefaultComponents",
+  modelKey: "model",
+  policyKey: "commandExecutionPolicy",
+  policies: ["off", "auto", "eager", "sandbox"],
+  unsupportedKeys: [
+    "commandExecutionPolicy",
+    "mcpServers",
+    "skills",
+    "preloadSkills",
+    "plugins",
+    "rules",
+    "agents",
+    "hooks",
+    "inheritCustomizations",
+    "inheritScopes",
+    "inheritMcp",
+    "hidden",
+  ],
+} as const;
+
+export const AGENT_TOOLS = {
+  claims: ["AG-17", "AG-18", "AG-19", "AG-20", "AG-60"],
+  piTools: {
+    run_command: "bash",
+    read_file: "read",
+    write_file: "write",
+    edit_file: "edit",
+    grep_search: "grep",
+    find_by_name: "find",
+    list_dir: "ls",
+  } as Readonly<Record<string, string>>,
+  mcpPrefix: "mcp_",
+  mcpPhrase: "MCP tools",
+} as const;
+
+export const AGENT_MODEL = {
+  claims: ["AG-60"],
+  provider: "google",
+  inherit: "inherit",
+  tiers: {
+    flash: ["gemini-flash-latest"],
+    pro: ["gemini-pro-latest"],
+    flash_lite: ["gemini-flash-lite-latest"],
+  } as Readonly<Record<string, readonly string[]>>,
+} as const;
+
 export const DECLINED = {
-  claims: ["AG-10", "AG-47", "AG-48", "AG-53", "X-24@antigravity"],
-  workflows: {
-    userDirs: ["config/global_workflows", "config/workflows"],
-    projectDir: "workflows",
-    message: "Antigravity workflows are not imported; convert them to skills",
-  },
+  claims: ["AG-47", "AG-48", "AG-53", "X-24@antigravity"],
   plugins: {
     userDir: "config/plugins",
-    message: "Antigravity plugins (their rules, skills, MCP servers and hooks) are not loaded",
+    message:
+      "Antigravity plugins (their rules, skills, workflows, agents, MCP servers and hooks) are not loaded",
   },
   manifests: {
     files: ["rules.json", "skills.json", "agents.json", "plugins.json", "workflows.json"],

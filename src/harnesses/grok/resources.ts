@@ -67,7 +67,7 @@ function markdownIn(dir: string): string[] {
 }
 
 /** Identity of a file on disk, so names that reach one file on a case-insensitive volume count once. */
-function fileKey(path: string): string {
+export function fileKey(path: string): string {
   try {
     const stat = statSync(path);
     return `${stat.dev}:${stat.ino}`;
@@ -158,7 +158,7 @@ export function grokRules(ctx: DiscoveryContext): Discovery<RuleSource> {
   return { items, diagnostics };
 }
 
-function configRoots(
+export function configRoots(
   ctx: DiscoveryContext,
   project: readonly string[],
   user: readonly string[],

@@ -1,4 +1,5 @@
 import type { Harness } from "../types.js";
+import { claudeAgents } from "./agents.js";
 import { claudeGoals } from "./goals.js";
 import { claudeHooks } from "./hooks.js";
 import { claudeConsent, claudeRules } from "./memory.js";
@@ -17,7 +18,7 @@ export const claude: Harness & { target: typeof target } = {
   skillsOnAccess: claudeSkillsOnAccess,
   skills: claudeSkills,
   commands: claudeCommands,
-  agents: () => ({ items: [], diagnostics: [] }),
+  agents: claudeAgents,
   hooks: claudeHooks,
   goals: claudeGoals,
   consent: claudeConsent,

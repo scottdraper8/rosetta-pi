@@ -6,6 +6,7 @@ import type {
   ExtensionContext,
 } from "@earendil-works/pi-coding-agent";
 import type { AutocompleteItem, AutocompleteProvider } from "@earendil-works/pi-tui";
+import type { AgentsState } from "./agents.js";
 import type {
   CommandFile,
   Diagnostic,
@@ -301,6 +302,7 @@ export function registerSources(
   pi: ExtensionAPI,
   harnesses: readonly Harness[],
   hooks: HookEngine,
+  agents?: AgentsState,
 ): SourcesState {
   let rules: RuleSource[] = [];
   let contextFiles: ContextFile[] = [];
@@ -732,7 +734,13 @@ export function registerSources(
     )
       lines.push("", "Run /reload to load skill and command changes.");
     lines.push("", ...hookReport(hookState, hooks.runtimeDiagnostics(), harnesses));
-    const problems = [...ruleSet.diagnostics, ...accessDiagnostics, ...fresh.diagnostics];
+    if (agents) lines.push("", ...agents.lines());
+    const problems = [
+      ...ruleSet.diagnostics,
+      ...accessDiagnostics,
+      ...fresh.diagnostics,
+      ...(agents?.diagnostics() ?? []),
+    ];
     if (problems.length)
       lines.push(
         "",
@@ -760,6 +768,7 @@ export function registerSources(
         }
         const decision = readTrust(ctx.cwd);
         hooks.refresh(ctx);
+        agents?.refresh(ctx);
         if (
           decision.source === "pi" &&
           decision.state !== (action === "trust" ? "trusted" : "untrusted")
@@ -771,8 +780,8 @@ export function registerSources(
         else
           ctx.ui.notify(
             action === "trust"
-              ? "Project trusted: project hooks run now; run /reload to load project skills and commands."
-              : "Project not trusted: project hooks, skills, and commands stay off.",
+              ? "Project trusted: project hooks and agents load now; run /reload to load project skills and commands."
+              : "Project not trusted: project hooks, skills, commands, and agents stay off.",
             "info",
           );
         return;

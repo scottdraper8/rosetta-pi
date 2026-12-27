@@ -1,10 +1,10 @@
 import type { MatcherGrammar } from "../common/matcher.js";
-import type { BindingRole, ImportedGoalStatus, Moment } from "../types.js";
+import type { AgentThinkingLevel, BindingRole, ImportedGoalStatus, Moment } from "../types.js";
 
 export const target = {
   product: "Codex CLI",
   version: "rust-v0.180.0, cc8ab2ea5654c15673ca3095fee461c88429a0c3",
-  docsRetrieved: "2026-12-21",
+  docsRetrieved: "2026-12-27",
 } as const;
 
 export const HOME = {
@@ -70,6 +70,69 @@ export const SKILLS = {
   configTable: "skills",
   bundledKey: "bundled",
   enabledKey: "enabled",
+} as const;
+
+export const AGENTS = {
+  claims: ["CX-35", "CX-36", "CX-38", "CX-39", "CX-40"],
+  table: "agents",
+  dir: "agents",
+  extension: ".toml",
+  /** `[agents]` settings that are not role declarations. */
+  settingKeys: [
+    "enabled",
+    "max_concurrent_threads_per_session",
+    "max_threads",
+    "max_depth",
+    "default_subagent_model",
+    "default_subagent_reasoning_effort",
+    "job_max_runtime_seconds",
+    "interrupt_message",
+  ],
+  descriptionKey: "description",
+  configFileKey: "config_file",
+  nicknamesKey: "nickname_candidates",
+  nameKey: "name",
+  instructionsKey: "developer_instructions",
+  nickname: /^[A-Za-z0-9 _-]+$/,
+  enabledKey: "enabled",
+  featuresTable: "features",
+  v2Feature: "multi_agent_v2",
+  v2EnabledKey: "enabled",
+} as const;
+
+export const AGENT_ROLE = {
+  claims: ["CX-15", "CX-37", "CX-41"],
+  modelKey: "model",
+  effortKey: "model_reasoning_effort",
+  defaultModelKey: "default_subagent_model",
+  defaultEffortKey: "default_subagent_reasoning_effort",
+  /** Codex's own provider id; a role cannot change the parent's provider. */
+  provider: "openai",
+  efforts: {
+    none: "off",
+    minimal: "minimal",
+    low: "low",
+    medium: "medium",
+    high: "high",
+    xhigh: "xhigh",
+    max: "max",
+  } as Readonly<Record<string, AgentThinkingLevel>>,
+  /** Applied role settings a Pi subagent has no counterpart for. */
+  unsupported: {
+    model_reasoning_summary: "reasoning summary",
+    model_verbosity: "verbosity",
+    personality: "personality",
+    service_tier: "service tier",
+  } as Readonly<Record<string, string>>,
+  featuresTable: "features",
+  shellFeature: "shell_tool",
+  /** Pi's default tools without the ones rosetta presents to Codex as shell commands (TOOLS). */
+  toolsWithoutShell: ["edit", "write"],
+  skillsTable: "skills",
+  skillsConfigKey: "config",
+  skillsBundledKey: "bundled",
+  skillsInstructionsKey: "include_instructions",
+  skillsEnabledKey: "enabled",
 } as const;
 
 export const GOALS = {

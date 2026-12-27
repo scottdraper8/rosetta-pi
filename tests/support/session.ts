@@ -51,6 +51,7 @@ export interface TestSession {
   observed: PiObservation;
   confirms: { title: string; message: string }[];
   workingMessages: (string | undefined)[];
+  widgets: Map<string, readonly string[]>;
   prompt(text: string): Promise<void>;
   end(): Promise<void>;
 }
@@ -157,6 +158,7 @@ export async function startSession(options: StartOptions): Promise<TestSession> 
 
   const confirms: { title: string; message: string }[] = [];
   const workingMessages: (string | undefined)[] = [];
+  const widgets = new Map<string, readonly string[]>();
   const bindings: Parameters<AgentSession["bindExtensions"]>[0] = {};
   if (options.confirm !== undefined) {
     const answer = options.confirm;
@@ -166,6 +168,10 @@ export async function startSession(options: StartOptions): Promise<TestSession> 
         return answer;
       },
       (message) => workingMessages.push(message),
+      (key, lines) => {
+        if (Array.isArray(lines)) widgets.set(key, [...lines]);
+        else widgets.delete(key);
+      },
     );
   }
   if (options.mode === "print") {
@@ -190,6 +196,7 @@ export async function startSession(options: StartOptions): Promise<TestSession> 
     observed,
     confirms,
     workingMessages,
+    widgets,
     async prompt(text) {
       await session.prompt(text);
       if (options.mode !== "print") await session.waitForIdle();
@@ -204,6 +211,7 @@ export async function startSession(options: StartOptions): Promise<TestSession> 
 function uiContext(
   confirm: (title: string, message: string) => Promise<boolean>,
   setWorkingMessage: (message?: string) => void,
+  setWidget: (key: string, lines: unknown) => void,
 ): ExtensionUIContext {
   const noop = () => {};
   const base = {
@@ -217,7 +225,7 @@ function uiContext(
     setWorkingVisible: noop,
     setWorkingIndicator: noop,
     setHiddenThinkingLabel: noop,
-    setWidget: noop,
+    setWidget,
     setFooter: noop,
     setHeader: noop,
     setTitle: noop,

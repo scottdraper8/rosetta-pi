@@ -90,6 +90,7 @@ ledger; the tests establish that rosetta matches the ledger.
 | temporary `HOME`, `CODEX_HOME`, `GROK_HOME` | the user's homes | existing user configuration and managed settings |
 | synthetic `ExecResult` (unit checks) | a spawned hook | process timing, signals, output limits |
 | captured schema strings, migrations, scenarios | the running harness | behavior the artifact does not encode |
+| `tests/support/subagentura.ts` registry double | pi-subagentura's runtime agent registry | its value checks (names, description, prompt, model), file profiles, the agent limit, launching subagents |
 
 A claim whose truth depends on an omitted semantic is not settled by the substitute; it stays a
 ledger-only claim or needs a different experiment.

@@ -5,7 +5,7 @@ import type { BindingRole, Moment } from "../types.js";
 export const target = {
   product: "Claude Code",
   version: "2.1.358",
-  docsRetrieved: "2026-12-24",
+  docsRetrieved: "2026-12-27",
 } as const;
 
 export const HOME = {
@@ -696,4 +696,96 @@ export const DECLINED = {
   claims: ["CC-57", "CC-13"],
   plugins: "plugin skills, commands, hooks and MCP servers are not imported",
   promptHooks: "prompt and agent hooks are not run",
+  pluginAgents: "plugin subagents are not imported",
+} as const;
+
+export const AGENTS = {
+  claims: ["CC-60", "CC-61"],
+  userDir: "agents",
+  projectDir: ".claude/agents",
+  extension: ".md",
+  nameKey: "name",
+  descriptionKey: "description",
+  nameMax: 256,
+  namePrefixRefused: "-",
+  nameCharacterRefused: ":",
+  envLayers: ["managed", "user"],
+} as const;
+
+export const AGENT_TOOLS = {
+  claims: ["CC-62", "CC-19", "PI-21"],
+  toolsKey: "tools",
+  deniedKey: "disallowedTools",
+  split: /,(?![^(]*\))/,
+  specifier: "(",
+  piTools: {
+    Read: ["read"],
+    Edit: ["edit"],
+    MultiEdit: ["edit"],
+    Write: ["write"],
+    Bash: ["bash", "ls"],
+    PowerShell: ["powershell"],
+    Grep: ["grep"],
+    Glob: ["find"],
+  } as Readonly<Record<string, readonly string[]>>,
+  inherited: ["read", "bash", "edit", "write", "grep", "find", "ls"],
+  agentTools: ["Agent", "Task"],
+  mcpPrefix: "mcp__",
+} as const;
+
+export const AGENT_MODELS = {
+  claims: ["CC-63"],
+  key: "model",
+  inherit: "inherit",
+  provider: "anthropic",
+  aliases: {
+    opus: { id: "claude-opus-5-6", env: "ANTHROPIC_DEFAULT_OPUS_MODEL" },
+    sonnet: { id: "claude-sonnet-5-6", env: "ANTHROPIC_DEFAULT_SONNET_MODEL" },
+    haiku: { id: "claude-haiku-5-5", env: "ANTHROPIC_DEFAULT_HAIKU_MODEL" },
+    fable: { id: "claude-fable-5-2", env: "ANTHROPIC_DEFAULT_FABLE_MODEL" },
+  } as Readonly<Record<string, { id: string; env: string }>>,
+  defaultEnv: "CLAUDE_CODE_SUBAGENT_MODEL",
+  forceEnv: "CLAUDE_CODE_SUBAGENT_MODEL_FORCE",
+  forceOn: "1",
+} as const;
+
+export const AGENT_EFFORT = {
+  claims: ["CC-64", "PI-38"],
+  key: "effort",
+  levels: {
+    low: "low",
+    medium: "medium",
+    high: "high",
+    xhigh: "xhigh",
+    max: "max",
+  } as Readonly<Record<string, "low" | "medium" | "high" | "xhigh" | "max">>,
+  overrideEnv: "CLAUDE_CODE_EFFORT_LEVEL",
+  defaultEnv: "CLAUDE_CODE_SUBAGENT_EFFORT",
+} as const;
+
+export const AGENT_SETTINGS = {
+  claims: ["CC-65"],
+  unsupported: {
+    permissionMode: "permission mode",
+    maxTurns: "turn limit",
+    autoCompactWindow: "auto-compact window",
+    skills: "preloaded skills",
+    mcpServers: "MCP servers",
+    hooks: "hooks",
+    memory: "persistent memory",
+    background: "background",
+    omitClaudeMd: "omitClaudeMd",
+    isolation: "worktree isolation",
+    color: "color",
+    experimental: "experimental options",
+  } as Readonly<Record<string, string>>,
+  agentTool: "Agent tool",
+  mcpTools: "MCP tools",
+} as const;
+
+export const AGENT_DENY = {
+  claims: ["CC-66"],
+  permissionsKey: "permissions",
+  denyKey: "deny",
+  tools: ["Agent", "Task"],
 } as const;

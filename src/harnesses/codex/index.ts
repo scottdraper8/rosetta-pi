@@ -1,4 +1,5 @@
 import type { Harness } from "../types.js";
+import { codexAgents } from "./agents.js";
 import { codexHome } from "./config.js";
 import { codexGoals } from "./goals.js";
 import { codexHooks } from "./hooks.js";
@@ -14,7 +15,7 @@ export const codex: Harness & { target: typeof target } = {
   rulesOnAccess: () => ({ items: [], diagnostics: [] }),
   skills: codexSkills,
   commands: codexCommands,
-  agents: () => ({ items: [], diagnostics: [] }),
+  agents: codexAgents,
   hooks: codexHooks,
   goals: codexGoals,
 };

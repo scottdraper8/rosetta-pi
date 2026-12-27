@@ -20,11 +20,20 @@
       "repo": "xai-org/grok-build",
       "revision": "2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8",
       "files": {
+        "crates/codegen/xai-grok-agent/src/config.rs": "113b2f2e4f3ca52585c9eb63d1d15547bda794ef",
+        "crates/codegen/xai-grok-agent/src/discovery.rs": "502696a2537f3ffb2c5e43c382d4d09415aea570",
+        "crates/codegen/xai-grok-agent/src/tool_list.rs": "7b4c50d074637b1351484a1e1cec378a1e0dcb93",
+        "crates/codegen/xai-grok-env/src/registry.rs": "1fecda4a5e8770310b10901c4080a96435eb66f6",
         "crates/codegen/xai-grok-hooks/src/event.rs": "5a992d4a685272d20706cd32bb21b31e225e959c",
         "crates/codegen/xai-grok-pager/docs/user-guide/10-hooks.md": "c8782649d28bbf8c307e7fc296615a2e6dd68373",
         "crates/codegen/xai-grok-sampler/src/client.rs": "7cd1fa6727c567dd353d387c3b3cfbfaaf1b1e45",
         "crates/codegen/xai-grok-sampling-types/src/conversation.rs": "3d1f3c0ba36aa11a4e1072153b6a9b307d031d70",
-        "crates/codegen/xai-grok-shell/src/session/acp_session_impl/turn_end.rs": "15b706f7fe4ab8f1b6295ff01c0add230b3d7902"
+        "crates/codegen/xai-grok-shell/src/agent/subagent/handle_request.rs": "dd0ab21f930b4eb1d260a1ba39214ffd94bacc4f",
+        "crates/codegen/xai-grok-shell/src/agent/subagent/mod.rs": "4a80e4323a5f34103962552c97be8a74a86b7f37",
+        "crates/codegen/xai-grok-shell/src/config/mod.rs": "568b51d0631e3fb2f1331b107501a5f9b1b72ea3",
+        "crates/codegen/xai-grok-shell/src/session/acp_session_impl/turn_end.rs": "15b706f7fe4ab8f1b6295ff01c0add230b3d7902",
+        "crates/codegen/xai-grok-subagent-resolution/src/definition.rs": "b6e04c96e4fdc0ed5d678d38fcbdf398eb726b47",
+        "crates/codegen/xai-grok-tools/src/types/claude_alias.rs": "dd5c166fb1359171d1f012a7fcbf6c82a57503c7"
       },
       "watch": {
         "track": "branch",
@@ -1543,6 +1552,262 @@
       "limits": "Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
       "verification": "ledger",
       "reviewedAt": "2026-12-21T12:00:00Z"
+    },
+    {
+      "id": "GK-38",
+      "claim": "Agent definitions are the *.md files directly in .grok/agents at the working directory and each parent up to the repo root (working directory first), then $GROK_HOME/agents, ~/.grok/agents when GROK_HOME points elsewhere, then $GROK_HOME/bundled/agents (and the ~/.grok one); the first definition of a name wins. For Claude Code compatibility Grok also reads .claude/agents after .grok/agents at every project level and ~/.claude/agents after the user folders. A project agent may shadow a built-in agent type; a user or bundled agent named after a built-in (general-purpose, explore, plan, grok-build, codex and the others) never runs, because spawning resolves built-ins before user folders. There is no .agents/agents folder.",
+      "status": "partial",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 16-subagents.md '## Agents vs Personas' (file offset 0x8ad9469)",
+          "quote": "At startup, or with agent definitions (`.md` files in `.grok/agents/` or `~/.grok/agents/`)"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 16-subagents.md '## Built-in Agent Types' (file offset 0x8ada1b2)",
+          "quote": "Project- or user-defined agents can add new types or shadow these built-ins by name."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded README.md '### What is picked up' (file offset 0x8f63ec7)",
+          "quote": "| **Agents**        | `.claude/agents/`, `~/.claude/agents/`               | Loaded as subagents              |"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "agent discovery code strings (file offset 0x95d4907)",
+          "quote": ".grok/agents.claude/agents"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "built-in agent name strings (file offset 0x95e258a)",
+          "quote": "grok-build-plan-no-subagentsgrok-build-ask-userbrowser-usegrok-build-orchestrator"
+        },
+        {
+          "artifact": "grok-build-repo",
+          "file": "crates/codegen/xai-grok-agent/src/discovery.rs",
+          "locator": "crates/codegen/xai-grok-agent/src/discovery.rs:1-2",
+          "quote": "//! Searches `.grok/agents/` and `.claude/agents/` from cwd to repo root,\n//! then `~/.grok/agents/`, then `~/.claude/agents/`. Name-based dedup keeps"
+        },
+        {
+          "artifact": "grok-build-repo",
+          "file": "crates/codegen/xai-grok-agent/src/discovery.rs",
+          "locator": "crates/codegen/xai-grok-agent/src/discovery.rs:111",
+          "quote": "// Only project-level agents can shadow built-ins. Matches spawn precedence: project > built-in > user > bundled."
+        },
+        {
+          "artifact": "grok-build-repo",
+          "file": "crates/codegen/xai-grok-agent/src/discovery.rs",
+          "locator": "crates/codegen/xai-grok-agent/src/discovery.rs:175-176",
+          "quote": "// Legacy literal ~/.grok, included only when it differs from grok_home\n    // (i.e. GROK_HOME points elsewhere) so agents left in the old location are"
+        },
+        {
+          "artifact": "grok-build-repo",
+          "file": "crates/codegen/xai-grok-agent/src/discovery.rs",
+          "locator": "crates/codegen/xai-grok-agent/src/discovery.rs:193",
+          "quote": "dirs.push((g.join(\"bundled\").join(\"agents\"), AgentScope::Bundled));"
+        },
+        {
+          "artifact": "grok-build-repo",
+          "file": "crates/codegen/xai-grok-shell/src/agent/subagent/handle_request.rs",
+          "locator": "crates/codegen/xai-grok-shell/src/agent/subagent/handle_request.rs:1347",
+          "quote": "ignoring hooks on untrusted project agent (folder not trusted; re-run with --trust)"
+        }
+      ],
+      "limits": "The shipped guide names only .grok/agents and ~/.grok/agents, and the embedded README the Claude folders; the walk order, the legacy ~/.grok fallback, the bundled folders and the built-in rule come from the 2bdd1d6 source, whose loader strings the 1.0.116 binary carries. The 1.0.116 binary also carries 'agent definition is not a regular file', 'agent definition is not UTF-8', 'holds a control character' and 'is not a file name', checks absent at 2bdd1d6 whose exact rules are not recoverable. Whether folder trust holds back project agents in 1.0.116 is not visible; at 2bdd1d6 an untrusted folder keeps a project agent and ignores only its inline hooks. Plugin agents (plugin:agent), inline --agents JSON and agent.definition are other sources. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "test",
+      "reviewedAt": "2026-12-27T12:00:00Z"
+    },
+    {
+      "id": "GK-39",
+      "claim": "An agent file is Markdown with YAML frontmatter (leading whitespace allowed); name and description are required strings, and the trimmed body is the prompt, appended to Grok's base prompt (promptMode extend, the default) or replacing it (full). A file without frontmatter, or whose frontmatter does not deserialize (no name or description, an effort, permissionMode, isolation, memory, promptMode or capabilityMode outside its values, maxTurns 0, hooks that is not an object), is skipped with a warning. Spawning a type opens <name>.md in each folder, so a file whose name differs from its file name cannot run. The other fields are toolConfig, skills, discoverSkills, inheritSkills, agentsMd, injectDefaultTools, maxTurns, background, color, initialPrompt, mcpServers, mcpInheritance, hooks, memory, completionRequirement, toolOverrides and userMessageTemplate.",
+      "status": "partial",
+      "evidence": [
+        {
+          "artifact": "grok-build-repo",
+          "file": "crates/codegen/xai-grok-agent/src/config.rs",
+          "locator": "crates/codegen/xai-grok-agent/src/config.rs:1264-1266",
+          "quote": "pub fn parse(content: &str) -> Result<Self, AgentBuildError> {\n        let trimmed = content.trim_start();\n        if !trimmed.starts_with(\"---\") {"
+        },
+        {
+          "artifact": "grok-build-repo",
+          "file": "crates/codegen/xai-grok-agent/src/config.rs",
+          "locator": "crates/codegen/xai-grok-agent/src/config.rs:830-833",
+          "quote": "/// Body is appended to the base template (tool conventions, formatting rules, user_info).\n    #[default]\n    Extend,\n    /// Body IS the complete system prompt."
+        },
+        {
+          "artifact": "grok-build-repo",
+          "file": "crates/codegen/xai-grok-agent/src/discovery.rs",
+          "locator": "crates/codegen/xai-grok-agent/src/discovery.rs:559",
+          "quote": "let agent_file = agents_dir.join(format!(\"{name}.md\"));"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "agent loader warning string (file offset 0x95d2e89)",
+          "quote": "agent definition did not load, skipping"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "AgentDefinition serde field strings (file offset 0x95d34b9)",
+          "quote": "AgentDefinitiondescriptionpromptModetoolConfigcapabilityModepermissionModeskillsdiscoverSkillsinheritSkillsinjectDefaultToolstoolsdisallowedToolseffortisolationbackgroundcolorinitialPromptmcpServersmcpInheritancehooksmemorymodelcompletionRequirementtoolOverridesuserMessageTemplate"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "AgentDefinition enum strings (file offset 0x95d3614)",
+          "quote": "PromptModeextendallnamedexceptPermissionModedefaultacceptEditsdontAskbypassPermissionsEffortlowmediumxhighmaxIsolationModeMemoryScopeprojectlocal"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "AgentDefinition serde strings (file offset 0x95d3a23)",
+          "quote": "struct AgentDefinition with 27 elements"
+        }
+      ],
+      "limits": "Field names and enum values are recovered from serde strings (the linker merges repeated ones such as name, high, agentsMd and maxTurns, so they appear elsewhere); the parse rules and the <name>.md lookup come from the 2bdd1d6 source. Whether serde_yaml accepts a number where a string is expected is not established; rosetta requires strings. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "test",
+      "reviewedAt": "2026-12-27T12:00:00Z"
+    },
+    {
+      "id": "GK-40",
+      "claim": "tools (a comma-separated string, keeping Agent(...) whole, or a list) is an allowlist matched by tool id or short name (GrokBuild:read_file or read_file); Claude Code names resolve by tool kind (Read, Write, Edit, MultiEdit, NotebookEdit, Bash, PowerShell, Grep, Glob, LS, Skill and others); Agent and Task entries restrict spawning; mcp__ entries keep MCP access. One entry naming no tool Grok knows keeps the full toolset. disallowedTools runs first and removes tools by id or short name only. capabilityMode (read-only, read-write, execute, all, with aliases such as readOnly) limits tool kinds: read-only reads and searches, read-write adds file edits, execute adds the shell.",
+      "status": "partial",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded README.md '### Controlling Available Tools' (file offset 0x8f64972)",
+          "quote": "In agent profiles, use the `tools` and `disallowedTools` frontmatter fields:"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "agent builder warning string (file offset 0x8e669ef)",
+          "quote": "tools allowlist had unmappable entries; keeping full grok toolset"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "agent builder warning string (file offset 0x8e66981)",
+          "quote": "disallowedTools entry matched nothing"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 16-subagents.md '## Capability Modes' (file offset 0x8adc9d4)",
+          "quote": "A child's tools come from its **agent type** and any **role / definition default**."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 16-subagents.md '## Capability Modes' (file offset 0x8adcb6a)",
+          "quote": "| `read-only`  | Yes  | No    | No      | Read, search, and inspect (also web search and LSP); no file edits or shell. |"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 16-subagents.md '## Capability Modes' (file offset 0x8adcc4a)",
+          "quote": "| `execute`    | Yes  | No    | Yes     | Read, plus run shell commands and background tasks. No file edits. |"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "SubagentCapabilityMode serde strings (file offset 0x95d36a5)",
+          "quote": "SubagentCapabilityModeread-onlyread-writeexecuteread_onlyReadWritereadWriteread_writereadwriteEXECUTEExecuteALLAll"
+        },
+        {
+          "artifact": "grok-build-repo",
+          "file": "crates/codegen/xai-grok-agent/src/tool_list.rs",
+          "locator": "crates/codegen/xai-grok-agent/src/tool_list.rs:102",
+          "quote": "// An unknown name (typo / a tool we don't model): keep the full toolset rather than cripple the agent"
+        },
+        {
+          "artifact": "grok-build-repo",
+          "file": "crates/codegen/xai-grok-agent/src/tool_list.rs",
+          "locator": "crates/codegen/xai-grok-agent/src/tool_list.rs:68",
+          "quote": ".filter(|tool| !tool_id_matches(entries, &tool.id))"
+        },
+        {
+          "artifact": "grok-build-repo",
+          "file": "crates/codegen/xai-grok-tools/src/types/claude_alias.rs",
+          "locator": "crates/codegen/xai-grok-tools/src/types/claude_alias.rs:47",
+          "quote": "k(\"Read\",            Read,                 &[\"read_file\", \"hashline_read\"]),"
+        }
+      ],
+      "limits": "The kind table and the allowlist rules come from the 2bdd1d6 source; the 1.0.116 hook alias table also names Shell, StrReplace and EditNotebook (GK-11), and whether its allowlist resolves them is not visible. The set of tool ids Grok knows is a registry the strings do not enumerate. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "test",
+      "reviewedAt": "2026-12-27T12:00:00Z"
+    },
+    {
+      "id": "GK-41",
+      "claim": "model names a model id from Grok's catalog; empty, inherit (any case) or omitted inherits the parent's model. [subagents.models].<name> in config.toml is tried first, then the file's model; an id the catalog lacks falls through to the next with a warning, ending at the parent's model. effort (low, medium, high, xhigh, max) sets the reasoning effort when no spawn override, role or persona sets one and the model supports it.",
+      "status": "partial",
+      "evidence": [
+        {
+          "artifact": "grok-build-repo",
+          "file": "crates/codegen/xai-grok-agent/src/config.rs",
+          "locator": "crates/codegen/xai-grok-agent/src/config.rs:539-540",
+          "quote": "/// Model override for an agent definition. An `Override` ID is resolved against available models at subagent spawn.\n/// `model: inherit` or omitted → `Inherit`; a concrete id → `Override`."
+        },
+        {
+          "artifact": "grok-build-repo",
+          "file": "crates/codegen/xai-grok-shell/src/agent/subagent/mod.rs",
+          "locator": "crates/codegen/xai-grok-shell/src/agent/subagent/mod.rs:615",
+          "quote": "Precedence: `[subagents.models].{agent_name}` config override > explicit `AgentDefinition` model > the parent session's live sampling config."
+        },
+        {
+          "artifact": "grok-build-repo",
+          "file": "crates/codegen/xai-grok-subagent-resolution/src/definition.rs",
+          "locator": "crates/codegen/xai-grok-subagent-resolution/src/definition.rs:209-211",
+          "quote": "if runtime.reasoning_effort.is_none() {\n        runtime.reasoning_effort = definition\n            .effort"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "subagent spawn warning string (file offset 0x8e63db4)",
+          "quote": "Subagent model override references unknown model, falling through to inherit"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "subagent spawn warning string (file offset 0x8e63e00)",
+          "quote": "Agent definition model references unknown model, falling through to inherit"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 16-subagents.md '### Per-Type Toggles and Model Overrides' (file offset 0x8add9e3)",
+          "quote": "Per-type model overrides apply for any parent. Without an override, a subagent inherits the parent's model."
+        }
+      ],
+      "limits": "Precedence and the effort default come from the 2bdd1d6 source, whose warning strings the 1.0.116 binary carries. How the catalog lookup matches an id (aliases, custom models) is not traced. Roles ([subagents.roles], .grok/roles) and personas can set model and effort above the file's. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "test",
+      "reviewedAt": "2026-12-27T12:00:00Z"
+    },
+    {
+      "id": "GK-42",
+      "claim": "Subagents are on unless turned off: GROK_SUBAGENTS (1, true, yes, on or enabled turns them on; 0, false, no, off or disabled turns them off; trimmed, any case) overrides [subagents] enabled in config.toml, and only an explicit enabled = false turns them off; --no-subagents is the command-line form. [subagents.toggle] <name> = false turns one agent type off.",
+      "status": "partial",
+      "evidence": [
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 16-subagents.md '## Disabling Subagents' (file offset 0x8ad9c2b)",
+          "quote": "export GROK_SUBAGENTS=0              # Environment variable"
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 16-subagents.md '## Disabling Subagents' (file offset 0x8ad9cab)",
+          "quote": "Only an explicit `enabled = false` turns subagents off."
+        },
+        {
+          "artifact": "grok-cli-macos-aarch64",
+          "locator": "embedded user guide 16-subagents.md '### Per-Type Toggles and Model Overrides' (file offset 0x8add940)",
+          "quote": "plan = false                         # disable the plan subagent"
+        },
+        {
+          "artifact": "grok-build-repo",
+          "file": "crates/codegen/xai-grok-shell/src/config/mod.rs",
+          "locator": "crates/codegen/xai-grok-shell/src/config/mod.rs:372",
+          "quote": "/// `GROK_SUBAGENTS` env var: `1`/`true` enables, `0`/`false` force-disables; config file `[subagents] enabled`; Default (enabled)."
+        },
+        {
+          "artifact": "grok-build-repo",
+          "file": "crates/codegen/xai-grok-env/src/registry.rs",
+          "locator": "crates/codegen/xai-grok-env/src/registry.rs:15-16",
+          "quote": "\"1\" | \"true\" | \"yes\" | \"on\" | \"enabled\" => Some(true),\n        \"0\" | \"false\" | \"no\" | \"off\" | \"disabled\" => Some(false),"
+        }
+      ],
+      "limits": "The accepted spellings come from the 2bdd1d6 source. Whether managed_config.toml or requirements.toml can set [subagents] is not established. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
+      "verification": "test",
+      "reviewedAt": "2026-12-27T12:00:00Z"
     }
   ]
 }

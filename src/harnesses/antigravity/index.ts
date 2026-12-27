@@ -1,4 +1,5 @@
 import type { Harness } from "../types.js";
+import { antigravityAgents } from "./agents.js";
 import { antigravityGoals } from "./goals.js";
 import { antigravityHooks } from "./hooks.js";
 import { antigravityHome } from "./paths.js";
@@ -15,7 +16,7 @@ export const antigravity: Harness & { target: typeof target } = {
   rulesOnAccess: () => ({ items: [], diagnostics: [] }),
   skills: antigravitySkills,
   commands: antigravityCommands,
-  agents: () => ({ items: [], diagnostics: [] }),
+  agents: antigravityAgents,
   hooks: antigravityHooks,
   goals: antigravityGoals,
 };

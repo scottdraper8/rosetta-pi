@@ -95,8 +95,6 @@ export interface CommandContext {
   sessionId: string;
   cwd: string;
   launchCwd: string;
-  hasUI: boolean;
-  confirm(title: string, message: string): Promise<boolean>;
 }
 
 export interface CommandFile {

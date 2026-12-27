@@ -161,7 +161,7 @@ prompt; Rosetta also adds the names to Pi's slash-command autocomplete. A name P
 
 | Harness | Placeholders |
 | --- | --- |
-| Claude Code | `$ARGUMENTS`; `$ARGUMENTS[N]` and `$N`, counted from 0, with arguments split like a shell; `$name` for names listed in an `arguments` frontmatter field; `${CLAUDE_SESSION_ID}`, `${CLAUDE_SKILL_DIR}` (the file's folder) and `${CLAUDE_PROJECT_DIR}` (the launch directory). Arguments no placeholder used are appended after `ARGUMENTS:`. Then each `` !`command` `` and ` ```! ` block runs with `bash` in the working directory, stderr included, and its output replaces it. A command runs when every part matches a `Bash` rule in the file's `allowed-tools` or an allow rule in Claude's settings; a deny or ask rule, a failure (exit 1 from a search or comparison command is not one) or a 2-minute timeout cancels the whole command file, and a command nothing allows is put to you in a confirm dialog (without a UI, it cancels the file). `disableSkillShellExecution` replaces each command with Claude Code's policy text, except in managed files. |
+| Claude Code | `$ARGUMENTS`; `$ARGUMENTS[N]` and `$N`, counted from 0, with arguments split like a shell; `$name` for names listed in an `arguments` frontmatter field; `${CLAUDE_SESSION_ID}`, `${CLAUDE_SKILL_DIR}` (the file's folder) and `${CLAUDE_PROJECT_DIR}` (the launch directory). Arguments no placeholder used are appended after `ARGUMENTS:`. Then each `` !`command` `` and ` ```! ` block runs with `bash` in the working directory, stderr included, and its output replaces it. A command runs when every part matches a `Bash` rule in the file's `allowed-tools` or an allow rule in Claude's settings; a deny or ask rule, a failure (exit 1 from a search or comparison command is not one) or a 2-minute timeout cancels the whole command file, and so does a command nothing allows. `disableSkillShellExecution` replaces each command with Claude Code's policy text, except in managed files. |
 | Grok Build | `$ARGUMENTS`, `${ARGUMENTS}`, `$ARGUMENTS[N]` and `$N`, counted from 0, with arguments split on whitespace; `${SKILL_DIR}`, `${CLAUDE_SKILL_DIR}`, `${SESSION_ID}` and `${CLAUDE_SESSION_ID}`. Unused arguments are appended after `**ARGUMENTS:**`. |
 
 ## Deduplication
@@ -447,8 +447,8 @@ not written to Claude Code's config, so a new Pi process asks again. A subdirect
 deliberately runs as a plain `async` hook. Saved hook output goes to a temporary folder removed when
 Pi exits. `tool_response` objects have no `gitDiff`; Bash `stderr` is empty because Pi merges it
 into the output; and when one Pi `edit` call makes several edits, each Edit carries the patch and
-original file of the whole call. An injected `` !`command` `` that nothing allows asks you instead
-of cancelling, and only `allowed-tools` and settings `Bash` rules decide it. Payloads carry
+original file of the whole call. Only `allowed-tools` and settings `Bash` rules decide whether an
+injected `` !`command` `` runs. Payloads carry
 `effort` only when Pi reports the provider's level or the model is an Anthropic one Pi maps, and
 `CLAUDE_EFFORT` reaches hooks but not Pi's `bash` tool. `PostToolUseFailure` treats any abort
 Rosetta did not cause as the user's. `StopFailure` error types are matched by name, so an HTTP

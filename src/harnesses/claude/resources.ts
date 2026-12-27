@@ -262,7 +262,6 @@ async function injectShell(
   allowed: readonly string[],
   skillDir: string,
   context: CommandContext,
-  name: string,
 ): Promise<string> {
   const found = injections(body);
   if (found.length === 0) return body;
@@ -280,16 +279,8 @@ async function injectShell(
       continue;
     }
     const command = item.command.trim();
-    const verdict = permission(command, allowed, files, skillDir, context.launchCwd);
-    const permitted =
-      verdict === "allow" ||
-      (verdict === "unknown" &&
-        context.hasUI &&
-        (await context.confirm(
-          `Run a shell command from /${name}?`,
-          `${command}\n\nClaude Code runs it only when allowed-tools or a permission rule allows it.`,
-        )));
-    if (!permitted) throw new Error(`${INJECTION.permissionFailed} "${item.placeholder}"`);
+    if (permission(command, allowed, files, skillDir, context.launchCwd) !== "allow")
+      throw new Error(`${INJECTION.permissionFailed} "${item.placeholder}"`);
     const result = await runInjected(command, context.cwd);
     if (result.code !== 0 && !(result.code === 1 && benignExitOne(command)))
       throw new Error(`${INJECTION.commandFailed} "${item.placeholder}": ${result.output.trim()}`);
@@ -302,7 +293,6 @@ export function renderer(
   path: string,
   ctx: DiscoveryContext,
   scope: Scope,
-  name: string,
 ): NonNullable<CommandFile["render"]> {
   return async (args, context) => {
     const text = readText(path);
@@ -331,7 +321,6 @@ export function renderer(
       allowed.kind === "ok" ? allowed.value.filter(Boolean) : [],
       dirname(path),
       context,
-      name,
     );
   };
 }
@@ -378,7 +367,7 @@ export function claudeCommands(ctx: DiscoveryContext): Discovery<CommandFile> {
         scope: root.scope,
         name,
         description: description.kind === "ok" ? description.value : undefined,
-        render: renderer(file, ctx, root.scope, name),
+        render: renderer(file, ctx, root.scope),
       });
     }
   }

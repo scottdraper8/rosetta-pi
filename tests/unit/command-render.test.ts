@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import type { CommandContext, HarnessId } from "../../src/harnesses/types.ts";
@@ -15,8 +16,6 @@ const context: CommandContext = {
   sessionId: "s-1",
   cwd: env.repo,
   launchCwd: env.repo,
-  hasUI: false,
-  confirm: async () => false,
 };
 
 async function render(id: HarnessId, file: string, name: string, args: string): Promise<string> {
@@ -73,36 +72,22 @@ async function claudeCommand(name: string, body: string, settings?: Record<strin
   return async (args: string, ctx: CommandContext) => render(args, ctx);
 }
 
-const asked: string[] = [];
-const withUi = (answer: boolean): CommandContext => ({
-  ...context,
-  hasUI: true,
-  confirm: async (_title, message) => {
-    asked.push(message);
-    return answer;
-  },
-});
-
-test("X-10@claude: a !`command` that the command's allowed-tools allows runs in the working directory, and its output replaces the placeholder without a prompt (oracle: Claude skills docs, Inject dynamic context; Permission checks on injected commands)", async () => {
+test("X-10@claude: a !`command` that the command's allowed-tools allows runs in the working directory, and its output replaces the placeholder (oracle: Claude skills docs, Inject dynamic context; Permission checks on injected commands)", async () => {
   const render = await claudeCommand(
     "inject",
     "---\nallowed-tools: Bash(echo *) Bash(pwd)\n---\nsays: !`echo injected-out`\nwhere: !`pwd`\nKEY=!`echo never`\n",
   );
-  asked.length = 0;
-  const text = await render("", withUi(false));
+  const text = await render("", context);
   assert.match(text, /says: injected-out/);
   assert.ok(text.includes(`where: ${env.repo}`), text);
   assert.ok(text.includes("KEY=!`echo never`"), "a ! after another character stays literal");
-  assert.equal(asked.length, 0, "an allowed command is not put to the user");
 });
 
-test("X-10@claude: a !`command` that nothing allows aborts the invocation without UI, and runs once the user confirms it (oracle: Claude skills docs, Permission checks on injected commands)", async () => {
-  const render = await claudeCommand("unasked", "out: !`echo confirmed-out`\n");
+test("X-10@claude: a !`command` that nothing allows aborts the invocation before it runs (oracle: Claude skills docs, Permission checks on injected commands)", async () => {
+  const marker = join(env.repo, "unasked-ran");
+  const render = await claudeCommand("unasked", `out: !\`touch ${marker}\`\n`);
   await assert.rejects(render("", context), /Shell command permission check failed for pattern/);
-  asked.length = 0;
-  assert.match(await render("", withUi(true)), /out: confirmed-out/);
-  assert.equal(asked.length, 1);
-  await assert.rejects(render("", withUi(false)), /permission check failed/);
+  assert.equal(existsSync(marker), false, "the command did not run");
 });
 
 test("X-10@claude: a settings deny rule aborts an injected command that allowed-tools allows, and disableSkillShellExecution replaces each with the policy text (oracle: Claude skills docs, Permission checks on injected commands; Inject dynamic context)", async () => {

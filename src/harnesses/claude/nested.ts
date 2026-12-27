@@ -198,7 +198,7 @@ export function claudeSkillsOnAccess(
             directory: relative(realCwd, dir).split(sep).join("/"),
             description,
             modelInvocable: front.data?.[SKILLS.disableModelKey] !== true,
-            render: renderer(path, ctx, "project", name),
+            render: renderer(path, ctx, "project"),
           });
         }
   return { items, diagnostics: [] };

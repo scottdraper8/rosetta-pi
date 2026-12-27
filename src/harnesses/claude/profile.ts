@@ -158,17 +158,6 @@ export const INJECTION = {
   timeoutMs: 120_000,
 } as const;
 
-export const MCP = {
-  claims: ["CC-11", "CC-12"],
-  projectFile: ".mcp.json",
-  serversKey: "mcpServers",
-  projectsKey: "projects",
-  /** Per project in `.claude.json`, for user- and local-scope servers. */
-  disabledKey: "disabledMcpServers",
-  /** In settings, for `.mcp.json` servers. */
-  projectDisabledKey: "disabledMcpjsonServers",
-} as const;
-
 export const SETTINGS = {
   claims: ["CC-13", "CC-14", "X-1@claude", "X-11@claude"],
   userFile: "settings.json",

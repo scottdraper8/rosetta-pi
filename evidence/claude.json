@@ -96,15 +96,6 @@
       "reviewedAt": "2026-12-24T15:00:00Z",
       "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
     },
-    "claude-docs-mcp": {
-      "kind": "docs",
-      "url": "https://code.claude.com/docs/en/mcp.md",
-      "retrieved": "2026-12-23",
-      "normalization": "markdown-v1",
-      "sha256": "b751131fc9e1525de33a9a43650be09287921fac8bdfd8e2822cc798e30fc758",
-      "reviewedAt": "2026-12-23T15:31:51Z",
-      "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
-    },
     "claude-docs-memory": {
       "kind": "docs",
       "url": "https://code.claude.com/docs/en/memory.md",
@@ -512,57 +503,6 @@
       "limits": "The docs do not say whether .claude/commands in parent dirs up to the repo root are scanned, as they are for skills.",
       "verification": "test",
       "reviewedAt": "2026-12-21T12:00:00Z"
-    },
-    {
-      "id": "CC-11",
-      "claim": "Project-scope MCP servers live in .mcp.json at the project root under the key `mcpServers`.",
-      "status": "supported",
-      "evidence": [
-        {
-          "artifact": "claude-docs-mcp",
-          "locator": "Project scope",
-          "quote": "Project-scoped servers enable team collaboration by storing configurations in a `.mcp.json` file at your project's root directory."
-        },
-        {
-          "artifact": "claude-docs-mcp",
-          "locator": "Project scope (example)",
-          "quote": "\"mcpServers\": {\n    \"shared-server\": {"
-        }
-      ],
-      "limits": "The docs say 'project root', not 'git root'. The `servers` key is not a Claude key; it comes from VS Code. managed-mcp.json, plugin .mcp.json and --mcp-config are further Claude sources.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:31:51Z"
-    },
-    {
-      "id": "CC-12",
-      "claim": "~/.claude.json holds user-scope servers at top-level `mcpServers` and local-scope servers at `projects[<project path>].mcpServers`. Local scope exists outside git repos too. With CLAUDE_CONFIG_DIR set, the file is $CLAUDE_CONFIG_DIR/.claude.json.",
-      "status": "supported",
-      "evidence": [
-        {
-          "artifact": "claude-docs-mcp",
-          "locator": "Local scope",
-          "quote": "Local scope is the default. A local-scoped server loads only in the project where you added it and stays private to you. Claude Code stores it in `~/.claude.json` under that project's path."
-        },
-        {
-          "artifact": "claude-docs-mcp",
-          "locator": "Local scope (example)",
-          "quote": "\"projects\": {\n    \"/path/to/your/project\": {\n      \"mcpServers\": {"
-        },
-        {
-          "artifact": "claude-docs-mcp",
-          "locator": "User scope",
-          "quote": "User-scoped servers are stored in `~/.claude.json` and provide cross-project accessibility"
-        },
-        {
-          "artifact": "claude-code-repo",
-          "file": "CHANGELOG.md",
-          "locator": "CHANGELOG.md:4629",
-          "quote": "- Fixed `claude mcp add`, `claude mcp remove` and `/mcp` naming the current folder instead of the project entry in `~/.claude.json` that holds a local-scope server when run below a repository root"
-        }
-      ],
-      "limits": "The changelog entry implies the project entry can be the repo root when Claude runs below it. The exact key derivation (realpath, a git-root versus cwd fallback, '/' on Windows per CHANGELOG:821) is not documented.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
     },
     {
       "id": "CC-13",

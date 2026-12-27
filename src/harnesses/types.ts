@@ -121,19 +121,6 @@ export interface SkillFile {
   render: NonNullable<CommandFile["render"]>;
 }
 
-export interface McpServerEntry {
-  name: string;
-  enabled: boolean;
-}
-
-export interface McpListing {
-  harness: HarnessId;
-  label: string;
-  path: string;
-  scope: Scope;
-  servers: readonly McpServerEntry[];
-}
-
 export type ImportedGoalStatus = "active" | "paused" | "complete" | "cancelled" | "unknown";
 
 export interface GoalScope {
@@ -480,7 +467,6 @@ export interface Harness {
   skills(ctx: DiscoveryContext): Discovery<SkillRoot>;
   skillsOnAccess?(ctx: DiscoveryContext, access: FileAccess): Discovery<SkillFile>;
   commands(ctx: DiscoveryContext): Discovery<CommandFile>;
-  mcp(ctx: DiscoveryContext): Discovery<McpListing>;
   hooks: HookProtocol;
   goals: GoalImporter;
   /** Asks what the harness's own startup dialogs would ask before rules load; answers last for the process. */

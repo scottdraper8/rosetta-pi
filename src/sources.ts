@@ -12,7 +12,6 @@ import type {
   Discovery,
   FileAccess,
   Harness,
-  McpListing,
   RuleSource,
   Scope,
   SkillFile,
@@ -22,13 +21,7 @@ import { discoverHooks, type HookEngine } from "./hooks/engine.js";
 import { diagnosticLine, hookReport, trustLines } from "./hooks/report.js";
 import { showPanel } from "./panel.js";
 import { parsers } from "./parse.js";
-import {
-  discoveryContext,
-  piCommandFiles,
-  piMcpServers,
-  piProjectTrusted,
-  resolvePiPath,
-} from "./pi.js";
+import { discoveryContext, piCommandFiles, resolvePiPath } from "./pi.js";
 import { scanSkills } from "./scan.js";
 import { contentKey, displayPath, errorMessage, normalizeText, realOrResolved } from "./shared.js";
 import { readTrust, saveTrust } from "./trust.js";
@@ -268,31 +261,6 @@ export function discoverResources(
   }
   resources.skipped.push(...skills.skipped, ...prompts.skipped);
   return resources;
-}
-
-export interface McpReport {
-  listings: Array<{ harness: Harness; listing: McpListing }>;
-  inPi: Map<string, boolean>;
-  diagnostics: Diagnostic[];
-}
-
-function mcpReport(
-  pi: ExtensionAPI,
-  harnesses: readonly Harness[],
-  ctx: ExtensionContext,
-): McpReport {
-  const listings: McpReport["listings"] = [];
-  const diagnostics: Diagnostic[] = [];
-  for (const harness of harnesses) {
-    const found = collect(harness, "MCP", () => harness.mcp(discoveryContext(ctx.cwd)));
-    diagnostics.push(...found.diagnostics);
-    for (const listing of found.items)
-      if (listing.servers.length) listings.push({ harness, listing });
-  }
-  const inPi = new Map(
-    piMcpServers(pi, ctx.cwd, piProjectTrusted(ctx)).map((server) => [server.name, server.enabled]),
-  );
-  return { listings, inPi, diagnostics };
 }
 
 function commandCompletions(
@@ -684,7 +652,6 @@ export function registerSources(
     const native = piCommandFiles(pi);
     const fresh = discoverResources(harnesses, ctx.cwd, isTrusted, native.skills, native.prompts);
     const hookState = discoverHooks(harnesses, ctx.cwd, ctx.hasUI);
-    const mcp = mcpReport(pi, harnesses, ctx);
     const lines = ["**Rosetta**", "", ...trustLines(hookState.trust), ""];
     lines.push("**Harnesses**");
     if (harnesses.length === 0) lines.push("- none");
@@ -765,32 +732,7 @@ export function registerSources(
     )
       lines.push("", "Run /reload to load skill and command changes.");
     lines.push("", ...hookReport(hookState, hooks.runtimeDiagnostics(), harnesses));
-    lines.push("", "**MCP servers in other harnesses**");
-    if (mcp.listings.length === 0) lines.push("- none");
-    for (const { harness, listing } of mcp.listings) {
-      const names = listing.servers.map((server) => {
-        const pi = mcp.inPi.has(server.name) ? "in Pi" : "not in Pi";
-        return `${server.name} (${pi}${server.enabled ? "" : ", disabled there"})`;
-      });
-      lines.push(
-        `- ${harness.label} ${listing.label} (${displayPath(listing.path)}): ${names.join(", ")}`,
-      );
-    }
-    if (
-      mcp.listings.some(({ listing }) =>
-        listing.servers.some((server) => !mcp.inPi.has(server.name)),
-      )
-    )
-      lines.push(
-        "",
-        "Add missing servers with `pi mcp add` or by copying entries into Pi's mcp.json.",
-      );
-    const problems = [
-      ...ruleSet.diagnostics,
-      ...accessDiagnostics,
-      ...fresh.diagnostics,
-      ...mcp.diagnostics,
-    ];
+    const problems = [...ruleSet.diagnostics, ...accessDiagnostics, ...fresh.diagnostics];
     if (problems.length)
       lines.push(
         "",

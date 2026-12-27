@@ -72,12 +72,6 @@ export const SKILLS = {
   enabledKey: "enabled",
 } as const;
 
-export const MCP = {
-  claims: ["CX-6"],
-  serversKey: "mcp_servers",
-  enabledKey: "enabled",
-} as const;
-
 export const GOALS = {
   claims: ["CX-22", "CX-23", "CX-24", "CX-25", "CX-31"],
   homeKey: "sqlite_home",

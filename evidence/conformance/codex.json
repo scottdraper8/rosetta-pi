@@ -76,24 +76,6 @@
       }
     ]
   },
-  "CX-6": {
-    "disposition": "diverges",
-    "note": "mcp_servers is read from the system, user and trusted project layers with enabled=false listed as disabled. Not reproducible in Pi: selected profiles and -c overrides are not read, since they exist only on a Codex command line, which a Pi session does not have.",
-    "sites": [
-      {
-        "file": "src/harnesses/codex/resources.ts",
-        "symbol": "codexMcp"
-      },
-      {
-        "file": "src/harnesses/codex/profile.ts",
-        "symbol": "MCP"
-      },
-      {
-        "file": "src/harnesses/codex/config.ts",
-        "symbol": "configStack"
-      }
-    ]
-  },
   "CX-7": {
     "disposition": "diverges",
     "note": "hooks.json and [hooks] are both read from every enabled layer (untrusted project layers contribute none), worktree project hooks come from the main checkout, and /etc/codex/requirements.toml managed hooks are read. A layer whose hooks.json and [hooks] both define handlers gets Codex's warning, loading hooks from both files. Deliberate: plugin-bundled hooks are not imported, because rosetta loads no harness's plugins.",

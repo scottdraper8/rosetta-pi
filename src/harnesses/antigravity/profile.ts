@@ -73,13 +73,6 @@ export const SKILLS = {
   projectDir: "skills",
 } as const;
 
-export const MCP = {
-  claims: ["AG-11"],
-  userFile: "config/mcp_config.json",
-  projectFile: ".agents/mcp_config.json",
-  serversKey: "mcpServers",
-} as const;
-
 export const HOOKS = {
   claims: ["AG-12", "AG-13", "AG-42", "X-13@antigravity"],
   userFile: "config/hooks.json",

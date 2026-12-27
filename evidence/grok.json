@@ -158,26 +158,6 @@
       "reviewedAt": "2026-12-26T12:00:00Z"
     },
     {
-      "id": "GK-5",
-      "claim": "MCP servers come from [mcp_servers.<name>] in ~/.grok/config.toml and .grok/config.toml at each level from cwd up to the git root (deepest wins), plus .mcp.json, Claude and Cursor (~/.cursor/mcp.json, .cursor/mcp.json) sources; disabled_mcp_servers and per-server enabled=false apply.",
-      "status": "supported",
-      "evidence": [
-        {
-          "artifact": "grok-cli-macos-aarch64",
-          "locator": "embedded user guide 07-mcp-servers.md '## Project-Scoped MCP Servers' (file offset 0x8a74f9f)",
-          "quote": "Grok walks from the current directory up to the git repo root, loading `.grok/config.toml` at each level:"
-        },
-        {
-          "artifact": "grok-cli-macos-aarch64",
-          "locator": "embedded user guide 07-mcp-servers.md (file offset 0x8a74987)",
-          "quote": "`grok mcp enable` / `disable` persist the personal on/off state to user `~/.grok/config.toml` (`disabled_mcp_servers`, and `[mcp_servers.<name>].enabled` when that entry exists)."
-        }
-      ],
-      "limits": "TOML-parser details are code-level; the shipped guide is consistent with 2bdd1d6. Embedded user-guide text ships inside the signed binary but states intended behavior, not what the code does. The 2.0.25 unified build embeds a byte-identical user guide and the same hook crate; its agent runs on the 'daemon route' via a separately downloaded bundle (GROK_AGENT_HOST_BUNDLE) that is not in the artifact and was not inspected.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
-    },
-    {
       "id": "GK-6",
       "claim": "Shipped 1.0.116 loads ~/.grok/hooks/*.json, the absolute targets in ~/.grok/hooks-paths, [hooks] in ~/.grok/config.toml, managed_config.toml, requirements.toml (signed or not), team_hooks.json, Claude/Cursor files and plugins. Project hooks load from <dir>/.grok/hooks/*.json for the repo root and EVERY dir below it down to cwd (named project/<package path>/...). No project hooks when launched in $HOME, a filesystem root or /tmp, or outside a repo only cwd is read. ~/.grok/disabled-hooks skips named hooks (per project for project hooks); allow_managed_hooks_only skips non-enforced hooks.",
       "status": "supported",

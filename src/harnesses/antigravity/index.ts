@@ -3,7 +3,7 @@ import { antigravityGoals } from "./goals.js";
 import { antigravityHooks } from "./hooks.js";
 import { antigravityHome } from "./paths.js";
 import { target } from "./profile.js";
-import { antigravityCommands, antigravityMcp, antigravitySkills } from "./resources.js";
+import { antigravityCommands, antigravitySkills } from "./resources.js";
 import { antigravityRules } from "./rules.js";
 
 export const antigravity: Harness & { target: typeof target } = {
@@ -15,7 +15,6 @@ export const antigravity: Harness & { target: typeof target } = {
   rulesOnAccess: () => ({ items: [], diagnostics: [] }),
   skills: antigravitySkills,
   commands: antigravityCommands,
-  mcp: antigravityMcp,
   hooks: antigravityHooks,
   goals: antigravityGoals,
 };

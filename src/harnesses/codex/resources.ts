@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { basename, join } from "node:path";
+import { join } from "node:path";
 import { asRecord, isDirectory } from "../../shared.js";
 import { scanPolicy, skillRoots } from "../common/skills.js";
 import type {
@@ -7,7 +7,6 @@ import type {
   Diagnostic,
   Discovery,
   DiscoveryContext,
-  McpListing,
   RuleSource,
   Scope,
   SkillRoot,
@@ -20,7 +19,7 @@ import {
   diagnostic,
   mergedConfig,
 } from "./config.js";
-import { DECLINED, HOME, MCP, PROMPTS, RULES, SKILLS } from "./profile.js";
+import { DECLINED, HOME, PROMPTS, RULES, SKILLS } from "./profile.js";
 
 const SCAN = scanPolicy({
   maxDepth: SKILLS.maxDepth,
@@ -130,30 +129,4 @@ export function codexCommands(ctx: DiscoveryContext): Discovery<CommandFile> {
         ? [diagnostic("skipped", prompts, undefined, DECLINED.prompts)]
         : [],
   };
-}
-
-export function codexMcp(ctx: DiscoveryContext): Discovery<McpListing> {
-  const { layers, diagnostics } = visible(ctx);
-  const items: McpListing[] = [];
-  for (const layer of layers) {
-    const table = layer.config[MCP.serversKey];
-    if (table === undefined) continue;
-    const servers = asRecord(table);
-    if (!servers) {
-      diagnostics.push(
-        diagnostic("invalid", layer.configPath, MCP.serversKey, `${MCP.serversKey} is not a table`),
-      );
-      continue;
-    }
-    items.push({
-      harness: "codex",
-      label: `${layer.kind === "project" ? `${basename(join(layer.folder, ".."))}/` : ""}${basename(layer.folder)}/${HOME.configFile} (${layer.kind})`,
-      path: layer.configPath,
-      scope: SCOPE[layer.kind],
-      servers: Object.entries(servers)
-        .filter(([, value]) => asRecord(value))
-        .map(([name, value]) => ({ name, enabled: asRecord(value)?.[MCP.enabledKey] !== false })),
-    });
-  }
-  return { items, diagnostics };
 }

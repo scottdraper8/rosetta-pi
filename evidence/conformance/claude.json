@@ -204,34 +204,6 @@
       }
     ]
   },
-  "CC-11": {
-    "disposition": "conforms",
-    "note": "`.mcp.json` is read in cwd and in the repository root when they differ.",
-    "sites": [
-      {
-        "file": "src/harnesses/claude/resources.ts",
-        "symbol": "claudeMcp"
-      },
-      {
-        "file": "src/harnesses/claude/profile.ts",
-        "symbol": "MCP"
-      }
-    ]
-  },
-  "CC-12": {
-    "disposition": "diverges",
-    "note": "Local-scope servers are looked up in ~/.claude.json under the real working directory, then the repository root. Deliberate: Windows uses the same keys, because no checked source says how Claude Code spells the project key on Windows (CC-12 limits), so its spelling is not guessed.",
-    "sites": [
-      {
-        "file": "src/harnesses/claude/resources.ts",
-        "symbol": "claudeMcp"
-      },
-      {
-        "file": "src/harnesses/claude/settings.ts",
-        "symbol": "claudeConfigFile"
-      }
-    ]
-  },
   "CC-13": {
     "disposition": "diverges",
     "note": "Managed settings are read from the managed-settings.json file and managed-settings.d drop-ins. Not reproducible in Pi: MDM and server-managed settings cannot be read from disk, and hooks in skill or subagent frontmatter are not imported, because Pi has no skill activation or subagent events (CC-57). Deliberate: plugin hooks are not imported, because rosetta loads no harness's plugins; they are reported unsupported.",

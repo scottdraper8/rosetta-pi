@@ -67,24 +67,6 @@
       }
     ]
   },
-  "GK-5": {
-    "disposition": "diverges",
-    "note": "[mcp_servers.<name>] listings from $GROK_HOME/config.toml and .grok/config.toml from cwd up to the repo root, with enabled = false and disabled_mcp_servers marked disabled. Deliberate: Grok's Claude and Cursor compatibility sources are not read: .mcp.json and .cursor/mcp.json in those directories are reported as unsupported when present, and Claude's MCP sources and ~/.cursor/mcp.json get no diagnostic.",
-    "sites": [
-      {
-        "file": "src/harnesses/grok/resources.ts",
-        "symbol": "grokMcp"
-      },
-      {
-        "file": "src/harnesses/grok/resources.ts",
-        "symbol": "servers"
-      },
-      {
-        "file": "src/harnesses/grok/profile.ts",
-        "symbol": "MCP"
-      }
-    ]
-  },
   "GK-6": {
     "disposition": "diverges",
     "note": "Config [hooks] layers (both requirements.toml, config.toml, both managed_config.toml), ~/.grok/hooks, hooks-paths targets and .grok/hooks from the repo root down to cwd load, with disabled-hooks and the managed-only pin applied. Project .grok/config.toml files contribute no hooks, as in Grok. A repository git cannot open (a .git file naming no repository, or a repository owned by another user that no safe.directory entry in the system or global git config admits) loads no project hooks and is reported. Not reproducible in Pi: a signed ~/.grok/requirements.toml always loads as requirements/user, and team_hooks.json never loads as enforced, because neither server signature can be verified; the MDM pin cannot be read from disk; and agent hooks have no Pi counterpart. Deliberate: the per-project form of a disable is not emulated, because Grok's stored format is unknown, so names match in every project; team_hooks.json and Cursor hooks.json entries are Cursor-format hooks, which rosetta does not run; plugin hooks are not read, because rosetta loads no harness's plugins; and Claude settings hooks are run once by the Claude Code harness instead. Each of these is reported unsupported.",

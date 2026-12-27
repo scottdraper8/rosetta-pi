@@ -3,7 +3,7 @@ import { codexHome } from "./config.js";
 import { codexGoals } from "./goals.js";
 import { codexHooks } from "./hooks.js";
 import { target } from "./profile.js";
-import { codexCommands, codexMcp, codexRules, codexSkills } from "./resources.js";
+import { codexCommands, codexRules, codexSkills } from "./resources.js";
 
 export const codex: Harness & { target: typeof target } = {
   id: "codex",
@@ -14,7 +14,6 @@ export const codex: Harness & { target: typeof target } = {
   rulesOnAccess: () => ({ items: [], diagnostics: [] }),
   skills: codexSkills,
   commands: codexCommands,
-  mcp: codexMcp,
   hooks: codexHooks,
   goals: codexGoals,
 };

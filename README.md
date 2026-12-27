@@ -1,8 +1,8 @@
 # rosetta-pi
 
 A [Pi](https://pi.dev) extension that loads Claude Code, Codex, Grok Build and Antigravity
-configuration into Pi: rules, skills, commands and hooks, a listing of their MCP servers, and their
-goals. It also adds session goals and a few commands other harnesses have.
+configuration into Pi: rules, skills, commands, hooks and goals. It also adds session goals and a
+few commands other harnesses have.
 
 ## Install
 
@@ -51,7 +51,7 @@ The decision gates project-scope hooks, project skill folders and project comman
 gates hooks that the harness itself withholds until a folder is trusted: in sessions with a UI,
 every Claude Code settings hook (user and managed ones included), and every Grok hook outside
 `managed_config.toml` and `/etc/grok/requirements.toml` unless Grok's folder trust is off or Pi was
-started in `$HOME` or a filesystem root. Rules, context files and MCP listings are not gated: like
+started in `$HOME` or a filesystem root. Rules and context files are not gated: like
 Pi's own `AGENTS.md` and `CLAUDE.md`, they load whatever the trust state.
 
 When the project is undecided, Pi has a UI, and something is withheld, Rosetta asks once at session
@@ -407,13 +407,9 @@ goal records where its source conversation is stored, and the `goal` tool report
 folder; the rules loaded with their triggers, and the rules skipped with the reason; the skill
 folders with their skill counts and the ones withheld for trust; the commands; the duplicates left
 out; the hooks that run, the ones that run once as another harness's copy, and the ones withheld
-for trust; hooks not run or not run as written, with the reason; the MCP servers configured for
-each harness, marking which are present in Pi and which their own harness disables; and any discovery
-problems. It suggests `/reload` when skills or commands changed on disk.
-
-A server counts as present in Pi when it is in `<agent dir>/mcp.json`, in `.pi/mcp.json` when Pi
-trusts the project, or registered by another extension. Rosetta lists harness MCP servers; it does
-not add them to Pi. The arrow and page keys scroll the panel, and Escape or Enter closes it.
+for trust; hooks not run or not run as written, with the reason; and any discovery problems. It
+suggests `/reload` when skills or commands changed on disk. The arrow and page keys scroll the
+panel, and Escape or Enter closes it.
 
 ## Other commands
 
@@ -435,7 +431,7 @@ All harnesses:
 - Harnesses without a `Stop` continuation cap get Rosetta's cap of 8.
 - Project skills and commands wait for Rosetta's trust decision even where the harness loads them
   without one.
-- Harness MCP servers are listed, not imported into Pi.
+- Harness MCP servers are not imported into Pi.
 
 Claude Code: plugin skills, commands, hooks and MCP servers are not imported, and `claudeMd` from
 MDM, registry or server-managed settings is not read. An answer to the external import dialog is

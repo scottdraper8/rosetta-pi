@@ -37,8 +37,6 @@
         "codex-rs/apply-patch/src/lib.rs": "884ca75703d38ce477053ca70747fc27e2eefa97",
         "codex-rs/apply-patch/src/parser.rs": "619532c8a58119e5d23c1cd2b1b3b0606200b0e2",
         "codex-rs/codex-home/src/instructions/mod.rs": "a16ad668af3c19f3d8bc148109b055da3594e8a6",
-        "codex-rs/codex-mcp/src/rmcp_client.rs": "9dfa90bb355385020c21171481d52e6400919a89",
-        "codex-rs/config/src/config_toml.rs": "b876e30558a38220c61b82437209fca24d25f95e",
         "codex-rs/config/src/loader/mod.rs": "2ce5530c1bcce7a3e7c5e2c62dcb7d40c94ed104",
         "codex-rs/config/src/project_root_markers.rs": "3061dacc6b793cc33265a81ed704d8369240bbfc",
         "codex-rs/config/src/state.rs": "dfeddeaae2fbb52279a8aa47af863a903be56f14",
@@ -279,40 +277,6 @@
         }
       ],
       "limits": "This rests on finding nothing in the source (grep over codex-rs at the tag). The shipped binary was not inspected, and the shallow clone has no commit history to search. The docs page states the intended format, not what the build does.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
-    },
-    {
-      "id": "CX-6",
-      "claim": "Codex reads mcp_servers (a map of name to server config with stdio command/args/env/env_vars/cwd or url/bearer_token_env_var/http_headers, plus enabled, required, etc.) from the merged config: system /etc/codex/config.toml, $CODEX_HOME/config.toml, selected profiles, trusted project .codex/config.toml, and -c overrides. mcp_servers is not on the project-config denylist. Server names may contain '.', since the validator allows [a-zA-Z0-9_:@/.-].",
-      "status": "supported",
-      "evidence": [
-        {
-          "artifact": "codex-repo",
-          "file": "codex-rs/config/src/config_toml.rs",
-          "locator": "codex-rs/config/src/config_toml.rs:310",
-          "quote": "pub mcp_servers: HashMap<String, McpServerConfig>,"
-        },
-        {
-          "artifact": "codex-repo",
-          "file": "codex-rs/codex-mcp/src/rmcp_client.rs",
-          "locator": "codex-rs/codex-mcp/src/rmcp_client.rs:1243",
-          "quote": "let re = regex_lite::Regex::new(r\"^[a-zA-Z0-9_:@/.-]+$\")?;"
-        },
-        {
-          "artifact": "codex-repo",
-          "file": "codex-rs/config/src/loader/mod.rs",
-          "locator": "codex-rs/config/src/loader/mod.rs:165",
-          "quote": "const PROJECT_LOCAL_CONFIG_DENYLIST: &[&str] = &[\n    \"openai_base_url\",\n    \"chatgpt_base_url\",\n    \"apps_mcp_product_sku\","
-        },
-        {
-          "artifact": "codex-repo",
-          "file": "codex-rs/config/src/loader/mod.rs",
-          "locator": "codex-rs/config/src/loader/mod.rs:199",
-          "quote": "/// - system    `/etc/codex/config.toml` (Unix) or"
-        }
-      ],
-      "limits": "No later filter that drops project-layer mcp_servers was found, but the search was not exhaustive. The enabled=false semantics were not traced past the struct field.",
       "verification": "ledger",
       "reviewedAt": "2026-12-23T15:45:00Z"
     },

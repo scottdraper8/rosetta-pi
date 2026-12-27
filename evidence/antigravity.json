@@ -79,15 +79,6 @@
       "reviewedAt": "2026-12-24T22:30:00Z",
       "reviewNote": "Vendor documentation page fetched as markdown and read in full against AG-10; every quote citing it is present in this body."
     },
-    "antigravity-docs-mcp": {
-      "kind": "docs",
-      "url": "https://antigravity.google/docs/mcp.md",
-      "retrieved": "2026-12-21",
-      "normalization": "markdown-v1",
-      "sha256": "ff96d998428e659cc61b9856c0fba910e3f8459b2084b54c33649cc753dc92d4",
-      "reviewedAt": "2026-12-21T12:00:00Z",
-      "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
-    },
     "antigravity-docs-migration-workflows-to-skills": {
       "kind": "docs",
       "url": "https://antigravity.google/docs/migration/workflows-to-skills.md",
@@ -418,54 +409,6 @@
       ],
       "limits": "No doc names '.agent/workflows'; it is plausible through the legacy folder alias but unverified.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
-    },
-    {
-      "id": "AG-11",
-      "claim": "MCP servers are configured in ~/.gemini/config/mcp_config.json and the workspace file <workspace>/.agents/mcp_config.json, under the key mcpServers. The file is read as HuJSON: a leading UTF-8 BOM is dropped, and comments and trailing commas are accepted.",
-      "status": "partial",
-      "evidence": [
-        {
-          "artifact": "antigravity-docs-mcp",
-          "locator": "MCP configuration locations",
-          "quote": "*   **Global configuration**: `~/.gemini/config/mcp_config.json`, which applies to all your projects.\n*   **Workspace configuration**: `<workspace>/.agents/mcp_config.json`, which applies only to that workspace."
-        },
-        {
-          "artifact": "antigravity-docs-mcp",
-          "locator": "MCP configuration locations",
-          "quote": "Enabled [plugins](/docs/plugins) can also add MCP servers (defined in a plugin’s `<plugin-root>/mcp_config.json` file; see [Build plugins](/docs/build-plugins#mcp-servers))."
-        },
-        {
-          "artifact": "antigravity-docs-mcp",
-          "locator": "Remote servers",
-          "quote": "Set the server’s endpoint in `serverUrl` (`url` also works). The legacy HTTP+SSE transport and the `httpUrl` and `sseUrl` fields aren’t supported."
-        },
-        {
-          "artifact": "agy-darwin-arm64",
-          "view": "disassembly",
-          "locator": "utils/mcp.extractSpecsFromBytes @0x1016d8c10; instruction 0x1016d8c34 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (the config bytes from McpManager.getSpecsFromConfig via ExtractSpecsFromJSON are standardized before json.Unmarshal)",
-          "quote": "1016d8c34: bl\t0x1016d8b40 ; utils/mcp/mcp.standardizeJSON"
-        },
-        {
-          "artifact": "agy-darwin-arm64",
-          "view": "disassembly",
-          "locator": "utils/mcp.standardizeJSON @0x1016d8b40; instruction 0x1016d8b98 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (a leading EF BB BF is dropped: 0xefbb is compared at 0x1016d8b90, then byte 0xbf)",
-          "quote": "1016d8b98: cmp\tw4, #0xbf"
-        },
-        {
-          "artifact": "agy-darwin-arm64",
-          "view": "disassembly",
-          "locator": "utils/mcp.standardizeJSON @0x1016d8b40; instruction 0x1016d8bc8 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
-          "quote": "1016d8bc8: bl\t0x1010141f0 ; google3/third_party/golang/github_com/tailscale/hujson/v/v0/hujson.Standardize"
-        },
-        {
-          "artifact": "agy-darwin-arm64",
-          "locator": "embedded CLI changelog text in rodata, 1.6.2 entry (file offset 0x5dab1d4); the runtime loader already standardized the file in 1.6.1",
-          "quote": "Fixed `agy mcp` commands rejecting an `mcp_config.json` that contains comments, trailing commas, or a UTF-8 byte order mark."
-        }
-      ],
-      "limits": "~/.gemini/antigravity/mcp_config.json and ~/.gemini/antigravity-cli/mcp_config.json are not documented as config locations; they may be legacy paths, not traced in code. No evidence of a `servers` key upstream was found.",
-      "verification": "test",
       "reviewedAt": "2026-12-24T22:30:00Z"
     },
     {

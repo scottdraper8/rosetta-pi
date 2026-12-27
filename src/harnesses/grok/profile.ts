@@ -79,14 +79,9 @@ export const COMMANDS = {
   sessionVariables: ["SESSION_ID", "CLAUDE_SESSION_ID"],
 } as const;
 
-export const MCP = {
-  claims: ["GK-5"],
-  configFile: "config.toml",
-  projectConfig: ".grok/config.toml",
-  serversKey: "mcp_servers",
-  disabledKey: "disabled_mcp_servers",
-  enabledKey: "enabled",
-  declined: [".mcp.json", ".cursor/mcp.json"],
+export const CONFIG = {
+  claims: ["GK-2", "GK-3"],
+  file: "config.toml",
 } as const;
 
 export type GrokEvent =

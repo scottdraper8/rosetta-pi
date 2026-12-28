@@ -68,6 +68,25 @@ function json(value: unknown): Fetched {
   };
 }
 
+const captureArtifact = {
+  kind: "capture",
+  binary: "cli",
+  captured: "2026-12-21",
+  script: "scripts/capture/grok.ts",
+  files: { "lifecycle.json": sha("capture") },
+  reviewedAt,
+  reviewNote,
+} as const;
+
+const installedArtifact = {
+  kind: "installed",
+  binary: "cli",
+  root: "~/.grok/docs/user-guide",
+  files: { "10-hooks.md": sha("guide") },
+  reviewedAt,
+  reviewNote,
+} as const;
+
 type Route = Fetched | Error | (() => Fetched);
 function fake(routes: Record<string, Route>): Fetch & { calls: string[] } {
   const calls: string[] = [];
@@ -173,6 +192,8 @@ test("each artifact kind matching its reviewed identity is unchanged, exit 0", a
           reviewedAt,
           reviewNote,
         },
+        run: { ...captureArtifact, version: "1.2.3" },
+        guide: { ...installedArtifact, version: "1.2.3" },
       }),
     ],
     deps(fetcher, { devDependencies: { pkg: "1.0.0" } }),
@@ -181,10 +202,12 @@ test("each artifact kind matching its reviewed identity is unchanged, exit 0", a
     results.map((r) => [r.artifact, r.outcome]),
     [
       ["cli", "unchanged"],
+      ["guide", "unchanged"],
       ["page", "unchanged"],
       ["pin", "unchanged"],
       ["pkg", "unchanged"],
       ["repo", "unchanged"],
+      ["run", "unchanged"],
     ],
   );
   assert.equal(exitCode(results), 0);
@@ -513,4 +536,45 @@ test("the watch has no acceptance or write mode", async () => {
     [...source.matchAll(/appendFile\(([^,]+),/g)].map((m) => m[1]),
     ["process.env.GITHUB_STEP_SUMMARY"],
   );
+});
+
+test("a capture or installed file recorded from another version than its binary requires recording again, exit 1", async () => {
+  const binary = {
+    kind: "binary",
+    name: "grok",
+    version: "1.2.4",
+    platform: "macos-aarch64",
+    url: "https://x.ai/cli/grok-1.2.4-macos-aarch64",
+    sha256: sha("binary"),
+    watch: { versionUrl: "https://x.ai/cli/stable", pattern: "^([0-9]+\\.[0-9]+\\.[0-9]+)\\s*$" },
+    reviewedAt,
+    reviewNote,
+  } as const;
+  const fetcher = fake({
+    "https://x.ai/cli/stable": {
+      status: 200,
+      contentType: "text/plain",
+      body: Buffer.from("1.2.4\n"),
+    },
+  });
+  const results = await check(
+    [
+      ledger({
+        cli: binary,
+        run: { ...captureArtifact, version: "1.2.3" },
+        guide: { ...installedArtifact, version: "1.2.3" },
+      }),
+    ],
+    deps(fetcher),
+  );
+  const bound = results.filter((r) => r.artifact !== "cli");
+  assert.deepEqual(
+    bound.map((r) => [r.artifact, r.outcome]),
+    [
+      ["guide", "review-required"],
+      ["run", "review-required"],
+    ],
+  );
+  for (const result of bound) assert.match(result.detail, /record it again/);
+  assert.equal(exitCode(results), 1);
 });

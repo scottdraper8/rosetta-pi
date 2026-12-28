@@ -405,7 +405,7 @@ export const antigravityHooks: HookProtocol = {
   outputLimitBytes: OUTPUT.outputLimitBytes,
   asyncConcurrency: undefined,
   parse,
-  continuation: () => ({ max: CONTINUATION.max, reset: CONTINUATION.reset }),
+  continuation: () => ({ max: CONTINUATION.max, reset: CONTINUATION.reset, consultAtCap: true }),
   sessionSource: (reason) => reason,
   endReason: (reason) => reason,
 };

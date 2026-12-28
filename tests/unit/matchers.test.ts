@@ -68,7 +68,7 @@ describe("hook matcher grammars", () => {
     );
   });
 
-  test("GK-10: Grok matchers: '' and '*' match all; the exact-list alphabet splits on | or comma with surrounding spaces ignored; anything else is an unanchored regex (oracle: Grok 1.0.116 user guide, Matcher Syntax)", async () => {
+  test("GK-10: Grok matchers: '' and '*' match all; the exact-list alphabet splits on | or comma with surrounding spaces ignored; anything else is an unanchored regex (oracle: Grok 2.0.30 user guide, Matcher Syntax)", async () => {
     await check(
       "grok",
       [

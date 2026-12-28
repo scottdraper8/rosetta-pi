@@ -1,0 +1,322 @@
+{
+  "scenario": "hook-cwd",
+  "grok": "2.0.30",
+  "cwd": "<project>/pkg/inner",
+  "prompt": "Run the shell command `pwd` once and reply with its output only.",
+  "files": {
+    "notes.txt": "hello\n",
+    "pkg/inner/keep.txt": "x\n"
+  },
+  "hookFile": ".grok/hooks/capture.json",
+  "hookConfig": {
+    "hooks": {
+      "SessionStart": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node>",
+              "args": [
+                "<recorder>"
+              ],
+              "env": {
+                "CAPTURE_DIR": "<records>",
+                "CAPTURE_HANDLER_MARK": "handler-env"
+              }
+            }
+          ]
+        }
+      ],
+      "PreToolUse": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node>",
+              "args": [
+                "<recorder>"
+              ],
+              "env": {
+                "CAPTURE_DIR": "<records>",
+                "CAPTURE_HANDLER_MARK": "handler-env"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "hooks": [
+    {
+      "event": "session_start",
+      "index": 0,
+      "cwd": "<project>",
+      "env": {
+        "CAPTURE_HANDLER_MARK": "handler-env",
+        "CLAUDE_PROJECT_DIR": "<project>",
+        "GROK_HOOK_EVENT": "session_start",
+        "GROK_HOOK_NAME": "project/capture:session_start[0].hooks[0]",
+        "GROK_SESSION_ID": "<uuid>",
+        "GROK_WORKSPACE_ROOT": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "hookEventName": "session_start",
+        "sessionId": "<uuid>",
+        "cwd": "<project>/pkg/inner",
+        "workspaceRoot": "<project>",
+        "timestamp": "<timestamp>",
+        "permissionMode": "default",
+        "source": "new",
+        "hook_event_name": "SessionStart",
+        "session_id": "<uuid>",
+        "permission_mode": "default"
+      }
+    },
+    {
+      "event": "pre_tool_use",
+      "index": 0,
+      "cwd": "<project>",
+      "env": {
+        "CAPTURE_HANDLER_MARK": "handler-env",
+        "CLAUDE_PROJECT_DIR": "<project>",
+        "GROK_HOOK_EVENT": "pre_tool_use",
+        "GROK_HOOK_NAME": "project/capture:pre_tool_use[0].hooks[0]",
+        "GROK_SESSION_ID": "<uuid>",
+        "GROK_WORKSPACE_ROOT": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "hookEventName": "pre_tool_use",
+        "sessionId": "<uuid>",
+        "cwd": "<project>/pkg/inner",
+        "workspaceRoot": "<project>",
+        "timestamp": "<timestamp>",
+        "transcriptPath": "<grok-home>/agent-host/projects/<encoded-project>-pkg-inner/agent-transcripts/<uuid>/<uuid>.jsonl",
+        "permissionMode": "bypassPermissions",
+        "toolName": "run_terminal_command",
+        "toolUseId": "call-<uuid>-0\nfc_<uuid>_0",
+        "toolInput": {
+          "command": "pwd",
+          "description": "Print working directory"
+        },
+        "toolInputTruncated": false,
+        "hook_event_name": "PreToolUse",
+        "session_id": "<uuid>",
+        "transcript_path": "<grok-home>/agent-host/projects/<encoded-project>-pkg-inner/agent-transcripts/<uuid>/<uuid>.jsonl",
+        "permission_mode": "bypassPermissions",
+        "tool_name": "run_terminal_command",
+        "tool_input": {
+          "command": "pwd",
+          "description": "Print working directory"
+        },
+        "tool_use_id": "call-<uuid>-0\nfc_<uuid>_0"
+      }
+    }
+  ],
+  "messages": [
+    {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "<uuid>",
+      "apiKeySource": "oauth",
+      "model": "grok-4.7",
+      "cwd": "<project>/pkg/inner",
+      "permissionMode": "bypassPermissions",
+      "tools": [
+        "run_terminal_command",
+        "read_file",
+        "search_replace",
+        "list_dir",
+        "grep",
+        "todo_write",
+        "spawn_subagent",
+        "search_tool",
+        "use_tool",
+        "send_feedback",
+        "write",
+        "exit_plan_mode",
+        "ask_user_question",
+        "web_search",
+        "image_gen",
+        "image_edit",
+        "image_to_video",
+        "reference_to_video",
+        "web_fetch",
+        "Delete",
+        "glob"
+      ],
+      "slash_commands": [
+        "compact",
+        "always-approve",
+        "context",
+        "hooks-trust",
+        "hooks-list",
+        "hooks-add",
+        "hooks-remove",
+        "hooks-untrust",
+        "session-info",
+        "feedback",
+        "deep-research",
+        "workflow",
+        "build-with-ai",
+        "builtin:imagine",
+        "builtin:imagine-video",
+        "builtin:loop",
+        "code-review",
+        "create-skill",
+        "create-workflow",
+        "goal",
+        "learn",
+        "long-running-background-tasks",
+        "migrate-workflow",
+        "resume-claude",
+        "resume-codex",
+        "resume-cursor",
+        "resume-grok",
+        "skill-design-principles",
+        "statusline",
+        "threejs-frame-conventions"
+      ],
+      "mcp_servers": [],
+      "skills": [
+        "build-with-ai",
+        "builtin:imagine",
+        "builtin:imagine-video",
+        "builtin:loop",
+        "code-review",
+        "create-skill",
+        "create-workflow",
+        "goal",
+        "learn",
+        "long-running-background-tasks",
+        "migrate-workflow",
+        "resume-claude",
+        "resume-codex",
+        "resume-cursor",
+        "resume-grok",
+        "skill-design-principles",
+        "statusline",
+        "threejs-frame-conventions"
+      ],
+      "uuid": "<uuid>"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "id": "msg_0",
+        "type": "message",
+        "role": "assistant",
+        "model": "grok-4.7",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": "The user wants me to run the shell command `pwd` once and reply with its output only.",
+            "signature": ""
+          },
+          {
+            "type": "tool_use",
+            "id": "call-<uuid>-0\nfc_<uuid>_0",
+            "name": "run_terminal_command",
+            "input": {
+              "command": "pwd",
+              "description": "Print working directory"
+            }
+          }
+        ],
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "usage": {
+          "input_tokens": "<number>",
+          "output_tokens": "<number>",
+          "cache_read_input_tokens": "<number>",
+          "cache_creation_input_tokens": "<number>"
+        }
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>"
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "type": "tool_result",
+            "tool_use_id": "call-<uuid>-0\nfc_<uuid>_0",
+            "content": "{\"type\":\"Bash\",\"output\":[47,112,114,105,118,97,116,101,47,118,97,114,47,102,111,108,100,101,114,115,47,119,55,47,114,98,52,57,95,121,103,110,55,103,122,103,57,106,119,52,118,102,122,98,49,100,103,56,48,48,48,48,103,110,47,84,47,114,111,115,101,116,116,97,45,103,114,111,107,45,99,97,112,116,117,114,101,45,113,65,98,107,80,99,47,112,114,111,106,101,99,116,47,112,107,103,47,105,110,110,101,114,10],\"output_for_prompt\":\"<project>/pkg/inner\\n\",\"exit_code\":0,\"command\":\"pwd\",\"truncated\":false,\"signal\":null,\"timed_out\":false,\"description\":\"Print working directory\",\"current_dir\":\"\",\"output_file\":\"\",\"total_bytes\":103}",
+            "is_error": false
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "id": "msg_1",
+        "type": "message",
+        "role": "assistant",
+        "model": "grok-4.7",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": "The user asked me to reply with the output only.",
+            "signature": ""
+          },
+          {
+            "type": "text",
+            "text": "<project>/pkg/inner"
+          }
+        ],
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "usage": {
+          "input_tokens": "<number>",
+          "output_tokens": "<number>",
+          "cache_read_input_tokens": "<number>",
+          "cache_creation_input_tokens": "<number>"
+        }
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>"
+    },
+    {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "duration_ms": "<number>",
+      "duration_api_ms": "<number>",
+      "num_turns": 2,
+      "result": "<project>/pkg/inner",
+      "stop_reason": "end_turn",
+      "total_cost_usd": "<number>",
+      "usage": {
+        "input_tokens": "<number>",
+        "output_tokens": "<number>",
+        "cache_read_input_tokens": "<number>",
+        "cache_creation_input_tokens": "<number>",
+        "server_tool_use": {
+          "web_search_requests": 0
+        }
+      },
+      "modelUsage": {
+        "grok-4.7": {
+          "inputTokens": "<number>",
+          "outputTokens": "<number>",
+          "cacheReadInputTokens": "<number>",
+          "cacheCreationInputTokens": "<number>",
+          "webSearchRequests": 0,
+          "costUSD": 0,
+          "contextWindow": 256000
+        }
+      },
+      "session_id": "<uuid>",
+      "uuid": "<uuid>"
+    }
+  ]
+}

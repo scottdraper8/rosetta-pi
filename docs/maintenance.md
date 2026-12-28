@@ -42,6 +42,29 @@ Artifact kinds and the identity the watch compares:
 | `docs` | `url`, `retrieved`, `normalization`, sha256 of the normalized body | the same normalization of the current body, which must be `text/markdown` or `text/plain` |
 | `binary` | `name`, `version`, `platform`, `url`, `member`, sha256 of the reviewed file | the version named by the vendor's pointer (`watch.versionUrl`, the single version captured by every match of `watch.pattern`); binaries are not downloaded |
 | `local` | a `package.json` key path and the npm artifact it must equal | the pinned version in `package.json` |
+| `capture` | the `binary` artifact and `version` it ran, `captured` date, the `script` that records it, sha256 of each file under `evidence/captures/<name>/` | the version of its `binary` artifact; once that moves on, the capture must be recorded again |
+| `installed` | the `binary` artifact and `version` that installed it, the `root` it was read from, sha256 of each cited file | the version of its `binary` artifact, as for `capture` |
+
+A `capture` artifact holds what a real run of the pinned harness did. `scripts/capture/grok.ts`
+runs each scenario with `grok -p` in a scratch git project, with `HOME` set to a scratch folder,
+a scrubbed environment and its own leader socket, records every hook's input and reply through
+`scripts/capture/recorder.mjs`, and writes the normalized result (paths, ids, timestamps and
+volatile numbers replaced by placeholders) to `evidence/captures/grok-capture/<scenario>.json`. It
+then rewrites the artifact's `version`, `captured` date and file hashes. Resource scenarios lay
+out instruction files, skills, commands and agents, optionally with no repository, no trust grant,
+`core.worktree` or a scratch `GROK_HOME`, and record `grok inspect --json` and the init message of
+a `grok -p` run instead of hooks. Run it with scenario names to record only those, after installing
+the binary version the ledger names and signing in:
+
+```sh
+node scripts/capture/grok.ts lifecycle file-tools
+```
+
+Hook scenarios use the signed-in account's model quota; `grok inspect` uses none. When the watch
+reports a new Grok version, review the binary artifact, install that version, record every scenario
+again, and review the claims and tests that cite a changed capture. An `installed` artifact names
+files a harness installs beside its binary, such as Grok's user guide in
+`~/.grok/docs/user-guide`; review them against the binary version that wrote them.
 
 `markdown-v1` normalization: decode UTF-8, drop a byte-order mark, convert CRLF and CR to LF, strip
 trailing spaces and tabs from every line, drop trailing blank lines, end with one LF.
@@ -55,11 +78,14 @@ node scripts/check-evidence.ts
 
 `--ledger-only` validates the ledger files against the schema and checks that ids are well formed,
 unique and filed under their system, that every cited artifact and file exists, and that every
-artifact and file is cited. Evidence names a `file` exactly when its artifact is `git` or `npm`,
-`view` appears only on binary evidence, no claim cites a `local` pin, and each `local` pin names an
-`npm` artifact of the same package. The full check also validates the conformance files, requires
-exactly one conformance entry per claim, filed under its system, for a claim that exists, checks
-that every site's file exists and declares its symbol, that test
+artifact and file is cited. Evidence names a `file` exactly when its artifact is `git`, `npm`,
+`capture` or `installed`, `view` appears only on binary evidence, no claim cites a `local` pin, and
+each `local` pin names an `npm` artifact of the same package. A `capture` or `installed` artifact
+names a `binary` artifact at its own version; a capture's folder holds exactly its listed files,
+each with its recorded sha256, and every quote that cites one is in it. The full check also
+validates the conformance files, requires exactly one conformance entry per claim, filed under its
+system, for a claim that exists, checks that every site's file exists and declares its symbol, that
+test
 titles and sensitivity mutants name only known ids, that every `verification: "test"` claim
 has a test, and that each `src/harnesses/<system>/profile.ts` `target` names the version or revision
 of one of its ledger's binary, npm or git artifacts and, as `docsRetrieved`, the latest `retrieved`

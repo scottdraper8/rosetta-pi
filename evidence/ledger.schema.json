@@ -36,7 +36,9 @@
         { "$ref": "#/$defs/npm" },
         { "$ref": "#/$defs/docs" },
         { "$ref": "#/$defs/binary" },
-        { "$ref": "#/$defs/local" }
+        { "$ref": "#/$defs/local" },
+        { "$ref": "#/$defs/capture" },
+        { "$ref": "#/$defs/installed" }
       ]
     },
     "git": {
@@ -165,6 +167,50 @@
         "reviewedAt": { "$ref": "#/$defs/timestamp" },
         "reviewNote": { "$ref": "#/$defs/reviewNote" }
       }
+    },
+    "capture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "binary",
+        "version",
+        "captured",
+        "script",
+        "files",
+        "reviewedAt",
+        "reviewNote"
+      ],
+      "properties": {
+        "kind": { "const": "capture" },
+        "binary": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+        "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "captured": { "$ref": "#/$defs/date" },
+        "script": { "type": "string", "pattern": "^scripts/capture/[a-z0-9-]+\\.ts$" },
+        "files": { "$ref": "#/$defs/fileHashes" },
+        "reviewedAt": { "$ref": "#/$defs/timestamp" },
+        "reviewNote": { "$ref": "#/$defs/reviewNote" }
+      }
+    },
+    "installed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "binary", "version", "root", "files", "reviewedAt", "reviewNote"],
+      "properties": {
+        "kind": { "const": "installed" },
+        "binary": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+        "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "root": { "type": "string", "pattern": "^~/\\S+[^/]$" },
+        "files": { "$ref": "#/$defs/fileHashes" },
+        "reviewedAt": { "$ref": "#/$defs/timestamp" },
+        "reviewNote": { "$ref": "#/$defs/reviewNote" }
+      }
+    },
+    "fileHashes": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^[^/\\s][^\\s]*[^/\\s]$" },
+      "additionalProperties": { "$ref": "#/$defs/sha256" }
     },
     "claim": {
       "type": "object",

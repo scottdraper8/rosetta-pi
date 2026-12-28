@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { relative } from "node:path";
 import { asRecord } from "../../shared.js";
 import type { MapBack, PiToolCall, PiToolResult, ToolView, ToolViewContext } from "../types.js";
 import { OUTPUT, PAYLOAD, TOOL_INPUTS, TOOLS } from "./profile.js";
@@ -76,12 +77,14 @@ function view(
   part: number | undefined,
   mapBack: ToolView["mapBack"],
   known: ViewFacts,
+  file = false,
 ): ToolView {
   const shown: ToolView = {
     name,
     input,
     matchNames: [name, ...(TOOLS.aliases[name] ?? [])],
     part,
+    ...(file && known.absolutePath !== undefined ? { resolvedPath: known.absolutePath } : {}),
     mapBack,
   };
   facts.set(shown, known);
@@ -118,6 +121,7 @@ export function grokToolViews(call: PiToolCall, ctx: ToolViewContext): ToolView[
       const timeout = num(input.timeout);
       const shown = defined({
         [k.command]: str(input.command),
+        [k.description]: str(input.description) ?? "",
         [k.timeout]: timeout === undefined ? undefined : timeout * 1000,
       });
       return [
@@ -125,18 +129,26 @@ export function grokToolViews(call: PiToolCall, ctx: ToolViewContext): ToolView[
           TOOLS.names.bash as string,
           shown,
           undefined,
-          (updated) =>
-            wholesale(
+          (updated) => {
+            const record = asRecord(updated);
+            const missing =
+              record &&
+              TOOL_INPUTS.required.run_terminal_command.find(
+                (key) => record[key] === undefined || record[key] === null,
+              );
+            if (missing) return fail(OUTPUT.schemaRefusal(`missing field \`${missing}\``));
+            return wholesale(
               updated,
               {},
               {
                 [k.command]: setString("command", k.command),
                 [k.timeout]: setNumber("timeout", k.timeout, 1000),
-                [k.description]: () => undefined,
+                [k.description]: setString("description", k.description),
                 [k.isBackground]: only(k.isBackground, [false]),
                 [k.blockUntilMs]: only(k.blockUntilMs, []),
               },
-            ),
+            );
+          },
           known(undefined),
         ),
       ];
@@ -166,6 +178,7 @@ export function grokToolViews(call: PiToolCall, ctx: ToolViewContext): ToolView[
               },
             ),
           known(input.path),
+          true,
         ),
       ];
     }
@@ -187,6 +200,7 @@ export function grokToolViews(call: PiToolCall, ctx: ToolViewContext): ToolView[
               },
             ),
           known(input.path),
+          true,
         ),
       ];
     }
@@ -199,7 +213,6 @@ export function grokToolViews(call: PiToolCall, ctx: ToolViewContext): ToolView[
           [k.path]: str(input.path),
           [k.oldString]: str(edit.oldText),
           [k.newString]: str(edit.newText),
-          [k.replaceAll]: false,
         });
         return view(
           TOOLS.names.edit as string,
@@ -233,6 +246,7 @@ export function grokToolViews(call: PiToolCall, ctx: ToolViewContext): ToolView[
             return ok({ ...current, path, edits: list });
           },
           known(input.path),
+          true,
         );
       });
     }
@@ -282,24 +296,32 @@ export function grokToolViews(call: PiToolCall, ctx: ToolViewContext): ToolView[
               },
             ),
           known(input.path ?? "."),
+          true,
         ),
       ];
     }
     case "find":
     case "ls": {
       const k = TOOL_INPUTS.list_dir;
-      const shown = defined({ [k.path]: str(input.path) });
-      const hidden = call.name === "find" ? ["pattern", "limit"] : ["limit"];
+      const find = call.name === "find";
+      const shown = defined({
+        [k.pattern]: find ? str(input.pattern) : TOOL_INPUTS.listAll,
+        [k.path]: str(input.path),
+      });
       return [
         view(
           TOOLS.names[call.name] as string,
           shown,
           undefined,
           (updated, current) =>
-            wholesale(updated, keep(current, hidden), {
+            wholesale(updated, keep(current, find ? ["pattern", "limit"] : ["limit"]), {
               [k.path]: setString("path", k.path),
+              [k.pattern]: find
+                ? setString("pattern", k.pattern)
+                : only(k.pattern, [TOOL_INPUTS.listAll]),
             }),
           known(input.path ?? "."),
+          true,
         ),
       ];
     }
@@ -340,16 +362,18 @@ function bashResult(shown: ToolView, result: PiToolResult, cwd: string): Record<
   const exit = EXIT_STATUS.exec(result.text);
   const timedOut = !exit && result.isError && TIMEOUT_STATUS.test(result.text);
   const output = result.text.replace(EXIT_STATUS, "").replace(TIMEOUT_STATUS, "");
+  const exitCode = exit ? Number(exit[1]) : result.isError && !timedOut ? 1 : 0;
+  const k = TOOL_INPUTS.run_terminal_command;
   return {
     type: "Bash",
     output: bytes(output),
-    output_for_prompt: result.text,
-    exit_code: exit ? Number(exit[1]) : result.isError && !timedOut ? 1 : 0,
-    command: shown.input[TOOL_INPUTS.run_terminal_command.command] ?? "",
+    output_for_prompt: JSON.stringify({ output, exitCode }),
+    exit_code: exitCode,
+    command: shown.input[k.command] ?? "",
     truncated: truncatedOutput(result),
     signal: null,
     timed_out: timedOut,
-    description: null,
+    description: shown.input[k.description] ?? "",
     current_dir: cwd,
     output_file: "",
     total_bytes: encoder.encode(output).length,
@@ -366,8 +390,24 @@ function errorVariant(
 
 const NOT_FOUND = /ENOENT|not found|no such file/i;
 const IS_DIRECTORY = /EISDIR|is a directory/i;
-const NOT_DIRECTORY = /ENOTDIR|not a directory/i;
 const PERMISSION = /EACCES|EPERM|permission denied/i;
+const READ_NOTICE = /\n\n\[(?:Showing lines \d+-\d+ of \d+[^\]]*|\d+ more lines in file[^\]]*)\]$/;
+
+function lines(text: string): string[] {
+  const parts = text.split("\n");
+  if (parts.at(-1) === "") parts.pop();
+  return parts;
+}
+
+function numbered(text: string, first: number): string {
+  const shown = lines(text).map((line, index) => {
+    const number = first + index;
+    return index === 0 || number % OUTPUT.readMarkEvery === 0
+      ? `${number}${OUTPUT.readMark}${line}`
+      : line;
+  });
+  return shown.map((line) => `${line}\n`).join("");
+}
 
 function readResult(shown: ToolView, result: PiToolResult, path: string | undefined) {
   if (result.isError) {
@@ -382,22 +422,60 @@ function readResult(shown: ToolView, result: PiToolResult, path: string | undefi
     );
     return { type: "ReadFile", [variant]: result.text };
   }
+  const raw = result.text.replace(READ_NOTICE, "");
+  const offset = num(shown.input[TOOL_INPUTS.read_file.offset]);
   const truncation = asRecord(details(result)?.truncation);
-  const lineCount = result.text ? result.text.split("\n").length : 0;
+  const content = numbered(raw, offset ?? 1);
   return {
     type: "ReadFile",
-    FileContent: defined({
-      content: result.text,
+    FileContent: {
+      content,
+      content_concise: content,
       absolute_path: path ?? "",
-      offset: num(shown.input[TOOL_INPUTS.read_file.offset]) ?? 1,
-      limit: num(shown.input[TOOL_INPUTS.read_file.limit]),
-      raw_output: result.text,
-      total_lines: num(truncation?.totalLines) ?? lineCount,
-    }),
+      offset: offset ?? null,
+      raw_output: raw,
+      total_lines: num(truncation?.totalLines) ?? lines(raw).length,
+    },
   };
 }
 
-function editResult(shown: ToolView, result: PiToolResult, path: string | undefined) {
+interface EditSpot {
+  oldLine: number;
+  newLine: number;
+  before: string;
+  after: string;
+  prefix: string;
+}
+
+function spot(original: string, oldText: string, shift: number): EditSpot | undefined {
+  const at = original.indexOf(oldText);
+  if (at < 0 || oldText === "") return undefined;
+  const all = lines(original);
+  const startLine = original.slice(0, at).split("\n").length - 1;
+  const endLine = startLine + oldText.split("\n").length - 1;
+  const lineStart = original.lastIndexOf("\n", at - 1) + 1;
+  const span = OUTPUT.editContextLines;
+  const around = (from: number, to: number) =>
+    all
+      .slice(Math.max(0, from), Math.max(0, to))
+      .map((line) => `${line}\n`)
+      .join("");
+  return {
+    oldLine: startLine + 1,
+    newLine: startLine + 1 + shift,
+    before: around(startLine - span, startLine),
+    after: around(endLine + 1, endLine + 1 + span),
+    prefix: original.slice(lineStart, at),
+  };
+}
+
+function editResult(
+  shown: ToolView,
+  call: PiToolCall,
+  result: PiToolResult,
+  path: string | undefined,
+) {
+  const shownPath = path ?? "";
   if (result.isError) {
     const variant = errorVariant(
       result.text,
@@ -408,64 +486,117 @@ function editResult(shown: ToolView, result: PiToolResult, path: string | undefi
       ],
       "InvalidInput",
     );
-    return { type: "SearchReplace", [variant]: { message: result.text, file_path: path ?? "" } };
+    return { type: "SearchReplace", [variant]: { message: result.text, file_path: shownPath } };
   }
-  const write = shown.name === TOOLS.names.write;
-  const edit = TOOL_INPUTS.search_replace;
+  const original = call.originalContent ?? "";
+  const entry = (oldString: string, newString: string, at: EditSpot | undefined) => ({
+    old_string: oldString,
+    old_line: at?.oldLine ?? 1,
+    new_string: newString,
+    new_line: at?.newLine ?? 1,
+    context_before: at?.before ?? "",
+    context_after: at?.after ?? "",
+    line_prefix: at?.prefix ?? "",
+  });
+  if (shown.name === TOOLS.names.write) {
+    const content = str(shown.input[TOOL_INPUTS.write.content]) ?? "";
+    const created = call.pathExisted === false;
+    const message = created ? OUTPUT.writeCreated(shownPath) : OUTPUT.writeReplaced(shownPath);
+    return {
+      type: "SearchReplace",
+      EditsApplied: {
+        old_string: original,
+        new_string: content,
+        tool_output_for_prompt: message,
+        tool_output_for_prompt_concise: message,
+        absolute_path: shownPath,
+        edits: { details: [entry(original, content, undefined)] },
+      },
+    };
+  }
+  const k = TOOL_INPUTS.search_replace;
+  const oldString = str(shown.input[k.oldString]) ?? "";
+  const newString = str(shown.input[k.newString]) ?? "";
+  const earlier = (Array.isArray(call.input.edits) ? call.input.edits : [])
+    .slice(0, shown.part ?? 0)
+    .map((raw) => asRecord(raw) ?? {});
+  const at = original.indexOf(oldString);
+  const shift = earlier.reduce((sum, edit) => {
+    const from = str(edit.oldText) ?? "";
+    const to = str(edit.newText) ?? "";
+    const where = original.indexOf(from);
+    return where >= 0 && where < at ? sum + to.split("\n").length - from.split("\n").length : sum;
+  }, 0);
   return {
     type: "SearchReplace",
     EditsApplied: {
-      old_string: write ? "" : (shown.input[edit.oldString] ?? ""),
-      new_string: write
-        ? (shown.input[TOOL_INPUTS.write.content] ?? "")
-        : (shown.input[edit.newString] ?? ""),
-      tool_output_for_prompt: result.text,
-      absolute_path: path ?? "",
-      edits: { details: [] },
+      old_string: oldString,
+      new_string: newString,
+      tool_output_for_prompt: OUTPUT.editApplied(shownPath),
+      tool_output_for_prompt_concise: OUTPUT.editAppliedConcise(shownPath),
+      absolute_path: shownPath,
+      edits: { details: [entry(oldString, newString, spot(original, oldString, shift))] },
     },
   };
 }
 
-function grepResult(result: PiToolResult) {
+const NOTICE = /\n\n\[[^\n]*\]$/;
+
+function grepResult(shown: ToolView, result: PiToolResult, path: string, root: string) {
+  if (result.isError) return result.text;
   const none = result.text.trim() === "No matches found";
-  const files = new Map<string, Array<{ line_number: number; content: string }>>();
-  let count = 0;
-  if (!none) {
-    for (const line of result.text.split("\n")) {
-      const match = /^(.+?):(\d+): (.*)$/.exec(line);
-      if (!match) continue;
-      const [, file, lineNumber, content] = match as unknown as [string, string, string, string];
-      count++;
-      files.set(file, [...(files.get(file) ?? []), { line_number: Number(lineNumber), content }]);
-    }
+  const files = new Map<string, Array<{ lineNumber: number; content: string }>>();
+  const output = none ? [] : lines(result.text.replace(NOTICE, ""));
+  let matched = 0;
+  const below = relative(root, path).split("\\").join("/");
+  for (const line of output) {
+    const match = /^(.+?):(\d+): (.*)$/.exec(line);
+    if (!match) continue;
+    const [, file, lineNumber, content] = match as unknown as [string, string, string, string];
+    const name = below === "" ? `./${file}` : `${below}/${file}`;
+    matched++;
+    files.set(name, [...(files.get(name) ?? []), { lineNumber: Number(lineNumber), content }]);
   }
   return {
-    type: "GrepSearch",
-    stdout: bytes(none ? "" : result.text),
-    stderr: [],
-    exit_code: none ? 1 : result.isError ? 2 : 0,
-    match_count: count,
-    file_matches: [...files].map(([path, matches]) => ({ path, matches })),
+    success: {
+      pattern: shown.input[TOOL_INPUTS.grep.pattern] ?? "",
+      path,
+      outputMode: OUTPUT.grepOutputMode,
+      workspaceResults: {
+        [root]: {
+          content: {
+            matches: [...files].map(([file, matches]) => ({ file, matches })),
+            totalLines: output.length,
+            totalMatchedLines: matched,
+          },
+        },
+      },
+    },
   };
 }
 
-function listResult(result: PiToolResult, path: string | undefined) {
-  if (result.isError) {
-    const variant = errorVariant(
-      result.text,
-      [
-        [NOT_FOUND, "NotFound"],
-        [NOT_DIRECTORY, "NotADirectory"],
-        [PERMISSION, "PermissionDenied"],
-      ],
-      "Error",
-    );
-    return { type: "ListDir", [variant]: result.text };
-  }
-  return { type: "ListDir", Content: { content: result.text, absolute_root_path: path ?? "" } };
+const EMPTY_LIST = /^(?:\(empty directory\)|No files found matching pattern)$/;
+
+function listResult(shown: ToolView, result: PiToolResult, path: string) {
+  if (result.isError) return result.text;
+  const text = result.text.replace(NOTICE, "").trim();
+  const files = EMPTY_LIST.test(text) ? [] : lines(text);
+  return {
+    success: {
+      pattern: shown.input[TOOL_INPUTS.list_dir.pattern] ?? TOOL_INPUTS.listAll,
+      path,
+      files,
+      totalFiles: files.length,
+    },
+  };
 }
 
-function taggedResult(shown: ToolView, call: PiToolCall, result: PiToolResult): unknown {
+function taggedResult(
+  shown: ToolView,
+  call: PiToolCall,
+  result: PiToolResult,
+  root: string,
+): unknown {
   const known = facts.get(shown);
   const path = known?.absolutePath;
   if (call.mcp) return result.text;
@@ -476,12 +607,12 @@ function taggedResult(shown: ToolView, call: PiToolCall, result: PiToolResult): 
       return readResult(shown, result, path);
     case "write":
     case "edit":
-      return editResult(shown, result, path);
+      return editResult(shown, call, result, path);
     case "grep":
-      return grepResult(result);
+      return grepResult(shown, result, path ?? known?.cwd ?? root, root);
     case "find":
     case "ls":
-      return listResult(result, path);
+      return listResult(shown, result, path ?? known?.cwd ?? root);
     default:
       return result.text;
   }
@@ -491,8 +622,9 @@ export function toolResult(
   shown: ToolView,
   call: PiToolCall,
   result: PiToolResult,
+  root: string,
 ): { value: unknown; truncated: boolean } {
-  const value = taggedResult(shown, call, result);
+  const value = taggedResult(shown, call, result, root);
   const size = encoder.encode(JSON.stringify(value) ?? "").length;
   return size > PAYLOAD.toolResultCapBytes
     ? { value: result.text, truncated: true }
@@ -515,7 +647,13 @@ export function replacementText(call: PiToolCall, value: unknown): string | unde
   if (!record || !path) return undefined;
   let current: unknown = record;
   for (const key of path) current = asRecord(current)?.[key];
-  return decoded(current);
+  const text = decoded(current);
+  if (text === undefined || tag !== OUTPUT.bashTag) return text;
+  try {
+    return str(asRecord(JSON.parse(text))?.output) ?? text;
+  } catch {
+    return text;
+  }
 }
 
 const size = (value: unknown) => encoder.encode(JSON.stringify(value) ?? "").length;

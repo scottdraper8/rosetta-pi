@@ -79,6 +79,8 @@ export interface ScanPolicy {
   descendPastSkill: boolean;
   skipHidden: boolean;
   skipNames: readonly string[];
+  /** Folders under which no skill is taken. */
+  skipPaths?: readonly string[];
   followSymlinks: boolean;
   versionedPackages: boolean;
 }
@@ -307,7 +309,11 @@ export interface EventData {
       | undefined;
   };
   stop?: { active: boolean; count: number };
-  interrupt?: { cause: "user" | "prompt-blocked" | "hook-halt" | "shutdown" };
+  interrupt?: {
+    cause: "user" | "prompt-blocked" | "hook-halt" | "shutdown";
+    /** The handler that blocked the prompt or stopped the agent, and its reason. */
+    by?: { handler: HookHandler; reason: string } | undefined;
+  };
   compaction?: {
     reason: SessionBeforeCompactEvent["reason"];
     customInstructions: string | undefined;
@@ -332,6 +338,8 @@ export interface ToolView {
   input: Readonly<Record<string, unknown>>;
   matchNames: readonly string[];
   part: number | undefined;
+  /** The absolute path a file tool opens, or the folder a search reads. */
+  resolvedPath?: string;
   mapBack(updated: unknown, current: Readonly<Record<string, unknown>>): MapBack;
 }
 
@@ -434,6 +442,8 @@ export interface PolicyContext {
 export interface ContinuationCap {
   max: number | undefined;
   reset: "tool-call" | "prompt";
+  /** Whether stop hooks still run once the cap is reached; their replies are then ignored. */
+  consultAtCap: boolean;
 }
 
 export interface HookProtocol {
@@ -475,6 +485,12 @@ export interface HookProtocol {
     result: ExecResult,
   ): HookOutcome;
   continuation(env: Readonly<Record<string, string | undefined>>): ContinuationCap;
+  /** What the model reads as the result of a call a hook stopped the agent at; the stop reason when absent. */
+  haltedCallText?: string;
+  /** The message that carries a stop hook's feedback to the model, one line per feedback text. */
+  stopFeedback?(text: string): string;
+  /** How a refused rewrite reads to the model, given why the rewritten input was refused. */
+  rewriteRefusal?(problem: string): string;
   sessionSource(reason: SessionStartEvent["reason"] | "compact"): string;
   endReason(reason: SessionShutdownEvent["reason"]): string;
 }

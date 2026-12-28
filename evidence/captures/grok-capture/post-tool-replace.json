@@ -1,0 +1,336 @@
+{
+  "scenario": "post-tool-replace",
+  "grok": "2.0.30",
+  "cwd": "<project>",
+  "prompt": "Run the shell command `cat notes.txt` once and reply with its output only.",
+  "files": {
+    "notes.txt": "hello\n"
+  },
+  "hookFile": ".grok/hooks/capture.json",
+  "hookConfig": {
+    "hooks": {
+      "PostToolUse": [
+        {
+          "matcher": "run_terminal_command",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node>",
+              "args": [
+                "<recorder>"
+              ],
+              "env": {
+                "CAPTURE_DIR": "<records>",
+                "CAPTURE_HANDLER_MARK": "handler-env"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "hooks": [
+    {
+      "event": "post_tool_use",
+      "index": 0,
+      "cwd": "<project>",
+      "env": {
+        "CAPTURE_HANDLER_MARK": "handler-env",
+        "CLAUDE_PROJECT_DIR": "<project>",
+        "GROK_HOOK_EVENT": "post_tool_use",
+        "GROK_HOOK_NAME": "project/capture:post_tool_use[0].hooks[0]",
+        "GROK_SESSION_ID": "<uuid>",
+        "GROK_WORKSPACE_ROOT": "<project>"
+      },
+      "reply": {
+        "stdout": {
+          "hookSpecificOutput": {
+            "hookEventName": "PostToolUse",
+            "updatedToolOutput": "REPLACED-BY-CAPTURE-HOOK"
+          }
+        }
+      },
+      "payload": {
+        "hookEventName": "post_tool_use",
+        "sessionId": "<uuid>",
+        "cwd": "<project>",
+        "workspaceRoot": "<project>",
+        "timestamp": "<timestamp>",
+        "transcriptPath": "<grok-home>/agent-host/projects/<encoded-project>/agent-transcripts/<uuid>/<uuid>.jsonl",
+        "permissionMode": "bypassPermissions",
+        "toolName": "run_terminal_command",
+        "toolUseId": "call-<uuid>-0\nfc_<uuid>_0",
+        "toolInput": {
+          "command": "cat notes.txt",
+          "description": "Print notes.txt contents"
+        },
+        "toolResult": {
+          "type": "Bash",
+          "output": [
+            104,
+            101,
+            108,
+            108,
+            111,
+            10
+          ],
+          "output_for_prompt": "{\"output\":\"hello\\n\",\"exitCode\":0}",
+          "exit_code": 0,
+          "command": "cat notes.txt",
+          "truncated": false,
+          "signal": null,
+          "timed_out": false,
+          "description": "Print notes.txt contents",
+          "current_dir": "<project>",
+          "output_file": "",
+          "total_bytes": "<number>"
+        },
+        "toolInputTruncated": false,
+        "toolResultTruncated": false,
+        "durationMs": "<number>",
+        "isBackgrounded": false,
+        "hook_event_name": "PostToolUse",
+        "session_id": "<uuid>",
+        "transcript_path": "<grok-home>/agent-host/projects/<encoded-project>/agent-transcripts/<uuid>/<uuid>.jsonl",
+        "permission_mode": "bypassPermissions",
+        "tool_name": "run_terminal_command",
+        "tool_input": {
+          "command": "cat notes.txt",
+          "description": "Print notes.txt contents"
+        },
+        "tool_response": {
+          "type": "Bash",
+          "output": [
+            104,
+            101,
+            108,
+            108,
+            111,
+            10
+          ],
+          "output_for_prompt": "{\"output\":\"hello\\n\",\"exitCode\":0}",
+          "exit_code": 0,
+          "command": "cat notes.txt",
+          "truncated": false,
+          "signal": null,
+          "timed_out": false,
+          "description": "Print notes.txt contents",
+          "current_dir": "<project>",
+          "output_file": "",
+          "total_bytes": "<number>"
+        },
+        "tool_use_id": "call-<uuid>-0\nfc_<uuid>_0",
+        "duration_ms": "<number>"
+      }
+    }
+  ],
+  "messages": [
+    {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "<uuid>",
+      "apiKeySource": "oauth",
+      "model": "grok-4.7",
+      "cwd": "<project>",
+      "permissionMode": "bypassPermissions",
+      "tools": [
+        "run_terminal_command",
+        "read_file",
+        "search_replace",
+        "list_dir",
+        "grep",
+        "todo_write",
+        "spawn_subagent",
+        "search_tool",
+        "use_tool",
+        "send_feedback",
+        "write",
+        "exit_plan_mode",
+        "ask_user_question",
+        "web_search",
+        "image_gen",
+        "image_edit",
+        "image_to_video",
+        "reference_to_video",
+        "web_fetch",
+        "Delete",
+        "glob"
+      ],
+      "slash_commands": [
+        "compact",
+        "always-approve",
+        "context",
+        "hooks-trust",
+        "hooks-list",
+        "hooks-add",
+        "hooks-remove",
+        "hooks-untrust",
+        "session-info",
+        "feedback",
+        "deep-research",
+        "workflow",
+        "build-with-ai",
+        "builtin:imagine",
+        "builtin:imagine-video",
+        "builtin:loop",
+        "code-review",
+        "create-skill",
+        "create-workflow",
+        "goal",
+        "learn",
+        "long-running-background-tasks",
+        "migrate-workflow",
+        "resume-claude",
+        "resume-codex",
+        "resume-cursor",
+        "resume-grok",
+        "skill-design-principles",
+        "statusline",
+        "threejs-frame-conventions"
+      ],
+      "mcp_servers": [],
+      "skills": [
+        "build-with-ai",
+        "builtin:imagine",
+        "builtin:imagine-video",
+        "builtin:loop",
+        "code-review",
+        "create-skill",
+        "create-workflow",
+        "goal",
+        "learn",
+        "long-running-background-tasks",
+        "migrate-workflow",
+        "resume-claude",
+        "resume-codex",
+        "resume-cursor",
+        "resume-grok",
+        "skill-design-principles",
+        "statusline",
+        "threejs-frame-conventions"
+      ],
+      "uuid": "<uuid>"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "id": "msg_0",
+        "type": "message",
+        "role": "assistant",
+        "model": "grok-4.7",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": "The user wants me to run `cat notes.txt` once and reply with its output only.",
+            "signature": ""
+          },
+          {
+            "type": "text",
+            "text": "I'll run that command and reply with its output only."
+          },
+          {
+            "type": "tool_use",
+            "id": "call-<uuid>-0\nfc_<uuid>_0",
+            "name": "run_terminal_command",
+            "input": {
+              "command": "cat notes.txt",
+              "description": "Print notes.txt contents"
+            }
+          }
+        ],
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "usage": {
+          "input_tokens": "<number>",
+          "output_tokens": "<number>",
+          "cache_read_input_tokens": "<number>",
+          "cache_creation_input_tokens": "<number>"
+        }
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>"
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "type": "tool_result",
+            "tool_use_id": "call-<uuid>-0\nfc_<uuid>_0",
+            "content": "{\"type\":\"Bash\",\"output\":[104,101,108,108,111,10],\"output_for_prompt\":\"hello\\n\",\"exit_code\":0,\"command\":\"cat notes.txt\",\"truncated\":false,\"signal\":null,\"timed_out\":false,\"description\":\"Print notes.txt contents\",\"current_dir\":\"\",\"output_file\":\"\",\"total_bytes\":6}",
+            "is_error": false
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "id": "msg_1",
+        "type": "message",
+        "role": "assistant",
+        "model": "grok-4.7",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": "The user asked me to reply with the output only.\n\nThe command returned \"REPLACED-BY-CAPTURE-HOOK\".",
+            "signature": ""
+          },
+          {
+            "type": "text",
+            "text": "REPLACED-BY-CAPTURE-HOOK"
+          }
+        ],
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "usage": {
+          "input_tokens": "<number>",
+          "output_tokens": "<number>",
+          "cache_read_input_tokens": "<number>",
+          "cache_creation_input_tokens": "<number>"
+        }
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>"
+    },
+    {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "duration_ms": "<number>",
+      "duration_api_ms": "<number>",
+      "num_turns": 2,
+      "result": "REPLACED-BY-CAPTURE-HOOK",
+      "stop_reason": "end_turn",
+      "total_cost_usd": "<number>",
+      "usage": {
+        "input_tokens": "<number>",
+        "output_tokens": "<number>",
+        "cache_read_input_tokens": "<number>",
+        "cache_creation_input_tokens": "<number>",
+        "server_tool_use": {
+          "web_search_requests": 0
+        }
+      },
+      "modelUsage": {
+        "grok-4.7": {
+          "inputTokens": "<number>",
+          "outputTokens": "<number>",
+          "cacheReadInputTokens": "<number>",
+          "cacheCreationInputTokens": "<number>",
+          "webSearchRequests": 0,
+          "costUSD": 0,
+          "contextWindow": 256000
+        }
+      },
+      "session_id": "<uuid>",
+      "uuid": "<uuid>"
+    }
+  ]
+}

@@ -376,7 +376,7 @@ function postToolUse(
   if (extra) context.push(cap(extra));
   const call = data.tool?.call;
   const current = data.tool?.result?.text;
-  for (const key of REPLY.outputKeys) {
+  for (const key of canBlock ? REPLY.outputKeys : []) {
     const replacement = specific[key];
     if (replacement === undefined || replacement === null || !call) continue;
     if (key === REPLY.mcpOutputKey && !call.mcp) continue;

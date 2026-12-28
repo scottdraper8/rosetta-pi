@@ -1,0 +1,435 @@
+{
+  "scenario": "bash-nonzero",
+  "grok": "2.0.30",
+  "cwd": "<project>",
+  "prompt": "Run the shell command `ls missing-capture-file` once and reply with the exit code only.",
+  "files": {},
+  "hookFile": ".grok/hooks/capture.json",
+  "hookConfig": {
+    "hooks": {
+      "PostToolUse": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node>",
+              "args": [
+                "<recorder>"
+              ],
+              "env": {
+                "CAPTURE_DIR": "<records>",
+                "CAPTURE_HANDLER_MARK": "handler-env"
+              }
+            }
+          ]
+        }
+      ],
+      "PostToolUseFailure": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node>",
+              "args": [
+                "<recorder>"
+              ],
+              "env": {
+                "CAPTURE_DIR": "<records>",
+                "CAPTURE_HANDLER_MARK": "handler-env"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "hooks": [
+    {
+      "event": "post_tool_use",
+      "index": 0,
+      "cwd": "<project>",
+      "env": {
+        "CAPTURE_HANDLER_MARK": "handler-env",
+        "CLAUDE_PROJECT_DIR": "<project>",
+        "GROK_HOOK_EVENT": "post_tool_use",
+        "GROK_HOOK_NAME": "project/capture:post_tool_use[0].hooks[0]",
+        "GROK_SESSION_ID": "<uuid>",
+        "GROK_WORKSPACE_ROOT": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "hookEventName": "post_tool_use",
+        "sessionId": "<uuid>",
+        "cwd": "<project>",
+        "workspaceRoot": "<project>",
+        "timestamp": "<timestamp>",
+        "transcriptPath": "<grok-home>/agent-host/projects/<encoded-project>/agent-transcripts/<uuid>/<uuid>.jsonl",
+        "permissionMode": "bypassPermissions",
+        "toolName": "run_terminal_command",
+        "toolUseId": "call-<uuid>-0\nfc_<uuid>_0",
+        "toolInput": {
+          "command": "ls missing-capture-file",
+          "description": "List a missing file to capture exit code"
+        },
+        "toolResult": {
+          "type": "Bash",
+          "output": [
+            108,
+            115,
+            58,
+            32,
+            109,
+            105,
+            115,
+            115,
+            105,
+            110,
+            103,
+            45,
+            99,
+            97,
+            112,
+            116,
+            117,
+            114,
+            101,
+            45,
+            102,
+            105,
+            108,
+            101,
+            58,
+            32,
+            78,
+            111,
+            32,
+            115,
+            117,
+            99,
+            104,
+            32,
+            102,
+            105,
+            108,
+            101,
+            32,
+            111,
+            114,
+            32,
+            100,
+            105,
+            114,
+            101,
+            99,
+            116,
+            111,
+            114,
+            121,
+            10
+          ],
+          "output_for_prompt": "{\"output\":\"ls: missing-capture-file: No such file or directory\\n\",\"exitCode\":1}",
+          "exit_code": 1,
+          "command": "ls missing-capture-file",
+          "truncated": false,
+          "signal": null,
+          "timed_out": false,
+          "description": "List a missing file to capture exit code",
+          "current_dir": "<project>",
+          "output_file": "",
+          "total_bytes": "<number>"
+        },
+        "toolInputTruncated": false,
+        "toolResultTruncated": false,
+        "durationMs": "<number>",
+        "isBackgrounded": false,
+        "hook_event_name": "PostToolUse",
+        "session_id": "<uuid>",
+        "transcript_path": "<grok-home>/agent-host/projects/<encoded-project>/agent-transcripts/<uuid>/<uuid>.jsonl",
+        "permission_mode": "bypassPermissions",
+        "tool_name": "run_terminal_command",
+        "tool_input": {
+          "command": "ls missing-capture-file",
+          "description": "List a missing file to capture exit code"
+        },
+        "tool_response": {
+          "type": "Bash",
+          "output": [
+            108,
+            115,
+            58,
+            32,
+            109,
+            105,
+            115,
+            115,
+            105,
+            110,
+            103,
+            45,
+            99,
+            97,
+            112,
+            116,
+            117,
+            114,
+            101,
+            45,
+            102,
+            105,
+            108,
+            101,
+            58,
+            32,
+            78,
+            111,
+            32,
+            115,
+            117,
+            99,
+            104,
+            32,
+            102,
+            105,
+            108,
+            101,
+            32,
+            111,
+            114,
+            32,
+            100,
+            105,
+            114,
+            101,
+            99,
+            116,
+            111,
+            114,
+            121,
+            10
+          ],
+          "output_for_prompt": "{\"output\":\"ls: missing-capture-file: No such file or directory\\n\",\"exitCode\":1}",
+          "exit_code": 1,
+          "command": "ls missing-capture-file",
+          "truncated": false,
+          "signal": null,
+          "timed_out": false,
+          "description": "List a missing file to capture exit code",
+          "current_dir": "<project>",
+          "output_file": "",
+          "total_bytes": "<number>"
+        },
+        "tool_use_id": "call-<uuid>-0\nfc_<uuid>_0",
+        "duration_ms": "<number>"
+      }
+    }
+  ],
+  "messages": [
+    {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "<uuid>",
+      "apiKeySource": "oauth",
+      "model": "grok-4.7",
+      "cwd": "<project>",
+      "permissionMode": "bypassPermissions",
+      "tools": [
+        "run_terminal_command",
+        "read_file",
+        "search_replace",
+        "list_dir",
+        "grep",
+        "todo_write",
+        "spawn_subagent",
+        "search_tool",
+        "use_tool",
+        "send_feedback",
+        "write",
+        "exit_plan_mode",
+        "ask_user_question",
+        "web_search",
+        "image_gen",
+        "image_edit",
+        "image_to_video",
+        "reference_to_video",
+        "web_fetch",
+        "Delete",
+        "glob"
+      ],
+      "slash_commands": [
+        "compact",
+        "always-approve",
+        "context",
+        "hooks-trust",
+        "hooks-list",
+        "hooks-add",
+        "hooks-remove",
+        "hooks-untrust",
+        "session-info",
+        "feedback",
+        "deep-research",
+        "workflow",
+        "build-with-ai",
+        "builtin:imagine",
+        "builtin:imagine-video",
+        "builtin:loop",
+        "code-review",
+        "create-skill",
+        "create-workflow",
+        "goal",
+        "learn",
+        "long-running-background-tasks",
+        "migrate-workflow",
+        "resume-claude",
+        "resume-codex",
+        "resume-cursor",
+        "resume-grok",
+        "skill-design-principles",
+        "statusline",
+        "threejs-frame-conventions"
+      ],
+      "mcp_servers": [],
+      "skills": [
+        "build-with-ai",
+        "builtin:imagine",
+        "builtin:imagine-video",
+        "builtin:loop",
+        "code-review",
+        "create-skill",
+        "create-workflow",
+        "goal",
+        "learn",
+        "long-running-background-tasks",
+        "migrate-workflow",
+        "resume-claude",
+        "resume-codex",
+        "resume-cursor",
+        "resume-grok",
+        "skill-design-principles",
+        "statusline",
+        "threejs-frame-conventions"
+      ],
+      "uuid": "<uuid>"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "id": "msg_0",
+        "type": "message",
+        "role": "assistant",
+        "model": "grok-4.7",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": "The user wants me to run a shell command `ls missing-capture-file` once and reply with the exit code only.",
+            "signature": ""
+          },
+          {
+            "type": "text",
+            "text": "I'll run that command and report only the exit code."
+          },
+          {
+            "type": "tool_use",
+            "id": "call-<uuid>-0\nfc_<uuid>_0",
+            "name": "run_terminal_command",
+            "input": {
+              "command": "ls missing-capture-file",
+              "description": "List a missing file to capture exit code"
+            }
+          }
+        ],
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "usage": {
+          "input_tokens": "<number>",
+          "output_tokens": "<number>",
+          "cache_read_input_tokens": "<number>",
+          "cache_creation_input_tokens": "<number>"
+        }
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>"
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "type": "tool_result",
+            "tool_use_id": "call-<uuid>-0\nfc_<uuid>_0",
+            "content": "{\"type\":\"Bash\",\"output\":[108,115,58,32,109,105,115,115,105,110,103,45,99,97,112,116,117,114,101,45,102,105,108,101,58,32,78,111,32,115,117,99,104,32,102,105,108,101,32,111,114,32,100,105,114,101,99,116,111,114,121,10],\"output_for_prompt\":\"ls: missing-capture-file: No such file or directory\\n\",\"exit_code\":1,\"command\":\"ls missing-capture-file\",\"truncated\":false,\"signal\":null,\"timed_out\":false,\"description\":\"List a missing file to capture exit code\",\"current_dir\":\"\",\"output_file\":\"\",\"total_bytes\":52}",
+            "is_error": false
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "id": "msg_1",
+        "type": "message",
+        "role": "assistant",
+        "model": "grok-4.7",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": "The user asked me to reply with the exit code only.\n\nThe exit code was 1.",
+            "signature": ""
+          },
+          {
+            "type": "text",
+            "text": "1"
+          }
+        ],
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "usage": {
+          "input_tokens": "<number>",
+          "output_tokens": "<number>",
+          "cache_read_input_tokens": "<number>",
+          "cache_creation_input_tokens": "<number>"
+        }
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>"
+    },
+    {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "duration_ms": "<number>",
+      "duration_api_ms": "<number>",
+      "num_turns": 2,
+      "result": "1",
+      "stop_reason": "end_turn",
+      "total_cost_usd": "<number>",
+      "usage": {
+        "input_tokens": "<number>",
+        "output_tokens": "<number>",
+        "cache_read_input_tokens": "<number>",
+        "cache_creation_input_tokens": "<number>",
+        "server_tool_use": {
+          "web_search_requests": 0
+        }
+      },
+      "modelUsage": {
+        "grok-4.7": {
+          "inputTokens": "<number>",
+          "outputTokens": "<number>",
+          "cacheReadInputTokens": "<number>",
+          "cacheCreationInputTokens": "<number>",
+          "webSearchRequests": 0,
+          "costUSD": 0,
+          "contextWindow": 256000
+        }
+      },
+      "session_id": "<uuid>",
+      "uuid": "<uuid>"
+    }
+  ]
+}

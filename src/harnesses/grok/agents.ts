@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { basename, extname, join } from "node:path";
-import { asRecord, isDirectory, isFile, realOrResolved } from "../../shared.js";
+import { asRecord, isDirectory, isFile } from "../../shared.js";
 import type {
   AgentFile,
   AgentModel,
@@ -11,8 +11,8 @@ import type {
   Scope,
 } from "../types.js";
 import { homePath, readToml, workspace } from "./paths.js";
-import { AGENT_MODEL, AGENT_TOOLS, AGENTS, CONFIG, HOME, SUBAGENTS, TOOLS } from "./profile.js";
-import { configRoots, fileKey } from "./resources.js";
+import { AGENT_MODEL, AGENT_TOOLS, AGENTS, CONFIG, SUBAGENTS, TOOLS } from "./profile.js";
+import { configRoots } from "./resources.js";
 
 function diagnostic(
   kind: Diagnostic["kind"],
@@ -116,9 +116,16 @@ function mcpInheritanceValid(value: unknown): boolean {
   );
 }
 
+function descriptionOf(value: unknown): string | undefined {
+  if (typeof value === "string") return value;
+  return typeof value === "number" && Number.isFinite(value) ? String(value) : undefined;
+}
+
 function problem(data: Record<string, unknown>): string | undefined {
-  for (const key of [AGENTS.nameKey, AGENTS.descriptionKey])
-    if (typeof data[key] !== "string") return `\`${key}\` is required and must be a string`;
+  if (typeof data[AGENTS.nameKey] !== "string")
+    return `\`${AGENTS.nameKey}\` is required and must be a string`;
+  if (descriptionOf(data[AGENTS.descriptionKey]) === undefined)
+    return `\`${AGENTS.descriptionKey}\` is required and must be a string or a number`;
   for (const [key, allowed] of Object.entries(AGENTS.enums)) {
     const value = data[key];
     if (isSet(value) && !(typeof value === "string" && allowed.includes(value)))
@@ -159,7 +166,7 @@ function nativeTools(entry: string): readonly string[] | undefined {
   const pi = Object.entries(TOOLS.names)
     .filter(([, grok]) => grok === name)
     .map(([tool]) => tool);
-  return pi.length ? pi : AGENT_TOOLS.hashline[name];
+  return pi.length ? pi : AGENT_TOOLS.native[name];
 }
 
 interface ToolResult {
@@ -168,11 +175,7 @@ interface ToolResult {
   unknown: string[];
 }
 
-function translateTools(
-  allow: readonly string[],
-  deny: readonly string[],
-  mode: string | undefined,
-): ToolResult {
+function translateTools(allow: readonly string[], mode: string | undefined): ToolResult {
   const all: readonly string[] = TOOLS.piBuiltins;
   const unsupported: string[] = [];
   const unknown: string[] = [];
@@ -198,22 +201,13 @@ function translateTools(
         unsupported.push(`tool ${entry}`);
       else unknown.push(entry);
     }
-    if (!unknown.length) {
-      chosen = picked;
-      restricted = true;
-    }
+    chosen = picked;
+    restricted = true;
   }
   const allowed = mode === undefined ? all : (AGENT_TOOLS.capabilityModes[mode] ?? all);
   if (allowed.length < all.length) {
     chosen = new Set([...chosen].filter((tool) => allowed.includes(tool)));
     restricted = true;
-  }
-  for (const entry of deny) {
-    if (AGENT_TOOLS.spawnDirective.test(entry)) {
-      unsupported.push(`spawn rule ${entry}`);
-      continue;
-    }
-    for (const tool of nativeTools(entry) ?? []) restricted = chosen.delete(tool) || restricted;
   }
   return {
     tools: restricted ? all.filter((tool) => chosen.has(tool)) : undefined,
@@ -254,16 +248,22 @@ interface Folder {
 }
 
 function folders(ctx: DiscoveryContext): Folder[] {
-  const home = homePath(ctx);
-  const legacy = join(ctx.homeDir, HOME.defaultDir);
-  const homes = realOrResolved(home) === realOrResolved(legacy) ? [home] : [home, legacy];
   const project = configRoots(ctx, [AGENTS.projectDir], [])
     .filter((group) => group.scope === "project")
     .flatMap((group) => group.paths.map((dir) => ({ dir, scope: group.scope })));
+  return [...project, { dir: join(homePath(ctx), AGENTS.userDir), scope: "user" }];
+}
+
+function bundled(ctx: DiscoveryContext): Diagnostic[] {
+  const dir = join(homePath(ctx), AGENTS.bundledDir);
+  if (!agentFilesIn(dir).length) return [];
   return [
-    ...project,
-    ...homes.map((dir) => ({ dir: join(dir, AGENTS.userDir), scope: "user" as const })),
-    ...homes.map((dir) => ({ dir: join(dir, AGENTS.bundledDir), scope: "user" as const })),
+    diagnostic(
+      "skipped",
+      dir,
+      "agents",
+      "Grok counts these agents as built-in and does not offer them to the model, so they are not registered",
+    ),
   ];
 }
 
@@ -284,7 +284,7 @@ function declined(ctx: DiscoveryContext): Diagnostic[] {
 }
 
 export function grokAgents(ctx: DiscoveryContext): Discovery<AgentFile> {
-  const diagnostics = declined(ctx);
+  const diagnostics = [...declined(ctx), ...bundled(ctx)];
   const subagents = settings(ctx);
   if (!subagents.enabled) {
     diagnostics.push(
@@ -324,17 +324,6 @@ export function grokAgents(ctx: DiscoveryContext): Discovery<AgentFile> {
         continue;
       }
       const name = data[AGENTS.nameKey] as string;
-      if (fileKey(join(dir, `${name}${AGENTS.extension}`)) !== fileKey(path)) {
-        diagnostics.push(
-          diagnostic(
-            "skipped",
-            path,
-            name,
-            `Grok runs an agent by opening ${name}${AGENTS.extension} in its folder, so this file cannot run`,
-          ),
-        );
-        continue;
-      }
       if (scope !== "project" && (AGENTS.builtinNames as readonly string[]).includes(name)) {
         diagnostics.push(
           diagnostic(
@@ -366,26 +355,28 @@ export function grokAgents(ctx: DiscoveryContext): Discovery<AgentFile> {
         continue;
       }
       const allow = toolList(data[AGENT_TOOLS.toolsKey]) as string[] | undefined;
-      const deny = toolList(data[AGENT_TOOLS.deniedKey]) as string[] | undefined;
-      const translated = translateTools(
-        allow ?? [],
-        deny ?? [],
-        capability(data[AGENT_TOOLS.capabilityKey]),
-      );
+      const translated = translateTools(allow ?? [], capability(data[AGENT_TOOLS.capabilityKey]));
       if (translated.unknown.length)
         diagnostics.push(
           diagnostic(
             "skipped",
             path,
             name,
-            `\`${AGENT_TOOLS.toolsKey}\` names ${translated.unknown.join(", ")}, which Grok does not know, so Grok keeps every tool`,
+            `\`${AGENT_TOOLS.toolsKey}\` names ${translated.unknown.join(", ")}, which no Pi tool stands for, so it grants nothing`,
           ),
         );
-      const ids = [modelOf(subagents.models[name]), modelOf(data[AGENT_MODEL.modelKey])].filter(
-        (id): id is string => id !== undefined,
-      );
-      const model: AgentModel | undefined = ids.length
-        ? { providers: AGENT_MODEL.providers, ids: [...new Set(ids)], written: ids.join(", then ") }
+      if (isSet(data[AGENT_TOOLS.deniedKey]))
+        diagnostics.push(
+          diagnostic(
+            "skipped",
+            path,
+            name,
+            `Grok's daemon route does not read \`${AGENT_TOOLS.deniedKey}\`, so it removes no tool`,
+          ),
+        );
+      const id = modelOf(subagents.models[name]) ?? modelOf(data[AGENT_MODEL.modelKey]);
+      const model: AgentModel | undefined = id
+        ? { providers: AGENT_MODEL.providers, ids: [id], written: id }
         : undefined;
       const effort = data[AGENT_MODEL.effortKey];
       const agent: AgentFile = {
@@ -393,7 +384,7 @@ export function grokAgents(ctx: DiscoveryContext): Discovery<AgentFile> {
         path,
         scope,
         name,
-        description: data[AGENTS.descriptionKey] as string,
+        description: descriptionOf(data[AGENTS.descriptionKey]) as string,
         systemPrompt: found.body.trim(),
         unsupported: [...translated.unsupported, ...unsupportedSettings(data)],
       };

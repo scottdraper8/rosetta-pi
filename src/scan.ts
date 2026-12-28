@@ -1,7 +1,7 @@
 import { type Dirent, readdirSync, realpathSync, statSync } from "node:fs";
 import { join } from "node:path";
 import type { ScanPolicy } from "./harnesses/types.js";
-import { isFile } from "./shared.js";
+import { isFile, isWithin } from "./shared.js";
 
 const SEMVER =
   /^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/;
@@ -95,6 +95,7 @@ export function scanSkills(root: string, policy: ScanPolicy): string[] {
     }
     if (visited.has(real)) return;
     visited.add(real);
+    if (policy.skipPaths?.some((path) => isWithin(path, dir))) return;
     let children = childDirs(dir, policy);
     const skill = join(dir, "SKILL.md");
     const isSkill = depth >= 1 && isFile(skill);

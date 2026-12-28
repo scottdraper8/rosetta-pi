@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { matcherSelects } from "../common/matcher.js";
 import type {
   CombinationPolicy,
@@ -151,7 +152,7 @@ function policy(binding: EventBinding, _context: PolicyContext): CombinationPoli
   const gate = event === "PreToolUse" || event === "UserPromptSubmit";
   const atEnd = binding.moment === "session_end";
   return {
-    execution: atEnd ? "parallel" : "sequential",
+    execution: atEnd && event !== "SessionEnd" ? "parallel" : "sequential",
     stopOn: gate ? ["block"] : [],
     blockReason: "first",
     rewrite: "highest-precedence",
@@ -182,23 +183,28 @@ function payload(
   const event = handler.nativeEvent as GrokEvent;
   const facts = EVENTS[event];
   const root = launchSpelling(data.session.cwd, own(handler).root);
+  const atEnd = binding.moment === "session_end";
+  const transcript =
+    data.session.file && existsSync(data.session.file) ? data.session.file : undefined;
+  const mode = event === "SessionStart" ? PAYLOAD.startPermissionMode : PAYLOAD.permissionMode;
   const out: Record<string, unknown> = {
     hookEventName: facts.snake,
-    hook_event_name: event,
     sessionId: data.session.id,
-    session_id: data.session.id,
     cwd: data.session.cwd,
     workspaceRoot: root,
     timestamp: new Date().toISOString(),
-    permissionMode: PAYLOAD.permissionMode,
-    permission_mode: PAYLOAD.permissionMode,
   };
-  if (data.session.file) {
-    out.transcriptPath = data.session.file;
-    out.transcript_path = data.session.file;
+  const snake: Record<string, unknown> = {
+    hook_event_name: event,
+    session_id: data.session.id,
+  };
+  if (transcript) {
+    out.transcriptPath = transcript;
+    snake.transcript_path = transcript;
   }
-  const atEnd = binding.moment === "session_end";
   if (facts.promptId && data.prompt && !atEnd) out.promptId = data.prompt.id;
+  out.permissionMode = mode;
+  snake.permission_mode = mode;
   const call = data.tool?.call;
   const result = data.tool?.result;
   if (facts.matcher === "tool" && view && call) {
@@ -206,10 +212,18 @@ function payload(
     out.toolName = view.name;
     out.toolUseId = call.callId;
     out.toolInput = input.value;
-    out.toolInputTruncated = input.truncated;
-    out.tool_name = view.name;
-    out.tool_use_id = call.callId;
-    out.tool_input = input.value;
+    snake.tool_name = view.name;
+    snake.tool_input = input.value;
+    if (event === "PostToolUse" && result) {
+      const shown = toolResult(view, call, result, root);
+      out.toolResult = shown.value;
+      snake.tool_response = shown.value;
+      out.toolInputTruncated = input.truncated;
+      out.toolResultTruncated = shown.truncated;
+    } else out.toolInputTruncated = input.truncated;
+    snake.tool_use_id = call.callId;
+    if (event === "PreToolUse" && view.resolvedPath !== undefined)
+      out.resolvedPath = view.resolvedPath;
   }
   const lastAssistant = clip(
     data.settle?.lastAssistantText ?? data.turnEnd?.lastAssistantText ?? "",
@@ -218,59 +232,62 @@ function payload(
   switch (event) {
     case "SessionStart":
       out.source = sessionSource(data.session.startReason);
-      if (data.model) out.modelId = data.model;
       break;
     case "UserPromptSubmit":
       out.prompt = data.prompt?.text ?? "";
       break;
     case "PostToolUse":
-      if (view && call && result) {
-        const shown = toolResult(view, call, result);
-        out.toolResult = shown.value;
-        out.toolResultTruncated = shown.truncated;
-        out.tool_response = shown.value;
-      }
-      out.isBackgrounded = false;
       if (result?.durationMs !== undefined) {
         out.durationMs = result.durationMs;
-        out.duration_ms = result.durationMs;
+        snake.duration_ms = result.durationMs;
       }
+      out.isBackgrounded = false;
       break;
     case "PostToolUseFailure":
       out.error = result?.text ?? "";
       out.isInterrupt = false;
-      out.is_interrupt = false;
+      snake.is_interrupt = false;
       if (result?.durationMs !== undefined) {
         out.durationMs = result.durationMs;
-        out.duration_ms = result.durationMs;
+        snake.duration_ms = result.durationMs;
       }
       break;
     case "Stop":
       out.reason = atEnd ? SESSION.sessionStopReason : SESSION.stopReason;
-      out.stopHookActive = data.stop?.active ?? false;
-      out.stop_hook_active = out.stopHookActive;
-      out.lastAssistantMessage = lastAssistant;
-      out.last_assistant_message = lastAssistant;
-      out.backgroundTasks = [];
-      out.sessionCrons = [];
+      out.stopHookActive = atEnd ? false : (data.stop?.active ?? false);
+      snake.stop_hook_active = out.stopHookActive;
+      if (!atEnd) {
+        out.lastAssistantMessage = lastAssistant;
+        out.backgroundTasks = [];
+        out.sessionCrons = [];
+        snake.last_assistant_message = lastAssistant;
+      }
       break;
     case "StopFailure": {
       const details = data.settle?.error?.message;
       out.error = errorClass(data);
       if (details) {
         out.errorDetails = clip(details, PAYLOAD.errorDetailsCap);
-        out.error_details = out.errorDetails;
+        snake.error_details = out.errorDetails;
       }
       out.lastAssistantMessage = lastAssistant;
-      out.last_assistant_message = lastAssistant;
+      snake.last_assistant_message = lastAssistant;
       break;
     }
     case "StopCancelled": {
       const cause = data.interrupt?.cause;
+      const by = data.interrupt?.by;
       out.reason = cancelReason(data);
       if (cause) out.cancelledBy = SESSION.cancelledBy[cause];
-      out.lastAssistantMessage = lastAssistant;
-      out.last_assistant_message = lastAssistant;
+      if (by && by.handler.harness === handler.harness)
+        out.reasonDetails = clip(
+          `${handlerData.get(by.handler)?.runName || by.handler.name}: ${by.reason}`,
+          PAYLOAD.errorDetailsCap,
+        );
+      if (lastAssistant) {
+        out.lastAssistantMessage = lastAssistant;
+        snake.last_assistant_message = lastAssistant;
+      }
       break;
     }
     case "PreCompact":
@@ -281,7 +298,7 @@ function payload(
       out.reason = SESSION.endReason;
       break;
   }
-  return out;
+  return { ...out, ...snake };
 }
 
 function runnerVariables(handler: HookHandler, data: EventData): Record<string, string> {
@@ -344,7 +361,14 @@ export const grokHooks: HookProtocol = {
   outputLimitBytes: OUTPUT.outputLimitBytes,
   asyncConcurrency: undefined,
   parse,
-  continuation: () => ({ max: CONTINUATION.max, reset: CONTINUATION.reset }),
+  continuation: () => ({
+    max: CONTINUATION.max,
+    reset: CONTINUATION.reset,
+    consultAtCap: CONTINUATION.consultAtCap,
+  }),
+  haltedCallText: OUTPUT.haltedCall,
+  stopFeedback: OUTPUT.stopFeedback,
+  rewriteRefusal: OUTPUT.rewriteRefusal,
   sessionSource,
   endReason: () => SESSION.endReason,
 };

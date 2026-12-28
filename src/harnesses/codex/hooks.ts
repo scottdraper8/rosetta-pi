@@ -812,7 +812,7 @@ export const codexHooks: HookProtocol = {
   outputLimitBytes: SPAWN.outputLimitBytes,
   asyncConcurrency: SPAWN.asyncConcurrency,
   parse,
-  continuation: () => ({ max: undefined, reset: "prompt" }),
+  continuation: () => ({ max: undefined, reset: "prompt", consultAtCap: true }),
   sessionSource: (reason) =>
     reason === "compact" ? PAYLOAD.compactSource : PAYLOAD.sources[reason],
   endReason: () => PAYLOAD.sessionEndReason,

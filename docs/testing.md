@@ -80,7 +80,11 @@ Each layer establishes no more than its setup reaches:
   synthetic `ExecResult`s, where a full session adds nothing material to the claim.
 
 No test runs an upstream harness binary. What a harness does upstream is established by the
-ledger; the tests establish that rosetta matches the ledger.
+ledger, including captures of real runs that `scripts/capture/` records locally; the tests
+establish that rosetta matches the ledger. `tests/e2e/grok-captures.test.ts` replays captured Grok
+runs in Pi and compares rosetta's hook input with the recorded input;
+`tests/e2e/grok-resource-captures.test.ts` and `tests/unit/grok-agents.test.ts` lay out a captured
+resource scenario's files and compare what rosetta loads with what `grok inspect` listed.
 
 ## Substitution boundaries
 

@@ -21,7 +21,7 @@ describe("Grok workspace", () => {
     grok = await loadHarness("grok");
   });
 
-  test("X-1@grok GK-2: when core.worktree moves the work tree away from the folder holding .git, Grok reads project rules from the working directory only (oracle: Grok 1.0.116 user guide, Project Rules, 'when a `core.worktree` setting moves the work tree away from the folder that holds its `.git`')", () => {
+  test("X-1@grok GK-2: when core.worktree moves the work tree away from the folder holding .git, Grok reads project rules from the working directory only (oracle: Grok 2.0.30 user guide, Auto-Loading Behavior, 'when a `core.worktree` setting moves the work tree away from the folder that holds its `.git`')", () => {
     const rulesIn = (name: string, moved: boolean) => {
       const repo = env.makeRepo(name);
       env.write(join(repo, "AGENTS.md"), "root rule\n");
@@ -34,7 +34,7 @@ describe("Grok workspace", () => {
     assert.deepEqual(rulesIn("moved", true), ["package rule"]);
   });
 
-  test("X-1@grok GK-6: a repository git cannot open loads no Grok project hooks, and the error is reported (oracle: Grok 1.0.116 user guide, Hook Locations, 'A repository git can't open, such as one a `safe.directory` check refuses, loads no project hooks. Grok reports the error.')", () => {
+  test("X-1@grok GK-6: a repository git cannot open loads no Grok project hooks, and the error is reported (oracle: Grok 2.0.30 user guide, Hook Locations, 'A repository git can't open, such as one a `safe.directory` check refuses, loads no project hooks. Grok reports the error.')", () => {
     const healthy = env.makeRepo("healthy");
     projectHook(healthy, "/bin/true healthy");
     const control = grok.hooks.discover(discoveryContext(env, { cwd: healthy }));
@@ -55,7 +55,7 @@ describe("Grok workspace", () => {
     );
   });
 
-  test("GK-27: on Windows a Grok hook's bare name also tries each PATHEXT extension, a .ps1 runs with -File under PowerShell with -ExecutionPolicy Bypass, a .cmd starts through cmd, and another script fails with a message instead of running (oracle: Grok 1.0.116 custom-hooks reference, command, Windows paragraph)", () => {
+  test("GK-27: on Windows a Grok hook's bare name also tries each PATHEXT extension, a .ps1 runs with -File under PowerShell with -ExecutionPolicy Bypass, a .cmd starts through cmd, and another script fails with a message instead of running (oracle: Grok 2.0.30 user guide, Key Fields, command, 'On Windows, a `.ps1` path or bare name runs with `-File` under the detected PowerShell.', 'Windows starts an `.exe`, `.cmd`, `.bat` or `.com` path or bare name itself.' and 'Grok starts every hook's PowerShell with `-ExecutionPolicy Bypass`')", () => {
     const hooks = join(env.home, "win", "hooks");
     const bin = join(env.home, "win", "bin");
     env.write(join(env.grokHome, "hooks", "guard.CMD"), "@exit /b 2\r\n");
@@ -107,7 +107,7 @@ describe("Grok workspace", () => {
     assert.match(plan(join(hooks, "lint.py"), true).handler.unsupported ?? "", /cannot start/);
   });
 
-  test("GK-3: Grok's bundled skills load from $GROK_HOME/bundled/skills after the user and [skills] paths roots (oracle: Grok 1.0.116 user guide, Bundled and Plugin Skills, 'Bundled skills are cached under `~/.grok/bundled/skills/`')", () => {
+  test("GK-3: Grok's bundled skills load from $GROK_HOME/bundled/skills after the user and [skills] paths roots (oracle: Grok 2.0.30 user guide, Bundled and Plugin Skills, 'Bundled skills are cached under `~/.grok/bundled/skills/`', and Skill Locations, 'then the bundled skills')", () => {
     const user = join(env.grokHome, "skills");
     const bundled = join(env.grokHome, "bundled", "skills");
     env.write(join(user, "mine", "SKILL.md"), "---\nname: mine\ndescription: d\n---\n");

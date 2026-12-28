@@ -111,7 +111,7 @@ describe("Grok timeouts", () => {
     return found;
   };
 
-  test("GK-24: defaults are 5 s, 600 s for Stop, PostToolUse and PostToolUseFailure, and 30 s for UserPromptSubmit (oracle: Grok 1.0.116 user guide, Key Fields and PostToolUse Output)", () => {
+  test("GK-24: defaults are 5 s, 600 s for Stop, PostToolUse and PostToolUseFailure, and 30 s for UserPromptSubmit (oracle: Grok 2.0.30 user guide, Key Fields, PostToolUse Output, 'The hook inherits the 600-second gate default', and UserPromptSubmit Decision Control, 'The default timeout for this event is 30 seconds')", () => {
     assert.equal(handler("/bin/true gk-default").timeoutMs, 5_000);
     assert.equal(handler("/bin/true gk-post").timeoutMs, 600_000);
     assert.equal(handler("/bin/true gk-post-failure").timeoutMs, 600_000);
@@ -119,12 +119,12 @@ describe("Grok timeouts", () => {
     assert.equal(handler("/bin/true gk-prompt").timeoutMs, 30_000);
   });
 
-  test("GK-24: fractional seconds are accepted and 0 keeps the default (oracle: Grok 1.0.116 user guide, Key Fields)", () => {
+  test("GK-24: fractional seconds are accepted and 0 keeps the default (oracle: Grok 2.0.30 user guide, Key Fields, 'any non-negative number such as `1.5`' and 'A `timeout` of `0` keeps the default.')", () => {
     assert.equal(handler("/bin/true gk-fraction").timeoutMs, 1_500);
     assert.equal(handler("/bin/true gk-zero").timeoutMs, 5_000);
   });
 
-  test("X-22@grok: SessionEnd hooks get 1.5 s by default (oracle: Grok 1.0.116 user guide, Stop Decision Control)", () => {
+  test("X-22@grok: SessionEnd hooks get 1.5 s by default (oracle: Grok 2.0.30 user guide, Stop Decision Control, each `SessionEnd` hook's own timeout, 'default 1.5s')", () => {
     assert.equal(deadlineMs(grok, handler("/bin/true gk-end")), 1_500);
   });
 });

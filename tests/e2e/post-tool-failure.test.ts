@@ -51,7 +51,7 @@ async function runTool(name: string, args: Parameters<typeof toolTurn>[1]) {
   return { session, counts };
 }
 
-test("CX-11 GK-31 CC-31: a bash call that exits non-zero fires Codex PostToolUse, Grok PostToolUse and Claude PostToolUseFailure (oracles: codex-rs/core/src/tools/registry.rs:1132 with shell success_for_logging = true; Grok 1.0.116 guide, Hook Events; Claude hooks docs, PostToolUseFailure)", async () => {
+test("CX-11 GK-31 CC-31: a bash call that exits non-zero fires Codex PostToolUse, Grok PostToolUse and Claude PostToolUseFailure (oracles: codex-rs/core/src/tools/registry.rs:1132 with shell success_for_logging = true; Grok 2.0.30 user guide, Hook Events, 'a non-zero `run_terminal_command` exit', and grok 2.0.30 capture bash-nonzero, post_tool_use for exit_code 1; Claude hooks docs, PostToolUseFailure)", async () => {
   const { session, counts } = await runTool("bash", { command: "exit 3" });
   assert.equal(session.observed.toolResults[0]?.isError, true, "precondition: Pi reports an error");
   assert.deepEqual(counts, {

@@ -74,7 +74,7 @@ test('X-20@codex X-24@codex: a trusted mcp_tool PreToolUse hook rosetta cannot r
   writeCodexUserHooks(env, {});
 });
 
-test("GK-36: an http PreToolUse hook rosetta cannot run blocks the call with failClosed (oracle: Grok 1.0.116 user guide, Key Fields failClosed)", async () => {
+test("GK-36: an http PreToolUse hook rosetta cannot run blocks the call with failClosed (oracle: Grok 2.0.30 user guide, Key Fields, failClosed, 'A timeout, a crash, a spawn failure, or a reply it could not read')", async () => {
   grokHookFile(env, "unsupported", {
     PreToolUse: [
       { matcher: "Bash", hooks: [{ type: "http", url: unreachable, failClosed: true }] },

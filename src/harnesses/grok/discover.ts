@@ -633,6 +633,27 @@ export function discover(ctx: HookDiscoveryContext): HookDiscovery {
       });
   }
 
+  const userConfig = layers.find((layer) => layer.label === "user")?.file;
+  const { claude, cursor } = DECLINED_HOOKS;
+  const claudeOn = !compatOff(userConfig, claude.vendor);
+  const readClaude = (dir: string, label: (stem: string) => string, scope: Scope) => {
+    if (!claudeOn) return;
+    for (const file of claude.files) {
+      const path = join(dir, file);
+      if (!isFile(path)) continue;
+      collector.readFile({
+        label: label(basename(file, SOURCES.extension)),
+        path,
+        dir: ws.root,
+        scope,
+        tier: SOURCES.hookFileTier,
+        enforced: false,
+        beforeTrust: false,
+      });
+    }
+  };
+  readClaude(ctx.homeDir, global, "user");
+
   if (ws.unopenable !== undefined && !ws.noProjectHooks)
     collector.note(
       "invalid",
@@ -641,23 +662,16 @@ export function discover(ctx: HookDiscoveryContext): HookDiscovery {
       `no project hooks load: git cannot open the repository (${ws.unopenable})`,
     );
   if (!ws.noProjectHooks && ws.unopenable === undefined) {
-    for (const dir of ws.dirs) {
+    const projectLabel = (dir: string) => {
       const below = relative(ws.root, dir).split("\\").join("/");
-      collector.readDir(
-        join(dir, SOURCES.projectHooksDir),
-        (stem) => `${SOURCES.projectPrefix}/${below ? `${below}/` : ""}${stem}`,
-        "project",
-      );
-    }
+      return (stem: string) => `${SOURCES.projectPrefix}/${below ? `${below}/` : ""}${stem}`;
+    };
+    for (const dir of ws.dirs)
+      collector.readDir(join(dir, SOURCES.projectHooksDir), projectLabel(dir), "project");
+    for (const dir of ws.dirs) readClaude(dir, projectLabel(dir), "project");
   }
 
-  const userConfig = layers.find((layer) => layer.label === "user")?.file;
-  const { claude, cursor } = DECLINED_HOOKS;
-  const claudeDirs = [ctx.homeDir, ...(ws.noProjectHooks ? [] : ws.dirs)];
   const declined = [
-    ...(compatOff(userConfig, claude.vendor)
-      ? []
-      : claudeDirs.flatMap((dir) => claude.files.map((file) => join(dir, file)))),
     ...(compatOff(userConfig, cursor.vendor)
       ? []
       : [ctx.homeDir, ws.root].flatMap((dir) => cursor.files.map((file) => join(dir, file)))),
@@ -669,7 +683,7 @@ export function discover(ctx: HookDiscoveryContext): HookDiscovery {
         "unsupported",
         path,
         undefined,
-        "Grok reads hooks from this file; rosetta leaves Claude settings to the Claude harness and does not read Cursor or team hooks",
+        "Grok reads hooks from this file; rosetta does not read Cursor or team hooks",
       );
 
   return finish(collector, ctx, ws, layers, home);

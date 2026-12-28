@@ -3,7 +3,7 @@
 
 # Rosetta Pi
 
-[![Pi](https://img.shields.io/badge/Pi-1.11.0+-ff79c6?labelColor=6272a4)](https://pi.dev)
+[![Pi](https://img.shields.io/badge/Pi-1.11.0+-ff79c6?logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NjAgNTYwIj48cGF0aCBmaWxsPSJ3aGl0ZSIgZD0iTTQyMCAyODBIMjgwVjE0MEgxNDBWMjgwSDI4MFY0MjBIMTQwVjU2MEgwVjBINDIwVjI4MFoiLz48cGF0aCBmaWxsPSJ3aGl0ZSIgZD0iTTU2MCA1NjBINDIwVjI4MEg1NjBWNTYwWiIvPjwvc3ZnPg==&labelColor=6272a4)](https://pi.dev)
 [![Claude Code](https://img.shields.io/badge/Claude_Code-2.1.358-ffb86c?logo=claude&logoColor=white&labelColor=6272a4)](https://docs.claude.com/en/docs/claude-code)
 [![Codex](https://img.shields.io/badge/Codex-0.180.0-f1fa8c?logo=openai&logoColor=white&labelColor=6272a4)](https://github.com/openai/codex)
 [![Grok Build](https://img.shields.io/badge/Grok_Build-2.0.30-50fa7b?logo=x&logoColor=white&labelColor=6272a4)](https://x.ai/cli)
@@ -24,8 +24,6 @@ hooks and subagents into [Pi](https://pi.dev), and adds session goals.
 pi install git:github.com/scottdraper8/rosetta-pi
 ```
 
-Requires Pi 1.11.0 or later. Each harness badge shows the release Rosetta targets.
-
 ## What it loads
 
 - Rules and instruction files, such as `CLAUDE.md`, `AGENTS.md`, `GEMINI.md` and each harness's
@@ -33,9 +31,7 @@ Requires Pi 1.11.0 or later. Each harness badge shows the release Rosetta target
 - Skills and commands from each harness's folders, listed with Pi's own.
 - Hooks, run at the matching Pi events with each harness's input and reply format.
 - Subagents defined for Claude Code, Codex, Grok Build or Antigravity, run through
-  [pi-subagentura](https://github.com/scottdraper8/pi-subagentura) when it is installed.
-- Goals: `/goal` keeps a session working toward an objective, and `/goal import` continues a goal
-  from another harness or another Pi session.
+  [pi-subagentura](https://github.com/lmn451/pi-subagentura) when it is installed.
 
 ## Project trust
 

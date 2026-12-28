@@ -15,5 +15,4 @@
   requests must not credit or name a generative assistant.
 - Follow `docs/testing.md` when adding or changing tests: a test title starts with the claim ids it
   supports and names an oracle independent of rosetta's code, or gives the reason the test exists.
-- `docs/development.md` covers setup, the evidence ledger and releases; `ROADMAP.md` lists open
-  work; `skills/rosetta-debug/reference.md` is the full behavior reference.
+- `docs/development.md` covers setup and links the rest of the contributor docs.

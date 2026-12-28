@@ -34,8 +34,13 @@ export function piModuleVersion(): string {
 }
 
 /** Pi's unified patch between two texts, as its edit tool reports one. */
-export function piUnifiedPatch(path: string, before: string, after: string): string {
-  return piModule.generateUnifiedPatch(path, before, after);
+export function piUnifiedPatch(
+  path: string,
+  before: string,
+  after: string,
+  contextLines?: number,
+): string {
+  return piModule.generateUnifiedPatch(path, before, after, contextLines);
 }
 
 export const PI_FLOOR = "1.11.0";

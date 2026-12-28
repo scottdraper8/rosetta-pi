@@ -62,7 +62,33 @@ node scripts/capture/grok.ts lifecycle file-tools
 
 Hook scenarios use the signed-in account's model quota; `grok inspect` uses none. When the watch
 reports a new Grok version, review the binary artifact, install that version, record every scenario
-again, and review the claims and tests that cite a changed capture. An `installed` artifact names
+again, and review the claims and tests that cite a changed capture.
+
+`scripts/capture/claude.ts` records Claude Code the same way into
+`evidence/captures/claude-capture/`, running `claude -p --output-format stream-json --verbose` on
+`CAPTURE_MODEL` (default `haiku`) with one short prompt per scenario. Each run gets a scratch
+project and a scratch `HOME` under the system temp folder; Claude Code loads no CLAUDE.md for a
+project under its own `/tmp/claude-<uid>/` folder, so the scratch tree stays out of it. The scratch
+`HOME` holds user settings that turn off claude.ai skill and plugin sync and connectors, and links
+to the real login keychain (`~/Library/Keychains` on macOS, `~/.claude/.credentials.json`
+elsewhere) so the signed-in account answers without the user's settings, hooks or memory. Hooks
+are exec-form handlers that run `scripts/capture/recorder.mjs` with a mark naming the settings file
+they came from, so a reply table can answer per file and the capture shows which files' hooks ran.
+Besides hook input, environment and replies, the script reads the run's transcript under the
+scratch `HOME` for what reached the model: the instructions, nested-memory, skill-listing,
+agent-listing and hook attachments, and the request text, keeping only entries that hold planted
+`PLANT-` markers. The transcript carries the account's email address, so the script refuses to
+write a capture that holds an email address or `userEmail`. Point `CLAUDE_BIN` at the binary of the
+pinned version, unpacked from its npm platform package, and run it with scenario names to record
+only those:
+
+```sh
+CLAUDE_BIN=/path/to/package/claude node scripts/capture/claude.ts lifecycle file-tools
+```
+
+`CAPTURE_ATTEMPTS` (default 3) retries a scenario whose run did not show what it was written to
+show, and `CAPTURE_FAILED_DIR` keeps each failed attempt for inspection. A run that hits an API
+error, such as a usage limit, fails instead of recording. An `installed` artifact names
 files a harness installs beside its binary, such as Grok's user guide in
 `~/.grok/docs/user-guide`; review them against the binary version that wrote them.
 

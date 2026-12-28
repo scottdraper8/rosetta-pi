@@ -37,15 +37,21 @@ export function stripBlockComments(text: string): string {
   const out: string[] = [];
   let fence: string | undefined;
   let inComment = false;
+  let afterComment = false;
+  const keep = (rest: string) => {
+    if (rest.trim()) out.push(rest);
+    else afterComment = true;
+  };
   for (const line of text.split("\n")) {
     if (inComment) {
       const end = line.indexOf("-->");
       if (end < 0) continue;
       inComment = false;
-      const rest = line.slice(end + 3);
-      if (rest.trim()) out.push(rest);
+      keep(line.slice(end + 3));
       continue;
     }
+    if (afterComment && !line.trim()) continue;
+    afterComment = false;
     const marker = FENCE.exec(line)?.[1];
     if (marker && (fence === undefined || marker.startsWith(fence))) {
       fence = fence === undefined ? marker : undefined;
@@ -59,8 +65,7 @@ export function stripBlockComments(text: string): string {
         inComment = true;
         continue;
       }
-      const rest = line.slice(end + 3);
-      if (rest.trim()) out.push(rest);
+      keep(line.slice(end + 3));
       continue;
     }
     out.push(line);
@@ -429,11 +434,12 @@ function collectRules(setup: MemorySetup): Discovery<RuleSource> {
   const readAgents =
     mode === MEMORY.andAgentsMode ||
     (mode === "claude-md-or-agents-md" && memoryFiles.length === 0);
+  const memoryFile = (path: string) => {
+    if (isFile(path) && !isUserCopy(path)) items.push(...contextSources(memory, path, "project"));
+  };
   for (const dir of dirs) {
-    for (const name of MEMORY.projectFiles) {
-      const path = join(dir, name);
-      if (isFile(path) && !isUserCopy(path)) items.push(...contextSources(memory, path, "project"));
-    }
+    for (const name of MEMORY.projectFiles)
+      if (name !== MEMORY.localFile) memoryFile(join(dir, name));
     if (readAgents)
       for (const name of MEMORY.agentsFiles) {
         const path = join(dir, name);
@@ -441,6 +447,7 @@ function collectRules(setup: MemorySetup): Discovery<RuleSource> {
       }
     const rulesDir = join(dir, RULES.projectDir);
     if (!isUserRules(rulesDir)) items.push(...ruleSources(memory, rulesDir, "project", dir));
+    memoryFile(join(dir, MEMORY.localFile));
   }
   return { items, diagnostics };
 }

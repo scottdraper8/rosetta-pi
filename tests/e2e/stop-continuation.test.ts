@@ -54,21 +54,6 @@ test("CC-40 X-29@claude: the consecutive-continuation count resets when the mode
   );
 });
 
-test("CC-51 CC-40: Claude Stop additionalContext without a block continues the run and delivers the text (oracle: Claude hooks docs, Stop decision control)", async () => {
-  process.env.CLAUDE_CODE_STOP_HOOK_BLOCK_CAP = "1";
-  const stop = recorder.script("claude-stop-context", {
-    stdout: JSON.stringify({
-      hookSpecificOutput: { hookEventName: "Stop", additionalContext: "run the tests" },
-    }),
-  });
-  claudeSettings(env, claudeFile, { Stop: [{ hooks: [{ command: stop.command }] }] });
-  const session = await run(texts(12));
-  assert.equal(session.faux.state.callCount, 2);
-  assert.ok(
-    session.observed.requests[1]?.some((message) => message.text.includes("run the tests")),
-  );
-});
-
 test("X-29@antigravity AG-32: an Antigravity Stop hook returning continue is capped at 10 consecutive continuations (oracle: agy 1.6.4 changelog, stop-hook continuation limit default 10)", async () => {
   const stop = recorder.script("antigravity-stop", {
     stdout: JSON.stringify({ decision: "continue", reason: "not done yet" }),

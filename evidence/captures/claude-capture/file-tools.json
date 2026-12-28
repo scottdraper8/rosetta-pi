@@ -1,0 +1,1860 @@
+{
+  "scenario": "file-tools",
+  "claude": "2.1.358",
+  "model": "haiku",
+  "cwd": "<project>",
+  "prompt": "Do these steps in order, one tool call per step, using the Read, Write, Edit, Grep and Glob tools and not the shell unless told: 1. Read lines.txt; 2. Read old.txt; 3. Write old.txt so it contains exactly the word after; 4. Write new.txt containing exactly the word one; 5. Edit lines.txt replacing the text line 6 with LINE SIX; 6. Grep for the pattern alpha in the src directory; 7. Glob for the pattern src/*.txt; 8. run the shell command `ls src`. Then reply DONE.",
+  "args": [
+    "--allowedTools",
+    "Read Write Edit Grep Glob Bash"
+  ],
+  "files": {
+    "lines.txt": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\n",
+    "old.txt": "before\n",
+    "src/a.txt": "alpha\nbeta\nalpha two\n",
+    "src/b.md": "beta\n"
+  },
+  "settings": {
+    "<home>/.claude/settings.json": {
+      "syncClaudeAiSkills": false,
+      "syncClaudeAiPlugins": false,
+      "disableClaudeAiConnectors": true
+    },
+    "<project>/.claude/settings.json": {
+      "hooks": {
+        "PreToolUse": [
+          {
+            "hooks": [
+              {
+                "type": "command",
+                "command": "<node>",
+                "args": [
+                  "<recorder>",
+                  "project"
+                ]
+              }
+            ]
+          }
+        ],
+        "PostToolUse": [
+          {
+            "hooks": [
+              {
+                "type": "command",
+                "command": "<node>",
+                "args": [
+                  "<recorder>",
+                  "project"
+                ]
+              }
+            ]
+          }
+        ],
+        "PostToolUseFailure": [
+          {
+            "hooks": [
+              {
+                "type": "command",
+                "command": "<node>",
+                "args": [
+                  "<recorder>",
+                  "project"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "hooks": [
+    {
+      "event": "PreToolUse",
+      "index": 0,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_EFFORT": "medium",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "prompt_id": "<uuid>",
+        "permission_mode": "default",
+        "effort": {
+          "level": "medium"
+        },
+        "model": "claude-haiku-5-5",
+        "context_window": {
+          "context_window_size": 1000000
+        },
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Read",
+        "tool_input": {
+          "file_path": "<project>/lines.txt"
+        },
+        "tool_use_id": "toolu_01M65VgFchtmmba3T53mvpbN"
+      }
+    },
+    {
+      "event": "PostToolUse",
+      "index": 0,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_EFFORT": "medium",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "prompt_id": "<uuid>",
+        "permission_mode": "default",
+        "effort": {
+          "level": "medium"
+        },
+        "model": "claude-haiku-5-5",
+        "context_window": {
+          "context_window_size": 1000000
+        },
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Read",
+        "tool_input": {
+          "file_path": "<project>/lines.txt"
+        },
+        "tool_response": {
+          "type": "text",
+          "file": {
+            "filePath": "<project>/lines.txt",
+            "content": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\n",
+            "numLines": 13,
+            "startLine": 1,
+            "totalLines": 13
+          }
+        },
+        "tool_use_id": "toolu_01M65VgFchtmmba3T53mvpbN",
+        "duration_ms": "<number>"
+      }
+    },
+    {
+      "event": "PreToolUse",
+      "index": 1,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_EFFORT": "medium",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "prompt_id": "<uuid>",
+        "permission_mode": "default",
+        "effort": {
+          "level": "medium"
+        },
+        "model": "claude-haiku-5-5",
+        "context_window": {
+          "context_window_size": 1000000
+        },
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Read",
+        "tool_input": {
+          "file_path": "<project>/old.txt"
+        },
+        "tool_use_id": "toolu_0194irtktacthhLux4UCytfk"
+      }
+    },
+    {
+      "event": "PostToolUse",
+      "index": 1,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_EFFORT": "medium",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "prompt_id": "<uuid>",
+        "permission_mode": "default",
+        "effort": {
+          "level": "medium"
+        },
+        "model": "claude-haiku-5-5",
+        "context_window": {
+          "context_window_size": 1000000
+        },
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Read",
+        "tool_input": {
+          "file_path": "<project>/old.txt"
+        },
+        "tool_response": {
+          "type": "text",
+          "file": {
+            "filePath": "<project>/old.txt",
+            "content": "before\n",
+            "numLines": 2,
+            "startLine": 1,
+            "totalLines": 2
+          }
+        },
+        "tool_use_id": "toolu_0194irtktacthhLux4UCytfk",
+        "duration_ms": "<number>"
+      }
+    },
+    {
+      "event": "PreToolUse",
+      "index": 2,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_EFFORT": "medium",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "prompt_id": "<uuid>",
+        "permission_mode": "default",
+        "effort": {
+          "level": "medium"
+        },
+        "model": "claude-haiku-5-5",
+        "context_window": {
+          "context_window_size": 1000000
+        },
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Write",
+        "tool_input": {
+          "file_path": "<project>/old.txt",
+          "content": "after"
+        },
+        "tool_use_id": "toolu_01JisRhC5wJ2fEdTZ8zaMToH"
+      }
+    },
+    {
+      "event": "PostToolUse",
+      "index": 2,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_EFFORT": "medium",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "prompt_id": "<uuid>",
+        "permission_mode": "default",
+        "effort": {
+          "level": "medium"
+        },
+        "model": "claude-haiku-5-5",
+        "context_window": {
+          "context_window_size": 1000000
+        },
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Write",
+        "tool_input": {
+          "file_path": "<project>/old.txt",
+          "content": "after"
+        },
+        "tool_response": {
+          "type": "update",
+          "filePath": "<project>/old.txt",
+          "content": "after",
+          "structuredPatch": [
+            {
+              "oldStart": 1,
+              "oldLines": 1,
+              "newStart": 1,
+              "newLines": 1,
+              "lines": [
+                "-before",
+                "+after",
+                "\\ No newline at end of file"
+              ]
+            }
+          ],
+          "originalFile": "before\n",
+          "userModified": false
+        },
+        "tool_use_id": "toolu_01JisRhC5wJ2fEdTZ8zaMToH",
+        "duration_ms": "<number>"
+      }
+    },
+    {
+      "event": "PreToolUse",
+      "index": 3,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_EFFORT": "medium",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "prompt_id": "<uuid>",
+        "permission_mode": "default",
+        "effort": {
+          "level": "medium"
+        },
+        "model": "claude-haiku-5-5",
+        "context_window": {
+          "context_window_size": 1000000
+        },
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Write",
+        "tool_input": {
+          "file_path": "<project>/new.txt",
+          "content": "one"
+        },
+        "tool_use_id": "toolu_01Jqo8FL6KCtRvPZT7MU69Ys"
+      }
+    },
+    {
+      "event": "PostToolUse",
+      "index": 3,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_EFFORT": "medium",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "prompt_id": "<uuid>",
+        "permission_mode": "default",
+        "effort": {
+          "level": "medium"
+        },
+        "model": "claude-haiku-5-5",
+        "context_window": {
+          "context_window_size": 1000000
+        },
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Write",
+        "tool_input": {
+          "file_path": "<project>/new.txt",
+          "content": "one"
+        },
+        "tool_response": {
+          "type": "create",
+          "filePath": "<project>/new.txt",
+          "content": "one",
+          "structuredPatch": [],
+          "originalFile": null,
+          "userModified": false
+        },
+        "tool_use_id": "toolu_01Jqo8FL6KCtRvPZT7MU69Ys",
+        "duration_ms": "<number>"
+      }
+    },
+    {
+      "event": "PreToolUse",
+      "index": 4,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_EFFORT": "medium",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "prompt_id": "<uuid>",
+        "permission_mode": "default",
+        "effort": {
+          "level": "medium"
+        },
+        "model": "claude-haiku-5-5",
+        "context_window": {
+          "context_window_size": 1000000
+        },
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Edit",
+        "tool_input": {
+          "file_path": "<project>/lines.txt",
+          "old_string": "line 6",
+          "new_string": "LINE SIX",
+          "replace_all": false
+        },
+        "tool_use_id": "toolu_013Ca1CfVHCGETDbXyAoHHad"
+      }
+    },
+    {
+      "event": "PostToolUse",
+      "index": 4,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_EFFORT": "medium",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "prompt_id": "<uuid>",
+        "permission_mode": "default",
+        "effort": {
+          "level": "medium"
+        },
+        "model": "claude-haiku-5-5",
+        "context_window": {
+          "context_window_size": 1000000
+        },
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Edit",
+        "tool_input": {
+          "file_path": "<project>/lines.txt",
+          "old_string": "line 6",
+          "new_string": "LINE SIX",
+          "replace_all": false
+        },
+        "tool_response": {
+          "filePath": "<project>/lines.txt",
+          "oldString": "line 6",
+          "newString": "LINE SIX",
+          "originalFile": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\n",
+          "structuredPatch": [
+            {
+              "oldStart": 3,
+              "oldLines": 7,
+              "newStart": 3,
+              "newLines": 7,
+              "lines": [
+                " line 3",
+                " line 4",
+                " line 5",
+                "-line 6",
+                "+LINE SIX",
+                " line 7",
+                " line 8",
+                " line 9"
+              ]
+            }
+          ],
+          "userModified": false,
+          "replaceAll": false
+        },
+        "tool_use_id": "toolu_013Ca1CfVHCGETDbXyAoHHad",
+        "duration_ms": "<number>"
+      }
+    },
+    {
+      "event": "PreToolUse",
+      "index": 5,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_EFFORT": "medium",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "prompt_id": "<uuid>",
+        "permission_mode": "default",
+        "effort": {
+          "level": "medium"
+        },
+        "model": "claude-haiku-5-5",
+        "context_window": {
+          "context_window_size": 1000000
+        },
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Grep",
+        "tool_input": {
+          "pattern": "alpha",
+          "path": "<project>/src",
+          "output_mode": "content",
+          "-n": true
+        },
+        "tool_use_id": "toolu_017M2ZtrYcLRt9sBxyJ399Ho"
+      }
+    },
+    {
+      "event": "PostToolUse",
+      "index": 5,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_EFFORT": "medium",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "prompt_id": "<uuid>",
+        "permission_mode": "default",
+        "effort": {
+          "level": "medium"
+        },
+        "model": "claude-haiku-5-5",
+        "context_window": {
+          "context_window_size": 1000000
+        },
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Grep",
+        "tool_input": {
+          "pattern": "alpha",
+          "path": "<project>/src",
+          "output_mode": "content",
+          "-n": true
+        },
+        "tool_response": {
+          "mode": "content",
+          "numFiles": 0,
+          "filenames": [],
+          "content": "src/a.txt:1:alpha\nsrc/a.txt:3:alpha two",
+          "numLines": 2,
+          "totalLines": 2
+        },
+        "tool_use_id": "toolu_017M2ZtrYcLRt9sBxyJ399Ho",
+        "duration_ms": "<number>"
+      }
+    },
+    {
+      "event": "PreToolUse",
+      "index": 6,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_EFFORT": "medium",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "prompt_id": "<uuid>",
+        "permission_mode": "default",
+        "effort": {
+          "level": "medium"
+        },
+        "model": "claude-haiku-5-5",
+        "context_window": {
+          "context_window_size": 1000000
+        },
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Glob",
+        "tool_input": {
+          "pattern": "src/*.txt",
+          "path": "<project>"
+        },
+        "tool_use_id": "toolu_01CcLEP1WwY9gsVRzBUWtKG2"
+      }
+    },
+    {
+      "event": "PostToolUse",
+      "index": 6,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_EFFORT": "medium",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "prompt_id": "<uuid>",
+        "permission_mode": "default",
+        "effort": {
+          "level": "medium"
+        },
+        "model": "claude-haiku-5-5",
+        "context_window": {
+          "context_window_size": 1000000
+        },
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Glob",
+        "tool_input": {
+          "pattern": "src/*.txt",
+          "path": "<project>"
+        },
+        "tool_response": {
+          "filenames": [
+            "src/a.txt"
+          ],
+          "durationMs": "<number>",
+          "numFiles": 1,
+          "truncated": false,
+          "totalMatches": 1,
+          "countIsComplete": true
+        },
+        "tool_use_id": "toolu_01CcLEP1WwY9gsVRzBUWtKG2",
+        "duration_ms": "<number>"
+      }
+    },
+    {
+      "event": "PreToolUse",
+      "index": 7,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_EFFORT": "medium",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "prompt_id": "<uuid>",
+        "permission_mode": "default",
+        "effort": {
+          "level": "medium"
+        },
+        "model": "claude-haiku-5-5",
+        "context_window": {
+          "context_window_size": 1000000
+        },
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Bash",
+        "tool_input": {
+          "command": "ls src",
+          "description": "List contents of src directory"
+        },
+        "tool_use_id": "toolu_013LagFb2EWG2tfYLwwJH6ZR"
+      }
+    },
+    {
+      "event": "PostToolUse",
+      "index": 7,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_EFFORT": "medium",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "prompt_id": "<uuid>",
+        "permission_mode": "default",
+        "effort": {
+          "level": "medium"
+        },
+        "model": "claude-haiku-5-5",
+        "context_window": {
+          "context_window_size": 1000000
+        },
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Bash",
+        "tool_input": {
+          "command": "ls src",
+          "description": "List contents of src directory"
+        },
+        "tool_response": {
+          "stdout": "a.txt\nb.md",
+          "stderr": "",
+          "interrupted": false,
+          "isImage": false,
+          "noOutputExpected": false
+        },
+        "tool_use_id": "toolu_013LagFb2EWG2tfYLwwJH6ZR",
+        "duration_ms": "<number>"
+      }
+    }
+  ],
+  "messages": [
+    {
+      "type": "system",
+      "subtype": "init",
+      "cwd": "<project>",
+      "session_id": "<uuid>",
+      "tools": [
+        "Task",
+        "Bash",
+        "CronCreate",
+        "CronDelete",
+        "CronList",
+        "Edit",
+        "EnterWorktree",
+        "ExitWorktree",
+        "Glob",
+        "Grep",
+        "ListAgents",
+        "Monitor",
+        "NotebookEdit",
+        "PublishPlugin",
+        "PushNotification",
+        "Read",
+        "RemoteTrigger",
+        "ReportFindings",
+        "SavePlugin",
+        "ScheduleWakeup",
+        "SendMessage",
+        "ShareOnboardingGuide",
+        "Skill",
+        "TaskStop",
+        "ToolSearch",
+        "WebFetch",
+        "WebSearch",
+        "Workflow",
+        "Write"
+      ],
+      "mcp_servers": [],
+      "model": "claude-haiku-5-5",
+      "permissionMode": "default",
+      "slash_commands": [
+        "compact",
+        "clear",
+        "goal",
+        "usage",
+        "code-review",
+        "advisor",
+        "context",
+        "loop",
+        "reload-skills",
+        "deep-research",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "schedule",
+        "eval-builder",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring",
+        "agents",
+        "auto-mode-setup",
+        "autocompact",
+        "color",
+        "config",
+        "output-style",
+        "effort",
+        "fast",
+        "focus",
+        "heapdump",
+        "init",
+        "mcp",
+        "import",
+        "model",
+        "__remote-workflow",
+        "workflow-launch-exec",
+        "reload-plugins",
+        "rename",
+        "ultrareview",
+        "security-review",
+        "usage-credits",
+        "extra-usage",
+        "insights",
+        "recap",
+        "skill-doctor",
+        "list-agents",
+        "team-onboarding"
+      ],
+      "terminal_slash_commands": [
+        "doctor",
+        "color",
+        "focus",
+        "reload-plugins"
+      ],
+      "apiKeySource": "none",
+      "claude_code_version": "2.1.358",
+      "output_style": "default",
+      "agents": [
+        "claude",
+        "Explore",
+        "general-purpose",
+        "Plan",
+        "statusline-setup"
+      ],
+      "skills": [
+        "deep-research",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "eval-builder",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "plugins": [
+        {
+          "name": "cc-plugin-sec-default",
+          "path": "builtin",
+          "source": "cc-plugin-sec-default@builtin"
+        },
+        {
+          "name": "cc-plugin-agents-md",
+          "path": "builtin",
+          "source": "cc-plugin-agents-md@builtin"
+        },
+        {
+          "name": "cc-plugin-telemetry",
+          "path": "builtin",
+          "source": "cc-plugin-telemetry@builtin"
+        },
+        {
+          "name": "cc-plugin-privacy",
+          "path": "builtin",
+          "source": "cc-plugin-privacy@builtin"
+        },
+        {
+          "name": "cc-plugin-plugin-authoring",
+          "path": "builtin",
+          "source": "cc-plugin-plugin-authoring@builtin"
+        },
+        {
+          "name": "cc-plugin-flag-gate",
+          "path": "builtin",
+          "source": "cc-plugin-flag-gate@builtin"
+        },
+        {
+          "name": "cc-plugin-flag",
+          "path": "builtin",
+          "source": "cc-plugin-flag@builtin"
+        },
+        {
+          "name": "cc-plugin-verbs",
+          "path": "builtin",
+          "source": "cc-plugin-verbs@builtin"
+        }
+      ],
+      "analytics_disabled": false,
+      "product_feedback_disabled": false,
+      "served_by_anthropic": true,
+      "uuid": "<uuid>",
+      "sandbox_enabled": false,
+      "memory_paths": {
+        "auto": "<home>/.claude/projects/<encoded-cwd>/memory/"
+      },
+      "original_cwd": "<project>",
+      "additional_directories": [],
+      "messaging_socket_path": "/tmp/cc-socks/21688.sock",
+      "fast_mode_state": "off",
+      "fast_mode_disabled_reason": "sdk_opt_in_required",
+      "per_turn_effort_active": true,
+      "ultrathink_available": false,
+      "ultrathink_typed_raises": false,
+      "view_mode": "default",
+      "written_at": "<timestamp>"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiUseEpwEWuUCTWWtH4gb",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": ""
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiUseEkUZ3GLeT89pwHte",
+      "thinking_duration_ms": 596,
+      "thinking_display": "updates"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiUseEpwEWuUCTWWtH4gb",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_01M65VgFchtmmba3T53mvpbN",
+            "name": "Read",
+            "input": {
+              "file_path": "<project>/lines.txt"
+            },
+            "caller": {
+              "type": "direct"
+            }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiUseEkUZ3GLeT89pwHte",
+      "wire_tool_inputs": {
+        "toolu_01M65VgFchtmmba3T53mvpbN": {
+          "file_path": "<project>/lines.txt"
+        }
+      }
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_01M65VgFchtmmba3T53mvpbN",
+            "type": "tool_result",
+            "content": "1\tline 1\n2\tline 2\n3\tline 3\n4\tline 4\n5\tline 5\n6\tline 6\n7\tline 7\n8\tline 8\n9\tline 9\n10\tline 10\n11\tline 11\n12\tline 12\n13\t"
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "tool_use_result": {
+        "type": "text",
+        "file": {
+          "filePath": "<project>/lines.txt",
+          "content": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\n",
+          "numLines": 13,
+          "startLine": 1,
+          "totalLines": 13
+        }
+      },
+      "tool_result_meta": [
+        {
+          "id": "toolu_01M65VgFchtmmba3T53mvpbN",
+          "permission_decision": {
+            "decision": "accept",
+            "source": "config",
+            "reason_type": "rule"
+          }
+        }
+      ]
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiUseMMbWEiE2kCxvn1me",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_0194irtktacthhLux4UCytfk",
+            "name": "Read",
+            "input": {
+              "file_path": "<project>/old.txt"
+            },
+            "caller": {
+              "type": "direct"
+            }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiUseMGdguAfox3jdEzjh",
+      "wire_tool_inputs": {
+        "toolu_0194irtktacthhLux4UCytfk": {
+          "file_path": "<project>/old.txt"
+        }
+      }
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_0194irtktacthhLux4UCytfk",
+            "type": "tool_result",
+            "content": "1\tbefore\n2\t"
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "tool_use_result": {
+        "type": "text",
+        "file": {
+          "filePath": "<project>/old.txt",
+          "content": "before\n",
+          "numLines": 2,
+          "startLine": 1,
+          "totalLines": 2
+        }
+      },
+      "tool_result_meta": [
+        {
+          "id": "toolu_0194irtktacthhLux4UCytfk",
+          "permission_decision": {
+            "decision": "accept",
+            "source": "config",
+            "reason_type": "rule"
+          }
+        }
+      ]
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiUseQrC9AzduK1kVmdaq",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_01JisRhC5wJ2fEdTZ8zaMToH",
+            "name": "Write",
+            "input": {
+              "file_path": "<project>/old.txt",
+              "content": "after"
+            },
+            "caller": {
+              "type": "direct"
+            }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiUseQkzC26dtiVqn9qSA",
+      "wire_tool_inputs": {
+        "toolu_01JisRhC5wJ2fEdTZ8zaMToH": {
+          "file_path": "<project>/old.txt",
+          "content": "after"
+        }
+      }
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_01JisRhC5wJ2fEdTZ8zaMToH",
+            "type": "tool_result",
+            "content": "The file <project>/old.txt has been updated successfully. (file state is current in your context — no need to Read it back)"
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "tool_use_result": {
+        "type": "update",
+        "filePath": "<project>/old.txt",
+        "content": "after",
+        "structuredPatch": [
+          {
+            "oldStart": 1,
+            "oldLines": 1,
+            "newStart": 1,
+            "newLines": 1,
+            "lines": [
+              "-before",
+              "+after",
+              "\\ No newline at end of file"
+            ]
+          }
+        ],
+        "originalFile": "before\n",
+        "userModified": false
+      },
+      "tool_result_meta": [
+        {
+          "id": "toolu_01JisRhC5wJ2fEdTZ8zaMToH",
+          "write_kind": "update",
+          "permission_decision": {
+            "decision": "accept",
+            "source": "config",
+            "reason_type": "rule"
+          }
+        }
+      ]
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiUseUfP9ZucdmLbJz3KQ",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_01Jqo8FL6KCtRvPZT7MU69Ys",
+            "name": "Write",
+            "input": {
+              "file_path": "<project>/new.txt",
+              "content": "one"
+            },
+            "caller": {
+              "type": "direct"
+            }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiUseUZS89qWbENGLy6iG",
+      "wire_tool_inputs": {
+        "toolu_01Jqo8FL6KCtRvPZT7MU69Ys": {
+          "file_path": "<project>/new.txt",
+          "content": "one"
+        }
+      }
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_01Jqo8FL6KCtRvPZT7MU69Ys",
+            "type": "tool_result",
+            "content": "File created successfully at: <project>/new.txt (file state is current in your context — no need to Read it back)"
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "tool_use_result": {
+        "type": "create",
+        "filePath": "<project>/new.txt",
+        "content": "one",
+        "structuredPatch": [],
+        "originalFile": null,
+        "userModified": false
+      },
+      "tool_result_meta": [
+        {
+          "id": "toolu_01Jqo8FL6KCtRvPZT7MU69Ys",
+          "write_kind": "create",
+          "permission_decision": {
+            "decision": "accept",
+            "source": "config",
+            "reason_type": "rule"
+          }
+        }
+      ]
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiUseYY3pqqbobdsvG2JE",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": ""
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiUseYS6ZezDgCYPwznqe",
+      "thinking_duration_ms": 178,
+      "thinking_display": "updates"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiUseYY3pqqbobdsvG2JE",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_013Ca1CfVHCGETDbXyAoHHad",
+            "name": "Edit",
+            "input": {
+              "replace_all": false,
+              "file_path": "<project>/lines.txt",
+              "old_string": "line 6",
+              "new_string": "LINE SIX"
+            },
+            "caller": {
+              "type": "direct"
+            }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiUseYS6ZezDgCYPwznqe",
+      "wire_tool_inputs": {
+        "toolu_013Ca1CfVHCGETDbXyAoHHad": {
+          "file_path": "<project>/lines.txt",
+          "old_string": "line 6",
+          "new_string": "LINE SIX"
+        }
+      }
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_013Ca1CfVHCGETDbXyAoHHad",
+            "type": "tool_result",
+            "content": "The file <project>/lines.txt has been updated successfully. (file state is current in your context — no need to Read it back)"
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "tool_use_result": {
+        "filePath": "<project>/lines.txt",
+        "oldString": "line 6",
+        "newString": "LINE SIX",
+        "originalFile": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\n",
+        "structuredPatch": [
+          {
+            "oldStart": 3,
+            "oldLines": 7,
+            "newStart": 3,
+            "newLines": 7,
+            "lines": [
+              " line 3",
+              " line 4",
+              " line 5",
+              "-line 6",
+              "+LINE SIX",
+              " line 7",
+              " line 8",
+              " line 9"
+            ]
+          }
+        ],
+        "userModified": false,
+        "replaceAll": false
+      },
+      "tool_result_meta": [
+        {
+          "id": "toolu_013Ca1CfVHCGETDbXyAoHHad",
+          "permission_decision": {
+            "decision": "accept",
+            "source": "config",
+            "reason_type": "rule"
+          }
+        }
+      ]
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiUseekbzBxW21YvZw3oC",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_017M2ZtrYcLRt9sBxyJ399Ho",
+            "name": "Grep",
+            "input": {
+              "pattern": "alpha",
+              "path": "<project>/src",
+              "output_mode": "content",
+              "-n": true
+            },
+            "caller": {
+              "type": "direct"
+            }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiUseeeuLyVYh8fjBcAA1",
+      "wire_tool_inputs": {
+        "toolu_017M2ZtrYcLRt9sBxyJ399Ho": {
+          "pattern": "alpha",
+          "path": "<project>/src",
+          "output_mode": "content",
+          "-n": true
+        }
+      }
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_017M2ZtrYcLRt9sBxyJ399Ho",
+            "type": "tool_result",
+            "content": "src/a.txt:1:alpha\nsrc/a.txt:3:alpha two"
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "tool_use_result": {
+        "mode": "content",
+        "numFiles": 0,
+        "filenames": [],
+        "content": "src/a.txt:1:alpha\nsrc/a.txt:3:alpha two",
+        "numLines": 2,
+        "totalLines": 2
+      },
+      "tool_result_meta": [
+        {
+          "id": "toolu_017M2ZtrYcLRt9sBxyJ399Ho",
+          "parts": [
+            {
+              "kind": "hits",
+              "length": 39
+            }
+          ],
+          "permission_decision": {
+            "decision": "accept",
+            "source": "config",
+            "reason_type": "rule"
+          }
+        }
+      ]
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiUsejVrew1saknwTnTb7",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_01CcLEP1WwY9gsVRzBUWtKG2",
+            "name": "Glob",
+            "input": {
+              "pattern": "src/*.txt",
+              "path": "<project>"
+            },
+            "caller": {
+              "type": "direct"
+            }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiUsejMgEHZZNdxUAe3fq",
+      "wire_tool_inputs": {
+        "toolu_01CcLEP1WwY9gsVRzBUWtKG2": {
+          "pattern": "src/*.txt",
+          "path": "<project>"
+        }
+      }
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_01CcLEP1WwY9gsVRzBUWtKG2",
+            "type": "tool_result",
+            "content": "src/a.txt"
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "tool_use_result": {
+        "filenames": [
+          "src/a.txt"
+        ],
+        "durationMs": "<number>",
+        "numFiles": 1,
+        "truncated": false,
+        "totalMatches": 1,
+        "countIsComplete": true
+      },
+      "tool_result_meta": [
+        {
+          "id": "toolu_01CcLEP1WwY9gsVRzBUWtKG2",
+          "parts": [
+            {
+              "kind": "files",
+              "length": 9
+            }
+          ],
+          "permission_decision": {
+            "decision": "accept",
+            "source": "config",
+            "reason_type": "rule"
+          }
+        }
+      ]
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiUseoDbigcKfLKspFYUg",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": ""
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiUseo9Nruo8NjaVfax2e",
+      "thinking_duration_ms": 486,
+      "thinking_display": "updates"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiUseoDbigcKfLKspFYUg",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_013LagFb2EWG2tfYLwwJH6ZR",
+            "name": "Bash",
+            "input": {
+              "command": "ls src",
+              "description": "List contents of src directory"
+            },
+            "caller": {
+              "type": "direct"
+            }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiUseo9Nruo8NjaVfax2e",
+      "wire_tool_inputs": {
+        "toolu_013LagFb2EWG2tfYLwwJH6ZR": {
+          "command": "ls src",
+          "description": "List contents of src directory"
+        }
+      }
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_013LagFb2EWG2tfYLwwJH6ZR",
+            "type": "tool_result",
+            "content": "a.txt\nb.md",
+            "is_error": false
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "tool_use_result": {
+        "stdout": "a.txt\nb.md",
+        "stderr": "",
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": false
+      },
+      "tool_result_meta": [
+        {
+          "id": "toolu_013LagFb2EWG2tfYLwwJH6ZR",
+          "permission_decision": {
+            "decision": "accept",
+            "source": "config",
+            "reason_type": "rule"
+          }
+        }
+      ]
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiUseu8J8RtyYxcp6ZFLo",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "text",
+            "text": "DONE\n\nAll eight steps ran in order. Step 6's Grep returned `src/a.txt` lines 1 and 3, and step 7's Glob returned only `src/a.txt`. Step 8's `ls src` printed `a.txt` and `b.md`."
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiUseu3b4wqHS2m5HJQbj"
+    },
+    {
+      "duration_api_ms": "<number>",
+      "stop_reason": "end_turn",
+      "session_id": "<uuid>",
+      "total_cost_usd": "<number>",
+      "permission_denials": [],
+      "terminal_reason": "completed",
+      "fast_mode_state": "off",
+      "fast_mode_disabled_reason": "sdk_opt_in_required",
+      "subagent_stats": {
+        "spawned": 0,
+        "requested": {
+          "background": 0,
+          "foreground": 0,
+          "unset": 0
+        },
+        "started_in_background": 0,
+        "max_depth": 0,
+        "spawned_by_subagents": 0,
+        "completed": 0,
+        "failed": 0,
+        "killed": {
+          "parent": 0,
+          "user": 0,
+          "system": 0
+        },
+        "refused": {
+          "depth_limit": 0,
+          "concurrency_limit": 0,
+          "budget": 0
+        },
+        "by_type": {}
+      },
+      "safety_stops": 0,
+      "is_error": false,
+      "num_turns": 9,
+      "subtype": "success",
+      "api_error_status": null,
+      "result": "DONE\n\nAll eight steps ran in order. Step 6's Grep returned `src/a.txt` lines 1 and 3, and step 7's Glob returned only `src/a.txt`. Step 8's `ls src` printed `a.txt` and `b.md`.",
+      "ttft_ms": 1239,
+      "type": "result",
+      "duration_ms": "<number>",
+      "uuid": "<uuid>",
+      "ttft_stream_ms": 642,
+      "time_to_request_ms": 97,
+      "first_content_frame_ms": 642,
+      "queued_turn_count": 0,
+      "result_index": 0,
+      "credential_expires_at": "<timestamp>",
+      "written_at": "<timestamp>"
+    }
+  ],
+  "context": []
+}

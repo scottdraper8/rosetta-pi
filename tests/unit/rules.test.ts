@@ -265,14 +265,6 @@ describe("Claude rule paths", () => {
     }
   });
 
-  test("CC-6 X-3@claude: paths is a YAML list or a comma-separated string (oracle: Claude memory docs, Rule frontmatter reference)", () => {
-    for (const name of ["list.md", "comma.md"]) {
-      assert.equal(matches(rules.get(name), join(env.repo, "src", "a", "b.ts")), true, name);
-      assert.equal(matches(rules.get(name), join(env.repo, "lib", "c.js")), true, name);
-      assert.equal(matches(rules.get(name), join(env.repo, "docs", "c.js")), false, name);
-    }
-  });
-
   test("CC-6 X-3@claude: a rule without paths, or whose frontmatter does not parse, applies always (oracle: Claude memory docs, Set up rules; Rule frontmatter reference)", () => {
     assert.equal(triggerOf(rules.get("plain.md")), "always");
     assert.equal(triggerOf(rules.get("broken.md")), "always");

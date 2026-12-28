@@ -5,10 +5,11 @@ import { repoRoot } from "./source.ts";
 export interface CapturedHook {
   event: string;
   index: number;
+  mark?: string;
   cwd: string;
   env: Record<string, string>;
   payload: Record<string, unknown>;
-  reply: { stdout?: unknown; stderr?: string; exit?: number };
+  reply: { stdout?: unknown; stderr?: string; exit?: number; envFile?: string };
 }
 
 export interface Capture {
@@ -26,7 +27,27 @@ export function grokCapture(scenario: string): Capture {
   return JSON.parse(readFileSync(file, "utf8")) as Capture;
 }
 
-export const capturedPayloads = (capture: Capture, event: string) =>
+export interface ClaudeCapture {
+  scenario: string;
+  claude: string;
+  cwd: string;
+  prompt: string;
+  args: string[];
+  files: Record<string, string>;
+  home?: Record<string, string>;
+  outside?: Record<string, string>;
+  settings: Record<string, Record<string, unknown>>;
+  hooks: CapturedHook[];
+  messages: Record<string, unknown>[];
+  context: Record<string, unknown>[];
+}
+
+export function claudeCapture(scenario: string): ClaudeCapture {
+  const file = join(repoRoot, "evidence", "captures", "claude-capture", `${scenario}.json`);
+  return JSON.parse(readFileSync(file, "utf8")) as ClaudeCapture;
+}
+
+export const capturedPayloads = (capture: Pick<Capture, "hooks">, event: string) =>
   capture.hooks.filter((hook) => hook.event === event).map((hook) => hook.payload);
 
 export function placeholders(

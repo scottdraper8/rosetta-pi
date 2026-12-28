@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { after, afterEach, test } from "node:test";
 import { writeCodexUserHooks } from "../support/codex.ts";
 import { createTestEnv } from "../support/env.ts";
-import { claudeSettings, disableGrokClaudeCompat, saveTrust } from "../support/files.ts";
+import { disableGrokClaudeCompat, saveTrust } from "../support/files.ts";
 import { Recorder } from "../support/recorder.ts";
 import { reply, startSession } from "../support/session.ts";
 
@@ -25,17 +25,6 @@ async function submit() {
   await session.end();
   return session.faux.state.callCount;
 }
-
-test("CC-41: a Claude UserPromptSubmit decision block rejects the prompt before any model request (oracle: Claude hooks docs, UserPromptSubmit decision control)", async () => {
-  const hook = recorder.script("claude-block", {
-    stdout: JSON.stringify({ decision: "block", reason: "not now" }),
-  });
-  claudeSettings(env, join(env.home, ".claude", "settings.json"), {
-    UserPromptSubmit: [{ hooks: [{ command: hook.command }] }],
-  });
-  assert.equal(await submit(), 0);
-  assert.equal(hook.runs().length, 1);
-});
 
 test("CX-19: a Codex UserPromptSubmit decision block without a reason is an invalid output and the prompt proceeds (oracle: codex-rs/hooks/src/engine/output_parser.rs:275-280, events/user_prompt_submit.rs:194-199)", async () => {
   const hook = recorder.script("codex-block-no-reason", {

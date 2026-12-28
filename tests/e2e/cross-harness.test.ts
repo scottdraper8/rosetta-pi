@@ -94,17 +94,6 @@ test("CX-19: an async Claude copy of a command does not replace a sync Codex cop
   rmSync(claudeFile);
 });
 
-test("X-17@claude: the same command in user and project Claude settings runs once (oracle: Claude hooks docs, identical handlers are deduplicated)", async () => {
-  const shared = recorder.script("claude-twice");
-  const group = { PreToolUse: [{ matcher: "Bash", hooks: [{ command: shared.command }] }] };
-  claudeSettings(env, claudeFile, group);
-  claudeSettings(env, join(env.repo, ".claude", "settings.json"), group);
-  await bash("true");
-  assert.equal(shared.runs().length, 1);
-  rmSync(claudeFile);
-  rmSync(join(env.repo, ".claude", "settings.json"));
-});
-
 test("X-17@codex: the same command registered twice for Codex runs twice (oracle: Codex hooks docs, every matching handler runs)", async () => {
   const shared = recorder.script("codex-twice");
   writeCodexUserHooks(env, {

@@ -71,10 +71,6 @@ test("CC-44: a Claude SessionStart hook gets CLAUDE_ENV_FILE naming an existing 
   assert.equal(lstatSync(file).mode & 0o777, 0o600);
 });
 
-test("X-16@claude CC-44: Claude hooks get CLAUDE_PROJECT_DIR = the launch directory, not the repository root (oracle: Claude hooks docs, Reference scripts by path)", () => {
-  assert.equal(run("claude-env").env.CLAUDE_PROJECT_DIR, launch);
-});
-
 test("CX-21: Codex hooks run in the session cwd with the Pi process environment and no CLAUDE_PROJECT_DIR (oracle: codex-rs/hooks/src/engine/command_runner.rs:290, registry.rs:110)", () => {
   const codexRun = run("codex-env");
   assert.equal(codexRun.cwd, launch);

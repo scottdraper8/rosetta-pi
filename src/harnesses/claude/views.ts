@@ -1,3 +1,5 @@
+import { statSync } from "node:fs";
+import { relative, resolve } from "node:path";
 import { piUnifiedPatch } from "../../pi.js";
 import { asRecord } from "../../shared.js";
 import { changedKeys, shellQuote } from "../common/values.js";
@@ -193,6 +195,7 @@ export function claudeToolViews(call: PiToolCall, ctx: ToolViewContext): ToolVie
         path: path(input.path),
         glob: str(input.glob),
         output_mode: "content",
+        "-n": true,
         "-i": input.ignoreCase === true ? true : undefined,
         context: num(input.context),
         head_limit: num(input.limit),
@@ -215,6 +218,7 @@ export function claudeToolViews(call: PiToolCall, ctx: ToolViewContext): ToolVie
           path: setString("path", "path", true),
           glob: setString("glob", "glob", true),
           "-i": flag,
+          "-n": (value) => (value === true ? undefined : "-n must stay true"),
           context,
           "-C": context,
           head_limit: setNumber("limit", "head_limit"),
@@ -290,19 +294,74 @@ function hunks(patch: string): Hunk[] {
 function writePatch(file: unknown, before: string | null, after: unknown): Hunk[] {
   if (typeof after !== "string" || before === after) return [];
   try {
-    return hunks(piUnifiedPatch(typeof file === "string" ? file : "", before ?? "", after));
+    return hunks(
+      piUnifiedPatch(typeof file === "string" ? file : "", before ?? "", after, TOOLS.patchContext),
+    );
   } catch {
     return [];
   }
 }
 
-export function toolResponse(shown: ToolView, call: PiToolCall, result: PiToolResult): unknown {
+function editPatch(shown: ToolView, call: PiToolCall, result: PiToolResult): Hunk[] {
+  const before = call.originalContent;
+  const { file_path: file, old_string: from, new_string: to } = shown.input;
+  if (typeof before !== "string" || typeof from !== "string" || typeof to !== "string")
+    return hunks(str(asRecord(result.details)?.patch) ?? "");
+  const at = before.indexOf(from);
+  if (at < 0) return hunks(str(asRecord(result.details)?.patch) ?? "");
+  return writePatch(file, before, before.slice(0, at) + to + before.slice(at + from.length));
+}
+
+function grepContent(text: string, searchPath: unknown, cwd: string): string {
+  if (text === TOOLS.piNoMatches) return "";
+  const body = text.replace(/\n\n\[[^\n]*\]$/, "");
+  const base = typeof searchPath === "string" ? searchPath : cwd;
+  if (!isDirectory(base)) return body;
+  return body
+    .split("\n")
+    .map((line) => {
+      const found = /^(.*?)([:-])(\d+)\2 (.*)$/.exec(line);
+      if (!found) return line;
+      const [, file, mark, number, rest] = found as unknown as [
+        string,
+        string,
+        string,
+        string,
+        string,
+      ];
+      return `${relative(cwd, resolve(base, file))}${mark}${number}${mark}${rest}`;
+    })
+    .join("\n");
+}
+
+function isDirectory(path: string): boolean {
+  try {
+    return statSync(path).isDirectory();
+  } catch {
+    return false;
+  }
+}
+
+export function toolResponse(
+  shown: ToolView,
+  call: PiToolCall,
+  result: PiToolResult,
+  cwd: string,
+): unknown {
   const input = shown.input;
-  if (call.mcp) return result.text;
+  if (call.mcp) return [{ type: "text", text: result.text }];
   switch (shown.name) {
     case TOOLS.bash:
-    case TOOLS.powershell:
-      return { stdout: result.text, stderr: "", interrupted: false, isImage: false };
+    case TOOLS.powershell: {
+      const stdout = result.text === TOOLS.piEmptyOutput ? "" : result.text.replace(/\n+$/, "");
+      return {
+        stdout,
+        stderr: "",
+        interrupted: false,
+        isImage: false,
+        noOutputExpected: stdout === "",
+      };
+    }
     case TOOLS.read: {
       const content = result.text;
       const numLines = content ? content.split("\n").length : 0;
@@ -325,10 +384,11 @@ export function toolResponse(shown: ToolView, call: PiToolCall, result: PiToolRe
         filePath: input.file_path,
         content: input.content,
         structuredPatch:
-          call.pathExisted && original === null
-            ? []
-            : writePatch(input.file_path, original, input.content),
+          call.pathExisted && original !== null
+            ? writePatch(input.file_path, original, input.content)
+            : [],
         originalFile: original,
+        userModified: false,
       };
     }
     case TOOLS.edit:
@@ -337,40 +397,45 @@ export function toolResponse(shown: ToolView, call: PiToolCall, result: PiToolRe
         oldString: input.old_string,
         newString: input.new_string,
         originalFile: call.originalContent ?? null,
-        structuredPatch: hunks(str(asRecord(result.details)?.patch) ?? ""),
+        structuredPatch: editPatch(shown, call, result),
         userModified: false,
         replaceAll: false,
       };
     case TOOLS.grep: {
-      const found = lines(result.text);
-      const filenames = [
-        ...new Set(
-          found.flatMap((line) => {
-            const match = /^(.+?)[:-]\d+[:-]/.exec(line);
-            return match ? [match[1] as string] : [];
-          }),
-        ),
-      ];
+      const content = grepContent(result.text, input.path, cwd);
+      const found = lines(content).length;
       return {
         mode: "content",
-        numFiles: filenames.length,
-        filenames,
-        content: result.text,
-        numLines: found.length,
+        numFiles: 0,
+        filenames: [],
+        content,
+        numLines: found,
+        totalLines: found,
       };
     }
     case TOOLS.find: {
       const filenames = lines(result.text);
+      const cut = truncated(result.details);
       return {
+        filenames,
         durationMs: result.durationMs ?? 0,
         numFiles: filenames.length,
-        filenames,
-        truncated: truncated(result.details),
+        truncated: cut,
+        totalMatches: filenames.length,
+        countIsComplete: !cut,
       };
     }
     default:
       return result.text;
   }
+}
+
+export function failureText(shown: ToolView | undefined, result: PiToolResult): string {
+  if (shown?.name !== TOOLS.bash && shown?.name !== TOOLS.powershell) return result.text;
+  const exit = /^(?:([\s\S]*)\n\n)?Command exited with code (\d+)$/.exec(result.text);
+  if (!exit) return result.text;
+  const output = exit[1]?.trimEnd();
+  return output ? `Exit code ${exit[2]}\n${output}` : `Exit code ${exit[2]}`;
 }
 
 function blockText(value: unknown): string | undefined {

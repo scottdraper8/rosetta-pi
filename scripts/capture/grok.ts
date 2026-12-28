@@ -1,26 +1,24 @@
 import { spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  realpathSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import {
+  captureAll,
+  field,
+  type HookRecord,
+  type Json,
+  jsonLines,
+  linkTree,
+  need,
+  normalizer,
+  type Reply,
+  readRecords,
+  recorder,
+  run,
+  which,
+  writeTree,
+} from "./common.ts";
 
-type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
-interface Reply {
-  stdout?: Json;
-  stderr?: string;
-  exit?: number;
-}
 interface Group {
   matcher?: string;
 }
@@ -42,14 +40,6 @@ interface Scenario {
   grokHome?: Record<string, string>;
   expect: (capture: Capture) => string | undefined;
 }
-interface HookRecord {
-  event: string;
-  index: number;
-  cwd: string;
-  env: Record<string, string>;
-  payload: Json;
-  reply: Reply;
-}
 interface Capture {
   hooks: HookRecord[];
   messages: Json[];
@@ -57,15 +47,8 @@ interface Capture {
   inspectFrom?: Record<string, Json>;
 }
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const artifact = "grok-capture";
-const outDir = join(root, "evidence", "captures", artifact);
-const ledgerFile = join(root, "evidence", "grok.json");
-const recorder = join(root, "scripts", "capture", "recorder.mjs");
 const grok = which(process.env.GROK_BIN ?? "grok");
 const grokHome = process.env.GROK_HOME ?? join(homedir(), ".grok");
-const attempts = Number(process.env.CAPTURE_ATTEMPTS ?? 3);
-const failedDir = process.env.CAPTURE_FAILED_DIR;
 
 const ALL_EVENTS = [
   "SessionStart",
@@ -89,9 +72,6 @@ const shellPrompt = "Run the shell command `cat notes.txt` once and reply with i
 const toolUses = (c: Capture, name: string) =>
   c.hooks.filter((h) => h.event === "pre_tool_use" && field(h.payload, "toolName") === name);
 const events = (c: Capture, event: string) => c.hooks.filter((h) => h.event === event);
-const field = (value: Json, key: string): Json | undefined =>
-  value !== null && typeof value === "object" && !Array.isArray(value) ? value[key] : undefined;
-const need = (ok: boolean, why: string) => (ok ? undefined : why);
 
 const scenarios: Scenario[] = [
   {
@@ -507,18 +487,6 @@ scenarios.push(
   },
 );
 
-function run(command: string, args: string[], cwd: string, env: NodeJS.ProcessEnv) {
-  const result = spawnSync(command, args, {
-    cwd,
-    env,
-    encoding: "utf8",
-    timeout: 300_000,
-    maxBuffer: 64 * 1024 * 1024,
-  });
-  if (result.error) throw result.error;
-  return result;
-}
-
 function hookConfig(scenario: Scenario, dir: string) {
   const handler = {
     type: "command",
@@ -536,13 +504,6 @@ function hookConfig(scenario: Scenario, dir: string) {
   };
 }
 
-function writeTree(dir: string, files: Record<string, string>, base: string) {
-  for (const [file, text] of Object.entries(files)) {
-    mkdirSync(dirname(join(dir, file)), { recursive: true });
-    writeFileSync(join(dir, file), text.split("<capture>").join(base));
-  }
-}
-
 function capture(scenario: Scenario): { raw: Capture; context: Context } {
   const base = realpathSync(mkdtempSync(join(tmpdir(), "rosetta-grok-capture-")));
   const project = join(base, "project");
@@ -553,10 +514,7 @@ function capture(scenario: Scenario): { raw: Capture; context: Context } {
   writeTree(project, scenario.files ?? {}, base);
   writeTree(base, scenario.outside ?? {}, base);
   if (scratchHome) writeTree(scratchHome, scenario.grokHome ?? {}, base);
-  for (const [link, target] of Object.entries(scenario.links ?? {})) {
-    mkdirSync(dirname(join(project, link)), { recursive: true });
-    symlinkSync(target, join(project, link));
-  }
+  linkTree(project, scenario.links ?? {});
   writeFileSync(join(records, "replies.json"), JSON.stringify(scenario.replies ?? {}));
   if (scenario.hooks) {
     const file = join(project, scenario.hookFile ?? ".grok/hooks/capture.json");
@@ -600,11 +558,8 @@ function capture(scenario: Scenario): { raw: Capture; context: Context } {
           cwd,
           env,
         );
-        for (const line of out.stdout.split("\n")) {
-          if (!line.trim().startsWith("{")) continue;
-          const message = JSON.parse(line) as Json;
+        for (const message of jsonLines(out.stdout))
           if (field(message, "type") === "system") messages.push(message);
-        }
       }
       return {
         raw: {
@@ -638,10 +593,7 @@ function capture(scenario: Scenario): { raw: Capture; context: Context } {
       cwd,
       env,
     );
-    const messages = out.stdout
-      .split("\n")
-      .filter((line) => line.trim().startsWith("{"))
-      .map((line) => JSON.parse(line) as Json);
+    const messages = jsonLines(out.stdout);
     return { raw: { hooks: readRecords(records), messages }, context };
   } finally {
     rmSync(leader, { force: true });
@@ -656,59 +608,9 @@ interface Context {
   grokHome: string;
 }
 
-function which(command: string): string {
-  if (command.includes("/")) return command;
-  const found = spawnSync("/usr/bin/which", [command], { encoding: "utf8" }).stdout.trim();
-  if (!found) throw new Error(`${command} is not on PATH`);
-  return found;
-}
-
-function readRecords(dir: string): HookRecord[] {
-  const file = join(dir, "records.jsonl");
-  if (!existsSync(file)) return [];
-  return readFileSync(file, "utf8")
-    .split("\n")
-    .filter(Boolean)
-    .map((line) => {
-      const record = JSON.parse(line) as Omit<HookRecord, "payload"> & { stdin: string };
-      let payload: Json;
-      try {
-        payload = JSON.parse(record.stdin) as Json;
-      } catch {
-        payload = record.stdin;
-      }
-      const { stdin: _stdin, ...rest } = record;
-      return { ...rest, payload };
-    });
-}
-
-const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g;
-const TIMESTAMP = /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})/g;
-const VOLATILE_NUMBERS = new Set([
-  "durationMs",
-  "duration_ms",
-  "duration_api_ms",
-  "createdAtMs",
-  "total_bytes",
-  "input_tokens",
-  "output_tokens",
-  "cache_read_input_tokens",
-  "cache_creation_input_tokens",
-  "inputTokens",
-  "outputTokens",
-  "cacheReadInputTokens",
-  "cacheCreationInputTokens",
-  "reasoningTokens",
-  "cacheReadTokens",
-  "cacheWriteTokens",
-  "modelCalls",
-  "total_cost_usd",
-  "costUsd",
-]);
-
-function normalizer(context: Context) {
+function walker(context: Context) {
   const encoded = (path: string) => path.replace(/^\//, "").replace(/[^A-Za-z0-9]/g, "-");
-  const pairs: Array<[string, string]> = [
+  return normalizer([
     [recorder, "<recorder>"],
     [process.execPath, "<node>"],
     [context.project, "<project>"],
@@ -718,21 +620,7 @@ function normalizer(context: Context) {
     [context.base, "<capture>"],
     [realpathSync(tmpdir()), "<tmp>"],
     [tmpdir(), "<tmp>"],
-  ];
-  const text = (value: string) => {
-    let out = value;
-    for (const [from, to] of pairs) out = out.split(from).join(to);
-    return out.replace(TIMESTAMP, "<timestamp>").replace(UUID, "<uuid>");
-  };
-  const walk = (value: Json, key?: string): Json => {
-    if (typeof value === "string") return text(value);
-    if (typeof value === "number" && key && VOLATILE_NUMBERS.has(key)) return "<number>";
-    if (Array.isArray(value)) return value.map((item) => walk(item));
-    if (value && typeof value === "object")
-      return Object.fromEntries(Object.entries(value).map(([k, v]) => [text(k), walk(v, k)]));
-    return value;
-  };
-  return walk;
+  ]);
 }
 
 function grokVersion(): string {
@@ -744,86 +632,41 @@ function grokVersion(): string {
   return match[1] as string;
 }
 
-function sha256(text: string): string {
-  return createHash("sha256").update(text).digest("hex");
-}
-
-function main() {
-  const version = grokVersion();
-  const ledger = JSON.parse(readFileSync(ledgerFile, "utf8"));
-  const binary = Object.entries(
-    ledger.artifacts as Record<string, { kind: string; version?: string }>,
-  ).find(([, a]) => a.kind === "binary" && a.version === version);
-  if (!binary) throw new Error(`no grok binary artifact at ${version} in evidence/grok.json`);
-  const only = new Set(process.argv.slice(2));
-  const chosen = scenarios.filter((s) => only.size === 0 || only.has(s.name));
-  mkdirSync(outDir, { recursive: true });
-  if (only.size === 0) for (const file of readdirSync(outDir)) rmSync(join(outDir, file));
-  for (const scenario of chosen) {
-    let problem: string | undefined;
-    for (let attempt = 1; attempt <= attempts; attempt++) {
-      const { raw, context } = capture(scenario);
-      problem = scenario.expect(raw);
-      if (problem === undefined) {
-        const walk = normalizer(context);
-        const document = {
-          scenario: scenario.name,
-          grok: version,
-          cwd: walk(context.cwd),
-          prompt: scenario.prompt ?? null,
-          files: scenario.files ?? {},
-          ...(scenario.links ? { links: scenario.links } : {}),
-          ...(scenario.outside ? { outside: scenario.outside } : {}),
-          ...(scenario.grokHome ? { grokHome: scenario.grokHome } : {}),
-          ...(scenario.git === false ? { git: false } : {}),
-          ...(scenario.trust === false ? { trust: false } : {}),
-          ...(scenario.worktree ? { worktree: scenario.worktree } : {}),
-          hookFile: scenario.hooks ? (scenario.hookFile ?? ".grok/hooks/capture.json") : null,
-          hookConfig: walk(hookConfig(scenario, "<records>") as unknown as Json),
-          hooks: raw.hooks.map((h) => walk(h as unknown as Json)),
-          messages: raw.messages.map((m) => walk(m)),
-          ...(raw.inspect !== undefined ? { inspect: walk(raw.inspect) } : {}),
-          ...(raw.inspectFrom !== undefined
-            ? { inspectFrom: walk(raw.inspectFrom as unknown as Json) }
-            : {}),
-        };
-        writeFileSync(
-          join(outDir, `${scenario.name}.json`),
-          `${JSON.stringify(document, null, 2)}\n`,
-        );
-        rmSync(context.base, { recursive: true, force: true });
-        console.log(`captured ${scenario.name} (attempt ${attempt})`);
-        break;
-      }
-      console.log(`${scenario.name}: attempt ${attempt} did not hold: ${problem}`);
-      if (failedDir)
-        writeFileSync(
-          join(failedDir, `${scenario.name}-${attempt}.json`),
-          `${JSON.stringify(normalizer(context)(raw as unknown as Json), null, 2)}\n`,
-        );
-      rmSync(context.base, { recursive: true, force: true });
-    }
-    if (problem !== undefined) throw new Error(`${scenario.name}: ${problem}`);
-  }
-  const files = Object.fromEntries(
-    readdirSync(outDir)
-      .sort()
-      .map((file) => [file, sha256(readFileSync(join(outDir, file), "utf8"))]),
-  );
-  const existing = ledger.artifacts[artifact] ?? {};
-  ledger.artifacts[artifact] = {
-    ...existing,
-    kind: "capture",
-    binary: binary[0],
-    version,
-    captured: new Date().toISOString().slice(0, 10),
-    script: "scripts/capture/grok.ts",
-    files,
-  };
-  writeFileSync(ledgerFile, `${JSON.stringify(ledger, null, 2)}\n`);
-  console.log(
-    `evidence/grok.json ${artifact}: ${Object.keys(files).length} files at grok ${version}`,
-  );
-}
-
-main();
+captureAll<Scenario, Capture>({
+  system: "grok",
+  artifact: "grok-capture",
+  script: "scripts/capture/grok.ts",
+  version: grokVersion(),
+  scenarios,
+  expect: (scenario, raw) => scenario.expect(raw),
+  capture: (scenario) => {
+    const { raw, context } = capture(scenario);
+    const walk = walker(context);
+    return {
+      raw,
+      base: context.base,
+      walk,
+      document: () => ({
+        scenario: scenario.name,
+        grok: grokVersion(),
+        cwd: walk(context.cwd),
+        prompt: scenario.prompt ?? null,
+        files: scenario.files ?? {},
+        ...(scenario.links ? { links: scenario.links } : {}),
+        ...(scenario.outside ? { outside: scenario.outside } : {}),
+        ...(scenario.grokHome ? { grokHome: scenario.grokHome } : {}),
+        ...(scenario.git === false ? { git: false } : {}),
+        ...(scenario.trust === false ? { trust: false } : {}),
+        ...(scenario.worktree ? { worktree: scenario.worktree } : {}),
+        hookFile: scenario.hooks ? (scenario.hookFile ?? ".grok/hooks/capture.json") : null,
+        hookConfig: walk(hookConfig(scenario, "<records>") as unknown as Json),
+        hooks: raw.hooks.map((h) => walk(h as unknown as Json)),
+        messages: raw.messages.map((m) => walk(m)),
+        ...(raw.inspect !== undefined ? { inspect: walk(raw.inspect) } : {}),
+        ...(raw.inspectFrom !== undefined
+          ? { inspectFrom: walk(raw.inspectFrom as unknown as Json) }
+          : {}),
+      }),
+    };
+  },
+});

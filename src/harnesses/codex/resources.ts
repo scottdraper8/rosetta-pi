@@ -4,7 +4,6 @@ import { asRecord, isDirectory } from "../../shared.js";
 import { scanPolicy, skillRoots } from "../common/skills.js";
 import type {
   CommandFile,
-  Diagnostic,
   Discovery,
   DiscoveryContext,
   RuleSource,
@@ -44,16 +43,6 @@ const SCOPE: Readonly<Record<ConfigLayer["kind"], Scope>> = {
   user: "user",
   project: "project",
 };
-
-function visible(ctx: DiscoveryContext): {
-  stack: ConfigStack;
-  layers: ConfigLayer[];
-  diagnostics: Diagnostic[];
-} {
-  const stack = configStack(ctx);
-  const layers = stack.layers.filter((layer) => layer.disabledReason === undefined);
-  return { stack, layers, diagnostics: [...stack.diagnostics] };
-}
 
 export function codexRules(ctx: DiscoveryContext): Discovery<RuleSource> {
   const home = codexHome(ctx);
@@ -98,11 +87,12 @@ function bundledSkills(stack: ConfigStack): boolean {
   return asRecord(table?.[SKILLS.bundledKey])?.[SKILLS.enabledKey] !== false;
 }
 
+/** Project skills load whatever the project's Codex trust level; only config and hooks wait for trust. */
 export function codexSkills(ctx: DiscoveryContext): Discovery<SkillRoot> {
-  const { stack, layers, diagnostics } = visible(ctx);
+  const stack = configStack(ctx);
   const seen = new Set<string>();
   const bundled = bundledSkills(stack);
-  const items = [...layers].reverse().flatMap((layer) => {
+  const items = [...stack.layers].reverse().flatMap((layer) => {
     const skills = join(layer.folder, SKILLS.dir);
     const roots = skillRoots("codex", SCOPE[layer.kind], [skills], SCAN, seen);
     if (layer.kind !== "user" || !bundled) return roots;
@@ -112,7 +102,7 @@ export function codexSkills(ctx: DiscoveryContext): Discovery<SkillRoot> {
   return {
     items,
     diagnostics: [
-      ...diagnostics,
+      ...stack.diagnostics.filter((item) => item.kind !== "untrusted"),
       diagnostic("unsupported", undefined, "plugins", DECLINED.plugins),
     ],
   };

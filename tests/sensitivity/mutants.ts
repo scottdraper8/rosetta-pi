@@ -195,7 +195,10 @@ export const mutants: readonly Mutant[] = [
     change: { kind: "wrap", harnesses: ["codex"] },
     mustFail: [
       { file: "tests/e2e/exit-codes.test.ts", title: "CX-33 CX-19:" },
-      { file: "tests/oracle/codex-output.test.ts", title: "CX-33 CX-19:" },
+      {
+        file: "tests/e2e/codex-captures.test.ts",
+        title: "CX-19 CX-33: a PreToolUse hook that exits 2 with stderr blocks",
+      },
     ],
   },
   {
@@ -650,8 +653,8 @@ export const mutants: readonly Mutant[] = [
     change: {
       kind: "needle",
       file: "harnesses/codex/hooks.ts",
-      find: "return roots ? { ...fields, workspace_roots: [data.session.cwd] } : fields;",
-      replace: "return fields;",
+      find: "...(roots ? { workspace_roots: [session.cwd] } : {}),",
+      replace: "",
     },
     mustFail: [
       {
@@ -666,7 +669,7 @@ export const mutants: readonly Mutant[] = [
     change: {
       kind: "needle",
       file: "harnesses/codex/hooks.ts",
-      find: "(PAYLOAD.workspaceRootsEvents as readonly string[]).includes(handler.nativeEvent)",
+      find: "(PAYLOAD.workspaceRootsEvents as readonly string[]).includes(event)",
       replace: "true",
     },
     mustFail: [
@@ -704,7 +707,7 @@ export const mutants: readonly Mutant[] = [
     mustFail: [
       {
         file: "tests/unit/codex-config.test.ts",
-        title: "CX-7: a layer with hooks in both hooks.json and config.toml [hooks]",
+        title: "CX-7: a config.toml whose [hooks] holds only state",
       },
     ],
   },
@@ -719,8 +722,8 @@ export const mutants: readonly Mutant[] = [
     },
     mustFail: [
       {
-        file: "tests/unit/codex-config.test.ts",
-        title: "CX-7: a layer with hooks in both hooks.json and config.toml [hooks]",
+        file: "tests/e2e/codex-captures.test.ts",
+        title: "CX-7 CX-27: hooks.json and config.toml [hooks] in one layer both run",
       },
     ],
   },
@@ -3531,6 +3534,279 @@ export const mutants: readonly Mutant[] = [
       {
         file: "tests/e2e/claude-resource-captures.test.ts",
         title: "CC-10 X-9@claude: commands load",
+      },
+    ],
+  },
+  {
+    name: "codex-turn-id-after-cwd",
+    claims: ["CX-17"],
+    change: {
+      kind: "needle",
+      file: "harnesses/codex/hooks.ts",
+      find: "    ...(turn ? { turn_id: turnId(data) } : {}),\n    transcript_path: transcript,",
+      replace: "    transcript_path: transcript,",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/codex-captures.test.ts",
+        title:
+          "CX-17 CX-10 CX-13 X-25@codex X-26@codex X-27@codex: every Codex event of a shell turn",
+      },
+    ],
+  },
+  {
+    name: "codex-tool-use-id-before-response",
+    claims: ["CX-17"],
+    change: {
+      kind: "needle",
+      file: "harnesses/codex/hooks.ts",
+      find: '        tool_response: call && result ? toolResponse(call, result, view) : "",\n        ...toolUseId,',
+      replace:
+        '        ...toolUseId,\n        tool_response: call && result ? toolResponse(call, result, view) : "",',
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/codex-captures.test.ts",
+        title:
+          "CX-17 CX-10 CX-13 X-25@codex X-26@codex X-27@codex: every Codex event of a shell turn",
+      },
+    ],
+  },
+  {
+    name: "codex-post-model-request-at-turn-end",
+    claims: ["X-25@codex", "CX-10"],
+    change: {
+      kind: "needle",
+      file: "harnesses/codex/profile.ts",
+      find: 'moment: "response_end",',
+      replace: 'moment: "turn_end",',
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/codex-captures.test.ts",
+        title:
+          "CX-17 CX-10 CX-13 X-25@codex X-26@codex X-27@codex: every Codex event of a shell turn",
+      },
+    ],
+  },
+  {
+    name: "codex-patch-response-raw",
+    claims: ["CX-18"],
+    change: {
+      kind: "needle",
+      file: "harnesses/codex/views.ts",
+      find: "if (view?.name === TOOLS.applyPatch) return patchResponse(call, result);",
+      replace: "",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/codex-captures.test.ts",
+        title: "CX-14 CX-18: Pi write and edit calls reach Codex hooks as apply_patch",
+      },
+    ],
+  },
+  {
+    name: "codex-patch-added-as-modified",
+    claims: ["CX-18"],
+    change: {
+      kind: "needle",
+      file: "harnesses/codex/views.ts",
+      find: "const added = call.pathExisted === false;",
+      replace: "const added = false;",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/codex-captures.test.ts",
+        title: "CX-14 CX-18: Pi write and edit calls reach Codex hooks as apply_patch",
+      },
+    ],
+  },
+  {
+    name: "codex-patch-trailing-newline",
+    claims: ["CX-14"],
+    change: {
+      kind: "needle",
+      file: "harnesses/codex/patch.ts",
+      find: `\${plusLines(content)}\${END}\`;`,
+      replace: `\${plusLines(content)}\${END}\\n\`;`,
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/codex-captures.test.ts",
+        title: "CX-14 CX-18: Pi write and edit calls reach Codex hooks as apply_patch",
+      },
+    ],
+  },
+  {
+    name: "codex-no-remote-target-field",
+    claims: ["CX-17"],
+    change: {
+      kind: "needle",
+      file: "harnesses/codex/hooks.ts",
+      find: "...(tool.tool_name === TOOLS.applyPatch ? { tool_target_is_remote: false } : {}),",
+      replace: "",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/codex-captures.test.ts",
+        title: "CX-14 CX-18: Pi write and edit calls reach Codex hooks as apply_patch",
+      },
+    ],
+  },
+  {
+    name: "codex-block-text-raw",
+    claims: ["CX-19"],
+    change: {
+      kind: "needle",
+      file: "harnesses/codex/hooks.ts",
+      find: "outcome.block = blockedCall(view, outcome.block);",
+      replace: "",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/codex-captures.test.ts",
+        title: "CX-19: a PreToolUse deny skips the call",
+      },
+      {
+        file: "tests/e2e/codex-captures.test.ts",
+        title: "CX-19 CX-33: a PreToolUse hook that exits 2 with stderr blocks",
+      },
+      {
+        file: "tests/oracle/codex-output.test.ts",
+        title: "CX-19: the legacy block decision blocks with Codex's block text",
+      },
+    ],
+  },
+  {
+    name: "codex-block-keeps-period",
+    claims: ["CX-19"],
+    change: {
+      kind: "needle",
+      file: "harnesses/codex/hooks.ts",
+      find: 'const trimmed = reason.replace(/\\.+$/, "");',
+      replace: "const trimmed = reason;",
+    },
+    mustFail: [
+      {
+        file: "tests/oracle/codex-output.test.ts",
+        title: "CX-19: the legacy block decision blocks with Codex's block text",
+      },
+    ],
+  },
+  {
+    name: "codex-stop-feedback-plain",
+    claims: ["X-29@codex"],
+    change: {
+      kind: "needle",
+      file: "harnesses/codex/hooks.ts",
+      find: "outcome.continueWith = hookPrompt(handler, outcome.continueWith);",
+      replace: "",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/codex-captures.test.ts",
+        title: "CX-19 X-29@codex: a Stop block and a Stop exit 2 continue the turn",
+      },
+      {
+        file: "tests/oracle/codex-trust-hash.test.ts",
+        title: "X-29@codex: a Stop continuation names the handler by Codex's displayOrder",
+      },
+    ],
+  },
+  {
+    name: "codex-hook-prompt-unescaped",
+    claims: ["X-29@codex"],
+    change: {
+      kind: "needle",
+      file: "harnesses/codex/hooks.ts",
+      find: 'text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");',
+      replace: "text;",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/codex-captures.test.ts",
+        title: "CX-19 X-29@codex: a Stop block and a Stop exit 2 continue the turn",
+      },
+    ],
+  },
+  {
+    name: "codex-events-in-file-order",
+    claims: ["X-29@codex"],
+    change: {
+      kind: "needle",
+      file: "harnesses/codex/hooks.ts",
+      find: "const events = [...source.events].sort(([a], [b]) => rank(a) - rank(b));",
+      replace: "const events = [...source.events];",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/codex-captures.test.ts",
+        title: "CX-19 X-29@codex: a Stop block and a Stop exit 2 continue the turn",
+      },
+    ],
+  },
+  {
+    name: "codex-display-order-counts-run-handlers",
+    claims: ["X-29@codex"],
+    change: {
+      kind: "needle",
+      file: "harnesses/codex/hooks.ts",
+      find: "          const displayOrder = listed++;\n",
+      replace: "          const displayOrder = listed;\n",
+    },
+    mustFail: [
+      {
+        file: "tests/oracle/codex-trust-hash.test.ts",
+        title: "X-29@codex: a Stop continuation names the handler by Codex's displayOrder",
+      },
+    ],
+  },
+  {
+    name: "codex-tool-context-on-result",
+    claims: ["CX-19"],
+    change: {
+      kind: "needle",
+      file: "harnesses/codex/hooks.ts",
+      find: '  toolContext: "message",\n',
+      replace: "",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/codex-captures.test.ts",
+        title: "CX-19: PostToolUse additionalContext reaches the model as its own message",
+      },
+    ],
+  },
+  {
+    name: "codex-untrusted-project-skills-dropped",
+    claims: ["CX-34", "CX-4"],
+    change: {
+      kind: "needle",
+      file: "harnesses/codex/resources.ts",
+      find: "const items = [...stack.layers].reverse()",
+      replace:
+        "const items = stack.layers.filter((layer) => layer.disabledReason === undefined).reverse()",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/codex-captures.test.ts",
+        title: "CX-4 CX-34 X-8@codex: Pi loads the skills Codex lists",
+      },
+    ],
+  },
+  {
+    name: "codex-empty-reply-as-text",
+    claims: ["CX-17"],
+    change: {
+      kind: "needle",
+      file: "harnesses/codex/hooks.ts",
+      find: "last_assistant_message: data.settle?.lastAssistantText || null,",
+      replace: "last_assistant_message: data.settle?.lastAssistantText ?? null,",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/codex-captures.test.ts",
+        title: "CX-19 CX-17: a PostToolUse decision block replaces what the model reads",
       },
     ],
   },

@@ -123,6 +123,65 @@
       },
       "reviewedAt": "2026-12-23T15:45:00Z",
       "reviewNote": "Codex source at the rust-v0.180.0 release tag; every cited file was read at this commit and diffed against rust-v0.179.0 (def35dcf). The hook engine, discovery, trust hash inputs, output parser, event set, timeouts and goals schema are unchanged; the cited changes add hook timing logs, a host feature policy (every feature has the General audience), and route default-marker project-root discovery through codex_git_utils::discover_git_checkout with the same .git rule."
+    },
+    "codex-cli-macos-aarch64": {
+      "kind": "binary",
+      "name": "codex",
+      "version": "0.180.0",
+      "platform": "macos-aarch64",
+      "url": "https://github.com/openai/codex/releases/download/rust-v0.180.0/codex-aarch64-apple-darwin.tar.gz",
+      "member": "codex-aarch64-apple-darwin",
+      "sha256": "80203a1d83c9e8ec14ae4089f33adc3cd0d9df1007498cb129f14b2fe811316c",
+      "signer": "Developer ID Application: OpenAI OpCo, LLC (2DC432GLL2)",
+      "watch": {
+        "versionUrl": "https://api.github.com/repos/openai/codex/releases/latest",
+        "pattern": "\"tag_name\":\\s*\"rust-v([0-9]+\\.[0-9]+\\.[0-9]+)\""
+      },
+      "reviewedAt": "2026-12-28T00:00:00Z",
+      "reviewNote": "Codex CLI 0.180.0 for macOS arm64, installed by the Homebrew cask; its sha256 equals the codex-aarch64-apple-darwin member of the rust-v0.180.0 release archive, whose digest matches GitHub's, and it is signed by OpenAI's Developer ID. Run locally for the captures in codex-capture."
+    },
+    "codex-capture": {
+      "kind": "capture",
+      "reviewedAt": "2026-12-28T00:00:00Z",
+      "reviewNote": "Recorded by scripts/capture/codex.ts from codex exec --json on gpt-6-luna at low effort, codex debug prompt-input and codex app-server hooks/list, each in a scratch CODEX_HOME and project; hooks were trusted through app-server as Codex's TUI does, and every listed hook source lay inside the capture.",
+      "binary": "codex-cli-macos-aarch64",
+      "version": "0.180.0",
+      "captured": "2026-12-28",
+      "script": "scripts/capture/codex.ts",
+      "files": {
+        "agent-roles-none.json": "186f2c778bfb9acbf2082283ea35fec76d4c94ed0b016aeb878d5c2cdcf0c9de",
+        "agent-roles-trusted.json": "180406b3aa74b4e262d74cc8117251af80cef3957e96aa1a29023a0db70b10ce",
+        "agent-roles-untrusted.json": "7170fba6dec220917a07f9c2cce1e9685bc22207d5f57d6f5275e5c8b6178604",
+        "agents-md-trusted.json": "271a62de58aafe721eccab21c8cc4ebe6d3ac383dec17a47c8a0a16b7442d087",
+        "agents-md-unset.json": "3151b9b3841f637cd54f7bd47627c2046ef3019c4d6459ece1d82bcfb3133104",
+        "agents-md-untrusted.json": "a20c50c7a85ec0820e1a25ae4e0eec4d4028bb03d83415e93057e6096587a046",
+        "apply-patch.json": "8e9d7c8448ee58df48d1f6d9ec1a447521879e5561afc5dd127257c5d41a671a",
+        "features-alias.json": "c27fd960dd8568d721631fbc33db2e936b688d61143378a2a595cc47c37ac1c9",
+        "features-legacy-off.json": "5092691ea0df8ada093e8a77b916793ee948c7dce76cfa96920e4608c0007571",
+        "features-off.json": "9726e650178e092769648c7a196d0bc0802a2e395abbcbc7e6b92f4eae8529ff",
+        "hook-cwd.json": "7523c9e941ba968912150486f77b3075f98831837707e4e905852a5c3204377c",
+        "hook-trust.json": "ec2b5123359ebdf4c5ce8c0f9f834840efa0cb02acfc11d48cf608aabf7ca350",
+        "hooks-both-files.json": "02c2488024cd4dafa74eca97ecfba686a210888e0d6c85ce24f7659344ff1032",
+        "lifecycle.json": "615f130ec8b720f8099d4ac56cc9cbfa65f2611a4afc9b1efb5cee1f7ae3476e",
+        "post-tool-block.json": "50c91835e5a90d9fba610fcd555c76329befdbaa7ab37d476fb1e1317412ef67",
+        "post-tool-context.json": "aa02d5eff83fbc0bf33947af004f9d129ed755f248573da4af134cb57b7be557",
+        "pre-tool-deny.json": "8f000eb040aa2af44113abcb80d0d21656a7f06a837a2c0fa1a43bbf4cbbe9f5",
+        "pre-tool-exit-2-empty.json": "f3d09bc5181f100753a4a37786a5af5ee614327ff0ec6e23edb55c176c1252a2",
+        "pre-tool-exit-2.json": "9389539c484acde284a1085b5aec7e4becd6bc7bceb497ae13746d0cd7a000f9",
+        "pre-tool-updated-input.json": "499768261dba36ef743582e45c16713e1b52434479bfc82fcddadd4bcb7b2dc8",
+        "project-trusted.json": "44c7b100eb1a7f1c4351283766778e992eebd2b7235cd451e97904d4c1ee46fe",
+        "project-unset.json": "9fdd74966ac48aab8de8cecc9080794502912fa845ee6b9b250c78fec82496ad",
+        "project-untrusted.json": "94a1f0f8ba59d0267769f9efc2b7d8d67f0ff2bcfb39199463b7e1fc8e678c65",
+        "prompt-block.json": "eb5cd0519971ec04be8fb33da277c98c8d5897c5ca280cfb47fdc2609bb47108",
+        "prompt-context.json": "ad1263ce23508cb8212ea56af34621f717a5d039f72af4c16db9beab3142a361",
+        "session-start-context.json": "2fe064866570af18fa79e06fce178fdf2f9d4b05b47ad0878c1c8ce1b45c61da",
+        "skills-bundled-off.json": "e9be27703c0488d32e4983ae272317a1caf30b3e3aaaee0efdd3665ebe074bac",
+        "skills-trusted.json": "7d4ffe8f337750c26c9bfbf2b361253ed7b99f4327cebef47dc8112b85f553c1",
+        "skills-untrusted.json": "58402ce45ebf8155e8fe90cb50db88417bf9b6d445d8b8883c53d17b6c083bbd",
+        "stop-block.json": "5d2896157d00839c16baab638b087a774ea7286661a0e62442c2071a9e4aa0b3",
+        "stop-exit-2.json": "4f745d64b487a2516a39c8b589928a9505335f3591b0a2885eae04015ceb1351",
+        "trust-hashes.json": "11fa750e688877f120c4acd62067c3135d87197f91cea7857a04163f143f5116"
+      }
     }
   },
   "claims": [
@@ -175,15 +234,27 @@
           "artifact": "codex-docs-agents-md",
           "locator": "How Codex discovers guidance",
           "quote": "Codex reads `AGENTS.override.md` if it exists. Otherwise, Codex reads `AGENTS.md`. Codex uses only the first non-empty file at this level."
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "agents-md-trusted.json",
+          "locator": "codexHome",
+          "quote": "\"AGENTS.override.md\": \"  \\n\","
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "agents-md-trusted.json",
+          "locator": "promptInput[\"pkg/sub\"] AGENTS.md message",
+          "quote": "<INSTRUCTIONS>\\nhome agents\\n\\n--- project-doc ---"
         }
       ],
       "limits": "The source has no frontmatter handling, so a YAML frontmatter block is part of the text Codex sends.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "verification": "test",
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CX-3",
-      "claim": "Codex project instructions walk from the project root (markers default to .git) down to cwd. In each directory Codex picks the first of AGENTS.override.md, AGENTS.md, then the project_doc_fallback_filenames entries (at most one file per directory), and stops at project_doc_max_bytes (default 32 KiB). Project docs are skipped entirely for untrusted projects.",
+      "claim": "Codex project instructions walk from the project root (markers default to .git) down to cwd. In each directory Codex reads the first existing file of AGENTS.override.md, AGENTS.md, then the project_doc_fallback_filenames entries, so an empty AGENTS.override.md shadows that directory's AGENTS.md and contributes nothing. Reading stops at project_doc_max_bytes (default 32 KiB). Project docs are skipped when the project's trust_level is untrusted; a project with no trust entry gets them.",
       "status": "supported",
       "evidence": [
         {
@@ -203,15 +274,33 @@
           "file": "codex-rs/core/src/config/mod.rs",
           "locator": "codex-rs/core/src/config/mod.rs:291",
           "quote": "pub(crate) const AGENTS_MD_MAX_BYTES: usize = DEFAULT_PROJECT_DOC_MAX_BYTES; // 32 KiB"
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "agents-md-trusted.json",
+          "locator": "promptInput[\"pkg/sub\"] AGENTS.md message (pkg/sub holds an empty AGENTS.override.md and an AGENTS.md)",
+          "quote": "root override\\n\\n\\npkg agents\\n\\n</INSTRUCTIONS>"
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "agents-md-untrusted.json",
+          "locator": "promptInput[\"pkg/sub\"] AGENTS.md message",
+          "quote": "# AGENTS.md instructions\\n\\n<INSTRUCTIONS>\\nhome agents\\n</INSTRUCTIONS>"
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "agents-md-unset.json",
+          "locator": "promptInput[\"pkg/sub\"] AGENTS.md message",
+          "quote": "--- project-doc ---\\n\\nroot override"
         }
       ],
-      "limits": "Whether Pi's own loader matches Codex (override precedence, the byte cap, the trust gate) is a Pi question and was not checked here.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "limits": "The captures do not exercise project_doc_fallback_filenames or project_doc_max_bytes.",
+      "verification": "test",
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CX-4",
-      "claim": "Codex skill roots: <each project .codex layer>/skills (Repo scope); $CODEX_HOME/skills (User, marked deprecated in source); ~/.agents/skills (User); $CODEX_HOME/skills/.system (bundled System); /etc/codex/skills (Admin, the System config layer's folder); <dir>/.agents/skills for every dir from cwd up to the project root (Repo); plus plugin skill roots. Bundled skills are read only while [skills.bundled] enabled is true (the default), as direct child folders, without following symlinks. A skill whose agents/openai.yaml disallows implicit invocation is kept out of the model's prompt.",
+      "claim": "Codex skill roots: <each project .codex layer>/skills (Repo scope), whatever the project's trust level; $CODEX_HOME/skills (User, marked deprecated in source); ~/.agents/skills (User); $CODEX_HOME/skills/.system (bundled System); /etc/codex/skills (Admin, the System config layer's folder); <dir>/.agents/skills for every dir from cwd up to the project root (Repo); plus plugin skill roots. The model's skill-roots table lists the nearest project .codex/skills first, then outer ones, $CODEX_HOME/skills, ~/.agents/skills, .system, then .agents/skills from the project root down. Bundled skills are read only while [skills.bundled] enabled is true (the default), as direct child folders, without following symlinks. A skill whose agents/openai.yaml disallows implicit invocation is kept out of the model's prompt.",
       "status": "supported",
       "evidence": [
         {
@@ -267,11 +356,29 @@
           "file": "codex-rs/ext/skills/src/provider/host.rs",
           "locator": "codex-rs/ext/skills/src/provider/host.rs:189",
           "quote": "if !skill.allows_implicit_invocation() {\n        entry = entry.hidden_from_prompt();"
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "skills-trusted.json",
+          "locator": "promptInput[\"pkg/sub\"] skills_instructions",
+          "quote": "### Skill roots\\n- `r0` = `<project>/pkg/.codex/skills`\\n- `r1` = `<project>/.codex/skills`\\n- `r2` = `<codex-home>/skills`\\n- `r3` = `<home>/.agents/skills`\\n- `r4` = `<codex-home>/skills/.system`\\n- `r5` = `<project>/.agents/skills`\\n- `r6` = `<project>/pkg/.agents/skills`"
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "skills-untrusted.json",
+          "locator": "promptInput[\"pkg/sub\"] skills_instructions (trust_level untrusted)",
+          "quote": "- `r0` = `<project>/pkg/.codex/skills`\\n- `r1` = `<project>/.codex/skills`"
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "skills-bundled-off.json",
+          "locator": "promptInput[\"\"] skills_instructions ([skills.bundled] enabled = false)",
+          "quote": "### Skill roots\\n- `r0` = `<codex-home>/skills`\\n### Available skills\\n- us: (file: r0/us/SKILL.md)\\n</skills_instructions>"
         }
       ],
-      "limits": "roots_from_layer_stack iterates all_layers_high_to_low, which includes disabled (untrusted) project layers. Whether .codex/skills in an untrusted project is filtered later was not traced. Whether Pi loads .agents/skills is settled by PI-5.",
+      "limits": "Plugin skill roots and /etc/codex/skills were not captured. Codex writes its bundled skills into $CODEX_HOME/skills/.system at startup, replacing what is there, so a capture cannot show a skill placed in .system by hand. Whether Pi loads .agents/skills is settled by PI-5.",
       "verification": "test",
-      "reviewedAt": "2026-12-26T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CX-5",
@@ -301,7 +408,7 @@
     },
     {
       "id": "CX-7",
-      "claim": "For each enabled config layer (system /etc/codex, user $CODEX_HOME, trusted project .codex dirs from project root to cwd), Codex loads hooks from the layer folder's hooks.json AND from the [hooks] table of that layer's config.toml, warning if both define at least one handler. It also loads managed hooks from requirements.toml and plugin-bundled hooks. Untrusted project layers are disabled and contribute no hooks. In linked worktrees, project hooks come from the main checkout.",
+      "claim": "For each enabled config layer (system /etc/codex, user $CODEX_HOME, trusted project .codex dirs from project root to cwd), Codex loads hooks from the layer folder's hooks.json AND from the [hooks] table of that layer's config.toml, warning if both define at least one handler; both run. It also loads managed hooks from requirements.toml and plugin-bundled hooks. Project layers that are untrusted or have no trust entry are disabled and contribute no hooks. In linked worktrees, project hooks come from the main checkout.",
       "status": "supported",
       "evidence": [
         {
@@ -332,15 +439,27 @@
           "file": "codex-rs/hooks/src/engine/discovery.rs",
           "locator": "codex-rs/hooks/src/engine/discovery.rs:201",
           "quote": "&& !json_events.is_empty()\n                && !toml_events.is_empty()\n            {\n                warnings.push(format!(\n                    \"loading hooks from both {} and {}; prefer a single representation for this layer\","
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "hooks-both-files.json",
+          "locator": "hookList.after.warnings[0]",
+          "quote": "loading hooks from both <codex-home>/hooks.json and <codex-home>/config.toml; prefer a single representation for this layer"
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "project-trusted.json",
+          "locator": "hookList.after.hooks[2] (launched in <project>/pkg)",
+          "quote": "\"key\": \"<project>/pkg/.codex/config.toml:session_start:0:0\""
         }
       ],
       "limits": "The layer stack also contains MDM, cloud and session-flag layers, which have no hooks folder but can carry [hooks] TOML. The Windows system path is %ProgramData%\\OpenAI\\Codex.",
       "verification": "test",
-      "reviewedAt": "2026-12-26T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CX-8",
-      "claim": "The feature key is `hooks` (Stable, enabled by default) and `codex_hooks` is a legacy alias. The value comes from the effective merged config (system, user, profile, trusted project, -c overrides), not just the user config.toml. When it is disabled, ordinary hooks are dropped but allow-listed builtin plugin hooks still run.",
+      "claim": "The feature key is `hooks` (Stable, enabled by default) and `codex_hooks` is a legacy alias; with codex_hooks = false and hooks = true both set, hooks run. The value comes from the effective merged config (system, user, profile, trusted project, -c overrides), not just the user config.toml. When it is disabled, ordinary hooks are dropped but allow-listed builtin plugin hooks still run.",
       "status": "supported",
       "evidence": [
         {
@@ -365,11 +484,29 @@
           "artifact": "codex-docs-hooks",
           "locator": "Feature flag (section near lines 326-327 of hooks.md)",
           "quote": "Use `hooks` as the feature key. `codex_hooks` still works as a\ndeprecated alias."
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "features-off.json",
+          "locator": "lateConfig (written after the hooks were trusted; no hook ran)",
+          "quote": "\"lateConfig\": \"[features]\\nhooks = false\\n\""
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "features-legacy-off.json",
+          "locator": "lateConfig (written after the hooks were trusted; no hook ran)",
+          "quote": "\"lateConfig\": \"[features]\\ncodex_hooks = false\\n\""
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "features-alias.json",
+          "locator": "lateConfig (written after the hooks were trusted; all three hooks ran)",
+          "quote": "\"lateConfig\": \"[features]\\ncodex_hooks = false\\nhooks = true\\n\""
         }
       ],
       "limits": "Feature-precedence details (for example a profile overriding user config) follow the generic layer merge and were not traced specifically for features.hooks.",
       "verification": "test",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CX-9",
@@ -401,7 +538,7 @@
     },
     {
       "id": "CX-10",
-      "claim": "Codex hook event keys are PreModelRequest, PostModelRequest, PreToolUse, PermissionRequest, PostToolUse, PreCompact, PostCompact, SessionStart, SessionEnd, UserPromptSubmit, SubagentStart, SubagentStop, Stop, Interrupt. There is no PostToolUseFailure or StopFailure. Pre/PostModelRequest run once per model request attempt.",
+      "claim": "Codex hook event keys are PreModelRequest, PostModelRequest, PreToolUse, PermissionRequest, PostToolUse, PreCompact, PostCompact, SessionStart, SessionEnd, UserPromptSubmit, SubagentStart, SubagentStop, Stop, Interrupt. There is no PostToolUseFailure or StopFailure. Pre/PostModelRequest run once per model request attempt. A turn with one shell call fires SessionStart, UserPromptSubmit, PreModelRequest, PostModelRequest, PreToolUse, PostToolUse, PreModelRequest, PostModelRequest, Stop and SessionEnd, in that order.",
       "status": "supported",
       "evidence": [
         {
@@ -420,11 +557,17 @@
           "artifact": "codex-docs-hooks",
           "locator": "How hooks run (table)",
           "quote": "| For each model request attempt    | `PreModelRequest`, `PostModelRequest`"
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "lifecycle.json",
+          "locator": "hookList.after.hooks[13] (one hook per event key, listed in this order)",
+          "quote": "\"key\": \"<codex-home>/hooks.json:interrupt:0:0\""
         }
       ],
       "limits": "PostModelRequest also fires for failed and cancelled requests (status field), while Pi turn_end fires only on completed turns. Unknown event keys are ignored silently (no deny_unknown_fields).",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "verification": "test",
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CX-11",
@@ -502,11 +645,17 @@
           "file": "codex-rs/core/src/tools/hook_names.rs",
           "locator": "codex-rs/core/src/tools/hook_names.rs:54",
           "quote": "pub(crate) fn bash() -> Self {\n        Self::new(\"Bash\")"
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "lifecycle.json",
+          "locator": "hooks[4].payload",
+          "quote": "\"tool_name\": \"Bash\",\n        \"tool_input\": {\n          \"command\": \"cat notes.txt\""
         }
       ],
       "limits": "Only the exec_command path was read in full. Other shell entry points (sandboxing.rs:155, unified_exec.rs:149) also use HookToolName::bash() but their inputs were not inspected.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "verification": "test",
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CX-14",
@@ -536,11 +685,23 @@
           "file": "codex-rs/apply-patch/src/lib.rs",
           "locator": "codex-rs/apply-patch/src/lib.rs:473",
           "quote": "Hunk::AddFile { contents, .. } => {"
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "apply-patch.json",
+          "locator": "hooks[0].payload",
+          "quote": "\"tool_name\": \"apply_patch\",\n        \"tool_input\": {\n          \"command\": \"*** Begin Patch\\n*** Add File: out.txt\\n+one\\n*** End Patch\""
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "apply-patch.json",
+          "locator": "hookFiles[\"home/hooks.json\"].PreToolUse[1] (the Write and Edit groups ran for both calls)",
+          "quote": "\"matcher\": \"Write\""
         }
       ],
-      "limits": "Real Codex patches usually carry context (' ') lines and paths relative to the session cwd.",
+      "limits": "Real Codex patches usually carry context (' ') lines and paths relative to the session cwd. The captured patches end at *** End Patch with no newline after it.",
       "verification": "test",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CX-15",
@@ -586,7 +747,7 @@
     },
     {
       "id": "CX-17",
-      "claim": "Codex payloads differ by event. SessionStart: session_id, transcript_path, cwd, hook_event_name, model, permission_mode, source (no turn_id). SessionEnd: session_id, transcript_path, cwd, hook_event_name, reason only (no model, permission_mode or turn_id). Pre/PostCompact: turn_id, model and trigger, but no permission_mode and no custom_instructions. Pre/PostModelRequest: kind, request_id, attempt_number, session_id, thread_id, turn_id, cwd, transcript_path, model, no permission_mode. Post adds status/error/token_usage/response_id. Tool events add turn_id, tool_name, tool_input, tool_use_id. permission_mode is bypassPermissions when approval is never, otherwise default.",
+      "claim": "Codex payloads differ by event. SessionStart: session_id, transcript_path, cwd, hook_event_name, model, permission_mode, source (no turn_id). SessionEnd: session_id, transcript_path, cwd, hook_event_name, reason only (no model, permission_mode or turn_id). Pre/PostCompact: turn_id, model and trigger, but no permission_mode and no custom_instructions. Pre/PostModelRequest: kind, request_id, attempt_number, session_id, thread_id, turn_id, cwd, transcript_path, model, no permission_mode. Post adds status/error/token_usage/response_id. Tool events add turn_id, tool_name, tool_input, tool_use_id. Every other payload starts session_id, turn_id where present, transcript_path, cwd, hook_event_name, in that order; PostToolUse sends tool_response before tool_use_id, and a local apply_patch call adds tool_target_is_remote false last. Stop's last_assistant_message is null after an empty final reply. permission_mode is bypassPermissions when approval is never, otherwise default.",
       "status": "supported",
       "evidence": [
         {
@@ -618,15 +779,33 @@
           "file": "codex-rs/hooks/src/schema.rs",
           "locator": "codex-rs/hooks/src/schema.rs:532",
           "quote": "pub(crate) struct SessionStartCommandInput {\n    pub session_id: String,\n    pub transcript_path: NullableString,\n    pub cwd: String,"
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "lifecycle.json",
+          "locator": "hooks[4].payload",
+          "quote": "\"session_id\": \"<uuid>\",\n        \"turn_id\": \"<uuid>\",\n        \"transcript_path\": \"<codex-home>/sessions/<date>/rollout-<time>-<uuid>.jsonl\",\n        \"cwd\": \"<project>\",\n        \"hook_event_name\": \"PreToolUse\","
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "apply-patch.json",
+          "locator": "hooks[3].payload",
+          "quote": "\"tool_response\": \"Exit code: 0\\nWall time: 0 seconds\\nOutput:\\nSuccess. Updated the following files:\\nA out.txt\\n\",\n        \"tool_use_id\": \"exec-<uuid>\",\n        \"tool_target_is_remote\": false"
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "post-tool-block.json",
+          "locator": "hooks[1].payload (the final reply was empty)",
+          "quote": "\"last_assistant_message\": null"
         }
       ],
       "limits": "Codex's turn_id is the turn's sub_id (an opaque id), not turn-N. Input structs use deny_unknown_fields only for schema generation, so this does not show that hooks reject extra fields. Extra fields are probably harmless, but missing Codex-only fields (request_id, attempt_number, status) are not.",
       "verification": "test",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CX-18",
-      "claim": "Codex PostToolUse tool_response is a JSON string of the (truncated) model-facing output for Bash and apply_patch. For MCP tools it is the serialized MCP call result object. For other function tools it is their model-facing output body.",
+      "claim": "Codex PostToolUse tool_response for Bash is the command's output text. For apply_patch it is Codex's exec-format text: Exit code, Wall time in seconds, Output:, then Codex's summary of the changed files (A for an added file, M for a modified one). For MCP tools it is the serialized MCP call result object. For other function tools it is their model-facing output body.",
       "status": "supported",
       "evidence": [
         {
@@ -645,15 +824,27 @@
           "artifact": "codex-docs-hooks",
           "locator": "PostToolUse",
           "quote": "| `tool_response` | `JSON value` | Tool-specific output. MCP tools send the MCP call result. Other local function tools normally send their model-facing output."
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "lifecycle.json",
+          "locator": "hooks[5].payload",
+          "quote": "\"tool_response\": \"hello\\n\","
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "apply-patch.json",
+          "locator": "hooks[7].payload",
+          "quote": "\"tool_response\": \"Exit code: 0\\nWall time: 0 seconds\\nOutput:\\nSuccess. Updated the following files:\\nM out.txt\\n\","
         }
       ],
       "limits": "Codex also skips PostToolUse for a still-running exec session (process_id set) until a later write_stdin poll delivers it.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "verification": "test",
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CX-19",
-      "claim": "Codex output parsing differs from Claude's in several ways. Exit 2 blocks only with non-empty stderr; otherwise it is a failure. Pre/PostCompact exit 2 is just a failure. PreToolUse permissionDecision:\"ask\", decision:\"approve\", continue:false, stopReason and suppressOutput are rejected as invalid (failure). updatedInput is honoured only with permissionDecision:\"allow\". Top-level decision accepts only \"block\" (with a non-empty reason). Output objects use deny_unknown_fields, so unknown keys such as updatedToolOutput make the JSON invalid. PostToolUse updatedMCPToolOutput is unsupported. Non-JSON stdout is context only for SessionStart and UserPromptSubmit.",
+      "claim": "Codex output parsing differs from Claude's in several ways. Exit 2 blocks only with non-empty stderr; otherwise it is a failure. Pre/PostCompact exit 2 is just a failure. PreToolUse permissionDecision:\"ask\", decision:\"approve\", continue:false, stopReason and suppressOutput are rejected as invalid (failure). updatedInput is honoured only with permissionDecision:\"allow\". Top-level decision accepts only \"block\" (with a non-empty reason). Output objects use deny_unknown_fields, so unknown keys such as updatedToolOutput make the JSON invalid. PostToolUse updatedMCPToolOutput is unsupported. Non-JSON stdout is context only for SessionStart and UserPromptSubmit. A blocked Bash or apply_patch call reads to the model as \"Command blocked by PreToolUse hook: <reason>\" with trailing periods trimmed, and another tool's as \"Tool call blocked by PreToolUse hook: <reason>. Tool: <name>\". A PostToolUse block replaces the output the model reads with the reason. SessionStart, UserPromptSubmit and PostToolUse additionalContext each reach the model as a developer message holding only the text.",
       "status": "supported",
       "evidence": [
         {
@@ -685,11 +876,59 @@
           "file": "codex-rs/hooks/src/events/compact.rs",
           "locator": "codex-rs/hooks/src/events/compact.rs:318",
           "quote": "Some(code) => {\n                status = HookRunStatus::Failed;"
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "pre-tool-deny.json",
+          "locator": "transcript[8].output[1] (deny with permissionDecisionReason DENIED-BY-CAPTURE-HOOK)",
+          "quote": "Script error:\\nCommand blocked by PreToolUse hook: DENIED-BY-CAPTURE-HOOK"
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/core/src/hook_runtime.rs",
+          "locator": "codex-rs/core/src/hook_runtime.rs:292",
+          "quote": "if matches!(tool_name.name(), \"Bash\" | \"apply_patch\") {\n        PreToolUseHookResult::Blocked(format!(\"Command blocked by PreToolUse hook: {reason}\"))\n    } else {\n        PreToolUseHookResult::Blocked(format!(\n            \"Tool call blocked by PreToolUse hook: {reason}. Tool: {}\","
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "post-tool-block.json",
+          "locator": "transcript[8].output[1] (PostToolUse decision block with reason BLOCKED-AFTER-TOOL)",
+          "quote": "Script error:\\nBLOCKED-AFTER-TOOL"
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "post-tool-context.json",
+          "locator": "transcript (between the tool call and its output)",
+          "quote": "\"role\": \"developer\",\n      \"content\": [\n        \"POST-TOOL-CONTEXT-TOKEN\"\n      ]"
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "prompt-context.json",
+          "locator": "transcript (right after the prompt)",
+          "quote": "\"role\": \"developer\",\n      \"content\": [\n        \"Also reply with the single word CONTEXT.\"\n      ]"
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "session-start-context.json",
+          "locator": "transcript (right before the prompt)",
+          "quote": "\"role\": \"developer\",\n      \"content\": [\n        \"SESSION-CONTEXT-TOKEN\"\n      ]"
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "prompt-block.json",
+          "locator": "hooks[1] (the blocked prompt sent no model request)",
+          "quote": "\"event\": \"SessionEnd\""
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "pre-tool-updated-input.json",
+          "locator": "hooks[1].payload",
+          "quote": "\"command\": \"echo REWRITTEN-BY-CAPTURE-HOOK\""
         }
       ],
       "limits": "Behaviour of PermissionRequest/Subagent outputs was not compared. A Codex PreToolUse deny with an empty permissionDecisionReason is invalid (failure), not a block.",
       "verification": "test",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CX-20",
@@ -713,11 +952,23 @@
           "file": "codex-rs/hooks/src/events/session_end.rs",
           "locator": "codex-rs/hooks/src/events/session_end.rs:20",
           "quote": "pub(crate) const SESSION_END_DEFAULT_TIMEOUT_SEC: u64 = 1;"
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "trust-hashes.json",
+          "locator": "hookList.after.hooks[17] (declared timeout 10)",
+          "quote": "\"key\": \"<codex-home>/hooks.json:session_end:0:0\",\n          \"eventName\": \"sessionEnd\",\n          \"handlerType\": \"command\",\n          \"command\": \"true clamp\",\n          \"async\": false,\n          \"matcher\": null,\n          \"timeoutSec\": 3"
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "trust-hashes.json",
+          "locator": "hookList.after.hooks[22] (no timeout declared)",
+          "quote": "\"key\": \"<codex-home>/hooks.json:interrupt:0:0\",\n          \"eventName\": \"interrupt\",\n          \"handlerType\": \"command\",\n          \"command\": \"true Interrupt\",\n          \"async\": false,\n          \"matcher\": null,\n          \"timeoutSec\": 1"
         }
       ],
       "limits": "",
       "verification": "test",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CX-21",
@@ -746,11 +997,17 @@
           "artifact": "codex-docs-hooks",
           "locator": "Command handlers",
           "quote": "- Commands run with the session `cwd` as their working directory."
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "hook-cwd.json",
+          "locator": "hooks[0].cwd (Codex launched in <project>/pkg/inner)",
+          "quote": "\"cwd\": \"<project>/pkg/inner\","
         }
       ],
       "limits": "A grep for CLAUDE_PROJECT_DIR across codex-rs finds no occurrence.",
       "verification": "test",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CX-22",
@@ -897,11 +1154,23 @@
           "artifact": "codex-docs-hooks",
           "locator": "How hooks run",
           "quote": "- Non-managed hooks must be reviewed and trusted before they run."
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "hook-trust.json",
+          "locator": "hookList.writes",
+          "quote": "\"writes\": {\n      \"<codex-home>/hooks.json:pre_tool_use:0:0\": {\n        \"trusted_hash\": \"sha256:"
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "trust-hashes.json",
+          "locator": "hookList.after.hooks[0]",
+          "quote": "\"currentHash\": \"sha256:e018655648e5ced91e77804318c8da67043e7b4be5d7ba5b12da5d7eb3fcbe40\",\n          \"trustStatus\": \"trusted\""
         }
       ],
-      "limits": "rosetta's trust check ports version_for_toml and hook_hash over the normalized hook identity; the port is checked against Codex's fingerprint test vector and discovery tests, not against a running Codex.",
+      "limits": "rosetta's trust check ports version_for_toml and hook_hash over the normalized hook identity. The trust-hashes capture checks the port and rosetta's discovery against the currentHash Codex lists for 26 hooks covering every event and handler field. The captures record trust the way Codex's TUI does, by writing each listed currentHash to [hooks.state] through codex app-server.",
       "verification": "test",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CX-27",
@@ -918,15 +1187,21 @@
           "artifact": "codex-docs-hooks",
           "locator": "Configure a background hook",
           "quote": "[[hooks.PostToolUse]]\nmatcher = \"Bash\"\n\n[[hooks.PostToolUse.hooks]]\ntype = \"command\""
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "hooks-both-files.json",
+          "locator": "hooks[1] (the config.toml hook ran, as did the hooks.json one)",
+          "quote": "\"event\": \"SessionStart\",\n      \"index\": 1,\n      \"mark\": \"toml\""
         }
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CX-28",
-      "claim": "Codex's project trust for .codex layers is its own: [projects.\"<path>\"] trust_level = \"trusted\"/\"untrusted\" in config, looked up by dir, project root and repo root. Untrusted project layers are loaded but disabled, so they contribute no hooks, config, MCP servers or features. User and system hooks still load in untrusted projects.",
+      "claim": "Codex's project trust for .codex layers is its own: [projects.\"<path>\"] trust_level = \"trusted\"/\"untrusted\" in config, looked up by dir, project root and repo root. Untrusted project layers, and project layers with no trust entry, are loaded but disabled, so they contribute no hooks, config, MCP servers or features. User and system hooks still load in untrusted projects.",
       "status": "supported",
       "evidence": [
         {
@@ -939,11 +1214,23 @@
           "artifact": "codex-docs-hooks",
           "locator": "Where Codex looks for hooks",
           "quote": "User and system hooks can still load in untrusted projects."
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "project-unset.json",
+          "locator": "hookList.after.hooks[0], the only hook listed with no [projects] entry",
+          "quote": "\"key\": \"<codex-home>/hooks.json:session_start:0:0\""
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "project-untrusted.json",
+          "locator": "projectTrust",
+          "quote": "\"projectTrust\": \"untrusted\","
         }
       ],
       "limits": "The project-trust key normalisation (normalized_project_trust_keys) was not traced.",
       "verification": "test",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CX-29",
@@ -1089,7 +1376,7 @@
     },
     {
       "id": "CX-33",
-      "claim": "Codex PreToolUse reports exit code 2 with empty stderr as a failure (\"exited with code 2 but did not write a blocking reason to stderr\"). The same applies to UserPromptSubmit and Stop, where empty stderr on exit 2 does not continue the turn.",
+      "claim": "Codex PreToolUse reports exit code 2 with empty stderr as a failure (\"exited with code 2 but did not write a blocking reason to stderr\"), and the call runs. The same applies to UserPromptSubmit and Stop, where empty stderr on exit 2 does not continue the turn.",
       "status": "supported",
       "evidence": [
         {
@@ -1103,15 +1390,33 @@
           "file": "codex-rs/hooks/src/events/stop.rs",
           "locator": "codex-rs/hooks/src/events/stop.rs:348",
           "quote": "\"Stop hook exited with code 2 but did not write a continuation prompt to stderr\""
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "pre-tool-exit-2-empty.json",
+          "locator": "hooks[0].reply (no stderr)",
+          "quote": "\"exit\": 2"
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "pre-tool-exit-2.json",
+          "locator": "transcript[8].output[1] (exit 2 with stderr BLOCKED-BY-EXIT-2 blocks, for contrast)",
+          "quote": "Command blocked by PreToolUse hook: BLOCKED-BY-EXIT-2"
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "pre-tool-exit-2-empty.json",
+          "locator": "hooks[1].payload",
+          "quote": "\"hook_event_name\": \"PostToolUse\",\n        \"model\": \"gpt-6-luna\",\n        \"permission_mode\": \"bypassPermissions\",\n        \"tool_name\": \"Bash\",\n        \"tool_input\": {\n          \"command\": \"cat notes.txt\"\n        },\n        \"tool_response\": \"hello\\n\""
         }
       ],
       "limits": "Overlaps CX-19.",
       "verification": "test",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CX-34",
-      "claim": "Codex reads skills from <project>/.codex/skills for project config layers.",
+      "claim": "Codex reads skills from <project>/.codex/skills for every project config layer from the project root to cwd, whatever the project's trust level.",
       "status": "supported",
       "evidence": [
         {
@@ -1119,11 +1424,22 @@
           "file": "codex-rs/ext/skills/src/host_roots.rs",
           "locator": "codex-rs/ext/skills/src/host_roots.rs:145",
           "quote": "config_folder.join(SKILLS_DIR_NAME),\n                        SkillScope::Repo,"
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "skills-untrusted.json",
+          "locator": "promptInput[\"pkg/sub\"] skills_instructions (trust_level untrusted)",
+          "quote": "- cs: (file: r1/cs/SKILL.md)"
+        },
+        {
+          "artifact": "codex-cli-macos-aarch64",
+          "locator": "untrusted-project warning string (file offset 0xe8f49e2)",
+          "quote": "Project-local config, hooks, and exec policies are disabled in the following folders until the project is trusted, but skills still load."
         }
       ],
-      "limits": "Trust filtering for untrusted layers is unverified (see CX-4).",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "limits": "",
+      "verification": "test",
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-1@codex",
@@ -1215,11 +1531,23 @@
           "file": "codex-rs/exec-server/src/local_file_system.rs",
           "locator": "codex-rs/exec-server/src/local_file_system.rs:706",
           "quote": "if kind == WalkEntryKind::Directory && depth < options.max_depth {"
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "skills-trusted.json",
+          "locator": "promptInput[\"pkg/sub\"] skills_instructions (deep7 sits one folder deeper than deep6)",
+          "quote": "- deep6: (file: r1/a/b/c/d/e/deep6/SKILL.md)"
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "skills-trusted.json",
+          "locator": "promptInput[\"pkg/sub\"] skills_instructions (linked is a symlink to a folder outside the project; inner sits inside the outer skill)",
+          "quote": "- inner: (file: r1/outer/inner/SKILL.md)\\n- linked: (file: r1/linked/SKILL.md)\\n- outer: (file: r1/outer/SKILL.md)"
         }
       ],
-      "limits": "",
+      "limits": "The captured skill list has no deep7 or hidden entry; their absence is read from the whole list in skills-trusted.json.",
       "verification": "test",
-      "reviewedAt": "2026-12-26T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-9@codex",
@@ -1277,11 +1605,17 @@
           "artifact": "codex-docs-hooks",
           "locator": "Review and trust hooks",
           "quote": "Codex records trust against the hook's current hash, so new or\nchanged hooks are marked for review and skipped until trusted."
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "hook-trust.json",
+          "locator": "hookList.after.hooks[5], the roots-true hook (trusted under its sibling's hash, which lacks includeWorkspaceRoots)",
+          "quote": "\"currentHash\": \"sha256:efd482d7d055b07b7d9389df4f52f4f9326f5f4b75a283b3c6c3a286729f5eed\",\n          \"trustStatus\": \"modified\""
         }
       ],
-      "limits": "Recomputing Codex's trust hash means porting version_for_toml over the normalized hook identity.",
+      "limits": "",
       "verification": "test",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-12@codex",
@@ -1438,7 +1772,7 @@
     },
     {
       "id": "X-16@codex",
-      "claim": "Codex hooks get the Codex process environment snapshot, plus plugin vars for plugin hooks only. CLAUDE_PROJECT_DIR is never set.",
+      "claim": "Codex hooks get the Codex process environment snapshot, plus plugin vars for plugin hooks only. CLAUDE_PROJECT_DIR is never set. A captured hook's environment held only the variables Codex was launched with and those its shell sets (PWD, OLDPWD, SHLVL, LOGNAME), with Codex's own helper folders first on PATH.",
       "status": "supported",
       "evidence": [
         {
@@ -1452,11 +1786,17 @@
           "file": "codex-rs/hooks/src/engine/command_runner.rs",
           "locator": "codex-rs/hooks/src/engine/command_runner.rs:538",
           "quote": "command.envs(\n        environment\n            .iter()"
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "hook-cwd.json",
+          "locator": "hooks[0].env (Codex was launched with PATH, HOME, CODEX_HOME, USER, SHELL, LANG, TERM and TMPDIR, plus the recorder's CAPTURE_DIR and CAPTURE_ENV, which the recorder leaves out)",
+          "quote": "\"USER\": \"<user>\",\n        \"LOGNAME\": \"<user>\",\n        \"SHLVL\": \"0\",\n        \"PWD\": \"<project>/pkg/inner\",\n        \"OLDPWD\": \"<project>/pkg/inner\""
         }
       ],
       "limits": "Hooks get Pi's process environment minus Codex's non-inheritable variables; rosetta adds no variable, so CLAUDE_PROJECT_DIR is not set.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "verification": "test",
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-17@codex",
@@ -1581,11 +1921,17 @@
           "file": "codex-rs/hooks/src/events/session_end.rs",
           "locator": "codex-rs/hooks/src/events/session_end.rs:23",
           "quote": "pub(crate) const SESSION_END_MAX_TIMEOUT_SEC: u64 = 3;"
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "trust-hashes.json",
+          "locator": "hookList.after.hooks[17] (declared timeout 10)",
+          "quote": "\"key\": \"<codex-home>/hooks.json:session_end:0:0\",\n          \"eventName\": \"sessionEnd\",\n          \"handlerType\": \"command\",\n          \"command\": \"true clamp\",\n          \"async\": false,\n          \"matcher\": null,\n          \"timeoutSec\": 3"
         }
       ],
-      "limits": "The quote shows only the 3 s cap; the 1 s floor and the 1 s default are not quoted.",
+      "limits": "",
       "verification": "test",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-23@codex",
@@ -1646,11 +1992,17 @@
           "artifact": "codex-docs-hooks",
           "locator": "How hooks run (table)",
           "quote": "| When you interrupt an active turn | `Interrupt` (doesn't run for subagents)"
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "lifecycle.json",
+          "locator": "hooks[2].payload (PreModelRequest; the turn made two model requests and each fired both events)",
+          "quote": "\"kind\": \"sampling\","
         }
       ],
       "limits": "Pi's turn events and provider hooks cannot be paired into Codex's model request attempts (PI-42).",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-26T12:00:00Z"
+      "verification": "test",
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-26@codex",
@@ -1668,11 +2020,17 @@
           "file": "codex-rs/core/src/session/mod.rs",
           "locator": "codex-rs/core/src/session/mod.rs:5741",
           "quote": "state.queue_pending_session_start_source(codex_hooks::SessionStartSource::Compact);"
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "lifecycle.json",
+          "locator": "hooks[0].payload",
+          "quote": "\"source\": \"startup\""
         }
       ],
       "limits": "The exact timing of the post-compaction SessionStart (next turn) was not traced.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-27@codex",
@@ -1689,11 +2047,17 @@
           "artifact": "codex-docs-hooks",
           "locator": "SessionEnd",
           "quote": "`matcher` filters `reason` for this event. For now, `reason` is always `other`."
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "lifecycle.json",
+          "locator": "hooks[9].payload",
+          "quote": "\"reason\": \"other\""
         }
       ],
       "limits": "",
       "verification": "test",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-28@codex",
@@ -1713,7 +2077,7 @@
     },
     {
       "id": "X-29@codex",
-      "claim": "Codex has no cap on Stop-hook continuations: each block with a non-empty reason records the continuation prompt and loops with stop_hook_active=true.",
+      "claim": "Codex has no cap on Stop-hook continuations: each block with a non-empty reason records the continuation prompt and loops with stop_hook_active=true. The continuation reaches the model as a user message <hook_prompt hook_run_id=\"stop:<displayOrder>:<source path>\">reason</hook_prompt>, with &, < and > escaped in the reason. displayOrder is the handler's position in Codex's hook list, which orders layers, then hooks.json before config.toml, then events in Codex's event order, then groups and handlers.",
       "status": "supported",
       "evidence": [
         {
@@ -1721,11 +2085,29 @@
           "file": "codex-rs/core/src/session/turn.rs",
           "locator": "codex-rs/core/src/session/turn.rs:995",
           "quote": "stop_hook_active = true;\n                            continue;"
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "stop-block.json",
+          "locator": "transcript[7] (the Stop hook is listed second, after a SessionStart hook declared below it)",
+          "quote": "<hook_prompt hook_run_id=\\\"stop:1:<codex-home>/hooks.json\\\">Reply with the single word AGAIN &amp; nothing &lt;else&gt; \\\"quoted\\\" 'here'.</hook_prompt>"
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "stop-exit-2.json",
+          "locator": "hooks[1].payload",
+          "quote": "\"stop_hook_active\": true,"
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "trust-hashes.json",
+          "locator": "hookList.after.hooks[23], the config.toml PostToolUse hook (after every hooks.json hook, Interrupt last among them)",
+          "quote": "\"sourcePath\": \"<codex-home>/config.toml\",\n          \"source\": \"user\",\n          \"pluginId\": null,\n          \"environmentId\": null,\n          \"displayOrder\": 23"
         }
       ],
-      "limits": "A grep found no MAX_STOP constant or limit in core/hooks.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "limits": "A grep found no MAX_STOP constant or limit in core/hooks. The captures run one Stop hook at a time.",
+      "verification": "test",
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-30@codex",
@@ -1877,11 +2259,23 @@
           "file": "codex-rs/exec-server/src/local_file_system.rs",
           "locator": "codex-rs/exec-server/src/local_file_system.rs:527-531",
           "quote": "if file_type.is_symlink() {\n                let Ok(metadata) = tokio::fs::metadata(entry.path()).await else {\n                    continue;\n                };\n                file_type = metadata.file_type();"
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "agent-roles-trusted.json",
+          "locator": "promptInput[\"\"].agentTypes",
+          "quote": "rev: {\\nProject reviewer.\\n}"
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "agent-roles-untrusted.json",
+          "locator": "promptInput[\"\"].agentTypes",
+          "quote": "rev: {\\nReviews code.\\n}"
         }
       ],
       "limits": "MDM, cloud-managed, session-flag and legacy managed layers have no folder but can declare `[agents]` tables with config_file; profile-v2 user layers are not modeled. A wrongly typed `[agents]` table drops that layer's table roles.",
       "verification": "test",
-      "reviewedAt": "2026-12-27T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CX-36",
@@ -1946,11 +2340,23 @@
           "artifact": "codex-docs-subagents",
           "locator": "Custom agents",
           "quote": "Every standalone custom agent file must define:\n\n- `name`\n- `description`\n- `developer_instructions`"
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "agent-roles-trusted.json",
+          "locator": "promptInput[\"\"].agentTypes (noinstr.toml has no developer_instructions; notes.md is not a .toml file)",
+          "quote": "deep: {\\nNested role file.\\n}\\nproj: {"
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "agent-roles-trusted.json",
+          "locator": "promptInput[\"\"].agentTypes ([agents.tabled] names agents/tabled.toml, which has neither name nor description)",
+          "quote": "tabled: {\\nDeclared in config.toml.\\n}"
         }
       ],
       "limits": "Other config keys in a role file must deserialize as Codex config (a wrong type makes the role malformed); rosetta checks only the keys it reads.",
       "verification": "test",
-      "reviewedAt": "2026-12-27T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CX-37",
@@ -2036,11 +2442,17 @@
           "artifact": "codex-docs-subagents",
           "locator": "Global settings, Notes",
           "quote": "If a custom agent name matches a built-in agent such as `explorer`, your custom agent takes precedence."
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "agent-roles-trusted.json",
+          "locator": "promptInput[\"\"].agentTypes",
+          "quote": "default: {\\nDefault agent.\\n}\\nexplorer: {"
         }
       ],
       "limits": "The embedded explorer.toml is empty at this revision.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-27T12:00:00Z"
+      "verification": "test",
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CX-39",
@@ -2142,11 +2554,17 @@
           "file": "codex-rs/core/src/tools/spec_plan.rs",
           "locator": "codex-rs/core/src/tools/spec_plan.rs:1930",
           "quote": "expose_agent_type: !turn_context.config.agent_roles.is_empty(),"
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "agent-roles-none.json",
+          "locator": "promptInput[\"\"] (no role files)",
+          "quote": "\"agentTypes\": null"
         }
       ],
       "limits": "Codex lists no tools per role.",
       "verification": "test",
-      "reviewedAt": "2026-12-27T21:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     }
   ]
 }

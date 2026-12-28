@@ -1,191 +1,104 @@
 import assert from "node:assert/strict";
-import { after, before, describe, test } from "node:test";
-import { parse as parseToml } from "smol-toml";
-import type { Diagnostic, Harness, HookDiscovery } from "../../src/harnesses/types.ts";
+import { after, test } from "node:test";
+import { codexCapture, placeholders } from "../support/captures.ts";
+import { type CodexHook, codexHookHash } from "../support/codex.ts";
+import { layOut } from "../support/codex-replay.ts";
 import {
-  type CodexCommandHook,
-  type CodexGroup,
-  type CodexHookState,
-  codexHookHash,
-  codexHookKey,
-  versionForToml,
-  writeCodexUserHooks,
-} from "../support/codex.ts";
-import { createTestEnv } from "../support/env.ts";
-import { discoveryContext, loadHarness } from "../support/harness.ts";
+  binding,
+  discoveryContext,
+  eventData,
+  execResult,
+  loadHarness,
+} from "../support/harness.ts";
 
-test("X-11@codex CX-26: the test port of version_for_toml reproduces Codex's fingerprint vector for both key orders (oracle: config/src/fingerprint_tests.rs:6-26)", () => {
-  const expected = "sha256:a5e4c8fbdbc75d185b0f2b5291bfb2de10e8c523d6c89248876fd78a97c83176";
-  for (const input of [
-    'rows = [{ z = 2, a = 1 }, { z = 4, a = 3 }]\n[nested]\nz = "text"\na = true\n',
-    'rows = [{ a = 1, z = 2 }, { a = 3, z = 4 }]\n[nested]\na = true\nz = "text"\n',
-  ]) {
-    assert.equal(versionForToml(parseToml(input)), expected);
+const capture = codexCapture("trust-hashes");
+const laid = layOut(capture, { verbatim: true });
+after(() => laid.env.dispose());
+
+const listed = capture.hookList?.after.hooks ?? [];
+const snake = (event: string) =>
+  event.replace(/[A-Z]/g, (c, i) => (i ? "_" : "") + c.toLowerCase());
+
+/** Each listed hook's definition, found from its key in the captured hook files. */
+function definitions() {
+  const found = new Map<string, { event: string; matcher: string | undefined; hook: CodexHook }>();
+  for (const [location, events] of Object.entries(capture.hookFiles)) {
+    const file = location.replace(/^home\//, "<codex-home>/").replace(/^project\//, "<project>/");
+    for (const [event, groups] of Object.entries(events))
+      groups.forEach((group, groupIndex) => {
+        group.hooks.forEach(({ type: _type, ...hook }, handlerIndex) => {
+          found.set(`${file}:${snake(event)}:${groupIndex}:${handlerIndex}`, {
+            event,
+            matcher: group.matcher,
+            hook: hook as unknown as CodexHook,
+          });
+        });
+      });
+  }
+  return found;
+}
+
+test("X-11@codex CX-26: the test port of Codex's hook hash gives the currentHash Codex lists for every hook of every event, with matchers, timeouts, clamped timeouts, status messages, async, onFailure, workspace roots, context limits, non-ASCII and quoted commands, from hooks.json, config.toml and a project layer (oracle: codex 0.180.0 capture trust-hashes)", () => {
+  const defined = definitions();
+  assert.equal(listed.length, defined.size);
+  for (const entry of listed) {
+    const definition = defined.get(entry.key);
+    assert.ok(definition, entry.key);
+    assert.equal(
+      codexHookHash(definition.event, definition.matcher, definition.hook),
+      entry.currentHash,
+      entry.key,
+    );
   }
 });
 
-interface Case {
-  title: string;
-  event: string;
-  matcher?: string;
-  declared: CodexCommandHook;
-  trustedAs?: CodexCommandHook;
-  trustedMatcher?: string;
-  enabled?: boolean;
-  trusted?: boolean;
-  expect: "runs" | "untrusted" | "disabled";
-}
+test("X-11@codex CX-26: under the [hooks.state] trusted_hash values Codex wrote, rosetta finds every listed hook trusted and runs each one on an event Pi has (oracle: codex 0.180.0 capture trust-hashes)", async () => {
+  const codex = await loadHarness("codex");
+  const discovery = codex.hooks.discover(discoveryContext(laid.env));
+  const keys = (values: Iterable<string>) => [...values].sort();
+  const unbound = ["permissionRequest", "subagentStart", "subagentStop"];
+  assert.deepEqual(
+    keys(discovery.handlers.map((handler) => handler.name)),
+    keys(
+      listed
+        .filter((entry) => !unbound.includes(entry.eventName))
+        .map((entry) => placeholders(entry.key, laid.pairs) as string),
+    ),
+  );
+  assert.deepEqual(
+    discovery.diagnostics.filter((item) => item.kind === "untrusted" || item.kind === "disabled"),
+    [],
+  );
+});
 
-const CASES: Case[] = [
-  {
-    title: "exact trusted hash",
-    event: "PreToolUse",
-    matcher: "Bash",
-    declared: { command: "/bin/true exact" },
-    expect: "runs",
-  },
-  {
-    title: "timeout 600 equals the default",
-    event: "PreToolUse",
-    declared: { command: "/bin/true timeout", timeout: 600 },
-    trustedAs: { command: "/bin/true timeout" },
-    expect: "runs",
-  },
-  {
-    title: "SessionEnd timeout 10 clamps to 3",
-    event: "SessionEnd",
-    declared: { command: "/bin/true clamp", timeout: 10 },
-    trustedAs: { command: "/bin/true clamp", timeout: 3 },
-    expect: "runs",
-  },
-  {
-    title: "includeWorkspaceRoots false equals absent",
-    event: "PreToolUse",
-    declared: { command: "/bin/true roots-false", includeWorkspaceRoots: false },
-    trustedAs: { command: "/bin/true roots-false" },
-    expect: "runs",
-  },
-  {
-    title: "includeWorkspaceRoots true changes the hash",
-    event: "PreToolUse",
-    declared: { command: "/bin/true roots-true", includeWorkspaceRoots: true },
-    trustedAs: { command: "/bin/true roots-true" },
-    expect: "untrusted",
-  },
-  {
-    title: "onFailure block changes the hash",
-    event: "PreToolUse",
-    declared: { command: "/bin/true block", onFailure: "block" },
-    trustedAs: { command: "/bin/true block" },
-    expect: "untrusted",
-  },
-  {
-    title: "additionalContextLimit 2500 equals absent",
-    event: "PreToolUse",
-    declared: { command: "/bin/true limit-default", additionalContextLimit: 2500 },
-    trustedAs: { command: "/bin/true limit-default" },
-    expect: "runs",
-  },
-  {
-    title: "additionalContextLimit 20000 changes the hash",
-    event: "PreToolUse",
-    declared: { command: "/bin/true limit-custom", additionalContextLimit: 20000 },
-    trustedAs: { command: "/bin/true limit-custom" },
-    expect: "untrusted",
-  },
-  {
-    title: "Stop drops additionalContextLimit: trusted as written",
-    event: "Stop",
-    declared: { command: "/bin/true stop-limit-as-written", additionalContextLimit: 4096 },
-    expect: "runs",
-  },
-  {
-    title: "Stop drops additionalContextLimit: trusted without it",
-    event: "Stop",
-    declared: { command: "/bin/true stop-limit-absent", additionalContextLimit: 4096 },
-    trustedAs: { command: "/bin/true stop-limit-absent" },
-    expect: "runs",
-  },
-  {
-    title: "matcher is part of the identity",
-    event: "PreToolUse",
-    matcher: "Bash",
-    declared: { command: "/bin/true matcher" },
-    trustedMatcher: "Read",
-    expect: "untrusted",
-  },
-  {
-    title: "no trusted_hash",
-    event: "PreToolUse",
-    declared: { command: "/bin/true none" },
-    trusted: false,
-    expect: "untrusted",
-  },
-  {
-    title: "enabled = false with a matching hash",
-    event: "PreToolUse",
-    declared: { command: "/bin/true disabled" },
-    enabled: false,
-    expect: "disabled",
-  },
-];
+test("X-29@codex: a Stop continuation names the handler by Codex's displayOrder, which counts every listed hook by source file, then event enum order, then group and handler (oracle: codex 0.180.0 capture trust-hashes)", async () => {
+  const codex = await loadHarness("codex");
+  const discovery = codex.hooks.discover(discoveryContext(laid.env));
+  const stop = listed.find((entry) => entry.eventName === "stop");
+  const handler = discovery.handlers.find((item) => item.nativeEvent === "Stop");
+  assert.ok(stop && handler);
+  const outcome = codex.hooks.parse(
+    handler,
+    binding(codex, "Stop"),
+    eventData(laid.env),
+    undefined,
+    execResult({ stdout: JSON.stringify({ decision: "block", reason: "again" }) }),
+  );
+  const source = placeholders(stop.sourcePath, laid.pairs) as string;
+  assert.equal(
+    outcome.continueWith,
+    `<hook_prompt hook_run_id="stop:${stop.displayOrder}:${source}">again</hook_prompt>`,
+  );
+});
 
-describe("Codex hook discovery against the ported trust hash", () => {
-  const env = createTestEnv();
-  after(() => env.dispose());
-  let codex: Harness;
-  let discovery: HookDiscovery;
-  const keys = new Map<string, string>();
-
-  before(async () => {
-    codex = await loadHarness("codex");
-    const events: Record<string, CodexGroup[]> = {};
-    const states = new Map<string, CodexHookState>();
-    const groupOf = new Map<string, number>();
-    for (const c of CASES) {
-      const groups = events[c.event] ?? [];
-      events[c.event] = groups;
-      groupOf.set(c.declared.command, groups.length);
-      const hash =
-        c.trustedAs || c.trustedMatcher
-          ? codexHookHash(c.event, c.trustedMatcher ?? c.matcher, c.trustedAs ?? c.declared)
-          : undefined;
-      states.set(`${c.event}:${groups.length}`, {
-        ...(c.trusted === false ? { trusted: false } : {}),
-        ...(c.enabled === undefined ? {} : { enabled: c.enabled }),
-        ...(hash === undefined ? {} : { hash }),
-      });
-      groups.push({ ...(c.matcher ? { matcher: c.matcher } : {}), hooks: [c.declared] });
-    }
-    const source = writeCodexUserHooks(
-      env,
-      events,
-      (event, group) => states.get(`${event}:${group}`) ?? {},
+test("CX-20 X-22@codex: rosetta gives each hook the timeout Codex lists for it: 600 seconds by default, the declared value otherwise, and SessionEnd and Interrupt clamped to 1..3 seconds with a 1 second default (oracle: codex 0.180.0 capture trust-hashes)", async () => {
+  const codex = await loadHarness("codex");
+  const discovery = codex.hooks.discover(discoveryContext(laid.env));
+  for (const entry of listed) {
+    const handler = discovery.handlers.find(
+      (item) => item.name === placeholders(entry.key, laid.pairs),
     );
-    for (const c of CASES) {
-      keys.set(
-        c.declared.command,
-        codexHookKey(source, c.event, groupOf.get(c.declared.command) ?? -1, 0),
-      );
-    }
-    discovery = codex.hooks.discover(discoveryContext(env));
-  });
-
-  const mentions = (d: Diagnostic, command: string) =>
-    [d.subject, d.message].some(
-      (text) => text?.includes(command) || text?.includes(keys.get(command) ?? "\0"),
-    );
-
-  for (const c of CASES) {
-    test(`X-11@codex CX-26: ${c.title}: ${c.expect} (oracle: hooks/src/engine/discovery.rs normalize_command_hook, normalize_additional_context_limit, hook_hash, hook_trust_status and their relational tests)`, () => {
-      const runs = discovery.handlers.some((h) => h.command === c.declared.command);
-      assert.equal(runs, c.expect === "runs", JSON.stringify(discovery.diagnostics));
-      if (c.expect !== "runs") {
-        const diagnostic = discovery.diagnostics.find(
-          (d) => d.harness === "codex" && mentions(d, c.declared.command),
-        );
-        assert.equal(diagnostic?.kind, c.expect, JSON.stringify(discovery.diagnostics));
-      }
-    });
+    if (handler) assert.equal(handler.timeoutMs, Number(entry.timeoutSec) * 1000, entry.key);
   }
+  assert.ok(discovery.handlers.some((item) => item.nativeEvent === "Interrupt"));
 });

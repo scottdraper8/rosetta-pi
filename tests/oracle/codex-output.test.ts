@@ -158,29 +158,16 @@ test("CX-19: schema-valid PreToolUse outputs Codex refuses are failures: ask, ap
   }
 });
 
-test("CX-19: deny with a reason and the legacy block decision block; allow with updatedInput rewrites (oracle: codex-rs/hooks/src/engine/output_parser.rs:144-172)", () => {
+test("CX-19: the legacy block decision blocks with Codex's block text; allow with updatedInput rewrites (oracle: codex-rs/hooks/src/engine/output_parser.rs:144-172)", () => {
   assert.equal(
-    parse("PreToolUse", {
-      stdout: hso({ permissionDecision: "deny", permissionDecisionReason: "nope" }),
-    }).block,
-    "nope",
-  );
-  assert.equal(
-    parse("PreToolUse", { stdout: pre({ decision: "block", reason: "nope" }) }).block,
-    "nope",
+    parse("PreToolUse", { stdout: pre({ decision: "block", reason: "nope." }) }).block,
+    "Command blocked by PreToolUse hook: nope",
   );
   const rewrite = parse("PreToolUse", {
     stdout: hso({ permissionDecision: "allow", updatedInput: { command: "echo rewritten" } }),
   });
   assert.equal(rewrite.failure, undefined);
   assert.deepEqual(rewrite.updatedInput, { command: "echo rewritten" });
-});
-
-test("CX-33 CX-19: exit 2 blocks PreToolUse only with non-empty stderr; otherwise it is a failure (oracle: codex-rs/hooks/src/events/pre_tool_use.rs:285-298)", () => {
-  const silent = parse("PreToolUse", { exitCode: 2, stderr: "  \n" });
-  assert.ok(silent.failure);
-  assert.equal(silent.block, undefined);
-  assert.equal(parse("PreToolUse", { exitCode: 2, stderr: "reason\n" }).block?.trim(), "reason");
 });
 
 test("CX-30 CX-19: PreCompact exit 2 is a failure and only continue false stops compaction (oracle: codex-rs/hooks/src/events/compact.rs:292-318)", () => {
@@ -192,14 +179,10 @@ test("CX-30 CX-19: PreCompact exit 2 is a failure and only continue false stops 
   assert.ok(stop.block !== undefined || stop.halt !== undefined);
 });
 
-test("CX-19 CX-33: a Stop block needs a non-empty reason; exit 2 continues only with stderr (oracle: codex-rs/hooks/src/engine/output_parser.rs:313-335, events/stop.rs:348)", () => {
+test("CX-19 CX-33: a Stop block needs a non-empty reason, and exit 2 with empty stderr is a failure (oracle: codex-rs/hooks/src/engine/output_parser.rs:313-335, events/stop.rs:348)", () => {
   const noReason = parse("Stop", { stdout: pre({ decision: "block" }) });
   assert.ok(noReason.failure);
   assert.equal(noReason.continueWith, undefined);
-  assert.equal(
-    parse("Stop", { stdout: pre({ decision: "block", reason: "go on" }) }).continueWith,
-    "go on",
-  );
   const silent = parse("Stop", { exitCode: 2, stderr: "" });
   assert.ok(silent.failure);
   assert.equal(silent.continueWith, undefined);

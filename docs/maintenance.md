@@ -88,7 +88,31 @@ CLAUDE_BIN=/path/to/package/claude node scripts/capture/claude.ts lifecycle file
 
 `CAPTURE_ATTEMPTS` (default 3) retries a scenario whose run did not show what it was written to
 show, and `CAPTURE_FAILED_DIR` keeps each failed attempt for inspection. A run that hits an API
-error, such as a usage limit, fails instead of recording. An `installed` artifact names
+error, such as a usage limit, fails instead of recording.
+
+`scripts/capture/codex.ts` records `codex-capture` the same way, with the helpers the capture
+scripts share in `scripts/capture/common.ts`. Each scenario gets a scratch `CODEX_HOME` holding
+only its `config.toml` (model, effort, the scenario's settings and the project's `trust_level`)
+and hook files, a scratch `HOME` and git project, and an environment of `PATH`, `HOME`,
+`CODEX_HOME`, `USER`, `SHELL`, `LANG`, `TERM` and `TMPDIR`, plus `CAPTURE_DIR` and
+`CAPTURE_ENV=all`, with which the recorder keeps each hook's whole environment apart from those
+two. The script copies `~/.codex/auth.json` into the scratch `CODEX_HOME` with mode 600 for the
+run, writes a refreshed copy back only when the original is unchanged, and deletes the copy
+afterwards. It trusts hooks as Codex's TUI does, through `codex
+app-server`: `hooks/list` reports each hook's key, `currentHash` and trust status, and
+`config/batchWrite` stores `hooks.state.<key>.trusted_hash`. It stops if any listed hook comes from
+outside the scratch folders, so the user's own hooks never run. A scenario's `lateConfig` is
+appended after trust is recorded, which is how the `features` switches are captured. Hook
+scenarios then run `codex exec --json` with one short prompt; resource scenarios record
+`codex debug prompt-input`, which calls no model. `CAPTURE_MODEL` and `CAPTURE_EFFORT` choose the
+model (default `gpt-6-luna` at `low`), and `CODEX_BIN` the binary:
+
+```sh
+node scripts/capture/codex.ts lifecycle trust-hashes
+```
+
+The `trust-hashes` scenario lists hooks with literal commands and runs nothing, so its hashes can be
+recomputed from the capture. An `installed` artifact names
 files a harness installs beside its binary, such as Grok's user guide in
 `~/.grok/docs/user-guide`; review them against the binary version that wrote them.
 

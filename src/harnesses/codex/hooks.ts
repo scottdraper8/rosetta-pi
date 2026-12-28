@@ -32,14 +32,17 @@ import { parseCodexOutput, spillOutcome } from "./output.js";
 import {
   type CodexEvent,
   DECLINED,
+  EVENT_ORDER,
   EVENTS,
   HANDLER,
   HOME,
   MATCHER,
+  OUTPUT,
   PAYLOAD,
   REQUIREMENTS,
   SPAWN,
   SPILL,
+  TOOLS,
   UNBOUND_EVENTS,
   type UnboundEvent,
 } from "./profile.js";
@@ -60,6 +63,8 @@ interface CodexHandler {
   command: string;
   includeWorkspaceRoots: boolean;
   contextLimit: number;
+  /** The handler's index in Codex's hook list, which names its runs. */
+  displayOrder: number;
 }
 
 const handlerData = new WeakMap<HookHandler, CodexHandler>();
@@ -386,8 +391,11 @@ function discover(ctx: HookDiscoveryContext): HookDiscovery {
     sources.push(...found);
   }
   let switchedOff = 0;
+  let listed = 0;
+  const rank = (event: string) => (EVENT_ORDER as readonly string[]).indexOf(event);
   for (const source of sources) {
-    for (const [event, groups] of source.events) {
+    const events = [...source.events].sort(([a], [b]) => rank(a) - rank(b));
+    for (const [event, groups] of events) {
       groups.forEach((group, groupIndex) => {
         const matcher = usesMatcher(event) ? group.matcher : undefined;
         const subjectOf = (handlerIndex: number) =>
@@ -455,6 +463,7 @@ function discover(ctx: HookDiscoveryContext): HookDiscovery {
               return;
             }
           }
+          const displayOrder = listed++;
           const state = states.get(key);
           if (!source.managed && state?.enabled === false) {
             problem("disabled", `${what}: disabled by [hooks.state] enabled = false`);
@@ -519,6 +528,7 @@ function discover(ctx: HookDiscoveryContext): HookDiscovery {
             command,
             includeWorkspaceRoots: declaration.includeWorkspaceRoots,
             contextLimit: contextLimit(event, declaration) ?? HANDLER.defaultContextLimit,
+            displayOrder,
           });
           handlers.push(handler);
         });
@@ -592,62 +602,52 @@ function payload(
   data: EventData,
   view: ToolView | undefined,
 ): Record<string, unknown> {
-  const fields = eventPayload(handler, binding, data, view);
-  const roots =
-    handlerData.get(handler)?.includeWorkspaceRoots &&
-    (PAYLOAD.workspaceRootsEvents as readonly string[]).includes(handler.nativeEvent);
-  return roots ? { ...fields, workspace_roots: [data.session.cwd] } : fields;
-}
-
-function eventPayload(
-  handler: HookHandler,
-  binding: EventBinding,
-  data: EventData,
-  view: ToolView | undefined,
-): Record<string, unknown> {
   const event = handler.nativeEvent as CodexEvent;
   const session = data.session;
   const transcript = session.file ?? null;
   const model = data.model ?? "";
-  const base = {
+  const roots =
+    handlerData.get(handler)?.includeWorkspaceRoots &&
+    (PAYLOAD.workspaceRootsEvents as readonly string[]).includes(event);
+  const head = (turn: boolean) => ({
     session_id: session.id,
+    ...(turn ? { turn_id: turnId(data) } : {}),
     transcript_path: transcript,
+    ...(roots ? { workspace_roots: [session.cwd] } : {}),
     cwd: session.cwd,
     hook_event_name: event,
-  };
-  const turn = { turn_id: turnId(data) };
+  });
   const mode = { permission_mode: PAYLOAD.permissionMode };
-  const tool = () => {
-    const call = data.tool?.call;
-    return {
-      tool_name: view?.name ?? call?.name ?? "",
-      tool_input: view?.input ?? call?.input ?? {},
-      tool_use_id: call?.callId ?? "",
-    };
+  const call = data.tool?.call;
+  const tool = {
+    tool_name: view?.name ?? call?.name ?? "",
+    tool_input: view?.input ?? call?.input ?? {},
+  };
+  const toolUseId = {
+    tool_use_id: call?.callId ?? "",
+    ...(tool.tool_name === TOOLS.applyPatch ? { tool_target_is_remote: false } : {}),
   };
   switch (event) {
     case "SessionStart":
-      return { ...base, model, ...mode, source: startSource(binding, data) };
+      return { ...head(false), model, ...mode, source: startSource(binding, data) };
     case "UserPromptSubmit":
-      return { ...base, ...turn, model, ...mode, prompt: data.prompt?.text ?? "" };
+      return { ...head(true), model, ...mode, prompt: data.prompt?.text ?? "" };
     case "PreToolUse":
-      return { ...base, ...turn, model, ...mode, ...tool() };
+      return { ...head(true), model, ...mode, ...tool, ...toolUseId };
     case "PostToolUse": {
-      const call = data.tool?.call;
       const result = data.tool?.result;
       return {
-        ...base,
-        ...turn,
+        ...head(true),
         model,
         ...mode,
-        ...tool(),
-        tool_response: call && result ? toolResponse(call, result) : "",
+        ...tool,
+        tool_response: call && result ? toolResponse(call, result, view) : "",
+        ...toolUseId,
       };
     }
     case "Stop":
       return {
-        ...base,
-        ...turn,
+        ...head(true),
         model,
         ...mode,
         stop_hook_active: data.stop?.active ?? false,
@@ -655,20 +655,20 @@ function eventPayload(
       };
     case "PreCompact":
     case "PostCompact":
-      return { ...base, ...turn, model, trigger: trigger(data) };
+      return { ...head(true), model, trigger: trigger(data) };
     case "SessionEnd":
-      return { ...base, reason: PAYLOAD.sessionEndReason };
+      return { ...head(false), reason: PAYLOAD.sessionEndReason };
     case "Interrupt":
-      return { ...base, ...turn, model, ...mode };
+      return { ...head(true), model, ...mode };
     case "PreModelRequest":
     case "PostModelRequest": {
       const request = {
         kind: PAYLOAD.requestKind,
-        request_id: data.turn?.id ?? turn.turn_id,
+        request_id: data.turn?.id ?? turnId(data),
         attempt_number: PAYLOAD.attemptNumber,
         session_id: session.id,
         thread_id: session.id,
-        ...turn,
+        turn_id: turnId(data),
         cwd: session.cwd,
         transcript_path: transcript,
         model,
@@ -743,11 +743,29 @@ function spawn(
   };
 }
 
+const xmlText = (text: string) =>
+  text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+
+/** Codex's Stop continuation fragment, naming the run by event, list position and source file. */
+function hookPrompt(handler: HookHandler, text: string): string {
+  const order = handlerData.get(handler)?.displayOrder ?? 0;
+  const id = xmlText(`${OUTPUT.stopRunLabel}:${order}:${handler.source}`).replaceAll('"', "&quot;");
+  return `<${OUTPUT.hookPrompt} ${OUTPUT.hookRunId}="${id}">${xmlText(text)}</${OUTPUT.hookPrompt}>`;
+}
+
+function blockedCall(view: ToolView | undefined, reason: string): string {
+  const name = view?.name ?? "";
+  const trimmed = reason.replace(/\.+$/, "");
+  return (OUTPUT.commandTools as readonly string[]).includes(name)
+    ? `${OUTPUT.commandBlocked}${trimmed}`
+    : `${OUTPUT.toolBlocked}${trimmed}${OUTPUT.blockedTool}${name}`;
+}
+
 function parse(
   handler: HookHandler,
   _binding: EventBinding,
   data: EventData,
-  _view: ToolView | undefined,
+  view: ToolView | undefined,
   result: ExecResult,
 ): HookOutcome {
   const event = handler.nativeEvent as CodexEvent;
@@ -757,6 +775,10 @@ function parse(
     handlerData.get(handler)?.contextLimit ?? HANDLER.defaultContextLimit,
     join(tmpdir(), SPILL.dir, data.session.id),
   );
+  if (event === "PreToolUse" && outcome.block !== undefined)
+    outcome.block = blockedCall(view, outcome.block);
+  if (event === "Stop" && outcome.continueWith !== undefined)
+    outcome.continueWith = hookPrompt(handler, outcome.continueWith);
   if (
     outcome.failure !== undefined &&
     handler.failClosed &&
@@ -812,6 +834,8 @@ export const codexHooks: HookProtocol = {
   outputLimitBytes: SPAWN.outputLimitBytes,
   asyncConcurrency: SPAWN.asyncConcurrency,
   parse,
+  toolContext: "message",
+  stopFeedback: (text) => text,
   continuation: () => ({ max: undefined, reset: "prompt", consultAtCap: true }),
   sessionSource: (reason) =>
     reason === "compact" ? PAYLOAD.compactSource : PAYLOAD.sources[reason],

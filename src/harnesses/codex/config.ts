@@ -262,9 +262,9 @@ function disabledReason(dir: string, trust: TrustContext): string | undefined {
     const level = trustLevel(trust.projects, key, trust.platform);
     if (level === LAYERS.trusted) return undefined;
     if (level === LAYERS.untrusted)
-      return `${key} is marked as untrusted in the Codex configuration, so its project config, hooks and skills are not loaded`;
+      return `${key} is marked as untrusted in the Codex configuration, so its project config and hooks are not loaded`;
   }
-  return `Codex loads project config, hooks and skills only after ${trust.fallbackKey} is added as a trusted project in ${trust.userConfig}`;
+  return `Codex loads project config and hooks only after ${trust.fallbackKey} is added as a trusted project in ${trust.userConfig}`;
 }
 
 export interface Requirements {

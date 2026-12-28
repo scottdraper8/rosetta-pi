@@ -9,10 +9,15 @@ export interface HookRun {
   argv: string[];
 }
 
-export interface HookScriptOptions {
+export interface HookReply {
   exit?: number;
   stdout?: string;
   stderr?: string;
+}
+
+export interface HookScriptOptions extends HookReply {
+  /** Replies by run, the last one repeating; replaces exit, stdout and stderr. */
+  sequence?: readonly HookReply[];
   sleepSeconds?: number;
   signal?: "KILL" | "SEGV";
 }
@@ -38,11 +43,14 @@ export class Recorder {
 
   script(name: string, options: HookScriptOptions = {}): HookScript {
     const path = join(this.dir, `${name}.sh`);
-    const out = join(this.dir, `${name}.stdout`);
-    const err = join(this.dir, `${name}.stderr`);
     const runs = join(this.records, name);
-    writeFileSync(out, options.stdout ?? "");
-    writeFileSync(err, options.stderr ?? "");
+    const replies = options.sequence?.length ? options.sequence : [options];
+    replies.forEach((reply, index) => {
+      writeFileSync(join(this.dir, `${name}.stdout.${index}`), reply.stdout ?? "");
+      writeFileSync(join(this.dir, `${name}.stderr.${index}`), reply.stderr ?? "");
+      writeFileSync(join(this.dir, `${name}.exit.${index}`), String(reply.exit ?? 0));
+    });
+    const base = shellQuote(join(this.dir, name));
     const lines = [
       "#!/bin/sh",
       `d=${shellQuote(runs)}`,
@@ -58,10 +66,11 @@ export class Recorder {
     if (options.sleepSeconds) lines.push(`sleep ${options.sleepSeconds}`);
     if (options.signal) lines.push(`kill -${options.signal} $$`);
     lines.push(
-      `cat ${shellQuote(out)}`,
-      `cat ${shellQuote(err)} >&2`,
+      `r=$i; [ "$r" -lt ${replies.length} ] || r=${replies.length - 1}`,
+      `cat ${base}.stdout.$r`,
+      `cat ${base}.stderr.$r >&2`,
       `printf '%s\\n' ${shellQuote(name)} >> ${shellQuote(join(this.records, "order"))}`,
-      `exit ${options.exit ?? 0}`,
+      `exit "$(cat ${base}.exit.$r)"`,
       "",
     );
     writeFileSync(path, lines.join("\n"), { mode: 0o755 });

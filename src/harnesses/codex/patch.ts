@@ -433,12 +433,12 @@ function minusLines(text: string): string {
 }
 
 export function addFilePatch(path: string, content: string): string {
-  return `${BEGIN}\n${ADD}${path}\n${plusLines(content)}${END}\n`;
+  return `${BEGIN}\n${ADD}${path}\n${plusLines(content)}${END}`;
 }
 
 export function updateFilePatch(path: string, runs: readonly TextEdit[]): string {
   const chunks = runs
     .map((run) => `${EMPTY_CONTEXT}\n${minusLines(run.oldText)}${plusLines(run.newText)}`)
     .join("");
-  return `${BEGIN}\n${UPDATE}${path}\n${chunks}${END}\n`;
+  return `${BEGIN}\n${UPDATE}${path}\n${chunks}${END}`;
 }

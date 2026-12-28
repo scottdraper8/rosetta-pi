@@ -5,8 +5,10 @@ import { gunzipSync } from "node:zlib";
 import {
   type Artifact,
   type BinaryArtifact,
+  type CaptureArtifact,
   type DocsArtifact,
   type GitArtifact,
+  type InstalledArtifact,
   type Ledger,
   type LocalArtifact,
   loadLedgers,
@@ -414,6 +416,24 @@ async function observeLocal(
   };
 }
 
+async function observeBound(
+  artifact: CaptureArtifact | InstalledArtifact,
+  ledger: Ledger,
+): Promise<Observation> {
+  const binary = ledger.artifacts[artifact.binary];
+  if (binary?.kind !== "binary")
+    throw new Unrecognized(`${artifact.binary} is not a binary artifact`);
+  const same = binary.version === artifact.version;
+  return {
+    outcome: same ? "unchanged" : "review-required",
+    detail: same
+      ? `Recorded from the reviewed ${binary.name} ${binary.version}.`
+      : `Recorded from ${artifact.version}; the reviewed ${binary.name} is ${binary.version}, so record it again.`,
+    observed: { version: artifact.version },
+    links: [],
+  };
+}
+
 function observe(artifact: Artifact, ledger: Ledger, deps: Deps): Promise<Observation> {
   switch (artifact.kind) {
     case "git":
@@ -426,6 +446,9 @@ function observe(artifact: Artifact, ledger: Ledger, deps: Deps): Promise<Observ
       return observeBinary(artifact, deps.fetch);
     case "local":
       return observeLocal(artifact, ledger, deps);
+    case "capture":
+    case "installed":
+      return observeBound(artifact, ledger);
   }
 }
 

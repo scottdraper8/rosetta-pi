@@ -72,7 +72,7 @@ describe("Grok tool input limits", () => {
 
   const writeCall = piCall("write", { path: "notes.txt", content: big });
 
-  test("GK-18: a Grok tool input whose JSON passes 128 KiB keeps every key, cuts its long strings to end in ' [truncated]' with toolInputTruncated true, and never cuts a string of 4 KiB or less, a top-level command or an MCP call's arguments (oracle: Grok 1.0.116 user guide, Input, 'A tool input whose JSON passes 128 KiB keeps every key.')", () => {
+  test("GK-18: a Grok tool input whose JSON passes 128 KiB keeps every key, cuts its long strings to end in ' [truncated]' with toolInputTruncated true, and never cuts a string of 4 KiB or less, a top-level command or an MCP call's arguments (oracle: Grok 2.0.30 user guide, Input, 'A tool input whose JSON passes 128 KiB keeps every key.')", () => {
     const { input, payload } = sent(writeCall);
     assert.deepEqual(Object.keys(input).sort(), ["content", "file_path"]);
     assert.equal(input.file_path, "notes.txt");
@@ -97,7 +97,7 @@ describe("Grok tool input limits", () => {
     assert.equal(small.payload.toolInputTruncated, false, "control: a small input is sent whole");
   });
 
-  test("X-32@grok GK-18: a cut string an updatedInput returns unchanged in its own place runs whole, one it edits, copies or moves while it still holds ' [truncated]' is refused, and one whose mark is dropped runs as written (oracle: Grok 1.0.116 user guide, Input, cut strings and updatedInput)", () => {
+  test("X-32@grok GK-18: a cut string an updatedInput returns unchanged in its own place runs whole, one it edits, copies or moves while it still holds ' [truncated]' is refused, and one whose mark is dropped runs as written (oracle: Grok 2.0.30 user guide, Input, 'When `toolInputTruncated` is `true`, a cut string that `updatedInput` returns unchanged in its own place runs whole')", () => {
     const { input } = sent(writeCall);
     const cut = String(input.content);
     const kept = rewrite(writeCall, { ...input, file_path: "moved.txt" });
@@ -115,14 +115,14 @@ describe("Grok tool input limits", () => {
     assert.deepEqual(encoded.updatedInput, { file_path: "notes.txt", content: dropped });
   });
 
-  test("X-32@grok X-20@grok: a non-object updatedInput fails the Grok hook, which lets the call through, instead of blocking it (oracle: Grok 1.0.116 user guide, Output (Blocking Hooks), 'a non-object fails the hook')", () => {
+  test("X-32@grok X-20@grok: a non-object updatedInput fails the Grok hook, which lets the call through, instead of blocking it (oracle: Grok 2.0.30 user guide, Output (Blocking Hooks), 'a non-object fails the hook')", () => {
     const outcome = rewrite(piCall("bash", { command: "ls" }), "rm -rf /");
     assert.equal(outcome.block, undefined);
     assert.match(outcome.failure ?? "", /not an object/);
     assert.equal(outcome.updatedInput, undefined);
   });
 
-  test("X-15@grok: a Grok reply cut at 8 MiB is still read when only white space followed, is past the limit when its first 8 MiB could begin a longer JSON document, and is plain text otherwise (oracle: Grok 1.0.116 user guide, Reading a Hook's Reply, Read limits)", () => {
+  test("X-15@grok: a Grok reply cut at 8 MiB is still read when only white space followed, is past the limit when its first 8 MiB could begin a longer JSON document, and is plain text otherwise (oracle: Grok 2.0.30 user guide, Reading a Hook's Reply, 'When other text follows, it is past the limit only if its first 8 MiB could still begin a longer document.')", () => {
     const call = piCall("bash", { command: "ls" });
     const deny = JSON.stringify({ decision: "deny", reason: "read in full" });
     const blank = decide(call, { stdout: deny, stdoutTruncated: true, stdoutOverflowBlank: true });
@@ -155,7 +155,7 @@ describe("Grok tool input limits", () => {
     assert.equal(plain.failure, undefined);
   });
 
-  test("X-15@grok: a Grok reply building more than 524,288 values and keys is past the limit, which denies a PreToolUse call and fails a Stop hook (oracle: Grok 1.0.116 user guide, Reading a Hook's Reply, Read limits and Past a limit)", () => {
+  test("X-15@grok: a Grok reply building more than 524,288 values and keys is past the limit, which denies a PreToolUse call and fails a Stop hook (oracle: Grok 2.0.30 user guide, Reading a Hook's Reply, 'building at most 524,288 values and keys' and Past a limit)", () => {
     const call = piCall("bash", { command: "ls" });
     const huge = JSON.stringify({ decision: "allow", padding: new Array(600_000).fill(0) });
     const denied = decide(call, { stdout: huge });

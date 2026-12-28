@@ -33,7 +33,7 @@ async function bashBlockedBy(command: string) {
   return toolResultTexts(session.observed);
 }
 
-test("X-15@grok: a Grok PreToolUse reply longer than 8 MiB is still read when only white space follows, so its deny and reason apply (oracle: Grok 1.0.116 user guide, Reading a Hook's Reply, 'A reply longer than 8 MiB is still read when only white space follows.')", async () => {
+test("X-15@grok: a Grok PreToolUse reply longer than 8 MiB is still read when only white space follows, so its deny and reason apply (oracle: Grok 2.0.30 user guide, Reading a Hook's Reply, 'A reply longer than 8 MiB is still read when only white space follows.')", async () => {
   const script = hook(
     "deny-then-spaces",
     `printf '%s' '{"decision": "deny", "reason": "denied before the padding"}'\nhead -c ${NINE_MIB} /dev/zero | tr '\\000' ' '`,
@@ -44,7 +44,7 @@ test("X-15@grok: a Grok PreToolUse reply longer than 8 MiB is still read when on
   assert.doesNotMatch(results[0] ?? "", /^ran/);
 });
 
-test("X-15@grok: a Grok PreToolUse reply cut at 8 MiB inside an unfinished JSON object is past the limit and denies the call (oracle: Grok 1.0.116 user guide, Reading a Hook's Reply, Read limits and Past a limit)", async () => {
+test("X-15@grok: a Grok PreToolUse reply cut at 8 MiB inside an unfinished JSON object is past the limit and denies the call (oracle: Grok 2.0.30 user guide, Reading a Hook's Reply, Read limits and Past a limit, 'The reason is `hook reply was not read: <limit>`.')", async () => {
   const script = hook(
     "unfinished",
     `printf '%s' '{"hookSpecificOutput": {"additionalContext": "'\nhead -c ${NINE_MIB} /dev/zero | tr '\\000' 'a'`,
@@ -53,7 +53,7 @@ test("X-15@grok: a Grok PreToolUse reply cut at 8 MiB inside an unfinished JSON 
   assert.match(results[0] ?? "", /hook reply was not read: longer than 8 MiB/);
 });
 
-test("GK-18 X-32@grok: a Grok PreToolUse hook sees a write over 128 KiB cut with toolInputTruncated true, and an updatedInput returning the cut content unchanged writes the whole file (oracle: Grok 1.0.116 user guide, Input, a cut string returned unchanged in its own place runs whole)", async () => {
+test("GK-18 X-32@grok: a Grok PreToolUse hook sees a write over 128 KiB cut with toolInputTruncated true, and an updatedInput returning the cut content unchanged writes the whole file (oracle: Grok 2.0.30 user guide, Input, 'a cut string that `updatedInput` returns unchanged in its own place runs whole')", async () => {
   const seen = join(env.root, "echo-stdin.json");
   const echo = env.write(
     join(env.root, "hooks", "echo.mjs"),

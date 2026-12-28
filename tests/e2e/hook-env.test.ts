@@ -89,7 +89,7 @@ test("AG-44 AG-35 X-16@antigravity: Antigravity hooks get ANTIGRAVITY_CONVERSATI
   assert.equal(agRun.cwd, antigravityDir);
 });
 
-test("GK-8 GK-25 GK-26: Grok hooks get the runner variables, run in the workspace root, and do not inherit Grok's credentials (oracle: Grok 1.0.116 user guide, Environment Variables and Quick Start)", () => {
+test("GK-8 GK-25 GK-26: Grok hooks get the runner variables, run in the workspace root, and do not inherit Grok's credentials (oracle: Grok 2.0.30 user guide, Environment Variables, 'A hook's environment holds none of Grok's own credentials, such as `XAI_API_KEY`, `GROK_AUTH_PATH` and `OTEL_EXPORTER_OTLP_HEADERS`.', and Quick Start; grok 2.0.30 capture hook-cwd, runner variables and cwd <project> for a launch in <project>/pkg/inner)", () => {
   const grokRun = run("grok-env");
   assert.equal(grokRun.env.GROK_HOOK_EVENT, "session_start");
   assert.ok(grokRun.env.GROK_HOOK_NAME);

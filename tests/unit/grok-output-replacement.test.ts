@@ -60,22 +60,28 @@ describe("Grok output replacement", () => {
     ) as HookOutcome;
   };
 
-  test("GK-32: updatedMCPToolOutput is ignored on a built-in tool on both PostToolUse and PostToolUseFailure, and replaces an MCP tool's output (oracle: Grok 1.0.116 user guide, PostToolUse Output, 'MCP-only alias for `updatedToolOutput`. Ignored on a built-in tool.')", () => {
-    for (const event of EVENTS) {
-      const mcp = replace(event, mcpCall, { updatedMCPToolOutput: "from mcp hook" });
-      assert.equal(mcp.replaceOutput, "from mcp hook", `control: ${event} on an MCP tool`);
-      const builtIn = replace(event, bashCall, { updatedMCPToolOutput: "from mcp hook" });
-      assert.equal(builtIn.replaceOutput, undefined, `${event} on run_terminal_command`);
-    }
+  test("GK-32: updatedMCPToolOutput replaces an MCP tool's output and is ignored on a built-in tool (oracle: Grok 2.0.30 user guide, PostToolUse Output, 'MCP-only alias for `updatedToolOutput`. Ignored on a built-in tool.')", () => {
+    const mcp = replace("PostToolUse", mcpCall, { updatedMCPToolOutput: "from mcp hook" });
+    assert.equal(mcp.replaceOutput, "from mcp hook", "control: on an MCP tool");
+    const builtIn = replace("PostToolUse", bashCall, { updatedMCPToolOutput: "from mcp hook" });
+    assert.equal(builtIn.replaceOutput, undefined);
   });
 
-  test("GK-32: on PostToolUseFailure a built-in tool's updatedToolOutput that is neither a string nor a Grok ToolOutput is ignored and the run recorded failed (oracle: Grok 1.0.116 user guide, PostToolUse Output, a JSON string on any tool, otherwise grok's tagged ToolOutput on a built-in tool)", () => {
-    const text = replace("PostToolUseFailure", bashCall, { updatedToolOutput: "redacted" });
+  test("GK-32: a built-in tool's updatedToolOutput that is neither a string nor a Grok ToolOutput is ignored and the run recorded failed (oracle: Grok 2.0.30 user guide, PostToolUse Output, 'A structured replacement that is not a grok tool output is ignored and the original stands, but the hook's run is recorded `Failed` with the reason')", () => {
+    const text = replace("PostToolUse", bashCall, { updatedToolOutput: "redacted" });
     assert.equal(text.replaceOutput, "redacted", "control: a string replaces the output");
-    const other = replace("PostToolUseFailure", bashCall, {
-      updatedToolOutput: { redacted: true },
-    });
+    const other = replace("PostToolUse", bashCall, { updatedToolOutput: { redacted: true } });
     assert.equal(other.replaceOutput, undefined);
     assert.ok(other.failure !== undefined, "the run is recorded as failed");
+  });
+
+  test("GK-32: on PostToolUseFailure neither updatedToolOutput nor updatedMCPToolOutput replaces the error, on a built-in or an MCP tool (oracle: Grok 2.0.30 user guide, PostToolUse Output, When it fires, 'On the daemon route a `PostToolUseFailure` replacement is ignored, as in Claude Code 2.1.316, and the model reads the tool's own error.')", () => {
+    const control = replace("PostToolUse", mcpCall, { updatedToolOutput: "replaced" });
+    assert.equal(control.replaceOutput, "replaced", "control: PostToolUse replaces");
+    for (const call of [bashCall, mcpCall])
+      for (const key of ["updatedToolOutput", "updatedMCPToolOutput"]) {
+        const outcome = replace("PostToolUseFailure", call, { [key]: "replaced" });
+        assert.equal(outcome.replaceOutput, undefined, `${key} on ${call.name}`);
+      }
   });
 });

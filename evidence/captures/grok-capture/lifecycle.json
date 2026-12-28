@@ -1,0 +1,752 @@
+{
+  "scenario": "lifecycle",
+  "grok": "2.0.30",
+  "cwd": "<project>",
+  "prompt": "Run the shell command `cat notes.txt` once and reply with its output only.",
+  "files": {
+    "notes.txt": "hello\n"
+  },
+  "hookFile": ".grok/hooks/capture.json",
+  "hookConfig": {
+    "hooks": {
+      "SessionStart": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node>",
+              "args": [
+                "<recorder>"
+              ],
+              "env": {
+                "CAPTURE_DIR": "<records>",
+                "CAPTURE_HANDLER_MARK": "handler-env"
+              }
+            }
+          ]
+        }
+      ],
+      "UserPromptSubmit": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node>",
+              "args": [
+                "<recorder>"
+              ],
+              "env": {
+                "CAPTURE_DIR": "<records>",
+                "CAPTURE_HANDLER_MARK": "handler-env"
+              }
+            }
+          ]
+        }
+      ],
+      "PreToolUse": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node>",
+              "args": [
+                "<recorder>"
+              ],
+              "env": {
+                "CAPTURE_DIR": "<records>",
+                "CAPTURE_HANDLER_MARK": "handler-env"
+              }
+            }
+          ]
+        }
+      ],
+      "PostToolUse": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node>",
+              "args": [
+                "<recorder>"
+              ],
+              "env": {
+                "CAPTURE_DIR": "<records>",
+                "CAPTURE_HANDLER_MARK": "handler-env"
+              }
+            }
+          ]
+        }
+      ],
+      "PostToolUseFailure": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node>",
+              "args": [
+                "<recorder>"
+              ],
+              "env": {
+                "CAPTURE_DIR": "<records>",
+                "CAPTURE_HANDLER_MARK": "handler-env"
+              }
+            }
+          ]
+        }
+      ],
+      "PermissionDenied": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node>",
+              "args": [
+                "<recorder>"
+              ],
+              "env": {
+                "CAPTURE_DIR": "<records>",
+                "CAPTURE_HANDLER_MARK": "handler-env"
+              }
+            }
+          ]
+        }
+      ],
+      "Stop": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node>",
+              "args": [
+                "<recorder>"
+              ],
+              "env": {
+                "CAPTURE_DIR": "<records>",
+                "CAPTURE_HANDLER_MARK": "handler-env"
+              }
+            }
+          ]
+        }
+      ],
+      "StopFailure": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node>",
+              "args": [
+                "<recorder>"
+              ],
+              "env": {
+                "CAPTURE_DIR": "<records>",
+                "CAPTURE_HANDLER_MARK": "handler-env"
+              }
+            }
+          ]
+        }
+      ],
+      "StopCancelled": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node>",
+              "args": [
+                "<recorder>"
+              ],
+              "env": {
+                "CAPTURE_DIR": "<records>",
+                "CAPTURE_HANDLER_MARK": "handler-env"
+              }
+            }
+          ]
+        }
+      ],
+      "Notification": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node>",
+              "args": [
+                "<recorder>"
+              ],
+              "env": {
+                "CAPTURE_DIR": "<records>",
+                "CAPTURE_HANDLER_MARK": "handler-env"
+              }
+            }
+          ]
+        }
+      ],
+      "SubagentStart": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node>",
+              "args": [
+                "<recorder>"
+              ],
+              "env": {
+                "CAPTURE_DIR": "<records>",
+                "CAPTURE_HANDLER_MARK": "handler-env"
+              }
+            }
+          ]
+        }
+      ],
+      "SubagentStop": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node>",
+              "args": [
+                "<recorder>"
+              ],
+              "env": {
+                "CAPTURE_DIR": "<records>",
+                "CAPTURE_HANDLER_MARK": "handler-env"
+              }
+            }
+          ]
+        }
+      ],
+      "PreCompact": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node>",
+              "args": [
+                "<recorder>"
+              ],
+              "env": {
+                "CAPTURE_DIR": "<records>",
+                "CAPTURE_HANDLER_MARK": "handler-env"
+              }
+            }
+          ]
+        }
+      ],
+      "PostCompact": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node>",
+              "args": [
+                "<recorder>"
+              ],
+              "env": {
+                "CAPTURE_DIR": "<records>",
+                "CAPTURE_HANDLER_MARK": "handler-env"
+              }
+            }
+          ]
+        }
+      ],
+      "SessionEnd": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node>",
+              "args": [
+                "<recorder>"
+              ],
+              "env": {
+                "CAPTURE_DIR": "<records>",
+                "CAPTURE_HANDLER_MARK": "handler-env"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "hooks": [
+    {
+      "event": "session_start",
+      "index": 0,
+      "cwd": "<project>",
+      "env": {
+        "CAPTURE_HANDLER_MARK": "handler-env",
+        "CLAUDE_PROJECT_DIR": "<project>",
+        "GROK_HOOK_EVENT": "session_start",
+        "GROK_HOOK_NAME": "project/capture:session_start[0].hooks[0]",
+        "GROK_SESSION_ID": "<uuid>",
+        "GROK_WORKSPACE_ROOT": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "hookEventName": "session_start",
+        "sessionId": "<uuid>",
+        "cwd": "<project>",
+        "workspaceRoot": "<project>",
+        "timestamp": "<timestamp>",
+        "permissionMode": "default",
+        "source": "new",
+        "hook_event_name": "SessionStart",
+        "session_id": "<uuid>",
+        "permission_mode": "default"
+      }
+    },
+    {
+      "event": "user_prompt_submit",
+      "index": 0,
+      "cwd": "<project>",
+      "env": {
+        "CAPTURE_HANDLER_MARK": "handler-env",
+        "CLAUDE_PROJECT_DIR": "<project>",
+        "GROK_HOOK_EVENT": "user_prompt_submit",
+        "GROK_HOOK_NAME": "project/capture:user_prompt_submit[0].hooks[0]",
+        "GROK_SESSION_ID": "<uuid>",
+        "GROK_WORKSPACE_ROOT": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "hookEventName": "user_prompt_submit",
+        "sessionId": "<uuid>",
+        "cwd": "<project>",
+        "workspaceRoot": "<project>",
+        "timestamp": "<timestamp>",
+        "promptId": "<uuid>",
+        "permissionMode": "bypassPermissions",
+        "prompt": "Run the shell command `cat notes.txt` once and reply with its output only.",
+        "hook_event_name": "UserPromptSubmit",
+        "session_id": "<uuid>",
+        "permission_mode": "bypassPermissions"
+      }
+    },
+    {
+      "event": "pre_tool_use",
+      "index": 0,
+      "cwd": "<project>",
+      "env": {
+        "CAPTURE_HANDLER_MARK": "handler-env",
+        "CLAUDE_PROJECT_DIR": "<project>",
+        "GROK_HOOK_EVENT": "pre_tool_use",
+        "GROK_HOOK_NAME": "project/capture:pre_tool_use[0].hooks[0]",
+        "GROK_SESSION_ID": "<uuid>",
+        "GROK_WORKSPACE_ROOT": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "hookEventName": "pre_tool_use",
+        "sessionId": "<uuid>",
+        "cwd": "<project>",
+        "workspaceRoot": "<project>",
+        "timestamp": "<timestamp>",
+        "transcriptPath": "<grok-home>/agent-host/projects/<encoded-project>/agent-transcripts/<uuid>/<uuid>.jsonl",
+        "permissionMode": "bypassPermissions",
+        "toolName": "run_terminal_command",
+        "toolUseId": "call-<uuid>-0\nfc_<uuid>_0",
+        "toolInput": {
+          "command": "cat notes.txt",
+          "description": "Print notes.txt contents"
+        },
+        "toolInputTruncated": false,
+        "hook_event_name": "PreToolUse",
+        "session_id": "<uuid>",
+        "transcript_path": "<grok-home>/agent-host/projects/<encoded-project>/agent-transcripts/<uuid>/<uuid>.jsonl",
+        "permission_mode": "bypassPermissions",
+        "tool_name": "run_terminal_command",
+        "tool_input": {
+          "command": "cat notes.txt",
+          "description": "Print notes.txt contents"
+        },
+        "tool_use_id": "call-<uuid>-0\nfc_<uuid>_0"
+      }
+    },
+    {
+      "event": "post_tool_use",
+      "index": 0,
+      "cwd": "<project>",
+      "env": {
+        "CAPTURE_HANDLER_MARK": "handler-env",
+        "CLAUDE_PROJECT_DIR": "<project>",
+        "GROK_HOOK_EVENT": "post_tool_use",
+        "GROK_HOOK_NAME": "project/capture:post_tool_use[0].hooks[0]",
+        "GROK_SESSION_ID": "<uuid>",
+        "GROK_WORKSPACE_ROOT": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "hookEventName": "post_tool_use",
+        "sessionId": "<uuid>",
+        "cwd": "<project>",
+        "workspaceRoot": "<project>",
+        "timestamp": "<timestamp>",
+        "transcriptPath": "<grok-home>/agent-host/projects/<encoded-project>/agent-transcripts/<uuid>/<uuid>.jsonl",
+        "permissionMode": "bypassPermissions",
+        "toolName": "run_terminal_command",
+        "toolUseId": "call-<uuid>-0\nfc_<uuid>_0",
+        "toolInput": {
+          "command": "cat notes.txt",
+          "description": "Print notes.txt contents"
+        },
+        "toolResult": {
+          "type": "Bash",
+          "output": [
+            104,
+            101,
+            108,
+            108,
+            111,
+            10
+          ],
+          "output_for_prompt": "{\"output\":\"hello\\n\",\"exitCode\":0}",
+          "exit_code": 0,
+          "command": "cat notes.txt",
+          "truncated": false,
+          "signal": null,
+          "timed_out": false,
+          "description": "Print notes.txt contents",
+          "current_dir": "<project>",
+          "output_file": "",
+          "total_bytes": "<number>"
+        },
+        "toolInputTruncated": false,
+        "toolResultTruncated": false,
+        "durationMs": "<number>",
+        "isBackgrounded": false,
+        "hook_event_name": "PostToolUse",
+        "session_id": "<uuid>",
+        "transcript_path": "<grok-home>/agent-host/projects/<encoded-project>/agent-transcripts/<uuid>/<uuid>.jsonl",
+        "permission_mode": "bypassPermissions",
+        "tool_name": "run_terminal_command",
+        "tool_input": {
+          "command": "cat notes.txt",
+          "description": "Print notes.txt contents"
+        },
+        "tool_response": {
+          "type": "Bash",
+          "output": [
+            104,
+            101,
+            108,
+            108,
+            111,
+            10
+          ],
+          "output_for_prompt": "{\"output\":\"hello\\n\",\"exitCode\":0}",
+          "exit_code": 0,
+          "command": "cat notes.txt",
+          "truncated": false,
+          "signal": null,
+          "timed_out": false,
+          "description": "Print notes.txt contents",
+          "current_dir": "<project>",
+          "output_file": "",
+          "total_bytes": "<number>"
+        },
+        "tool_use_id": "call-<uuid>-0\nfc_<uuid>_0",
+        "duration_ms": "<number>"
+      }
+    },
+    {
+      "event": "stop",
+      "index": 0,
+      "cwd": "<project>",
+      "env": {
+        "CAPTURE_HANDLER_MARK": "handler-env",
+        "CLAUDE_PROJECT_DIR": "<project>",
+        "GROK_HOOK_EVENT": "stop",
+        "GROK_HOOK_NAME": "project/capture:stop[0].hooks[0]",
+        "GROK_SESSION_ID": "<uuid>",
+        "GROK_WORKSPACE_ROOT": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "hookEventName": "stop",
+        "sessionId": "<uuid>",
+        "cwd": "<project>",
+        "workspaceRoot": "<project>",
+        "timestamp": "<timestamp>",
+        "transcriptPath": "<grok-home>/agent-host/projects/<encoded-project>/agent-transcripts/<uuid>/<uuid>.jsonl",
+        "promptId": "<uuid>",
+        "permissionMode": "bypassPermissions",
+        "reason": "end_turn",
+        "stopHookActive": false,
+        "lastAssistantMessage": "hello",
+        "backgroundTasks": [],
+        "sessionCrons": [],
+        "hook_event_name": "Stop",
+        "session_id": "<uuid>",
+        "transcript_path": "<grok-home>/agent-host/projects/<encoded-project>/agent-transcripts/<uuid>/<uuid>.jsonl",
+        "permission_mode": "bypassPermissions",
+        "stop_hook_active": false,
+        "last_assistant_message": "hello"
+      }
+    },
+    {
+      "event": "session_end",
+      "index": 0,
+      "cwd": "<project>",
+      "env": {
+        "CAPTURE_HANDLER_MARK": "handler-env",
+        "CLAUDE_PROJECT_DIR": "<project>",
+        "GROK_HOOK_EVENT": "session_end",
+        "GROK_HOOK_NAME": "project/capture:session_end[0].hooks[0]",
+        "GROK_SESSION_ID": "<uuid>",
+        "GROK_WORKSPACE_ROOT": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "hookEventName": "session_end",
+        "sessionId": "<uuid>",
+        "cwd": "<project>",
+        "workspaceRoot": "<project>",
+        "timestamp": "<timestamp>",
+        "transcriptPath": "<grok-home>/agent-host/projects/<encoded-project>/agent-transcripts/<uuid>/<uuid>.jsonl",
+        "permissionMode": "bypassPermissions",
+        "reason": "shutdown",
+        "hook_event_name": "SessionEnd",
+        "session_id": "<uuid>",
+        "transcript_path": "<grok-home>/agent-host/projects/<encoded-project>/agent-transcripts/<uuid>/<uuid>.jsonl",
+        "permission_mode": "bypassPermissions"
+      }
+    },
+    {
+      "event": "stop",
+      "index": 1,
+      "cwd": "<project>",
+      "env": {
+        "CAPTURE_HANDLER_MARK": "handler-env",
+        "CLAUDE_PROJECT_DIR": "<project>",
+        "GROK_HOOK_EVENT": "stop",
+        "GROK_HOOK_NAME": "project/capture:stop[0].hooks[0]",
+        "GROK_SESSION_ID": "<uuid>",
+        "GROK_WORKSPACE_ROOT": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "hookEventName": "stop",
+        "sessionId": "<uuid>",
+        "cwd": "<project>",
+        "workspaceRoot": "<project>",
+        "timestamp": "<timestamp>",
+        "transcriptPath": "<grok-home>/agent-host/projects/<encoded-project>/agent-transcripts/<uuid>/<uuid>.jsonl",
+        "permissionMode": "bypassPermissions",
+        "reason": "shutdown",
+        "stopHookActive": false,
+        "hook_event_name": "Stop",
+        "session_id": "<uuid>",
+        "transcript_path": "<grok-home>/agent-host/projects/<encoded-project>/agent-transcripts/<uuid>/<uuid>.jsonl",
+        "permission_mode": "bypassPermissions",
+        "stop_hook_active": false
+      }
+    }
+  ],
+  "messages": [
+    {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "<uuid>",
+      "apiKeySource": "oauth",
+      "model": "grok-4.7",
+      "cwd": "<project>",
+      "permissionMode": "bypassPermissions",
+      "tools": [
+        "run_terminal_command",
+        "read_file",
+        "search_replace",
+        "list_dir",
+        "grep",
+        "todo_write",
+        "spawn_subagent",
+        "search_tool",
+        "use_tool",
+        "send_feedback",
+        "write",
+        "exit_plan_mode",
+        "ask_user_question",
+        "web_search",
+        "image_gen",
+        "image_edit",
+        "image_to_video",
+        "reference_to_video",
+        "web_fetch",
+        "Delete",
+        "glob"
+      ],
+      "slash_commands": [
+        "compact",
+        "always-approve",
+        "context",
+        "hooks-trust",
+        "hooks-list",
+        "hooks-add",
+        "hooks-remove",
+        "hooks-untrust",
+        "session-info",
+        "feedback",
+        "deep-research",
+        "workflow",
+        "build-with-ai",
+        "builtin:imagine",
+        "builtin:imagine-video",
+        "builtin:loop",
+        "code-review",
+        "create-skill",
+        "create-workflow",
+        "goal",
+        "learn",
+        "long-running-background-tasks",
+        "migrate-workflow",
+        "resume-claude",
+        "resume-codex",
+        "resume-cursor",
+        "resume-grok",
+        "skill-design-principles",
+        "statusline",
+        "threejs-frame-conventions"
+      ],
+      "mcp_servers": [],
+      "skills": [
+        "build-with-ai",
+        "builtin:imagine",
+        "builtin:imagine-video",
+        "builtin:loop",
+        "code-review",
+        "create-skill",
+        "create-workflow",
+        "goal",
+        "learn",
+        "long-running-background-tasks",
+        "migrate-workflow",
+        "resume-claude",
+        "resume-codex",
+        "resume-cursor",
+        "resume-grok",
+        "skill-design-principles",
+        "statusline",
+        "threejs-frame-conventions"
+      ],
+      "uuid": "<uuid>"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "id": "msg_0",
+        "type": "message",
+        "role": "assistant",
+        "model": "grok-4.7",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": "The user wants me to run `cat notes.txt` once and reply with its output only.",
+            "signature": ""
+          },
+          {
+            "type": "text",
+            "text": "I'll read `notes.txt` and reply with only its output."
+          },
+          {
+            "type": "tool_use",
+            "id": "call-<uuid>-0\nfc_<uuid>_0",
+            "name": "run_terminal_command",
+            "input": {
+              "command": "cat notes.txt",
+              "description": "Print notes.txt contents"
+            }
+          }
+        ],
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "usage": {
+          "input_tokens": "<number>",
+          "output_tokens": "<number>",
+          "cache_read_input_tokens": "<number>",
+          "cache_creation_input_tokens": "<number>"
+        }
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>"
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "type": "tool_result",
+            "tool_use_id": "call-<uuid>-0\nfc_<uuid>_0",
+            "content": "{\"type\":\"Bash\",\"output\":[104,101,108,108,111,10],\"output_for_prompt\":\"hello\\n\",\"exit_code\":0,\"command\":\"cat notes.txt\",\"truncated\":false,\"signal\":null,\"timed_out\":false,\"description\":\"Print notes.txt contents\",\"current_dir\":\"\",\"output_file\":\"\",\"total_bytes\":6}",
+            "is_error": false
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "id": "msg_1",
+        "type": "message",
+        "role": "assistant",
+        "model": "grok-4.7",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": "The user asked me to reply with the output only.\n\nThe output is \"hello\".",
+            "signature": ""
+          },
+          {
+            "type": "text",
+            "text": "hello"
+          }
+        ],
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "usage": {
+          "input_tokens": "<number>",
+          "output_tokens": "<number>",
+          "cache_read_input_tokens": "<number>",
+          "cache_creation_input_tokens": "<number>"
+        }
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>"
+    },
+    {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "duration_ms": "<number>",
+      "duration_api_ms": "<number>",
+      "num_turns": 2,
+      "result": "hello",
+      "stop_reason": "end_turn",
+      "total_cost_usd": "<number>",
+      "usage": {
+        "input_tokens": "<number>",
+        "output_tokens": "<number>",
+        "cache_read_input_tokens": "<number>",
+        "cache_creation_input_tokens": "<number>",
+        "server_tool_use": {
+          "web_search_requests": 0
+        }
+      },
+      "modelUsage": {
+        "grok-4.7": {
+          "inputTokens": "<number>",
+          "outputTokens": "<number>",
+          "cacheReadInputTokens": "<number>",
+          "cacheCreationInputTokens": "<number>",
+          "webSearchRequests": 0,
+          "costUSD": 0,
+          "contextWindow": 256000
+        }
+      },
+      "session_id": "<uuid>",
+      "uuid": "<uuid>"
+    }
+  ]
+}

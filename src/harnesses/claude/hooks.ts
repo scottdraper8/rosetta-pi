@@ -801,7 +801,7 @@ function continuation(environment: Readonly<Record<string, string | undefined>>)
       : value === CONTINUATION.disabledValue
         ? undefined
         : value;
-  return { max, reset: CONTINUATION.reset };
+  return { max, reset: CONTINUATION.reset, consultAtCap: true };
 }
 
 const bindings: EventBinding[] = [

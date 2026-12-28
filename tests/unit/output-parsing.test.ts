@@ -198,7 +198,7 @@ describe("Grok hook output", () => {
     "gk",
   );
 
-  test("GK-22: at exit 2 a deny reply's reason replaces stderr; otherwise the first stderr line is the reason (oracle: Grok 1.0.116 user guide, Output (Blocking Hooks))", () => {
+  test("GK-22: at exit 2 a deny reply's reason replaces stderr; otherwise the first stderr line is the reason (oracle: Grok 2.0.30 user guide, Output (Blocking Hooks), 'At exit 2, a `deny` reply's reason replaces stderr as the deny message.', and Exit Codes, 'the first stderr line (capped) becomes the deny reason when the JSON carries none')", () => {
     const both = parse("PreToolUse", {
       exitCode: 2,
       stderr: "from stderr",
@@ -212,7 +212,7 @@ describe("Grok hook output", () => {
     );
   });
 
-  test("GK-22: a non-zero exit drops updatedInput (oracle: Grok 1.0.116 user guide, Reading a Hook's Reply)", () => {
+  test("GK-22: a non-zero exit drops updatedInput (oracle: Grok 2.0.30 user guide, Output (Blocking Hooks), 'A hook that exits non-zero keeps its `deny` but loses its `updatedInput` and its `additionalContext`.')", () => {
     const rewrite = JSON.stringify({
       hookSpecificOutput: {
         hookEventName: "PreToolUse",
@@ -227,7 +227,7 @@ describe("Grok hook output", () => {
     assert.equal(parse("PreToolUse", { exitCode: 1, stdout: rewrite }).updatedInput, undefined);
   });
 
-  test("GK-22: PostToolUse exit 2 feeds stderr to the model (oracle: Grok 1.0.116 user guide, Exit Codes)", () => {
+  test("GK-22: PostToolUse exit 2 feeds stderr to the model (oracle: Grok 2.0.30 user guide, Exit Codes, 'feedback to the model (`PostToolUse`)')", () => {
     const outcome = parse("PostToolUse", { exitCode: 2, stderr: "lint failed" });
     const delivered = [
       ...outcome.context,
@@ -238,7 +238,7 @@ describe("Grok hook output", () => {
     assert.ok(delivered.join("\n").includes("lint failed"), JSON.stringify(outcome));
   });
 
-  test("GK-22: observe-only events read only a top-level systemMessage, never context (oracle: Grok 1.0.116 user guide, Reading a Hook's Reply)", () => {
+  test("GK-22: observe-only events read only a top-level systemMessage, never context (oracle: Grok 2.0.30 user guide, Reading a Hook's Reply, 'Observe-only events, such as `SessionStart`, `Notification` and `PreCompact`, read only a top-level `systemMessage` from the reply')", () => {
     const outcome = parse("SessionStart", {
       stdout: JSON.stringify({
         hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: "ignored" },
@@ -247,7 +247,7 @@ describe("Grok hook output", () => {
     assert.deepEqual(outcome.context, []);
   });
 
-  test("GK-22: a Stop reply decides at any exit code, and a {-reply that fails to parse is a failure (oracle: Grok 1.0.116 user guide, Reading a Hook's Reply)", () => {
+  test("GK-22: a Stop reply decides at any exit code, and a {-reply that fails to parse is a failure (oracle: Grok 2.0.30 user guide, Exit Codes, 'For `Stop`/`SubagentStop`, a readable reply on stdout decides at any exit code', and Reading a Hook's Reply, 'a reply that starts with `{` but is not valid JSON fails the run at exit 0.')", () => {
     const stop = parse("Stop", {
       exitCode: 1,
       stdout: JSON.stringify({ decision: "block", reason: "keep going" }),
@@ -292,7 +292,7 @@ describe("Grok updatedInput and output replacement limits", () => {
       },
     });
 
-  test("X-20@grok: an updatedInput nested far past 124 levels from a hook that succeeded denies the call (oracle: Grok 1.0.116 user guide, Reading a Hook's Reply, nesting in values Grok passes on)", () => {
+  test("X-20@grok: an updatedInput nested far past 124 levels from a hook that succeeded denies the call (oracle: Grok 2.0.30 user guide, Reading a Hook's Reply, Nesting in values Grok passes on)", () => {
     const shallow = parse("PreToolUse", {
       stdout: rewrite({ command: "echo hi", extra: nested(100) }),
     });
@@ -305,7 +305,7 @@ describe("Grok updatedInput and output replacement limits", () => {
     assert.equal(deep.updatedInput, undefined);
   });
 
-  test("GK-32: a PostToolUse replacement nested far past 124 levels withholds the tool output, fails the run and keeps its additionalContext (oracle: Grok 1.0.116 user guide, Reading a Hook's Reply, nesting in values Grok passes on)", () => {
+  test("GK-32: a PostToolUse replacement nested far past 124 levels withholds the tool output, fails the run and keeps its additionalContext (oracle: Grok 2.0.30 user guide, Reading a Hook's Reply, Nesting in values Grok passes on)", () => {
     const outcome = parse("PostToolUse", {
       stdout: JSON.stringify({
         hookSpecificOutput: {
@@ -324,7 +324,7 @@ describe("Grok updatedInput and output replacement limits", () => {
     assert.ok(outcome.context.join("\n").includes("still here"), JSON.stringify(outcome.context));
   });
 
-  test("GK-32: a replacement may grow the model-facing text by about 64 K characters; a longer one is clipped, a shorter one is not (oracle: Grok 1.0.116 user guide, PostToolUse Output, Caps)", () => {
+  test("GK-32: a replacement may grow the model-facing text by about 64 K characters; a longer one is clipped, a shorter one is not (oracle: Grok 2.0.30 user guide, PostToolUse Output, 'A replacement may be up to 64 K characters longer than the model-facing text it replaces.')", () => {
     const original = "hi";
     const replace = (text: string) =>
       parse("PostToolUse", {

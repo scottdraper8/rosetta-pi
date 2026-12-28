@@ -52,6 +52,8 @@ export interface StartOptions {
   confirm?: boolean;
   tools?: string[];
   mode?: "print";
+  /** Keeps the session in a file, as Pi does outside tests, so a transcript exists once a reply is saved. */
+  persist?: boolean;
 }
 
 export interface TestSession {
@@ -138,7 +140,9 @@ export async function startSession(options: StartOptions): Promise<TestSession> 
     thinkingLevel: "off",
     modelRuntime,
     resourceLoader,
-    sessionManager: SessionManager.inMemory(cwd),
+    sessionManager: options.persist
+      ? SessionManager.create(cwd, `${env.agentDir}/sessions`)
+      : SessionManager.inMemory(cwd),
     settingsManager,
     tools: options.tools ?? ["read", "bash", "edit", "write"],
   });

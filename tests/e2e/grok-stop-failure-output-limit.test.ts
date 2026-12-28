@@ -12,7 +12,7 @@ disableGrokClaudeCompat(env);
 saveTrust(env, env.repo, true);
 const recorder = new Recorder(join(env.root, "hooks"));
 
-test("GK-19 X-30@grok: a reply cut off at the output limit fires a Grok StopFailure whose error and matcher value are max_output_tokens, instead of Stop (oracle: grok-build LengthPolicy::CompleteToolCalls fails a text-only Length response with MaxTokensTruncation, which stop_failure_error_type classifies as MaxOutputTokens)", async () => {
+test("GK-19 X-30@grok: a reply cut off at the output limit fires a Grok StopFailure whose error and matcher value are max_output_tokens, instead of Stop (oracle: Grok 2.0.30 user guide, Key Fields, 'the error type on `StopFailure` (`rate_limit`, `authentication_failed`, `invalid_request`, `server_error`, `max_output_tokens`, or `unknown`)')", async () => {
   const failure = recorder.script("failure");
   const limited = recorder.script("limited");
   const stop = recorder.script("stop");

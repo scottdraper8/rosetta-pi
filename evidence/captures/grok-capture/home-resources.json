@@ -1,0 +1,276 @@
+{
+  "scenario": "home-resources",
+  "grok": "2.0.30",
+  "cwd": "<project>",
+  "prompt": null,
+  "files": {},
+  "outside": {
+    "extra-rules/er.md": "extra rule\n",
+    "extra-skills/es/SKILL.md": "---\nname: es\ndescription: Extra skill.\n---\nes body.\n",
+    "extra-skills/hidden/SKILL.md": "---\nname: hidden\ndescription: Ignored skill.\n---\nhidden body.\n",
+    "extra-skills/off/SKILL.md": "---\nname: es-off\ndescription: Disabled skill.\n---\nes-off body.\n"
+  },
+  "grokHome": {
+    "config.toml": "[paths]\nextra_rule_dirs = [\"<capture>/extra-rules\"]\n\n[skills]\npaths = [\"<capture>/extra-skills\"]\nignore = [\"<capture>/extra-skills/hidden\"]\ndisabled = [\"es-off\"]\n",
+    "AGENTS.md": "grok home agents\n",
+    "CLAUDE.md": "grok home claude\n",
+    "rules/hr.md": "home rule\n",
+    "skills/hs/SKILL.md": "---\nname: hs\ndescription: Home skill.\n---\nhs body.\n",
+    "commands/hc.md": "Home command.\n",
+    "agents/ua.md": "---\nname: ua\ndescription: User agent.\n---\nU.\n",
+    "agents/plan.md": "---\nname: plan\ndescription: User plan.\n---\nP.\n",
+    "agents/cursor.md": "---\nname: cursor\ndescription: User cursor.\n---\nC.\n",
+    "bundled/agents/ba.md": "---\nname: ba\ndescription: Bundled agent.\n---\nB.\n"
+  },
+  "git": false,
+  "trust": false,
+  "hookFile": null,
+  "hookConfig": {
+    "hooks": {}
+  },
+  "hooks": [],
+  "messages": [],
+  "inspect": {
+    "grokVersion": "2.0.30",
+    "channel": "unified",
+    "updateChannel": null,
+    "cwd": "<project>",
+    "projectRoot": null,
+    "projectTrusted": true,
+    "projectInstructions": [
+      {
+        "path": "<grok-home>/Agents.md",
+        "scope": "global",
+        "fileType": "agents_md",
+        "sizeBytes": 17,
+        "approxTokens": 4
+      },
+      {
+        "path": "<grok-home>/Claude.md",
+        "scope": "global",
+        "fileType": "agents_md",
+        "sizeBytes": 17,
+        "approxTokens": 4
+      },
+      {
+        "path": "<grok-home>/rules/hr.md",
+        "scope": "global",
+        "fileType": "rules",
+        "sizeBytes": 10,
+        "approxTokens": 2
+      },
+      {
+        "path": "<capture>/extra-rules/er.md",
+        "scope": "global",
+        "fileType": "rules",
+        "sizeBytes": 11,
+        "approxTokens": 2
+      }
+    ],
+    "permissions": {
+      "sources": [],
+      "loaded": 0,
+      "skipped": [],
+      "mcpServerAllowlist": [],
+      "mcpLockdownSources": [],
+      "mcpManagedServersOnly": "off",
+      "marketplaceAllowlist": [],
+      "marketplaceLockdownSources": [],
+      "managedMarketplaces": [],
+      "managedSettingsPath": "/Library/Application Support/ClaudeCode/managed-settings.json",
+      "managedSettingsExists": false,
+      "managedSettingsActive": false,
+      "claudeBypassLockAdvisory": false
+    },
+    "loginPolicy": {
+      "disableApiKeyAuth": null,
+      "forceLoginTeamUuid": null,
+      "apiKeyAuthDisabled": false,
+      "authProviderCommand": null,
+      "authProviderLabel": null,
+      "authTokenTtl": null
+    },
+    "hooks": [],
+    "skills": [
+      {
+        "name": "hs",
+        "description": "Home skill.",
+        "source": {
+          "type": "user",
+          "path": "<grok-home>/skills/hs/SKILL.md"
+        },
+        "userInvocable": true
+      },
+      {
+        "name": "hc",
+        "description": "Home command.",
+        "source": {
+          "type": "user",
+          "path": "<grok-home>/commands/hc.md"
+        },
+        "userInvocable": true
+      },
+      {
+        "name": "es",
+        "description": "Extra skill.",
+        "source": {
+          "type": "configToml",
+          "path": "<capture>/extra-skills/es/SKILL.md"
+        },
+        "userInvocable": true
+      },
+      {
+        "name": "es-off",
+        "description": "Disabled skill.",
+        "source": {
+          "type": "configToml",
+          "path": "<capture>/extra-skills/off/SKILL.md"
+        },
+        "userInvocable": true,
+        "disabled": true
+      }
+    ],
+    "agents": [
+      {
+        "name": "general-purpose",
+        "description": "General purpose agent for multi-step tasks.",
+        "source": {
+          "type": "builtin"
+        }
+      },
+      {
+        "name": "explore",
+        "description": "Fast, read-only agent specialized for codebase exploration.",
+        "source": {
+          "type": "builtin"
+        }
+      },
+      {
+        "name": "plan",
+        "description": "Software architect for planning implementation strategies.",
+        "source": {
+          "type": "builtin"
+        }
+      },
+      {
+        "name": "cursor",
+        "description": "User cursor.",
+        "source": {
+          "type": "user",
+          "path": "<grok-home>/agents/cursor.md"
+        }
+      },
+      {
+        "name": "ua",
+        "description": "User agent.",
+        "source": {
+          "type": "user",
+          "path": "<grok-home>/agents/ua.md"
+        }
+      },
+      {
+        "name": "ba",
+        "description": "Bundled agent.",
+        "source": {
+          "type": "builtin"
+        }
+      }
+    ],
+    "plugins": [],
+    "marketplaces": [],
+    "mcpServers": [],
+    "lspServers": [],
+    "configSources": {
+      "layers": [
+        {
+          "role": "user",
+          "path": "<grok-home>/config.toml"
+        }
+      ]
+    },
+    "experiments": [],
+    "externalCompat": {
+      "remoteSettingsLoaded": false,
+      "cells": [
+        {
+          "vendor": "cursor",
+          "surface": "skills",
+          "enabled": true,
+          "source": "default"
+        },
+        {
+          "vendor": "cursor",
+          "surface": "rules",
+          "enabled": true,
+          "source": "default"
+        },
+        {
+          "vendor": "cursor",
+          "surface": "agents",
+          "enabled": true,
+          "source": "default"
+        },
+        {
+          "vendor": "cursor",
+          "surface": "mcps",
+          "enabled": true,
+          "source": "default"
+        },
+        {
+          "vendor": "cursor",
+          "surface": "hooks",
+          "enabled": true,
+          "source": "default"
+        },
+        {
+          "vendor": "cursor",
+          "surface": "sessions",
+          "enabled": true,
+          "source": "default"
+        },
+        {
+          "vendor": "claude",
+          "surface": "skills",
+          "enabled": true,
+          "source": "default"
+        },
+        {
+          "vendor": "claude",
+          "surface": "rules",
+          "enabled": true,
+          "source": "default"
+        },
+        {
+          "vendor": "claude",
+          "surface": "agents",
+          "enabled": true,
+          "source": "default"
+        },
+        {
+          "vendor": "claude",
+          "surface": "mcps",
+          "enabled": true,
+          "source": "default"
+        },
+        {
+          "vendor": "claude",
+          "surface": "hooks",
+          "enabled": true,
+          "source": "default"
+        },
+        {
+          "vendor": "claude",
+          "surface": "sessions",
+          "enabled": true,
+          "source": "default"
+        },
+        {
+          "vendor": "codex",
+          "surface": "sessions",
+          "enabled": true,
+          "source": "default"
+        }
+      ]
+    }
+  }
+}

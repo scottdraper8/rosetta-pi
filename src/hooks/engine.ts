@@ -43,6 +43,7 @@ import { applyEnv, execHook } from "./exec.js";
 export const SAFETY_CONTINUATION_CAP = 8;
 
 const SECTION = "rosetta-hooks";
+const HALTED_SIBLING = "Operation aborted";
 const GATE_ROLES = new Set<BindingRole>(["prompt-gate", "tool-gate", "compact-gate"]);
 
 export interface HarnessHooks {
@@ -182,7 +183,8 @@ interface GroupResult {
   runs: Run[];
   block: string | undefined;
   ask: string | undefined;
-  halt: { reason: string; timing: "now" | "after-tool" } | undefined;
+  halt: { reason: string; timing: "now" | "after-tool"; handler: HookHandler } | undefined;
+  blocker: HookHandler | undefined;
   continueWith: string[];
   context: string[];
   messages: string[];
@@ -226,6 +228,8 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
   const asyncActive = new Map<HarnessId, number>();
   const asyncQueue = new Map<HarnessId, Array<() => void>>();
   let interruptCause: "hook-halt" | undefined;
+  let interruptBy: { handler: HookHandler; reason: string } | undefined;
+  let haltAtTurnEnd = false;
   let shuttingDown = false;
   let lifetime = new AbortController();
   let pendingInterrupt: Promise<void> | undefined;
@@ -577,7 +581,9 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
     const inOrder = [...runs].sort((a, b) => a.order - b.order);
     const blocks = inOrder.flatMap((run) => blockOf(run.entry.handler, run.outcome) ?? []);
     const asks = inOrder.flatMap((run) => run.outcome.ask ?? []);
-    const halts = inOrder.flatMap((run) => run.outcome.halt ?? []);
+    const halts = inOrder.flatMap((run) =>
+      run.outcome.halt ? [{ ...run.outcome.halt, handler: run.entry.handler }] : [],
+    );
     const join = (items: string[]) =>
       items.length === 0
         ? undefined
@@ -612,6 +618,8 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
       block,
       ask: asks.length ? asks.join("\n") : undefined,
       halt: halts.find((halt) => halt.timing === "now") ?? halts[0],
+      blocker: inOrder.find((run) => blockOf(run.entry.handler, run.outcome) !== undefined)?.entry
+        .handler,
       continueWith: inOrder.flatMap((run) => run.outcome.continueWith ?? []),
       context: dropContext ? [] : inOrder.flatMap((run) => run.outcome.context),
       messages: inOrder.flatMap((run) => run.outcome.messages),
@@ -711,6 +719,8 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
         const entries: Entry[] = [];
         try {
           if (binding.when && !binding.when(data)) continue;
+          if (binding.role === "stop-gate" && data.stop && atCap(harness, data.stop.count))
+            continue;
           policy = harness.hooks.policy(binding, {
             handlers: handlers.filter((handler) => handler.nativeEvent === binding.nativeEvent),
             env: process.env,
@@ -777,7 +787,7 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
     }
   };
 
-  const halt = (ctx: ExtensionContext, result: GroupResult) => {
+  const halt = (ctx: ExtensionContext, result: GroupResult, atTurnEnd = false) => {
     if (!result.halt) return;
     notify(
       ctx,
@@ -786,6 +796,11 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
     );
     if (ctx.isIdle()) return;
     interruptCause = "hook-halt";
+    interruptBy ??= { handler: result.halt.handler, reason: result.halt.reason };
+    if (atTurnEnd) {
+      haltAtTurnEnd = true;
+      return;
+    }
     try {
       ctx.abort();
     } catch {}
@@ -794,8 +809,9 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
   const interrupt = async (
     ctx: ExtensionContext,
     cause: "user" | "prompt-blocked" | "hook-halt" | "shutdown",
+    by?: { handler: HookHandler; reason: string },
   ) => {
-    await dispatch(ctx, "interrupt", { interrupt: { cause } });
+    await dispatch(ctx, "interrupt", { interrupt: { cause, by } });
   };
 
   const continuation = (harness: Harness): ContinuationCap => {
@@ -803,8 +819,13 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
       return harness.hooks.continuation(process.env);
     } catch (error) {
       runtime.push(diagnostic(harness, `continuation cap unavailable: ${errorMessage(error)}`));
-      return { max: undefined, reset: "prompt" };
+      return { max: undefined, reset: "prompt", consultAtCap: true };
     }
+  };
+
+  const atCap = (harness: Harness, count: number) => {
+    const cap = continuation(harness);
+    return !cap.consultAtCap && count >= (cap.max ?? SAFETY_CONTINUATION_CAP);
   };
 
   const resetStops = (reset: "prompt" | "tool-call") => {
@@ -830,6 +851,8 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
     reported.clear();
     runtime.length = 0;
     interruptCause = undefined;
+    interruptBy = undefined;
+    haltAtTurnEnd = false;
     shuttingDown = false;
     switching = false;
     runAssistant = undefined;
@@ -856,16 +879,22 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
     if (found.some(({ harness }) => harness.hooks.rediscover === "prompt"))
       load(ctx, (harness) => harness.hooks.rediscover === "prompt");
     let text = event.text;
-    let blocked: { reason: string; result: GroupResult } | undefined;
+    let blocked:
+      | { reason: string; result: GroupResult; handler: HookHandler | undefined }
+      | undefined;
     const context: string[] = [];
     await dispatch(ctx, "prompt", {}, async (result) => {
       if (result.block !== undefined || result.halt) {
-        blocked = { reason: result.block ?? result.halt?.reason ?? "", result };
+        blocked = {
+          reason: result.block ?? result.halt?.reason ?? "",
+          result,
+          handler: result.block !== undefined ? result.blocker : result.halt?.handler,
+        };
         return false;
       }
       if (result.ask !== undefined) {
         if (!(await confirm(ctx, "Send this prompt?", result.ask))) {
-          blocked = { reason: result.ask, result };
+          blocked = { reason: result.ask, result, handler: undefined };
           return false;
         }
       }
@@ -882,7 +911,11 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
         `${blocked.result.harness.label} ${blocked.result.binding.nativeEvent} hook blocked the prompt: ${blocked.reason}`,
         "warning",
       );
-      await interrupt(ctx, "prompt-blocked");
+      await interrupt(
+        ctx,
+        "prompt-blocked",
+        blocked.handler ? { handler: blocked.handler, reason: blocked.reason } : undefined,
+      );
       return { action: "handled" as const };
     }
     if (event.streamingBehavior) deliverContext(context);
@@ -932,6 +965,12 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
   });
 
   pi.on("turn_end", async (event, ctx) => {
+    if (haltAtTurnEnd) {
+      haltAtTurnEnd = false;
+      try {
+        ctx.abort();
+      } catch {}
+    }
     const reply = event.message.role === "assistant" ? event.message : undefined;
     const results = await dispatch(ctx, "turn_end", {
       turnEnd: {
@@ -958,6 +997,7 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
     if ((event.toolName === "write" || event.toolName === "edit") && typeof input.path === "string")
       originalContents.set(event.toolCallId, fileText(resolvePiPath(input.path, ctx.cwd)));
     const call = piCall(ctx, event.toolName, event.toolCallId, event.parentToolCallId, input);
+    if (haltAtTurnEnd) return { block: true, reason: HALTED_SIBLING };
     let blocked: string | undefined;
     let abortNow = false;
     const notes: string[] = [];
@@ -965,18 +1005,19 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
     await dispatch(ctx, "tool_call", { tool: { call } }, async (result, state) => {
       if (result.binding.role !== "tool-gate") return true;
       const who = `${result.harness.label} ${result.binding.nativeEvent} hook`;
+      const haltedText = result.harness.hooks.haltedCallText;
       if (result.halt?.timing === "now") {
-        blocked = result.halt.reason || `${who} stopped the agent`;
+        blocked = haltedText ?? (result.halt.reason || `${who} stopped the agent`);
         abortNow = true;
-        halt(ctx, result);
+        halt(ctx, result, haltedText !== undefined);
         return false;
       }
       // A halt meant for after the tool takes effect now when the tool will not run.
       const refuse = (reason: string) => {
-        blocked = reason;
+        blocked = result.halt && haltedText !== undefined ? haltedText : reason;
         if (result.halt) {
           abortNow = true;
-          halt(ctx, result);
+          halt(ctx, result, haltedText !== undefined);
         }
         return false;
       };
@@ -989,14 +1030,21 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
       for (const { viewIndex, run } of result.rewrites) {
         const mapped = mapRewrite(ctx, result.views[viewIndex], run, next ?? { ...input });
         if ("input" in mapped) next = mapped.input;
-        else return refuse(`${label(run.entry.handler)}: ${mapped.failure}`);
+        else
+          return refuse(
+            result.harness.hooks.rewriteRefusal?.(mapped.failure) ??
+              `${label(run.entry.handler)}: ${mapped.failure}`,
+          );
       }
       if (next) {
         const normalized = normalizeRewrite(event.toolName, next);
         const problem = checkToolInput(pi, event.toolName, normalized);
         if (problem) {
           notify(ctx, `${who} rewrote the call, and ${problem}`, "warning");
-          return refuse(`${who} rewrote the call, and ${problem}`);
+          return refuse(
+            result.harness.hooks.rewriteRefusal?.(problem) ??
+              `${who} rewrote the call, and ${problem}`,
+          );
         }
         replaceInput(input, normalized);
         state.call = { ...call, input };
@@ -1059,6 +1107,7 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
         notes.push(...result.context.map((text) => `[${who}] ${text}`));
         if (result.halt) {
           notify(ctx, `${who} stopped the agent: ${result.halt.reason}`, "warning");
+          interruptBy ??= { handler: result.halt.handler, reason: result.halt.reason };
           stop = true;
         }
       }
@@ -1148,7 +1197,7 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
             : undefined,
       },
     });
-    const reasons: string[] = [];
+    const reasons: Array<{ text: string; own: boolean }> = [];
     const bumps: Harness["id"][] = [];
     let halted = false;
     const continuing = lastTurnContinue;
@@ -1182,8 +1231,16 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
           continue;
         }
         bumps.push(harness.id);
+        const format = harness.hooks.stopFeedback;
         reasons.push(
-          ...wants.map((text) => `[${harness.label} ${result.binding.nativeEvent} hook] ${text}`),
+          ...wants.map((text) =>
+            format
+              ? { text: format(text), own: true }
+              : {
+                  text: `[${harness.label} ${result.binding.nativeEvent} hook] ${text}`,
+                  own: false,
+                },
+          ),
         );
       }
     }
@@ -1196,8 +1253,12 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
           type: "custom_message" as const,
           customType: "rosetta-hook-stop",
           content: [
-            "A hook the user configured kept this turn going. Act on its feedback before you finish:",
-            ...reasons,
+            ...(reasons.some((reason) => !reason.own)
+              ? [
+                  "A hook the user configured kept this turn going. Act on its feedback before you finish:",
+                ]
+              : []),
+            ...reasons.map((reason) => reason.text),
           ].join("\n\n"),
           display: true,
         },
@@ -1207,16 +1268,24 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
   });
 
   pi.on("agent_settled", (event, ctx) => {
+    haltAtTurnEnd = false;
     if (!event.aborted) {
       interruptCause = undefined;
+      interruptBy = undefined;
       return;
     }
     const cause = interruptCause;
+    const by = interruptBy;
     const leaving = switching;
     interruptCause = undefined;
+    interruptBy = undefined;
     pendingInterrupt = new Promise<void>((resolve) => {
       setImmediate(() => {
-        void interrupt(ctx, leaving || shuttingDown ? "shutdown" : (cause ?? "user"))
+        void interrupt(
+          ctx,
+          leaving || shuttingDown ? "shutdown" : (cause ?? "user"),
+          leaving || shuttingDown || cause === undefined ? undefined : by,
+        )
           .catch(() => {})
           .finally(resolve);
       });

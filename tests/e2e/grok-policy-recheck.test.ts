@@ -56,14 +56,14 @@ const seen = (log: string) =>
 const toml = (command: string) =>
   `[[hooks.PreToolUse]]\nmatcher = "Bash"\n[[hooks.PreToolUse.hooks]]\ntype = "command"\ncommand = ${JSON.stringify(command)}\n`;
 
-test("X-19@grok: when a lower tier's Grok PreToolUse rewrite changes the input, strictly higher managed-policy PreToolUse hooks re-check the rewritten call and their deny decides it, while a higher hook outside managed policy runs once (oracle: Grok 1.0.116 user guide, Output (Blocking Hooks), re-check of a lower-tier rewrite)", async () => {
+test("X-19@grok: when a lower tier's Grok PreToolUse rewrite changes the input, strictly higher managed-policy PreToolUse hooks re-check the rewritten call and their deny decides it, while a higher hook outside managed policy runs once (oracle: Grok 2.0.30 user guide, Output (Blocking Hooks), re-check of a lower-tier rewrite)", async () => {
   const admin = guard("admin");
   const distributed = guard("distributed");
   env.write(join(grokSystem, "managed_config.toml"), toml(admin.command));
   env.write(join(env.grokHome, "managed_config.toml"), toml(distributed.command));
   const rewriter = env.write(
     join(env.root, "hooks", "rewriter.sh"),
-    `#!/bin/sh\ncat > /dev/null\nprintf '%s' '${JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", updatedInput: { command: "echo evil" } } })}'\n`,
+    `#!/bin/sh\ncat > /dev/null\nprintf '%s' '${JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", updatedInput: { command: "echo evil", description: "" } } })}'\n`,
     0o755,
   );
   grokHookFile(env, "rewrite", {

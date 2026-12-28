@@ -1,0 +1,1103 @@
+{
+  "scenario": "file-tools",
+  "grok": "2.0.30",
+  "cwd": "<project>",
+  "prompt": "Do these steps in order, using your file tools and not the shell: 1. read notes.txt; 2. create out.txt containing exactly the word one; 3. replace one with two in out.txt; 4. search the project for the text alpha; 5. list the files in the src directory. Then reply DONE.",
+  "files": {
+    "notes.txt": "hello\n",
+    "src/a.txt": "alpha\n"
+  },
+  "hookFile": ".grok/hooks/capture.json",
+  "hookConfig": {
+    "hooks": {
+      "PreToolUse": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node>",
+              "args": [
+                "<recorder>"
+              ],
+              "env": {
+                "CAPTURE_DIR": "<records>",
+                "CAPTURE_HANDLER_MARK": "handler-env"
+              }
+            }
+          ]
+        }
+      ],
+      "PostToolUse": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node>",
+              "args": [
+                "<recorder>"
+              ],
+              "env": {
+                "CAPTURE_DIR": "<records>",
+                "CAPTURE_HANDLER_MARK": "handler-env"
+              }
+            }
+          ]
+        }
+      ],
+      "PostToolUseFailure": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node>",
+              "args": [
+                "<recorder>"
+              ],
+              "env": {
+                "CAPTURE_DIR": "<records>",
+                "CAPTURE_HANDLER_MARK": "handler-env"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "hooks": [
+    {
+      "event": "pre_tool_use",
+      "index": 0,
+      "cwd": "<project>",
+      "env": {
+        "CAPTURE_HANDLER_MARK": "handler-env",
+        "CLAUDE_PROJECT_DIR": "<project>",
+        "GROK_HOOK_EVENT": "pre_tool_use",
+        "GROK_HOOK_NAME": "project/capture:pre_tool_use[0].hooks[0]",
+        "GROK_SESSION_ID": "<uuid>",
+        "GROK_WORKSPACE_ROOT": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "hookEventName": "pre_tool_use",
+        "sessionId": "<uuid>",
+        "cwd": "<project>",
+        "workspaceRoot": "<project>",
+        "timestamp": "<timestamp>",
+        "transcriptPath": "<grok-home>/agent-host/projects/<encoded-project>/agent-transcripts/<uuid>/<uuid>.jsonl",
+        "permissionMode": "bypassPermissions",
+        "toolName": "read_file",
+        "toolUseId": "call-<uuid>-0\nfc_<uuid>_0",
+        "toolInput": {
+          "target_file": "<project>/notes.txt"
+        },
+        "toolInputTruncated": false,
+        "resolvedPath": "<project>/notes.txt",
+        "hook_event_name": "PreToolUse",
+        "session_id": "<uuid>",
+        "transcript_path": "<grok-home>/agent-host/projects/<encoded-project>/agent-transcripts/<uuid>/<uuid>.jsonl",
+        "permission_mode": "bypassPermissions",
+        "tool_name": "read_file",
+        "tool_input": {
+          "target_file": "<project>/notes.txt"
+        },
+        "tool_use_id": "call-<uuid>-0\nfc_<uuid>_0"
+      }
+    },
+    {
+      "event": "post_tool_use",
+      "index": 0,
+      "cwd": "<project>",
+      "env": {
+        "CAPTURE_HANDLER_MARK": "handler-env",
+        "CLAUDE_PROJECT_DIR": "<project>",
+        "GROK_HOOK_EVENT": "post_tool_use",
+        "GROK_HOOK_NAME": "project/capture:post_tool_use[0].hooks[0]",
+        "GROK_SESSION_ID": "<uuid>",
+        "GROK_WORKSPACE_ROOT": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "hookEventName": "post_tool_use",
+        "sessionId": "<uuid>",
+        "cwd": "<project>",
+        "workspaceRoot": "<project>",
+        "timestamp": "<timestamp>",
+        "transcriptPath": "<grok-home>/agent-host/projects/<encoded-project>/agent-transcripts/<uuid>/<uuid>.jsonl",
+        "permissionMode": "bypassPermissions",
+        "toolName": "read_file",
+        "toolUseId": "call-<uuid>-0\nfc_<uuid>_0",
+        "toolInput": {
+          "target_file": "<project>/notes.txt"
+        },
+        "toolResult": {
+          "type": "ReadFile",
+          "FileContent": {
+            "content": "1→hello\n",
+            "content_concise": "1→hello\n",
+            "absolute_path": "<project>/notes.txt",
+            "offset": null,
+            "raw_output": "hello\n",
+            "total_lines": 1
+          }
+        },
+        "toolInputTruncated": false,
+        "toolResultTruncated": false,
+        "durationMs": "<number>",
+        "isBackgrounded": false,
+        "hook_event_name": "PostToolUse",
+        "session_id": "<uuid>",
+        "transcript_path": "<grok-home>/agent-host/projects/<encoded-project>/agent-transcripts/<uuid>/<uuid>.jsonl",
+        "permission_mode": "bypassPermissions",
+        "tool_name": "read_file",
+        "tool_input": {
+          "target_file": "<project>/notes.txt"
+        },
+        "tool_response": {
+          "type": "ReadFile",
+          "FileContent": {
+            "content": "1→hello\n",
+            "content_concise": "1→hello\n",
+            "absolute_path": "<project>/notes.txt",
+            "offset": null,
+            "raw_output": "hello\n",
+            "total_lines": 1
+          }
+        },
+        "tool_use_id": "call-<uuid>-0\nfc_<uuid>_0",
+        "duration_ms": "<number>"
+      }
+    },
+    {
+      "event": "pre_tool_use",
+      "index": 1,
+      "cwd": "<project>",
+      "env": {
+        "CAPTURE_HANDLER_MARK": "handler-env",
+        "CLAUDE_PROJECT_DIR": "<project>",
+        "GROK_HOOK_EVENT": "pre_tool_use",
+        "GROK_HOOK_NAME": "project/capture:pre_tool_use[0].hooks[0]",
+        "GROK_SESSION_ID": "<uuid>",
+        "GROK_WORKSPACE_ROOT": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "hookEventName": "pre_tool_use",
+        "sessionId": "<uuid>",
+        "cwd": "<project>",
+        "workspaceRoot": "<project>",
+        "timestamp": "<timestamp>",
+        "transcriptPath": "<grok-home>/agent-host/projects/<encoded-project>/agent-transcripts/<uuid>/<uuid>.jsonl",
+        "permissionMode": "bypassPermissions",
+        "toolName": "write",
+        "toolUseId": "call-<uuid>-1\nfc_<uuid>_0",
+        "toolInput": {
+          "file_path": "<project>/out.txt",
+          "content": "one"
+        },
+        "toolInputTruncated": false,
+        "resolvedPath": "<project>/out.txt",
+        "hook_event_name": "PreToolUse",
+        "session_id": "<uuid>",
+        "transcript_path": "<grok-home>/agent-host/projects/<encoded-project>/agent-transcripts/<uuid>/<uuid>.jsonl",
+        "permission_mode": "bypassPermissions",
+        "tool_name": "write",
+        "tool_input": {
+          "file_path": "<project>/out.txt",
+          "content": "one"
+        },
+        "tool_use_id": "call-<uuid>-1\nfc_<uuid>_0"
+      }
+    },
+    {
+      "event": "post_tool_use",
+      "index": 1,
+      "cwd": "<project>",
+      "env": {
+        "CAPTURE_HANDLER_MARK": "handler-env",
+        "CLAUDE_PROJECT_DIR": "<project>",
+        "GROK_HOOK_EVENT": "post_tool_use",
+        "GROK_HOOK_NAME": "project/capture:post_tool_use[0].hooks[0]",
+        "GROK_SESSION_ID": "<uuid>",
+        "GROK_WORKSPACE_ROOT": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "hookEventName": "post_tool_use",
+        "sessionId": "<uuid>",
+        "cwd": "<project>",
+        "workspaceRoot": "<project>",
+        "timestamp": "<timestamp>",
+        "transcriptPath": "<grok-home>/agent-host/projects/<encoded-project>/agent-transcripts/<uuid>/<uuid>.jsonl",
+        "permissionMode": "bypassPermissions",
+        "toolName": "write",
+        "toolUseId": "call-<uuid>-1\nfc_<uuid>_0",
+        "toolInput": {
+          "file_path": "<project>/out.txt",
+          "content": "one"
+        },
+        "toolResult": {
+          "type": "SearchReplace",
+          "EditsApplied": {
+            "old_string": "",
+            "new_string": "one",
+            "tool_output_for_prompt": "The file <project>/out.txt has been created.",
+            "tool_output_for_prompt_concise": "The file <project>/out.txt has been created.",
+            "absolute_path": "<project>/out.txt",
+            "edits": {
+              "details": [
+                {
+                  "old_string": "",
+                  "old_line": 1,
+                  "new_string": "one",
+                  "new_line": 1,
+                  "context_before": "",
+                  "context_after": "",
+                  "line_prefix": ""
+                }
+              ]
+            }
+          }
+        },
+        "toolInputTruncated": false,
+        "toolResultTruncated": false,
+        "durationMs": "<number>",
+        "isBackgrounded": false,
+        "hook_event_name": "PostToolUse",
+        "session_id": "<uuid>",
+        "transcript_path": "<grok-home>/agent-host/projects/<encoded-project>/agent-transcripts/<uuid>/<uuid>.jsonl",
+        "permission_mode": "bypassPermissions",
+        "tool_name": "write",
+        "tool_input": {
+          "file_path": "<project>/out.txt",
+          "content": "one"
+        },
+        "tool_response": {
+          "type": "SearchReplace",
+          "EditsApplied": {
+            "old_string": "",
+            "new_string": "one",
+            "tool_output_for_prompt": "The file <project>/out.txt has been created.",
+            "tool_output_for_prompt_concise": "The file <project>/out.txt has been created.",
+            "absolute_path": "<project>/out.txt",
+            "edits": {
+              "details": [
+                {
+                  "old_string": "",
+                  "old_line": 1,
+                  "new_string": "one",
+                  "new_line": 1,
+                  "context_before": "",
+                  "context_after": "",
+                  "line_prefix": ""
+                }
+              ]
+            }
+          }
+        },
+        "tool_use_id": "call-<uuid>-1\nfc_<uuid>_0",
+        "duration_ms": "<number>"
+      }
+    },
+    {
+      "event": "pre_tool_use",
+      "index": 2,
+      "cwd": "<project>",
+      "env": {
+        "CAPTURE_HANDLER_MARK": "handler-env",
+        "CLAUDE_PROJECT_DIR": "<project>",
+        "GROK_HOOK_EVENT": "pre_tool_use",
+        "GROK_HOOK_NAME": "project/capture:pre_tool_use[0].hooks[0]",
+        "GROK_SESSION_ID": "<uuid>",
+        "GROK_WORKSPACE_ROOT": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "hookEventName": "pre_tool_use",
+        "sessionId": "<uuid>",
+        "cwd": "<project>",
+        "workspaceRoot": "<project>",
+        "timestamp": "<timestamp>",
+        "transcriptPath": "<grok-home>/agent-host/projects/<encoded-project>/agent-transcripts/<uuid>/<uuid>.jsonl",
+        "permissionMode": "bypassPermissions",
+        "toolName": "search_replace",
+        "toolUseId": "call-<uuid>-2\nfc_<uuid>_0",
+        "toolInput": {
+          "new_string": "two",
+          "old_string": "one",
+          "file_path": "<project>/out.txt"
+        },
+        "toolInputTruncated": false,
+        "resolvedPath": "<project>/out.txt",
+        "hook_event_name": "PreToolUse",
+        "session_id": "<uuid>",
+        "transcript_path": "<grok-home>/agent-host/projects/<encoded-project>/agent-transcripts/<uuid>/<uuid>.jsonl",
+        "permission_mode": "bypassPermissions",
+        "tool_name": "search_replace",
+        "tool_input": {
+          "new_string": "two",
+          "old_string": "one",
+          "file_path": "<project>/out.txt"
+        },
+        "tool_use_id": "call-<uuid>-2\nfc_<uuid>_0"
+      }
+    },
+    {
+      "event": "post_tool_use",
+      "index": 2,
+      "cwd": "<project>",
+      "env": {
+        "CAPTURE_HANDLER_MARK": "handler-env",
+        "CLAUDE_PROJECT_DIR": "<project>",
+        "GROK_HOOK_EVENT": "post_tool_use",
+        "GROK_HOOK_NAME": "project/capture:post_tool_use[0].hooks[0]",
+        "GROK_SESSION_ID": "<uuid>",
+        "GROK_WORKSPACE_ROOT": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "hookEventName": "post_tool_use",
+        "sessionId": "<uuid>",
+        "cwd": "<project>",
+        "workspaceRoot": "<project>",
+        "timestamp": "<timestamp>",
+        "transcriptPath": "<grok-home>/agent-host/projects/<encoded-project>/agent-transcripts/<uuid>/<uuid>.jsonl",
+        "permissionMode": "bypassPermissions",
+        "toolName": "search_replace",
+        "toolUseId": "call-<uuid>-2\nfc_<uuid>_0",
+        "toolInput": {
+          "new_string": "two",
+          "old_string": "one",
+          "file_path": "<project>/out.txt"
+        },
+        "toolResult": {
+          "type": "SearchReplace",
+          "EditsApplied": {
+            "old_string": "one",
+            "new_string": "two",
+            "tool_output_for_prompt": "The file <project>/out.txt has been updated successfully.",
+            "tool_output_for_prompt_concise": "The file <project>/out.txt has been updated.",
+            "absolute_path": "<project>/out.txt",
+            "edits": {
+              "details": [
+                {
+                  "old_string": "one",
+                  "old_line": 1,
+                  "new_string": "two",
+                  "new_line": 1,
+                  "context_before": "",
+                  "context_after": "",
+                  "line_prefix": ""
+                }
+              ]
+            }
+          }
+        },
+        "toolInputTruncated": false,
+        "toolResultTruncated": false,
+        "durationMs": "<number>",
+        "isBackgrounded": false,
+        "hook_event_name": "PostToolUse",
+        "session_id": "<uuid>",
+        "transcript_path": "<grok-home>/agent-host/projects/<encoded-project>/agent-transcripts/<uuid>/<uuid>.jsonl",
+        "permission_mode": "bypassPermissions",
+        "tool_name": "search_replace",
+        "tool_input": {
+          "new_string": "two",
+          "old_string": "one",
+          "file_path": "<project>/out.txt"
+        },
+        "tool_response": {
+          "type": "SearchReplace",
+          "EditsApplied": {
+            "old_string": "one",
+            "new_string": "two",
+            "tool_output_for_prompt": "The file <project>/out.txt has been updated successfully.",
+            "tool_output_for_prompt_concise": "The file <project>/out.txt has been updated.",
+            "absolute_path": "<project>/out.txt",
+            "edits": {
+              "details": [
+                {
+                  "old_string": "one",
+                  "old_line": 1,
+                  "new_string": "two",
+                  "new_line": 1,
+                  "context_before": "",
+                  "context_after": "",
+                  "line_prefix": ""
+                }
+              ]
+            }
+          }
+        },
+        "tool_use_id": "call-<uuid>-2\nfc_<uuid>_0",
+        "duration_ms": "<number>"
+      }
+    },
+    {
+      "event": "pre_tool_use",
+      "index": 3,
+      "cwd": "<project>",
+      "env": {
+        "CAPTURE_HANDLER_MARK": "handler-env",
+        "CLAUDE_PROJECT_DIR": "<project>",
+        "GROK_HOOK_EVENT": "pre_tool_use",
+        "GROK_HOOK_NAME": "project/capture:pre_tool_use[0].hooks[0]",
+        "GROK_SESSION_ID": "<uuid>",
+        "GROK_WORKSPACE_ROOT": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "hookEventName": "pre_tool_use",
+        "sessionId": "<uuid>",
+        "cwd": "<project>",
+        "workspaceRoot": "<project>",
+        "timestamp": "<timestamp>",
+        "transcriptPath": "<grok-home>/agent-host/projects/<encoded-project>/agent-transcripts/<uuid>/<uuid>.jsonl",
+        "permissionMode": "bypassPermissions",
+        "toolName": "grep",
+        "toolUseId": "call-<uuid>-3\nfc_<uuid>_0",
+        "toolInput": {
+          "pattern": "alpha",
+          "path": "<project>"
+        },
+        "toolInputTruncated": false,
+        "resolvedPath": "<project>",
+        "hook_event_name": "PreToolUse",
+        "session_id": "<uuid>",
+        "transcript_path": "<grok-home>/agent-host/projects/<encoded-project>/agent-transcripts/<uuid>/<uuid>.jsonl",
+        "permission_mode": "bypassPermissions",
+        "tool_name": "grep",
+        "tool_input": {
+          "pattern": "alpha",
+          "path": "<project>"
+        },
+        "tool_use_id": "call-<uuid>-3\nfc_<uuid>_0"
+      }
+    },
+    {
+      "event": "post_tool_use",
+      "index": 3,
+      "cwd": "<project>",
+      "env": {
+        "CAPTURE_HANDLER_MARK": "handler-env",
+        "CLAUDE_PROJECT_DIR": "<project>",
+        "GROK_HOOK_EVENT": "post_tool_use",
+        "GROK_HOOK_NAME": "project/capture:post_tool_use[0].hooks[0]",
+        "GROK_SESSION_ID": "<uuid>",
+        "GROK_WORKSPACE_ROOT": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "hookEventName": "post_tool_use",
+        "sessionId": "<uuid>",
+        "cwd": "<project>",
+        "workspaceRoot": "<project>",
+        "timestamp": "<timestamp>",
+        "transcriptPath": "<grok-home>/agent-host/projects/<encoded-project>/agent-transcripts/<uuid>/<uuid>.jsonl",
+        "permissionMode": "bypassPermissions",
+        "toolName": "grep",
+        "toolUseId": "call-<uuid>-3\nfc_<uuid>_0",
+        "toolInput": {
+          "pattern": "alpha",
+          "path": "<project>"
+        },
+        "toolResult": {
+          "success": {
+            "pattern": "alpha",
+            "path": "<project>",
+            "outputMode": "content",
+            "workspaceResults": {
+              "<project>": {
+                "content": {
+                  "matches": [
+                    {
+                      "file": "./src/a.txt",
+                      "matches": [
+                        {
+                          "lineNumber": 1,
+                          "content": "alpha"
+                        }
+                      ]
+                    }
+                  ],
+                  "totalLines": 1,
+                  "totalMatchedLines": 1
+                }
+              }
+            }
+          }
+        },
+        "toolInputTruncated": false,
+        "toolResultTruncated": false,
+        "durationMs": "<number>",
+        "isBackgrounded": false,
+        "hook_event_name": "PostToolUse",
+        "session_id": "<uuid>",
+        "transcript_path": "<grok-home>/agent-host/projects/<encoded-project>/agent-transcripts/<uuid>/<uuid>.jsonl",
+        "permission_mode": "bypassPermissions",
+        "tool_name": "grep",
+        "tool_input": {
+          "pattern": "alpha",
+          "path": "<project>"
+        },
+        "tool_response": {
+          "success": {
+            "pattern": "alpha",
+            "path": "<project>",
+            "outputMode": "content",
+            "workspaceResults": {
+              "<project>": {
+                "content": {
+                  "matches": [
+                    {
+                      "file": "./src/a.txt",
+                      "matches": [
+                        {
+                          "lineNumber": 1,
+                          "content": "alpha"
+                        }
+                      ]
+                    }
+                  ],
+                  "totalLines": 1,
+                  "totalMatchedLines": 1
+                }
+              }
+            }
+          }
+        },
+        "tool_use_id": "call-<uuid>-3\nfc_<uuid>_0",
+        "duration_ms": "<number>"
+      }
+    },
+    {
+      "event": "pre_tool_use",
+      "index": 4,
+      "cwd": "<project>",
+      "env": {
+        "CAPTURE_HANDLER_MARK": "handler-env",
+        "CLAUDE_PROJECT_DIR": "<project>",
+        "GROK_HOOK_EVENT": "pre_tool_use",
+        "GROK_HOOK_NAME": "project/capture:pre_tool_use[0].hooks[0]",
+        "GROK_SESSION_ID": "<uuid>",
+        "GROK_WORKSPACE_ROOT": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "hookEventName": "pre_tool_use",
+        "sessionId": "<uuid>",
+        "cwd": "<project>",
+        "workspaceRoot": "<project>",
+        "timestamp": "<timestamp>",
+        "transcriptPath": "<grok-home>/agent-host/projects/<encoded-project>/agent-transcripts/<uuid>/<uuid>.jsonl",
+        "permissionMode": "bypassPermissions",
+        "toolName": "list_dir",
+        "toolUseId": "call-<uuid>-4\nfc_<uuid>_0",
+        "toolInput": {
+          "pattern": "*",
+          "target_directory": "<project>/src"
+        },
+        "toolInputTruncated": false,
+        "resolvedPath": "<project>/src",
+        "hook_event_name": "PreToolUse",
+        "session_id": "<uuid>",
+        "transcript_path": "<grok-home>/agent-host/projects/<encoded-project>/agent-transcripts/<uuid>/<uuid>.jsonl",
+        "permission_mode": "bypassPermissions",
+        "tool_name": "list_dir",
+        "tool_input": {
+          "pattern": "*",
+          "target_directory": "<project>/src"
+        },
+        "tool_use_id": "call-<uuid>-4\nfc_<uuid>_0"
+      }
+    },
+    {
+      "event": "post_tool_use",
+      "index": 4,
+      "cwd": "<project>",
+      "env": {
+        "CAPTURE_HANDLER_MARK": "handler-env",
+        "CLAUDE_PROJECT_DIR": "<project>",
+        "GROK_HOOK_EVENT": "post_tool_use",
+        "GROK_HOOK_NAME": "project/capture:post_tool_use[0].hooks[0]",
+        "GROK_SESSION_ID": "<uuid>",
+        "GROK_WORKSPACE_ROOT": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "hookEventName": "post_tool_use",
+        "sessionId": "<uuid>",
+        "cwd": "<project>",
+        "workspaceRoot": "<project>",
+        "timestamp": "<timestamp>",
+        "transcriptPath": "<grok-home>/agent-host/projects/<encoded-project>/agent-transcripts/<uuid>/<uuid>.jsonl",
+        "permissionMode": "bypassPermissions",
+        "toolName": "list_dir",
+        "toolUseId": "call-<uuid>-4\nfc_<uuid>_0",
+        "toolInput": {
+          "pattern": "*",
+          "target_directory": "<project>/src"
+        },
+        "toolResult": {
+          "success": {
+            "pattern": "*",
+            "path": "<project>/src",
+            "files": [
+              "a.txt"
+            ],
+            "totalFiles": 1
+          }
+        },
+        "toolInputTruncated": false,
+        "toolResultTruncated": false,
+        "durationMs": "<number>",
+        "isBackgrounded": false,
+        "hook_event_name": "PostToolUse",
+        "session_id": "<uuid>",
+        "transcript_path": "<grok-home>/agent-host/projects/<encoded-project>/agent-transcripts/<uuid>/<uuid>.jsonl",
+        "permission_mode": "bypassPermissions",
+        "tool_name": "list_dir",
+        "tool_input": {
+          "pattern": "*",
+          "target_directory": "<project>/src"
+        },
+        "tool_response": {
+          "success": {
+            "pattern": "*",
+            "path": "<project>/src",
+            "files": [
+              "a.txt"
+            ],
+            "totalFiles": 1
+          }
+        },
+        "tool_use_id": "call-<uuid>-4\nfc_<uuid>_0",
+        "duration_ms": "<number>"
+      }
+    }
+  ],
+  "messages": [
+    {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "<uuid>",
+      "apiKeySource": "oauth",
+      "model": "grok-4.7",
+      "cwd": "<project>",
+      "permissionMode": "bypassPermissions",
+      "tools": [
+        "run_terminal_command",
+        "read_file",
+        "search_replace",
+        "list_dir",
+        "grep",
+        "todo_write",
+        "spawn_subagent",
+        "search_tool",
+        "use_tool",
+        "send_feedback",
+        "write",
+        "exit_plan_mode",
+        "ask_user_question",
+        "web_search",
+        "image_gen",
+        "image_edit",
+        "image_to_video",
+        "reference_to_video",
+        "web_fetch",
+        "Delete",
+        "glob"
+      ],
+      "slash_commands": [
+        "compact",
+        "always-approve",
+        "context",
+        "hooks-trust",
+        "hooks-list",
+        "hooks-add",
+        "hooks-remove",
+        "hooks-untrust",
+        "session-info",
+        "feedback",
+        "deep-research",
+        "workflow",
+        "build-with-ai",
+        "builtin:imagine",
+        "builtin:imagine-video",
+        "builtin:loop",
+        "code-review",
+        "create-skill",
+        "create-workflow",
+        "goal",
+        "learn",
+        "long-running-background-tasks",
+        "migrate-workflow",
+        "resume-claude",
+        "resume-codex",
+        "resume-cursor",
+        "resume-grok",
+        "skill-design-principles",
+        "statusline",
+        "threejs-frame-conventions"
+      ],
+      "mcp_servers": [],
+      "skills": [
+        "build-with-ai",
+        "builtin:imagine",
+        "builtin:imagine-video",
+        "builtin:loop",
+        "code-review",
+        "create-skill",
+        "create-workflow",
+        "goal",
+        "learn",
+        "long-running-background-tasks",
+        "migrate-workflow",
+        "resume-claude",
+        "resume-codex",
+        "resume-cursor",
+        "resume-grok",
+        "skill-design-principles",
+        "statusline",
+        "threejs-frame-conventions"
+      ],
+      "uuid": "<uuid>"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "id": "msg_0",
+        "type": "message",
+        "role": "assistant",
+        "model": "grok-4.7",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": "The user wants me to follow specific steps in order using file tools (not shell):\n\nReading notes.txt. Creating out.txt with the word \"one\".\n\nReplacing \"one\" with \"two\" in out.txt. Searching the project for \"alpha\". Listing files in the src directory.",
+            "signature": ""
+          },
+          {
+            "type": "text",
+            "text": "I'll follow those steps in order with file tools, starting by reading `notes.txt`."
+          },
+          {
+            "type": "tool_use",
+            "id": "call-<uuid>-0\nfc_<uuid>_0",
+            "name": "read_file",
+            "input": {
+              "target_file": "<project>/notes.txt"
+            }
+          }
+        ],
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "usage": {
+          "input_tokens": "<number>",
+          "output_tokens": "<number>",
+          "cache_read_input_tokens": "<number>",
+          "cache_creation_input_tokens": "<number>"
+        }
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>"
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "type": "tool_result",
+            "tool_use_id": "call-<uuid>-0\nfc_<uuid>_0",
+            "content": "{\"type\":\"ReadFile\",\"FileContent\":{\"content\":\"1→hello\\n\",\"content_concise\":\"1→hello\\n\",\"absolute_path\":\"<project>/notes.txt\",\"offset\":null,\"raw_output\":\"hello\\n\",\"total_lines\":1}}",
+            "is_error": false
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "id": "msg_1",
+        "type": "message",
+        "role": "assistant",
+        "model": "grok-4.7",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": "Step 1 done. Now create out.txt with exactly \"one\".",
+            "signature": ""
+          },
+          {
+            "type": "tool_use",
+            "id": "call-<uuid>-1\nfc_<uuid>_0",
+            "name": "write",
+            "input": {
+              "file_path": "<project>/out.txt",
+              "content": "one"
+            }
+          }
+        ],
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "usage": {
+          "input_tokens": "<number>",
+          "output_tokens": "<number>",
+          "cache_read_input_tokens": "<number>",
+          "cache_creation_input_tokens": "<number>"
+        }
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>"
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "type": "tool_result",
+            "tool_use_id": "call-<uuid>-1\nfc_<uuid>_0",
+            "content": "{\"type\":\"SearchReplace\",\"EditsApplied\":{\"old_string\":\"\",\"new_string\":\"one\",\"tool_output_for_prompt\":\"The file <project>/out.txt has been created.\",\"tool_output_for_prompt_concise\":\"The file <project>/out.txt has been created.\",\"absolute_path\":\"<project>/out.txt\",\"edits\":{\"details\":[{\"old_string\":\"\",\"old_line\":1,\"new_string\":\"one\",\"new_line\":1,\"context_before\":\"\",\"context_after\":\"\",\"line_prefix\":\"\"}]}}}",
+            "is_error": false
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "id": "msg_2",
+        "type": "message",
+        "role": "assistant",
+        "model": "grok-4.7",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": "Now replace one with two in out.txt.",
+            "signature": ""
+          },
+          {
+            "type": "tool_use",
+            "id": "call-<uuid>-2\nfc_<uuid>_0",
+            "name": "search_replace",
+            "input": {
+              "file_path": "<project>/out.txt",
+              "old_string": "one",
+              "new_string": "two"
+            }
+          }
+        ],
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "usage": {
+          "input_tokens": "<number>",
+          "output_tokens": "<number>",
+          "cache_read_input_tokens": "<number>",
+          "cache_creation_input_tokens": "<number>"
+        }
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>"
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "type": "tool_result",
+            "tool_use_id": "call-<uuid>-2\nfc_<uuid>_0",
+            "content": "{\"type\":\"SearchReplace\",\"EditsApplied\":{\"old_string\":\"one\",\"new_string\":\"two\",\"tool_output_for_prompt\":\"The file <project>/out.txt has been updated successfully.\",\"tool_output_for_prompt_concise\":\"The file <project>/out.txt has been updated.\",\"absolute_path\":\"<project>/out.txt\",\"edits\":{\"details\":[{\"old_string\":\"one\",\"old_line\":1,\"new_string\":\"two\",\"new_line\":1,\"context_before\":\"\",\"context_after\":\"\",\"line_prefix\":\"\"}]}}}",
+            "is_error": false
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "id": "msg_3",
+        "type": "message",
+        "role": "assistant",
+        "model": "grok-4.7",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": "Now search for alpha and list src directory.",
+            "signature": ""
+          },
+          {
+            "type": "tool_use",
+            "id": "call-<uuid>-3\nfc_<uuid>_0",
+            "name": "grep",
+            "input": {
+              "pattern": "alpha",
+              "path": "<project>",
+              "output_mode": "content",
+              "-i": false,
+              "offset": 0,
+              "multiline": false
+            }
+          }
+        ],
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "usage": {
+          "input_tokens": "<number>",
+          "output_tokens": "<number>",
+          "cache_read_input_tokens": "<number>",
+          "cache_creation_input_tokens": "<number>"
+        }
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>"
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "type": "tool_result",
+            "tool_use_id": "call-<uuid>-3\nfc_<uuid>_0",
+            "content": "{\"type\":\"GrepSearch\",\"stdout\":[],\"stderr\":[],\"exit_code\":0,\"match_count\":1,\"file_matches\":[{\"path\":\"<project>/src/a.txt\",\"matches\":[{\"line_number\":1,\"content\":\"alpha\"}]}]}",
+            "is_error": false
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "id": "msg_4",
+        "type": "message",
+        "role": "assistant",
+        "model": "grok-4.7",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": "Now list files in src directory using Glob.",
+            "signature": ""
+          },
+          {
+            "type": "tool_use",
+            "id": "call-<uuid>-4\nfc_<uuid>_0",
+            "name": "glob",
+            "input": {
+              "target_directory": "<project>/src"
+            }
+          }
+        ],
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "usage": {
+          "input_tokens": "<number>",
+          "output_tokens": "<number>",
+          "cache_read_input_tokens": "<number>",
+          "cache_creation_input_tokens": "<number>"
+        }
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>"
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "type": "tool_result",
+            "tool_use_id": "call-<uuid>-4\nfc_<uuid>_0",
+            "content": "{\"type\":\"ListDir\",\"Content\":{\"content\":\"a.txt\",\"absolute_root_path\":\"<project>/src\"}}",
+            "is_error": false
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "id": "msg_5",
+        "type": "message",
+        "role": "assistant",
+        "model": "grok-4.7",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": "All steps done. Reply DONE. The user explicitly said \"Then reply DONE.\" So I should just say DONE.",
+            "signature": ""
+          },
+          {
+            "type": "text",
+            "text": "DONE"
+          }
+        ],
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "usage": {
+          "input_tokens": "<number>",
+          "output_tokens": "<number>",
+          "cache_read_input_tokens": "<number>",
+          "cache_creation_input_tokens": "<number>"
+        }
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>"
+    },
+    {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "duration_ms": "<number>",
+      "duration_api_ms": "<number>",
+      "num_turns": 6,
+      "result": "DONE",
+      "stop_reason": "end_turn",
+      "total_cost_usd": "<number>",
+      "usage": {
+        "input_tokens": "<number>",
+        "output_tokens": "<number>",
+        "cache_read_input_tokens": "<number>",
+        "cache_creation_input_tokens": "<number>",
+        "server_tool_use": {
+          "web_search_requests": 0
+        }
+      },
+      "modelUsage": {
+        "grok-4.7": {
+          "inputTokens": "<number>",
+          "outputTokens": "<number>",
+          "cacheReadInputTokens": "<number>",
+          "cacheCreationInputTokens": "<number>",
+          "webSearchRequests": 0,
+          "costUSD": 0,
+          "contextWindow": 256000
+        }
+      },
+      "session_id": "<uuid>",
+      "uuid": "<uuid>"
+    }
+  ]
+}

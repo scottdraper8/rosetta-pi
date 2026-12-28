@@ -29,7 +29,7 @@ async function touchMarker() {
   await session.end();
 }
 
-test("X-18@grok: Grok PreToolUse handlers run in config order and a deny stops the chain (oracle: Grok 1.0.116 user guide, How a Hook Resolves)", async () => {
+test("X-18@grok: Grok PreToolUse handlers run in config order and a deny stops the chain (oracle: Grok 2.0.30 user guide, How a Hook Resolves, 'Handlers in the selected groups run in config order')", async () => {
   const deny = recorder.script("grok-deny", {
     stdout: JSON.stringify({ decision: "deny", reason: "grok says no" }),
   });
@@ -46,7 +46,7 @@ test("X-18@grok: Grok PreToolUse handlers run in config order and a deny stops t
   rmSync(file);
 });
 
-test("GK-36 X-18@grok: a failed run of a failClosed Grok PreToolUse handler denies the call and stops the chain (oracle: Grok 1.0.116 user guide, Key Fields: failClosed)", async () => {
+test("GK-36 X-18@grok: a failed run of a failClosed Grok PreToolUse handler denies the call and stops the chain (oracle: Grok 2.0.30 user guide, Key Fields, failClosed, 'On `PreToolUse` and `UserPromptSubmit`, the handlers after it do not run')", async () => {
   const crash = recorder.script("grok-fail-closed", { exit: 1, stderr: "policy server down" });
   const later = recorder.script("grok-after-failure");
   const file = grokHookFile(env, "fail-closed", {

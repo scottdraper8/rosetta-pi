@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 
@@ -235,7 +236,44 @@ export interface LocalArtifact {
   reviewedAt: string;
   reviewNote: string;
 }
-export type Artifact = GitArtifact | NpmArtifact | DocsArtifact | BinaryArtifact | LocalArtifact;
+export interface CaptureArtifact {
+  kind: "capture";
+  binary: string;
+  version: string;
+  captured: string;
+  script: string;
+  files: Record<string, string>;
+  reviewedAt: string;
+  reviewNote: string;
+}
+export interface InstalledArtifact {
+  kind: "installed";
+  binary: string;
+  version: string;
+  root: string;
+  files: Record<string, string>;
+  reviewedAt: string;
+  reviewNote: string;
+}
+export type Artifact =
+  | GitArtifact
+  | NpmArtifact
+  | DocsArtifact
+  | BinaryArtifact
+  | LocalArtifact
+  | CaptureArtifact
+  | InstalledArtifact;
+
+function listsFiles(
+  artifact: Artifact,
+): artifact is GitArtifact | NpmArtifact | CaptureArtifact | InstalledArtifact {
+  return (
+    artifact.kind === "git" ||
+    artifact.kind === "npm" ||
+    artifact.kind === "capture" ||
+    artifact.kind === "installed"
+  );
+}
 export interface Ledger {
   system: System;
   artifacts: Record<string, Artifact>;
@@ -264,7 +302,7 @@ export function checkLedger(schema: Schema, value: Json, system: System): string
         continue;
       }
       if (artifact.kind === "local") failures.push(`${where}, a local pin`);
-      const files = artifact.kind === "git" || artifact.kind === "npm" ? artifact.files : null;
+      const files = listsFiles(artifact) ? artifact.files : null;
       if (files) {
         if (item.file === undefined) failures.push(`${where} without a file`);
         else if (!(item.file in files)) failures.push(`${where} file ${item.file}, not listed`);
@@ -283,12 +321,53 @@ export function checkLedger(schema: Schema, value: Json, system: System): string
         failures.push(`${label}: ${name} must name an npm artifact of ${artifact.package}`);
       continue;
     }
+    if (artifact.kind === "capture" || artifact.kind === "installed") {
+      const bound = ledger.artifacts[artifact.binary];
+      if (bound?.kind !== "binary" || bound.version !== artifact.version)
+        failures.push(
+          `${label}: ${name} must name a binary artifact at its version ${artifact.version}`,
+        );
+    }
     const used = cited.get(name);
     if (!used) failures.push(`${label}: ${name} is cited by no claim`);
-    if (artifact.kind === "git" || artifact.kind === "npm")
+    if (listsFiles(artifact))
       for (const file of Object.keys(artifact.files))
         if (!used?.has(file)) failures.push(`${label}: ${name} file ${file} is cited by no claim`);
   }
+  return failures;
+}
+
+export function checkCaptures(root: string, ledger: Ledger): string[] {
+  const label = `evidence/${ledger.system}.json`;
+  const failures: string[] = [];
+  const texts = new Map<string, string>();
+  for (const [name, artifact] of Object.entries(ledger.artifacts)) {
+    if (artifact.kind !== "capture") continue;
+    const dir = join(root, "evidence", "captures", name);
+    const present = existsSync(dir) ? readdirSync(dir).sort() : [];
+    for (const file of present)
+      if (!(file in artifact.files))
+        failures.push(`${label}: ${name} does not list evidence/captures/${name}/${file}`);
+    for (const [file, sha] of Object.entries(artifact.files)) {
+      const path = join(dir, file);
+      if (!existsSync(path)) {
+        failures.push(`${label}: ${name} file ${file} is missing from evidence/captures/${name}`);
+        continue;
+      }
+      const text = readFileSync(path, "utf8");
+      if (createHash("sha256").update(text).digest("hex") !== sha)
+        failures.push(`${label}: ${name} file ${file} does not have its recorded sha256`);
+      texts.set(`${name}/${file}`, text);
+    }
+  }
+  for (const claim of ledger.claims)
+    for (const item of claim.evidence) {
+      const text = texts.get(`${item.artifact}/${item.file}`);
+      if (text !== undefined && !text.includes(item.quote))
+        failures.push(
+          `${label}: ${claim.id} quotes ${item.artifact} ${item.file} text it does not hold`,
+        );
+    }
   return failures;
 }
 
@@ -314,6 +393,7 @@ export function loadLedgers(root: string): { ledgers: Ledger[]; failures: string
     failures.push(...found);
     if (found.length > 0) continue;
     const ledger = value as unknown as Ledger;
+    failures.push(...checkCaptures(root, ledger));
     for (const claim of ledger.claims) {
       if (seen.has(claim.id)) failures.push(`evidence/${system}.json: ${claim.id} is duplicated`);
       seen.add(claim.id);

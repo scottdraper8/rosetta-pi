@@ -1,0 +1,310 @@
+{
+  "scenario": "prompt-block",
+  "grok": "2.0.30",
+  "cwd": "<project>",
+  "prompt": "Reply with the single word START.",
+  "files": {},
+  "hookFile": ".grok/hooks/capture.json",
+  "hookConfig": {
+    "hooks": {
+      "UserPromptSubmit": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node>",
+              "args": [
+                "<recorder>"
+              ],
+              "env": {
+                "CAPTURE_DIR": "<records>",
+                "CAPTURE_HANDLER_MARK": "handler-env"
+              }
+            }
+          ]
+        }
+      ],
+      "Stop": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node>",
+              "args": [
+                "<recorder>"
+              ],
+              "env": {
+                "CAPTURE_DIR": "<records>",
+                "CAPTURE_HANDLER_MARK": "handler-env"
+              }
+            }
+          ]
+        }
+      ],
+      "StopCancelled": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node>",
+              "args": [
+                "<recorder>"
+              ],
+              "env": {
+                "CAPTURE_DIR": "<records>",
+                "CAPTURE_HANDLER_MARK": "handler-env"
+              }
+            }
+          ]
+        }
+      ],
+      "SessionEnd": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node>",
+              "args": [
+                "<recorder>"
+              ],
+              "env": {
+                "CAPTURE_DIR": "<records>",
+                "CAPTURE_HANDLER_MARK": "handler-env"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "hooks": [
+    {
+      "event": "user_prompt_submit",
+      "index": 0,
+      "cwd": "<project>",
+      "env": {
+        "CAPTURE_HANDLER_MARK": "handler-env",
+        "CLAUDE_PROJECT_DIR": "<project>",
+        "GROK_HOOK_EVENT": "user_prompt_submit",
+        "GROK_HOOK_NAME": "project/capture:user_prompt_submit[0].hooks[0]",
+        "GROK_SESSION_ID": "<uuid>",
+        "GROK_WORKSPACE_ROOT": "<project>"
+      },
+      "reply": {
+        "stdout": {
+          "decision": "block",
+          "reason": "BLOCKED-PROMPT"
+        }
+      },
+      "payload": {
+        "hookEventName": "user_prompt_submit",
+        "sessionId": "<uuid>",
+        "cwd": "<project>",
+        "workspaceRoot": "<project>",
+        "timestamp": "<timestamp>",
+        "promptId": "<uuid>",
+        "permissionMode": "bypassPermissions",
+        "prompt": "Reply with the single word START.",
+        "hook_event_name": "UserPromptSubmit",
+        "session_id": "<uuid>",
+        "permission_mode": "bypassPermissions"
+      }
+    },
+    {
+      "event": "stop_cancelled",
+      "index": 0,
+      "cwd": "<project>",
+      "env": {
+        "CAPTURE_HANDLER_MARK": "handler-env",
+        "CLAUDE_PROJECT_DIR": "<project>",
+        "GROK_HOOK_EVENT": "stop_cancelled",
+        "GROK_HOOK_NAME": "project/capture:stop_cancelled[0].hooks[0]",
+        "GROK_SESSION_ID": "<uuid>",
+        "GROK_WORKSPACE_ROOT": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "hookEventName": "stop_cancelled",
+        "sessionId": "<uuid>",
+        "cwd": "<project>",
+        "workspaceRoot": "<project>",
+        "timestamp": "<timestamp>",
+        "promptId": "<uuid>",
+        "permissionMode": "bypassPermissions",
+        "reason": "hook_blocked",
+        "cancelledBy": "runtime",
+        "reasonDetails": "project/capture:user_prompt_submit[0].hooks[0]: BLOCKED-PROMPT",
+        "hook_event_name": "StopCancelled",
+        "session_id": "<uuid>",
+        "permission_mode": "bypassPermissions"
+      }
+    },
+    {
+      "event": "session_end",
+      "index": 0,
+      "cwd": "<project>",
+      "env": {
+        "CAPTURE_HANDLER_MARK": "handler-env",
+        "CLAUDE_PROJECT_DIR": "<project>",
+        "GROK_HOOK_EVENT": "session_end",
+        "GROK_HOOK_NAME": "project/capture:session_end[0].hooks[0]",
+        "GROK_SESSION_ID": "<uuid>",
+        "GROK_WORKSPACE_ROOT": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "hookEventName": "session_end",
+        "sessionId": "<uuid>",
+        "cwd": "<project>",
+        "workspaceRoot": "<project>",
+        "timestamp": "<timestamp>",
+        "permissionMode": "bypassPermissions",
+        "reason": "shutdown",
+        "hook_event_name": "SessionEnd",
+        "session_id": "<uuid>",
+        "permission_mode": "bypassPermissions"
+      }
+    },
+    {
+      "event": "stop",
+      "index": 0,
+      "cwd": "<project>",
+      "env": {
+        "CAPTURE_HANDLER_MARK": "handler-env",
+        "CLAUDE_PROJECT_DIR": "<project>",
+        "GROK_HOOK_EVENT": "stop",
+        "GROK_HOOK_NAME": "project/capture:stop[0].hooks[0]",
+        "GROK_SESSION_ID": "<uuid>",
+        "GROK_WORKSPACE_ROOT": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "hookEventName": "stop",
+        "sessionId": "<uuid>",
+        "cwd": "<project>",
+        "workspaceRoot": "<project>",
+        "timestamp": "<timestamp>",
+        "permissionMode": "bypassPermissions",
+        "reason": "shutdown",
+        "stopHookActive": false,
+        "hook_event_name": "Stop",
+        "session_id": "<uuid>",
+        "permission_mode": "bypassPermissions",
+        "stop_hook_active": false
+      }
+    }
+  ],
+  "messages": [
+    {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "<uuid>",
+      "apiKeySource": "oauth",
+      "model": "grok-4.7",
+      "cwd": "<project>",
+      "permissionMode": "bypassPermissions",
+      "tools": [
+        "run_terminal_command",
+        "read_file",
+        "search_replace",
+        "list_dir",
+        "grep",
+        "todo_write",
+        "spawn_subagent",
+        "search_tool",
+        "use_tool",
+        "send_feedback",
+        "write",
+        "exit_plan_mode",
+        "ask_user_question",
+        "web_search",
+        "image_gen",
+        "image_edit",
+        "image_to_video",
+        "reference_to_video",
+        "web_fetch",
+        "Delete",
+        "glob"
+      ],
+      "slash_commands": [
+        "compact",
+        "always-approve",
+        "context",
+        "hooks-trust",
+        "hooks-list",
+        "hooks-add",
+        "hooks-remove",
+        "hooks-untrust",
+        "session-info",
+        "feedback",
+        "deep-research",
+        "workflow",
+        "build-with-ai",
+        "builtin:imagine",
+        "builtin:imagine-video",
+        "builtin:loop",
+        "code-review",
+        "create-skill",
+        "create-workflow",
+        "goal",
+        "learn",
+        "long-running-background-tasks",
+        "migrate-workflow",
+        "resume-claude",
+        "resume-codex",
+        "resume-cursor",
+        "resume-grok",
+        "skill-design-principles",
+        "statusline",
+        "threejs-frame-conventions"
+      ],
+      "mcp_servers": [],
+      "skills": [
+        "build-with-ai",
+        "builtin:imagine",
+        "builtin:imagine-video",
+        "builtin:loop",
+        "code-review",
+        "create-skill",
+        "create-workflow",
+        "goal",
+        "learn",
+        "long-running-background-tasks",
+        "migrate-workflow",
+        "resume-claude",
+        "resume-codex",
+        "resume-cursor",
+        "resume-grok",
+        "skill-design-principles",
+        "statusline",
+        "threejs-frame-conventions"
+      ],
+      "uuid": "<uuid>"
+    },
+    {
+      "type": "result",
+      "subtype": "error_during_execution",
+      "is_error": true,
+      "duration_ms": "<number>",
+      "duration_api_ms": "<number>",
+      "num_turns": 0,
+      "stop_reason": "hook_blocked",
+      "total_cost_usd": "<number>",
+      "usage": {
+        "input_tokens": "<number>",
+        "output_tokens": "<number>",
+        "cache_read_input_tokens": "<number>",
+        "cache_creation_input_tokens": "<number>",
+        "server_tool_use": {
+          "web_search_requests": 0
+        }
+      },
+      "modelUsage": {},
+      "errors": [
+        "Prompt blocked by project/capture: BLOCKED-PROMPT"
+      ],
+      "session_id": "<uuid>",
+      "uuid": "<uuid>"
+    }
+  ]
+}

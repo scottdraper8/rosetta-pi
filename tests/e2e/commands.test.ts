@@ -31,7 +31,7 @@ test("CC-10 X-10@claude PI-33: a command in .claude/commands/frontend/ is /front
   assert.match(text, /Build component Button with style primary \(all: Button primary\)\./);
 });
 
-test("GK-4: a Grok command file's valid frontmatter name becomes the command name (oracle: Grok 1.0.116 user guide, slash commands)", async () => {
+test("GK-4: a Grok command file's valid frontmatter name becomes the command name (oracle: Grok 2.0.30 user guide, Skill Locations, 'Each file becomes a slash command named after the file (or after a valid `name` in its frontmatter)')", async () => {
   env.write(
     join(env.grokHome, "commands", "release-notes.md"),
     "---\nname: ship-it\ndescription: Ship\n---\nShip marker GROK-CMD-51b0.\n",

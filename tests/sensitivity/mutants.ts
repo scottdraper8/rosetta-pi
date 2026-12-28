@@ -250,50 +250,286 @@ export const mutants: readonly Mutant[] = [
     ],
   },
   {
-    name: "grok-list-alias",
+    name: "grok-no-list-alias",
     claims: ["GK-11"],
     change: {
       kind: "needle",
       file: "harnesses/grok/profile.ts",
-      find: 'list_dir: ["Glob", "LS"],',
-      replace: 'list_dir: ["Glob", "LS", "List"],',
+      find: 'list_dir: ["Glob", "LS", "List"],',
+      replace: 'list_dir: ["Glob", "LS"],',
     },
     mustFail: [
-      { file: "tests/unit/grok-tool-aliases.test.ts", title: "GK-11: a Grok matcher LS selects" },
+      { file: "tests/unit/grok-tool-aliases.test.ts", title: "GK-11: Grok matchers LS and List" },
     ],
   },
   {
-    name: "grok-mcp-output-on-builtin-failure",
+    name: "grok-mcp-output-on-builtin",
     claims: ["GK-32"],
     change: {
       kind: "needle",
       file: "harnesses/grok/reply.ts",
       find: "if (key === REPLY.mcpOutputKey && !call.mcp) continue;",
-      replace: "if (canBlock && key === REPLY.mcpOutputKey && !call.mcp) continue;",
+      replace: "",
     },
     mustFail: [
       {
         file: "tests/unit/grok-output-replacement.test.ts",
-        title: "GK-32: updatedMCPToolOutput is ignored on a built-in tool",
+        title: "GK-32: updatedMCPToolOutput replaces an MCP tool's output",
       },
     ],
   },
   {
-    name: "grok-failure-replacement-as-json",
+    name: "grok-failure-replacement-applied",
     claims: ["GK-32"],
     change: {
       kind: "needle",
       file: "harnesses/grok/reply.ts",
-      find: "const text = replacementText(call, replacement);",
-      replace:
-        'const text = canBlock ? replacementText(call, replacement) : typeof replacement === "string" ? replacement : JSON.stringify(replacement);',
+      find: "for (const key of canBlock ? REPLY.outputKeys : []) {",
+      replace: "for (const key of REPLY.outputKeys) {",
     },
     mustFail: [
       {
         file: "tests/unit/grok-output-replacement.test.ts",
-        title: "GK-32: on PostToolUseFailure a built-in tool's updatedToolOutput",
+        title: "GK-32: on PostToolUseFailure neither",
       },
     ],
+  },
+  {
+    name: "grok-halted-call-aborted",
+    claims: ["GK-33", "GK-46"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/hooks.ts",
+      find: "haltedCallText: OUTPUT.haltedCall,",
+      replace: "",
+    },
+    mustFail: [{ file: "tests/e2e/grok-captures.test.ts", title: "GK-33 GK-46 GK-19 X-25@grok:" }],
+  },
+  {
+    name: "grok-stop-consulted-at-cap",
+    claims: ["X-29@grok"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/profile.ts",
+      find: "consultAtCap: false,",
+      replace: "consultAtCap: true,",
+    },
+    mustFail: [{ file: "tests/e2e/grok-captures.test.ts", title: "X-29@grok GK-23:" }],
+  },
+  {
+    name: "grok-stop-feedback-default",
+    claims: ["X-29@grok", "GK-23"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/hooks.ts",
+      find: "stopFeedback: OUTPUT.stopFeedback,",
+      replace: "",
+    },
+    mustFail: [{ file: "tests/e2e/grok-captures.test.ts", title: "X-29@grok GK-23:" }],
+  },
+  {
+    name: "grok-description-optional",
+    claims: ["GK-12"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/profile.ts",
+      find: 'required: { run_terminal_command: ["command", "description"] },',
+      replace: 'required: { run_terminal_command: ["command"] },',
+    },
+    mustFail: [{ file: "tests/e2e/grok-captures.test.ts", title: "GK-12 GK-46 X-32@grok:" }],
+  },
+  {
+    name: "grok-start-mode-bypass",
+    claims: ["GK-17"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/profile.ts",
+      find: 'startPermissionMode: "default",',
+      replace: 'startPermissionMode: "bypassPermissions",',
+    },
+    mustFail: [{ file: "tests/e2e/grok-captures.test.ts", title: "GK-17 GK-19 X-22@grok:" }],
+  },
+  {
+    name: "grok-read-mark-every-five",
+    claims: ["GK-13"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/profile.ts",
+      find: "readMarkEvery: 10,",
+      replace: "readMarkEvery: 5,",
+    },
+    mustFail: [
+      { file: "tests/e2e/grok-captures.test.ts", title: "GK-13 GK-14 GK-15 GK-16 GK-17 GK-21:" },
+    ],
+  },
+  {
+    name: "grok-bash-output-plain",
+    claims: ["GK-21", "GK-31"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/views.ts",
+      find: "output_for_prompt: JSON.stringify({ output, exitCode }),",
+      replace: "output_for_prompt: output,",
+    },
+    mustFail: [{ file: "tests/e2e/grok-captures.test.ts", title: "GK-21 GK-31:" }],
+  },
+  {
+    name: "grok-no-reason-details",
+    claims: ["GK-19"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/hooks.ts",
+      find: "if (by && by.handler.harness === handler.harness)",
+      replace: "if (false)",
+    },
+    mustFail: [
+      { file: "tests/e2e/grok-captures.test.ts", title: "GK-33 GK-46 GK-19 X-25@grok:" },
+      { file: "tests/e2e/grok-captures.test.ts", title: "GK-19 GK-22 X-25@grok:" },
+    ],
+  },
+  {
+    name: "grok-claude-settings-off",
+    claims: ["GK-6", "GK-34"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/discover.ts",
+      find: "const claudeOn = !compatOff(userConfig, claude.vendor);",
+      replace: "const claudeOn = false;",
+    },
+    mustFail: [{ file: "tests/e2e/grok-captures.test.ts", title: "GK-6 GK-34 H3:" }],
+  },
+  {
+    name: "grok-session-end-parallel",
+    claims: ["X-22@grok", "X-18@grok"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/hooks.ts",
+      find: 'execution: atEnd && event !== "SessionEnd" ? "parallel" : "sequential",',
+      replace: 'execution: atEnd ? "parallel" : "sequential",',
+    },
+    mustFail: [{ file: "tests/e2e/grok-session-end.test.ts", title: "X-22@grok X-18@grok:" }],
+  },
+  {
+    name: "grok-transcript-before-file",
+    claims: ["GK-17"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/hooks.ts",
+      find: "data.session.file && existsSync(data.session.file) ? data.session.file : undefined;",
+      replace: "data.session.file ? data.session.file : undefined;",
+    },
+    mustFail: [{ file: "tests/e2e/grok-captures.test.ts", title: "GK-17 GK-19 X-22@grok:" }],
+  },
+  {
+    name: "grok-no-resolved-path",
+    claims: ["GK-13"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/views.ts",
+      find: "...(file && known.absolutePath !== undefined ? { resolvedPath: known.absolutePath } : {}),",
+      replace: "",
+    },
+    mustFail: [
+      { file: "tests/e2e/grok-captures.test.ts", title: "GK-13 GK-14 GK-15 GK-16 GK-17 GK-21:" },
+    ],
+  },
+  {
+    name: "grok-hidden-skills-kept",
+    claims: ["X-8@grok"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/resources.ts",
+      find: "skipHidden: true,",
+      replace: "skipHidden: false,",
+    },
+    mustFail: [{ file: "tests/e2e/grok-resource-captures.test.ts", title: "GK-3 X-8@grok:" }],
+  },
+  {
+    name: "grok-gitignore-unread",
+    claims: ["GK-72"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/resources.ts",
+      find: "if (insideRoot !== undefined && ignored(path)) {",
+      replace: "if (false) {",
+    },
+    mustFail: [
+      { file: "tests/e2e/grok-resource-captures.test.ts", title: "GK-2 GK-71 GK-72 GK-73:" },
+    ],
+  },
+  {
+    name: "grok-rule-frontmatter-kept",
+    claims: ["GK-73"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/resources.ts",
+      find: 'const body = (kind === "rule" ? readFrontmatter(ctx.parse, text).body : text).trim();',
+      replace: "const body = text.trim();",
+    },
+    mustFail: [
+      { file: "tests/e2e/grok-resource-captures.test.ts", title: "GK-2 GK-71 GK-72 GK-73:" },
+      { file: "tests/e2e/grok-resource-captures.test.ts", title: "GK-73: a .grok/rules file" },
+    ],
+  },
+  {
+    name: "grok-command-no-paragraph",
+    claims: ["GK-4"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/resources.ts",
+      find: 'description: description.kind === "ok" ? description.value : firstParagraph(body),',
+      replace: 'description: description.kind === "ok" ? description.value : undefined,',
+    },
+    mustFail: [{ file: "tests/e2e/grok-resource-captures.test.ts", title: "GK-4:" }],
+  },
+  {
+    name: "grok-command-name-unnormalized",
+    claims: ["GK-4"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/resources.ts",
+      find: "const name = normalName(declared.value);",
+      replace: 'const name = declared.value.trim().replace(/[\\s_]+/g, "-");',
+    },
+    mustFail: [{ file: "tests/e2e/grok-resource-captures.test.ts", title: "GK-4:" }],
+  },
+  {
+    name: "grok-worktree-skills-walk",
+    claims: ["X-1@grok"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/resources.ts",
+      find: "const upward = ws.worktreeMoved ? [ws.cwd] : [...ws.rulesDirs].reverse();",
+      replace: "const upward = [...ws.rulesDirs].reverse();",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/grok-resource-captures.test.ts",
+        title: "X-1@grok GK-3: when core.worktree",
+      },
+    ],
+  },
+  {
+    name: "grok-skills-disabled-unread",
+    claims: ["GK-74"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/resources.ts",
+      find: "if (!settings.disabled.has(name)) continue;",
+      replace: "continue;",
+    },
+    mustFail: [{ file: "tests/e2e/grok-resource-captures.test.ts", title: "GK-2 GK-74:" }],
+  },
+  {
+    name: "grok-skills-ignore-unread",
+    claims: ["GK-74"],
+    change: {
+      kind: "needle",
+      file: "scan.ts",
+      find: "if (policy.skipPaths?.some((path) => isWithin(path, dir))) return;",
+      replace: "",
+    },
+    mustFail: [{ file: "tests/e2e/grok-resource-captures.test.ts", title: "GK-2 GK-74:" }],
   },
   {
     name: "agy-root-real-path",
@@ -1422,7 +1658,7 @@ export const mutants: readonly Mutant[] = [
     change: {
       kind: "needle",
       file: "harnesses/grok/resources.ts",
-      find: 'items.push(...skillRoots("grok", "user", [join(home, SKILLS.bundledDir)], SCAN, seen));',
+      find: '{ scope: "user" as const, paths: [join(home, SKILLS.bundledDir)] },',
       replace: "",
     },
     mustFail: [{ file: "tests/unit/grok-workspace.test.ts", title: "GK-3:" }],
@@ -1433,13 +1669,13 @@ export const mutants: readonly Mutant[] = [
     change: {
       kind: "needle",
       file: "harnesses/grok/agents.ts",
-      find: "    ...project,\n",
-      replace: "    ...project.reverse(),\n",
+      find: "return [...project, {",
+      replace: "return [...project.reverse(), {",
     },
     mustFail: [
       {
         file: "tests/unit/grok-agents.test.ts",
-        title: "GK-38: Grok takes .grok/agents in the working directory before its parents",
+        title: "GK-38 GK-39 GK-79: launched in pkg or at the repo root",
       },
     ],
   },
@@ -1455,42 +1691,47 @@ export const mutants: readonly Mutant[] = [
     mustFail: [
       {
         file: "tests/unit/grok-agents.test.ts",
-        title: "GK-38: Grok takes .grok/agents in the working directory before its parents",
+        title: "GK-38 GK-39 GK-79: launched in pkg or at the repo root",
       },
     ],
   },
   {
-    name: "grok-agents-no-bundled",
+    name: "grok-agents-parent-outside-repo",
     claims: ["GK-38"],
     change: {
       kind: "needle",
       file: "harnesses/grok/agents.ts",
-      find: '    ...homes.map((dir) => ({ dir: join(dir, AGENTS.bundledDir), scope: "user" as const })),\n',
-      replace: "",
+      find: "return [...project, {",
+      replace:
+        'return [...project, { dir: join(ctx.cwd, "..", AGENTS.projectDir), scope: "project" }, {',
     },
     mustFail: [
       {
         file: "tests/unit/grok-agents.test.ts",
-        title: "GK-38: Grok takes .grok/agents in the working directory before its parents",
+        title: "GK-38: outside a repository only the working directory's .grok/agents",
       },
     ],
   },
   {
-    name: "grok-agents-no-legacy-home",
-    claims: ["GK-38"],
+    name: "grok-agents-bundled-registered",
+    claims: ["GK-38", "GK-43"],
     change: {
       kind: "needle",
       file: "harnesses/grok/agents.ts",
-      find: "const homes = realOrResolved(home) === realOrResolved(legacy) ? [home] : [home, legacy];",
-      replace: "const homes = [home];",
+      find: 'return [...project, { dir: join(homePath(ctx), AGENTS.userDir), scope: "user" }];',
+      replace:
+        'return [...project, { dir: join(homePath(ctx), AGENTS.userDir), scope: "user" }, { dir: join(homePath(ctx), AGENTS.bundledDir), scope: "user" }];',
     },
     mustFail: [
-      { file: "tests/unit/grok-agents.test.ts", title: "GK-38: when GROK_HOME points elsewhere" },
+      {
+        file: "tests/unit/grok-agents.test.ts",
+        title: "GK-38 GK-79 GK-43: $GROK_HOME/agents files are user agents",
+      },
     ],
   },
   {
     name: "grok-agents-user-shadows-builtin",
-    claims: ["GK-38"],
+    claims: ["GK-38", "GK-79"],
     change: {
       kind: "needle",
       file: "harnesses/grok/agents.ts",
@@ -1500,7 +1741,23 @@ export const mutants: readonly Mutant[] = [
     mustFail: [
       {
         file: "tests/unit/grok-agents.test.ts",
-        title: "GK-38: a user or bundled Grok agent named after a built-in",
+        title: "GK-38 GK-79 GK-43: $GROK_HOME/agents files are user agents",
+      },
+    ],
+  },
+  {
+    name: "grok-agents-profile-names-reserved",
+    claims: ["GK-79"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/profile.ts",
+      find: 'builtinNames: ["general-purpose", "explore", "plan"],',
+      replace: 'builtinNames: ["general-purpose", "explore", "plan", "cursor"],',
+    },
+    mustFail: [
+      {
+        file: "tests/unit/grok-agents.test.ts",
+        title: "GK-38 GK-79 GK-43: $GROK_HOME/agents files are user agents",
       },
     ],
   },
@@ -1529,21 +1786,40 @@ export const mutants: readonly Mutant[] = [
     mustFail: [
       {
         file: "tests/unit/grok-agents.test.ts",
-        title: "GK-39: a Grok agent file is YAML frontmatter",
+        title: "GK-38 GK-39 GK-79: launched in pkg or at the repo root",
       },
     ],
   },
   {
-    name: "grok-agents-any-file-name",
+    name: "grok-agents-name-from-file",
     claims: ["GK-39"],
     change: {
       kind: "needle",
       file: "harnesses/grok/agents.ts",
-      find: "!== fileKey(path)) {",
-      replace: "!== fileKey(path) && false) {",
+      find: "const name = data[AGENTS.nameKey] as string;",
+      replace: "const name = basename(path, AGENTS.extension);",
     },
     mustFail: [
-      { file: "tests/unit/grok-agents.test.ts", title: "GK-39: Grok runs an agent by opening" },
+      {
+        file: "tests/unit/grok-agents.test.ts",
+        title: "GK-38 GK-39 GK-79: launched in pkg or at the repo root",
+      },
+    ],
+  },
+  {
+    name: "grok-agents-number-description-refused",
+    claims: ["GK-39"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/agents.ts",
+      find: 'return typeof value === "number" && Number.isFinite(value) ? String(value) : undefined;',
+      replace: "return undefined;",
+    },
+    mustFail: [
+      {
+        file: "tests/unit/grok-agents.test.ts",
+        title: "GK-38 GK-39 GK-79: launched in pkg or at the repo root",
+      },
     ],
   },
   {
@@ -1579,32 +1855,73 @@ export const mutants: readonly Mutant[] = [
     ],
   },
   {
-    name: "grok-agents-unknown-tool-restricts",
+    name: "grok-agents-glob-unmapped",
     claims: ["GK-40"],
     change: {
       kind: "needle",
-      file: "harnesses/grok/agents.ts",
-      find: "    if (!unknown.length) {\n",
-      replace: "    if (true) {\n",
+      file: "harnesses/grok/profile.ts",
+      find: '    glob: ["find", "ls"],\n',
+      replace: "",
     },
     mustFail: [
       {
         file: "tests/unit/grok-agents.test.ts",
-        title: "GK-40: a Grok tools allowlist that names a tool Grok does not know",
+        title: "GK-40: a Grok tools allowlist takes Grok tool names",
       },
     ],
   },
   {
-    name: "grok-agents-deny-claude-names",
+    name: "grok-agents-unknown-tool-keeps-all",
     claims: ["GK-40"],
     change: {
       kind: "needle",
       file: "harnesses/grok/agents.ts",
-      find: "for (const tool of nativeTools(entry) ?? [])",
-      replace: "for (const tool of nativeTools(entry) ?? AGENT_TOOLS.vendor[entry] ?? [])",
+      find: "    chosen = picked;\n    restricted = true;\n",
+      replace:
+        "    if (!unknown.length) {\n      chosen = picked;\n      restricted = true;\n    }\n",
     },
     mustFail: [
-      { file: "tests/unit/grok-agents.test.ts", title: "GK-40: Grok's disallowedTools removes" },
+      {
+        file: "tests/unit/grok-agents.test.ts",
+        title: "GK-40: a Grok tools allowlist entry that names no tool",
+      },
+    ],
+  },
+  {
+    name: "grok-agents-deny-applied",
+    claims: ["GK-40"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/agents.ts",
+      find: "      if (translated.unknown.length)\n",
+      replace:
+        "      const denied = (toolList(data[AGENT_TOOLS.deniedKey]) ?? []) as string[];\n      if (denied.length) translated.tools = (translated.tools ?? TOOLS.piBuiltins).filter((tool) => !denied.some((entry) => nativeTools(entry)?.includes(tool)));\n      if (translated.unknown.length)\n",
+    },
+    mustFail: [
+      {
+        file: "tests/unit/grok-agents.test.ts",
+        title: "GK-40: Grok's daemon route does not apply disallowedTools",
+      },
+      {
+        file: "tests/e2e/grok-agents.test.ts",
+        title: "GK-38 GK-40 GK-41: pi-subagentura runs a Grok agent file",
+      },
+    ],
+  },
+  {
+    name: "grok-agents-deny-unreported",
+    claims: ["GK-40"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/agents.ts",
+      find: "if (isSet(data[AGENT_TOOLS.deniedKey]))",
+      replace: "if (false)",
+    },
+    mustFail: [
+      {
+        file: "tests/unit/grok-agents.test.ts",
+        title: "GK-40: Grok's daemon route does not apply disallowedTools",
+      },
     ],
   },
   {
@@ -1626,10 +1943,26 @@ export const mutants: readonly Mutant[] = [
     change: {
       kind: "needle",
       file: "harnesses/grok/agents.ts",
-      find: "[modelOf(subagents.models[name]), modelOf(data[AGENT_MODEL.modelKey])]",
-      replace: "[modelOf(data[AGENT_MODEL.modelKey]), modelOf(subagents.models[name])]",
+      find: "modelOf(subagents.models[name]) ?? modelOf(data[AGENT_MODEL.modelKey])",
+      replace: "modelOf(data[AGENT_MODEL.modelKey]) ?? modelOf(subagents.models[name])",
     },
-    mustFail: [{ file: "tests/unit/grok-agents.test.ts", title: "GK-41: a Grok agent's model" }],
+    mustFail: [
+      { file: "tests/unit/grok-agents.test.ts", title: "GK-41: a [subagents.models] pin" },
+    ],
+  },
+  {
+    name: "grok-agents-pin-falls-to-file",
+    claims: ["GK-41"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/agents.ts",
+      find: "ids: [id], written: id }",
+      replace:
+        "ids: [id, modelOf(data[AGENT_MODEL.modelKey]) ?? id].filter((item, index, all) => all.indexOf(item) === index), written: id }",
+    },
+    mustFail: [
+      { file: "tests/unit/grok-agents.test.ts", title: "GK-41: a [subagents.models] pin" },
+    ],
   },
   {
     name: "grok-agents-effort-dropped",
@@ -1640,7 +1973,9 @@ export const mutants: readonly Mutant[] = [
       find: 'if (typeof effort === "string") agent.thinkingLevel = effort as AgentThinkingLevel;',
       replace: "",
     },
-    mustFail: [{ file: "tests/unit/grok-agents.test.ts", title: "GK-41: a Grok agent's model" }],
+    mustFail: [
+      { file: "tests/unit/grok-agents.test.ts", title: "GK-41: a [subagents.models] pin" },
+    ],
   },
   {
     name: "grok-agents-env-ignored",

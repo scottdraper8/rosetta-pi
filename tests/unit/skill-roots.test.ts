@@ -39,7 +39,7 @@ test("X-8@codex: Codex keeps descending past a SKILL.md, prunes hidden directori
   assert.equal(scan.maxDepth, 6);
 });
 
-test("X-8@grok: Grok loads a skill nested inside another skill (oracle: Grok 1.0.116 user guide, skills discovery, including nested folders)", async () => {
+test("X-8@grok: Grok loads a skill nested inside another skill (oracle: Grok 2.0.30 user guide, Skill Locations, 'each folder with a `SKILL.md`, including nested folders.'; grok 2.0.30 capture discovery, inspect skills lists nested from .grok/skills/alpha/nested/SKILL.md)", async () => {
   const scan = await policy("grok");
   assert.equal(scan.descendPastSkill, true);
   assert.ok(scan.maxDepth >= 2);

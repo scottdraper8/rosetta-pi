@@ -2,10 +2,10 @@ import type { MatcherGrammar } from "../common/matcher.js";
 import type { BindingRole, Moment } from "../types.js";
 
 export const target = {
-  product: "Grok CLI",
-  version: "1.0.116",
+  product: "Grok Build",
+  version: "2.0.30",
   docsRetrieved: "2026-12-28",
-  route: "shell",
+  route: "daemon",
 } as const;
 
 export const HOME = {
@@ -44,8 +44,22 @@ export const RULES = {
   extension: ".md",
   extraDirsTable: "paths",
   extraDirsKey: "extra_rule_dirs",
-  declined: [".claude/rules", ".cursor/rules", ".cursorrules"],
-  declinedHome: [".claude/rules", ".cursor/rules"],
+  declined: [
+    ".claude/CLAUDE.md",
+    ".claude/CLAUDE.local.md",
+    ".claude/rules",
+    ".cursor/rules",
+    ".cursorrules",
+  ],
+  declinedHome: [
+    ".claude/rules",
+    ".cursor/rules",
+    ...[".claude", ".cursor"].flatMap((dir) =>
+      ["Agents.md", "Claude.md", "CLAUDE.md", "CLAUDE.local.md", "AGENT.md", "AGENTS.md"].map(
+        (name) => `${dir}/${name}`,
+      ),
+    ),
+  ],
 } as const;
 
 export const SKILLS = {
@@ -54,11 +68,12 @@ export const SKILLS = {
   projectDirs: [".grok/skills", ".agents/skills"],
   userDir: "skills",
   agentsHomeDir: ".agents/skills",
-  /** 2bdd1d6 `MAX_SKILL_WALK_DEPTH = 5` counts from the root's children at 0, so skills sit at levels 1 to 6. */
   maxDepth: 6,
   declined: [".claude/skills", ".cursor/skills"],
   pathsTable: "skills",
   pathsKey: "paths",
+  ignoreKey: "ignore",
+  disabledKey: "disabled",
   bundledDir: "bundled/skills",
 } as const;
 
@@ -85,27 +100,13 @@ export const CONFIG = {
 } as const;
 
 export const AGENTS = {
-  claims: ["GK-38", "GK-39"],
+  claims: ["GK-38", "GK-39", "GK-43", "GK-79"],
   projectDir: ".grok/agents",
   userDir: "agents",
   bundledDir: "bundled/agents",
   extension: ".md",
   declined: [".claude/agents"],
-  /** Grok's built-in agent types; a user or bundled agent with one of these names never runs. */
-  builtinNames: [
-    "grok-build",
-    "grok-build-concise",
-    "grok-build-plan",
-    "grok-build-plan-no-subagents",
-    "grok-build-ask-user",
-    "codex",
-    "opencode",
-    "general-purpose",
-    "explore",
-    "plan",
-    "browser-use",
-    "grok-build-orchestrator",
-  ],
+  builtinNames: ["general-purpose", "explore", "plan"],
   nameKey: "name",
   descriptionKey: "description",
   enums: {
@@ -155,18 +156,16 @@ export const AGENT_TOOLS = {
   toolsKey: "tools",
   deniedKey: "disallowedTools",
   capabilityKey: "capabilityMode",
-  /** Grok's own tool ids carry this namespace; an entry may name the id or its short name. */
   namespace: "GrokBuild:",
-  /** Splits a `tools` string at commas, keeping `Agent(a, b)` whole. */
   tokenizer: /(?:agent|task)\([^)]*\)|[^,]+/gi,
   spawnDirective: /^(?:agent|task)(?:\([^)]*\))?$/i,
   mcpPrefix: "mcp__",
-  hashline: {
+  native: {
     hashline_read: ["read"],
     hashline_edit: ["edit"],
     hashline_grep: ["grep"],
+    glob: ["find", "ls"],
   } as Readonly<Record<string, readonly string[]>>,
-  /** Claude Code names an allowlist resolves by tool kind; a denylist does not read them. */
   vendor: {
     Read: ["read"],
     Skill: ["read"],
@@ -206,6 +205,12 @@ export const AGENT_TOOLS = {
     "skill",
     "enter_plan_mode",
     "exit_plan_mode",
+    "Delete",
+    "image_gen",
+    "image_edit",
+    "image_to_video",
+    "reference_to_video",
+    "send_feedback",
     "LSP",
     "WebSearch",
     "WebFetch",
@@ -612,7 +617,7 @@ export const TOOLS = {
     write: ["Write"],
     search_replace: ["Edit", "Write", "MultiEdit", "NotebookEdit", "StrReplace", "EditNotebook"],
     grep: ["Grep"],
-    list_dir: ["Glob", "LS"],
+    list_dir: ["Glob", "LS", "List"],
   } as Readonly<Record<string, readonly string[]>>,
   mcpSeparator: "__",
   claudeMcpPrefix: "mcp__",
@@ -656,7 +661,9 @@ export const TOOL_INPUTS = {
     headLimit: "head_limit",
     multiline: "multiline",
   },
-  list_dir: { path: "target_directory" },
+  list_dir: { path: "target_directory", pattern: "pattern" },
+  listAll: "*",
+  required: { run_terminal_command: ["command", "description"] },
 } as const;
 
 export const MATCHERS = {
@@ -711,7 +718,8 @@ export const SESSION = {
 
 export const PAYLOAD = {
   claims: ["GK-17", "GK-18", "GK-19", "GK-20", "GK-21", "X-15@grok", "X-32@grok"],
-  permissionMode: "default",
+  startPermissionMode: "default",
+  permissionMode: "bypassPermissions",
   lastAssistantCap: 32_768,
   errorDetailsCap: 1_000,
   toolResultCapBytes: 128 * 1024,
@@ -735,6 +743,19 @@ export const OUTPUT = {
   tooDeep: (key: string) => `\`${key}\` nests more than 124 levels deep`,
   unreadPrefix: "hook reply was not read: ",
   withheldPrefix: "Tool output withheld: ",
+  haltedCall: "Hook stopped the agent before this call ran.",
+  bashTag: "Bash",
+  readMark: "\u2192",
+  readMarkEvery: 10,
+  editContextLines: 3,
+  grepOutputMode: "content",
+  writeCreated: (path: string) => `The file ${path} has been created.`,
+  writeReplaced: (path: string) => `Wrote file successfully to ${path}.`,
+  editApplied: (path: string) => `The file ${path} has been updated successfully.`,
+  editAppliedConcise: (path: string) => `The file ${path} has been updated.`,
+  rewriteRefusal: (problem: string) => `Hook denied: ${problem}`,
+  schemaRefusal: (problem: string) => `the updatedInput failed the tool's schema: ${problem}`,
+  stopFeedback: (text: string) => `Stop hook feedback: ${text}`,
   replacementGrowth: 64 * 1024,
   blockingExit: 2,
   contextCap: 10_000,
@@ -750,10 +771,8 @@ export const OUTPUT = {
   /** The `type` tags of Grok's tool outputs and the field holding their model-facing text. */
   renderedText: {
     Bash: ["output_for_prompt"],
-    ReadFile: ["FileContent", "content"],
+    ReadFile: ["FileContent", "raw_output"],
     SearchReplace: ["EditsApplied", "tool_output_for_prompt"],
-    ListDir: ["Content", "content"],
-    GrepSearch: ["stdout"],
     Text: ["text"],
   } as Readonly<Record<string, readonly string[]>>,
 } as const;
@@ -795,13 +814,14 @@ export const REPLY = {
 
 export const COMBINATION = {
   claims: ["X-17@grok", "X-18@grok", "X-19@grok", "X-22@grok"],
-  sessionEndBudgetMs: 10_000,
+  sessionEndBudgetMs: 60_000,
 } as const;
 
 export const CONTINUATION = {
   claims: ["GK-23", "X-29@grok"],
   max: 8,
   reset: "prompt",
+  consultAtCap: false,
 } as const;
 
 export const GOALS = {

@@ -21,7 +21,7 @@ adapter follows a specific upstream release, recorded as its `target` and shown 
 | --- | --- | --- | --- |
 | Claude Code | Claude Code | Claude Code 2.1.358 | 2026-12-28 |
 | Codex | Codex | Codex CLI `rust-v0.180.0` (commit `cc8ab2ea5654c15673ca3095fee461c88429a0c3`) | 2026-12-27 |
-| Grok Build | Grok Build | Grok CLI 1.0.116, shell route (Grok's own agent) | 2026-12-28 |
+| Grok Build | Grok Build | Grok Build 2.0.30 (unified), daemon route | 2026-12-28 |
 | Antigravity | Antigravity | Antigravity CLI (agy) 1.6.4 | 2026-12-28 |
 
 The harnesses are registered in the order Claude Code, Codex, Grok Build, Antigravity. That order decides
@@ -74,7 +74,7 @@ scope (managed, user, project), then by harness, then in each harness's own orde
 | --- | --- | --- |
 | Claude Code | `CLAUDE.md` and `rules/**/*.md` in `$CLAUDE_CONFIG_DIR` or `~/.claude` | In the working directory and every ancestor except the filesystem root, outermost first: `CLAUDE.md`, `.claude/CLAUDE.md`, `CLAUDE.local.md`, `.claude/rules/**/*.md`. `AGENTS.md` and `.claude/AGENTS.md` are read when none of the `CLAUDE` files exist, or as the `instructionFiles` option in Claude's plugin settings selects. |
 | Codex | `$CODEX_HOME/AGENTS.override.md`, else `$CODEX_HOME/AGENTS.md` (the first that is not empty; `CODEX_HOME` defaults to `~/.codex`) | Left to Pi, which reads `AGENTS.override.md` and `AGENTS.md` itself |
-| Grok Build | `Agents.md`, `Claude.md`, `CLAUDE.md`, `CLAUDE.local.md`, `AGENT.md`, `AGENTS.md` and `rules/*.md` in `$GROK_HOME` (default `~/.grok`), and `[paths] extra_rule_dirs` from its `config.toml` | The same six names and `.grok/rules/*.md` in each directory from the repository root down to the working directory |
+| Grok Build | `Agents.md`, `Claude.md`, `CLAUDE.md`, `CLAUDE.local.md`, `AGENT.md`, `AGENTS.md` and `rules/*.md` in `$GROK_HOME` (default `~/.grok`), and `[paths] extra_rule_dirs` from its `config.toml` | The same six names and `.grok/rules/*.md` in each directory from the repository root down to the working directory (only the working directory outside a repository or when `core.worktree` moves the work tree), skipping files the repository's `.gitignore` ignores; a rule loads without its YAML frontmatter |
 | Antigravity | `GEMINI.md`, `AGENTS.md`, `config/GEMINI.md`, `config/AGENTS.md` and `config/rules/*.md` in `~/.gemini` | In each directory from the repository root down to the working directory: `AGENTS.md`, `GEMINI.md`, `.agents/AGENTS.md`, `.agents/GEMINI.md`, and `rules/*.md` in `.agents`, `.agent`, `_agents` and `_agent` |
 
 Claude Code also loads `CLAUDE.md` from the platform's managed settings folder and the `claudeMd`
@@ -137,7 +137,7 @@ are scanned with that harness's rules, in its precedence order:
 | --- | --- | --- |
 | Claude Code | `.claude/skills` in the platform's managed settings folder, `skills` in `$CLAUDE_CONFIG_DIR` or `~/.claude`, then `.claude/skills` in the working directory and each parent up to the repository root | `<folder>/<name>/SKILL.md`; hidden folders, `synced` and `anthropic-skills` skipped |
 | Codex | `skills` in each Codex-trusted project `.codex` folder (nearest first), `$CODEX_HOME/skills`, the bundled skills Codex extracts to `$CODEX_HOME/skills/.system` (unless `[skills.bundled] enabled = false`), `/etc/codex/skills` | Nested, up to six folders deep; hidden folders skipped; bundled skills are direct child folders, symlinks not followed |
-| Grok Build | `.grok/skills` and `.agents/skills` from the working directory up to the repository root, `$GROK_HOME/skills`, `~/.agents/skills`, `[skills] paths` in `$GROK_HOME/config.toml`, `$GROK_HOME/bundled/skills` | Nested, up to six levels |
+| Grok Build | `.grok/skills` and `.agents/skills` from the working directory up to the repository root, `[skills] paths` entries inside the repository, `$GROK_HOME/skills`, `~/.agents/skills`, other `[skills] paths` entries, `$GROK_HOME/bundled/skills`; `[skills] ignore` and `disabled` in `$GROK_HOME/config.toml` leave skills out | Nested, up to six levels; hidden folders skipped |
 | Antigravity | `~/.gemini/antigravity-cli/skills`, `~/.gemini/skills`, `.agents/skills` in the personal folder, `skills` in the project's `.agents`, `.agent`, `_agents` and `_agent` folders (working directory outward), `~/.gemini/config/skills`, `~/.gemini/antigravity/skills`, `~/.agents/skills` | `<folder>/<name>/SKILL.md`, plus `<package>/<version>/SKILL.md`, which loads the highest stable version |
 
 Commands come from Claude Code, Grok Build and Antigravity:
@@ -148,8 +148,10 @@ Commands come from Claude Code, Grok Build and Antigravity:
   same name takes precedence.
 - Grok Build: top-level `*.md` in `.grok/commands` and `.agents/commands` from the working directory
   up to the repository root, then `$GROK_HOME/commands` and `~/.agents/commands`. The command is
-  named by a valid frontmatter `name` (spaces and underscores become hyphens), else by the file
-  name, and a skill of that name in the sibling `skills` folder takes precedence.
+  named by its frontmatter `name` normalized (lowercased, spaces and underscores become hyphens,
+  other characters dropped) when that is valid, else by the file name; without a frontmatter
+  `description` it is described by the body's first paragraph. A skill of that name in the sibling
+  `skills` folder takes precedence, and `[skills] ignore` and `disabled` apply.
 - Antigravity: Markdown workflows, the top-level `*.md` in `.agents/workflows` of the personal
   folder, then `workflows` in the project's `.agents`, `.agent`, `_agents` and `_agent` folders
   (working directory outward), then `~/.gemini/config/global_workflows`. A file needs
@@ -189,7 +191,7 @@ says that none were registered.
 | --- | --- | --- |
 | Claude Code | `.claude/agents` in the managed settings folder, each `.claude/agents` from the working directory up to the repository root (closest first), then `~/.claude/agents` (or `$CLAUDE_CONFIG_DIR/agents`), each searched recursively for `*.md` | Markdown with YAML frontmatter: `name`, `description`, `tools`, `disallowedTools`, `model`, `effort`; the body is the prompt |
 | Codex | `[agents.<name>]` tables and `agents/**/*.toml` in `/etc/codex`, `$CODEX_HOME`, then each trusted project `.codex` folder from the root down; a later folder's role replaces an earlier one | TOML: `name`, `description`, `developer_instructions`, `model`, `model_reasoning_effort` |
-| Grok Build | `.grok/agents` in the working directory and each parent up to the repository root (closest first), then `$GROK_HOME/agents` (and `~/.grok/agents` when `GROK_HOME` points elsewhere), then `$GROK_HOME/bundled/agents`, each holding `*.md` files directly | Markdown with YAML frontmatter: `name`, `description`, `tools`, `disallowedTools`, `capabilityMode`, `model`, `effort`; the body is the prompt |
+| Grok Build | `.grok/agents` in the working directory and each parent up to the repository root (closest first; the working directory alone outside a repository), then `$GROK_HOME/agents`, each holding `*.md` files directly | Markdown with YAML frontmatter: `name`, `description`, `tools`, `capabilityMode`, `model`, `effort`; the body is the prompt |
 | Antigravity | `agents` in the personal folder's `.agents`, then in the project's `.agents`, `.agent`, `_agents` and `_agent` folders (working directory outward), then `~/.gemini/config/agents`, each holding `<name>.md` or `<name>/agent.md` | Markdown with YAML frontmatter: `name`, `description`, `tools`, `excludeDefaultComponents`, `model`, `subagent`, `disabled`; the body is the prompt |
 
 Claude Code agents follow Claude Code's rules: `name` and `description` are required, a file
@@ -218,19 +220,23 @@ settings in a role file are ignored, as in Codex. `agents.enabled = false` loads
 unless `features.multi_agent_v2` is on, and Codex's built-in `default`, `explorer` and `worker`
 roles are not registered.
 
-Grok Build agents follow Grok's rules: frontmatter with `name` and `description` is required, an
-`effort`, `permissionMode`, `isolation`, `memory`, `promptMode` or `capabilityMode` outside its
-values skips the file, and so does a `name` that differs from the file name, because Grok runs an
-agent by opening `<name>.md`. The first file of a name wins, and a user or bundled agent named
-after a Grok built-in such as `explore` or `plan` is skipped. `tools` takes Grok names
-(`run_terminal_command`, `read_file`, `write`, `search_replace`, `grep`, `list_dir`) and Claude
-Code names, which become Pi's `bash`, `read`, `write`, `edit`, `grep`, and `find` and `ls`; a name
-Grok does not know keeps every tool, as in Grok. `disallowedTools` removes tools by Grok name
-only. `capabilityMode` keeps Pi's reading tools (`read-only`) and adds `edit` and `write`
-(`read-write`) or `bash` (`execute`). `model` becomes the model, after a `[subagents.models]` pin
-in `$GROK_HOME/config.toml`, and `effort` the thinking level of the same name.
-`GROK_SUBAGENTS` or `[subagents] enabled = false` turns Grok agents off, and `[subagents.toggle]`
-turns off one. Grok's `.claude/agents` folders are left to the Claude Code adapter.
+Grok Build agents follow Grok's rules: frontmatter with `name` and `description` is required (a
+numeric description counts as text), and an `effort`, `permissionMode`, `isolation`, `memory`,
+`promptMode` or `capabilityMode` outside its values skips the file. An agent registers under its
+frontmatter `name`, whatever its file is called. The first file of a name wins, and a user agent
+named after one of Grok's built-in `general-purpose`, `explore` and `plan` is skipped, while a
+project agent of that name loads. Agents in `$GROK_HOME/bundled/agents` are not registered,
+because Grok counts them as built-in and does not offer them to its model. `tools` takes Grok
+names (`run_terminal_command`, `read_file`, `write`, `search_replace`, `grep`, `list_dir`, `glob`)
+and Claude Code names, which become Pi's `bash`, `read`, `write`, `edit`, `grep`, and `find` and
+`ls`; a name no Pi tool stands for grants nothing and the rest of the list still applies.
+`disallowedTools` removes nothing, because Grok's daemon route does not read it. `capabilityMode`
+keeps Pi's reading tools (`read-only`) and adds `edit` and `write` (`read-write`) or `bash`
+(`execute`). A `[subagents.models]` pin in `$GROK_HOME/config.toml` is the agent's model, and an
+agent with a pin Pi does not know runs on its parent's model; without a pin `model` is the model.
+`effort` becomes the thinking level of the same name. `GROK_SUBAGENTS` or
+`[subagents] enabled = false` turns Grok agents off, and `[subagents.toggle]` turns off one.
+Grok's `.claude/agents` folders are left to the Claude Code adapter.
 
 Antigravity agents follow Antigravity's rules: `name` and `description` are required, the first
 folder's agent of a name wins, and `disabled: true` or `subagent: false` leaves an agent out. An
@@ -293,7 +299,7 @@ matchers, output rules, environment, timeouts and combination rules of the targe
 | --- | --- | --- |
 | Claude Code | `managed-settings.json` and `managed-settings.d/*.json` in the platform's managed folder; `settings.json` in `$CLAUDE_CONFIG_DIR` or `~/.claude`; `.claude/settings.json` in the working directory; `.claude/settings.local.json` at the repository root (and in the working directory) | `disableAllHooks` after settings precedence (from managed settings it disables every hook, elsewhere managed hooks still run); `allowManagedHooksOnly` in managed settings |
 | Codex | `[hooks]` in `/etc/codex/requirements.toml`; `hooks.json` and the `[hooks]` table of `config.toml` in `/etc/codex`, `$CODEX_HOME`, and each project `.codex` folder from the project root down to the working directory (a linked worktree uses its main checkout's project hooks) | `features.hooks` (or its alias `features.codex_hooks`); `[hooks.state."<key>"] enabled = false`; `trusted_hash`; `allow_managed_hooks_only`; project folders count only when Codex's `[projects."<path>"] trust_level` is `trusted` |
-| Grok Build | `[hooks]` in `/etc/grok/requirements.toml`, `$GROK_HOME/requirements.toml`, `$GROK_HOME/config.toml`, `$GROK_HOME/managed_config.toml` and `/etc/grok/managed_config.toml`; `$GROK_HOME/hooks/*.json`; files and folders listed in `$GROK_HOME/hooks-paths`; `.grok/hooks/*.json` in each directory from the workspace root down to the working directory | `$GROK_HOME/disabled-hooks`; `allow_managed_hooks_only` in a policy layer or Claude Code's managed settings; no project hooks when Pi starts in `$HOME`, a filesystem root or a temporary directory, or in a repository git cannot open (`safe.directory`) |
+| Grok Build | `[hooks]` in `/etc/grok/requirements.toml`, `$GROK_HOME/requirements.toml`, `$GROK_HOME/config.toml`, `$GROK_HOME/managed_config.toml` and `/etc/grok/managed_config.toml`; `$GROK_HOME/hooks/*.json`; files and folders listed in `$GROK_HOME/hooks-paths`; `~/.claude/settings.json` and `settings.local.json`; `.grok/hooks/*.json`, then `.claude/settings.json` and `.claude/settings.local.json`, in each directory from the workspace root down to the working directory | `$GROK_HOME/disabled-hooks`; `[compat.claude] hooks = false` in `$GROK_HOME/config.toml`; `allow_managed_hooks_only` in a policy layer or Claude Code's managed settings; no project hooks when Pi starts in `$HOME`, a filesystem root or a temporary directory, or in a repository git cannot open (`safe.directory`) |
 | Antigravity | `~/.gemini/config/hooks.json`; `hooks.json` in `.agents`, `.agent`, `_agents` and `_agent` in each directory from the repository root down to the working directory | `enabled: false` on a named hook |
 
 Codex runs a user or project hook only after you have reviewed that exact definition in Codex,
@@ -451,7 +457,7 @@ later harnesses. Other events run every harness's hooks at once.
 | --- | --- | --- |
 | Claude Code | 600 s | `UserPromptSubmit` and `Interrupt` 30 s; `SessionEnd` hooks share 1.5 s, raised by their own timeouts up to 60 s or set by `CLAUDE_CODE_SESSIONEND_HOOKS_TIMEOUT_MS`; `async` hooks have none |
 | Codex | 600 s, at least 1 s | `SessionEnd` and `Interrupt` 1 s, clamped to 1 to 3 s |
-| Grok Build | 5 s | `UserPromptSubmit` 30 s; `PostToolUse`, `PostToolUseFailure` and `Stop` 600 s; `SessionEnd` 1.5 s, or its own timeout or `GROK_SESSION_END_HOOKS_TIMEOUT_MS` up to 60 s, with all `SessionEnd` hooks sharing 10 s; a timeout of 0 keeps the default |
+| Grok Build | 5 s | `UserPromptSubmit` 30 s; `PostToolUse`, `PostToolUseFailure` and `Stop` 600 s; `SessionEnd` 1.5 s, or its own timeout or `GROK_SESSION_END_HOOKS_TIMEOUT_MS` up to 60 s, with the `SessionEnd` hooks running one after another within 60 s in all; a timeout of 0 keeps the default |
 | Antigravity | 30 s | Zero or negative values mean 30 s |
 
 A hook that times out, or is still running when Pi aborts the run, is killed with its process
@@ -578,24 +584,28 @@ personality, service tier, turned-off skills and nicknames are listed as unsuppo
 `developer_instructions` is reported instead of registered, because pi-subagentura needs a
 prompt. A role whose tools are limited by `features.shell_tool = false` gets no MCP tools.
 
-Grok Build: rules, skills, commands, MCP servers and hooks that Grok reads through its Claude Code
-and Cursor compatibility are not read by the Grok adapter; Claude Code settings hooks run once
-through the Claude Code adapter. `team_hooks.json`, plugin and agent hooks, skills synced from a
-managed workspace and the MDM pin are not read; a signed `~/.grok/requirements.toml` is treated as
+Grok Build: instruction files, rules, skills, commands and MCP servers that Grok reads through its
+Claude Code and Cursor compatibility are not read by the Grok adapter, nor are Cursor hooks. A
+`[skills] disabled` skill is left out rather than listed, and a command does not hide a same-named
+skill at another level. Project instruction files load in a folder that is not trusted. Claude
+Code settings hooks are read by both adapters and run once, through the adapter registered first.
+`team_hooks.json`, plugin and agent hooks, skills synced from a managed workspace and the MDM pin
+are not read; a signed `~/.grok/requirements.toml` is treated as
 unsigned, and `disabled-hooks` names apply in every project. The `safe.directory` check does not
-follow `[include]` files or `GIT_DIR`. Pi `find` and `ls` both appear as `list_dir` with only
-`target_directory`, so a find pattern is invisible to hooks. A cut tool-input string carries
-Rosetta's own tag. `StopCancelled` reports only `user_interrupt`, `hook_blocked` and
-`hook_stopped`, and a reply cut off at the output limit is never continued by Grok's length
-salvage. Rosetta's trust decision stands in for Grok's trusted folders, and project hooks stay
+follow `[include]` files or `GIT_DIR`. Pi `find` and `ls` both appear as `list_dir`; its
+`toolResult.files` are what Pi's tool listed (`ls` lists one level), not Grok's recursive listing.
+Pi's `bash` has no `description`, so `run_terminal_command` shows an empty one unless a hook's
+rewrite set it. Hooks never see Grok's `Execute` tool or its `toolUseId` form. A cut tool-input
+string carries Rosetta's own tag. `StopCancelled` reports only `user_interrupt`, `hook_blocked` and
+`hook_stopped`. Rosetta's trust decision stands in for Grok's trusted folders, and project hooks stay
 gated by it even when Grok's folder trust is off. On Windows an inline hook command still runs
-under `sh -c`. Grok Build's agent-host route is not emulated. Plugin agents, subagent roles and
+under `sh -c`. Plugin agents, subagent roles and
 personas are not read, so a role or persona never changes an agent's model, effort or tools. A
 `promptMode: full` prompt is added to Pi's system prompt instead of replacing it, and agent
 settings a Pi subagent cannot hold (permission mode, preloaded skills, turn limit, worktree
 isolation, background, color, initial prompt, MCP servers, hooks, memory, completion requirement)
-are not applied. Project agents wait for Rosetta's trust decision, which Grok does not document
-for them.
+are not applied. Project agents wait for Rosetta's trust decision, though Grok loads them in an
+untrusted folder.
 
 Antigravity: plugin rules, skills, workflows, agents and hooks, `rules.json`, `skills.json`,
 `agents.json`, `plugins.json` and `workflows.json` manifests, JSON agents (`agent.json`), Python

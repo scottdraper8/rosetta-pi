@@ -164,7 +164,6 @@ settings:
 
 overrides:
   katex@0.16.47: 0.18.2
-  semver@7.8.5: 7.8.6
 
 importers:
 

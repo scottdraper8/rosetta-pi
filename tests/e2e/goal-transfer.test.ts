@@ -114,7 +114,7 @@ async function assertRefused(destination: Opened, sourceId: string, reason: RegE
   assertRefusal(destination, reason);
 }
 
-test("a paused Pi goal imported by its session id into a new session keeps its objective and elapsed time through reopening and resuming, records its source, and arrives without the source conversation (reason: README Goal transfer between Pi sessions, rosetta's own feature that no harness defines)", async () => {
+test("a paused Pi goal imported by its session id into a new session keeps its objective and elapsed time through reopening and resuming, records its source, and arrives without the source conversation (reason: rosetta-debug reference, Goal transfer between Pi sessions, rosetta's own feature that no harness defines)", async () => {
   const objective = "migrate the parser to the streaming API";
   const source = await pausedSource(objective, { accrueMs: 1200 });
   const sourceGoal = record(source.id);
@@ -180,7 +180,7 @@ test("a paused Pi goal imported by its session id into a new session keeps its o
   );
 });
 
-test("importing a Pi goal leaves the source session's goal record and session file byte-for-byte unchanged, modification times included (reason: README Goal transfer between Pi sessions leaves the source untouched)", async () => {
+test("importing a Pi goal leaves the source session's goal record and session file byte-for-byte unchanged, modification times included (reason: rosetta-debug reference, Goal transfer between Pi sessions leaves the source untouched)", async () => {
   const source = await pausedSource("document the cache layout");
   const files = [goalFile(source.id), source.file()];
   const before = files.map(fingerprint);
@@ -238,7 +238,7 @@ test("a session's own id is not imported into it (reason: a goal cannot be trans
   await session.end();
 });
 
-test("a Pi goal set in another repository is not imported (reason: README Goal import scope, the session's repository or, outside one, its working directory)", async () => {
+test("a Pi goal set in another repository is not imported (reason: rosetta-debug reference, Goal import scope, the session's repository or, outside one, its working directory)", async () => {
   const elsewhere = env.makeRepo("elsewhere");
   const source = await pausedSource("port the CLI flags", { cwd: elsewhere });
   const destination = await open({});

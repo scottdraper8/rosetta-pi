@@ -96,7 +96,7 @@ test('PI-43: without pi-subagentura no agent is registered and /rosetta says pi-
   );
 });
 
-test("PI-43: two harness agents with one name are registered once: the higher scope wins (managed, project, user), then the earlier harness, and the rest are listed as duplicates (oracle: pi-subagentura 4.8.0, a second registration with the same name fails; reason: README Subagents precedence)", async () => {
+test("PI-43: two harness agents with one name are registered once: the higher scope wins (managed, project, user), then the earlier harness, and the rest are listed as duplicates (oracle: pi-subagentura 4.8.0, a second registration with the same name fails; reason: rosetta-debug reference, Subagents precedence)", async () => {
   const cwd = repo("dedup");
   claudeAgent(env.home, "shared", "description: shared from claude");
   env.write(

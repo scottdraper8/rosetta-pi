@@ -16,7 +16,7 @@ const agentFile = (dir: string, name: string) =>
     `---\nname: ${name}\ndescription: ${name} agent\n---\nYou are ${name}.\n`,
   );
 
-test("PI-43: a project agent waits for Rosetta's trust decision: it is listed in the trust question and as withheld, and after /rosetta trust pi-subagentura lists it beside the user agent (reason: README Project trust and Subagents; oracle: pi-subagentura 4.8.0 /subagentura-agents)", async () => {
+test("PI-43: a project agent waits for Rosetta's trust decision: it is listed in the trust question and as withheld, and after /rosetta trust pi-subagentura lists it beside the user agent (reason: rosetta-debug reference, Project trust and Subagents; oracle: pi-subagentura 4.8.0 /subagentura-agents)", async () => {
   agentFile(env.repo, "planner");
   agentFile(env.home, "helper");
   const session = await startSession({

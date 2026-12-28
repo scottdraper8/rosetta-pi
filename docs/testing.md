@@ -3,7 +3,7 @@
 Rosetta's tests produce evidence that rosetta behaves inside Pi the way each emulated harness
 behaves upstream. The upstream behavior is recorded as claims in the evidence ledger
 (`docs/maintenance.md`); a test checks rosetta against a claim, and its value lies in the oracle it
-uses and in the wrong implementations it would catch, not in how many tests there are.
+uses and in the wrong implementations it would catch.
 
 The policy follows evidence-governed testing: derive oracles from documented contracts before
 looking at the implementation, keep observations apart from verdicts, state what every substitute
@@ -23,7 +23,7 @@ A claim whose `verification` is `test` must be named by at least one test title,
 title names must exist in the ledger. `scripts/check-evidence.ts` enforces both, and also checks
 the ids in `tests/sensitivity/mutants.ts`. A test that supports no claim needs a consequential
 reason to exist; the reason belongs in its title as `(reason: …)`, which a test with ids also uses
-when it records why it exists rather than an upstream oracle. Suite (`describe`) titles only group
+when it records why it exists and has no upstream oracle. Suite (`describe`) titles only group
 tests. The watch's own tests in `scripts/watch-upstream.test.ts` check tooling against
 `docs/maintenance.md` and name no claims.
 
@@ -133,7 +133,7 @@ written to restate a quote when no local experiment reaches the behavior.
 
 There is no coverage threshold and no target number of tests, assertions or cases. A new test is
 added for a consequential claim with an independent oracle and a plausible defect it would catch;
-a test that repeats another's oracle and defect is removed rather than kept.
+a test that repeats another's oracle and defect is removed.
 
 ## Running
 

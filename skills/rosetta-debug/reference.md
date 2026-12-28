@@ -62,18 +62,19 @@ scope (managed, user, project), then by harness, then in each harness's own orde
 
 | Harness | User files | Project files |
 | --- | --- | --- |
-| Claude Code | `CLAUDE.md` and `rules/**/*.md` in `$CLAUDE_CONFIG_DIR` or `~/.claude` | In the working directory and every ancestor except the filesystem root, outermost first: `CLAUDE.md`, `.claude/CLAUDE.md`, `CLAUDE.local.md`, `.claude/rules/**/*.md`. `AGENTS.md` and `.claude/AGENTS.md` are read when none of the `CLAUDE` files exist, or as the `instructionFiles` option in Claude's plugin settings selects. |
+| Claude Code | `CLAUDE.md` and `rules/**/*.md` in `$CLAUDE_CONFIG_DIR` or `~/.claude` | In the working directory and every ancestor except the filesystem root, outermost first: `CLAUDE.md`, `.claude/CLAUDE.md`, `.claude/rules/**/*.md` in path order, `CLAUDE.local.md`. `AGENTS.md` and `.claude/AGENTS.md` are read when none of the `CLAUDE` files exist, or as the `instructionFiles` option in Claude's plugin settings selects. |
 | Codex | `$CODEX_HOME/AGENTS.override.md`, else `$CODEX_HOME/AGENTS.md` (the first that is not empty; `CODEX_HOME` defaults to `~/.codex`) | Left to Pi, which reads `AGENTS.override.md` and `AGENTS.md` itself |
 | Grok Build | `Agents.md`, `Claude.md`, `CLAUDE.md`, `CLAUDE.local.md`, `AGENT.md`, `AGENTS.md` and `rules/*.md` in `$GROK_HOME` (default `~/.grok`), and `[paths] extra_rule_dirs` from its `config.toml` | The same six names and `.grok/rules/*.md` in each directory from the repository root down to the working directory (only the working directory outside a repository or when `core.worktree` moves the work tree), skipping files the repository's `.gitignore` ignores; a rule loads without its YAML frontmatter |
 | Antigravity | `GEMINI.md`, `AGENTS.md`, `config/GEMINI.md`, `config/AGENTS.md` and `config/rules/*.md` in `~/.gemini` | In each directory from the repository root down to the working directory: `AGENTS.md`, `GEMINI.md`, `.agents/AGENTS.md`, `.agents/GEMINI.md`, and `rules/*.md` in `.agents`, `.agent`, `_agents` and `_agent` |
 
 Claude Code also loads `CLAUDE.md` from the platform's managed settings folder and the `claudeMd`
 value of managed settings files, ahead of user files. Claude Code files have their `@path` imports
-expanded (four levels deep) and their HTML comments removed, and `claudeMdExcludes` applies except
-to managed files. An import from a project file that leads outside the working directory, or a
-project rule symlinked outside it, loads when Claude Code's `~/.claude.json` records approval for
-the project and is skipped when it records a decline. Otherwise Rosetta asks once per Pi process
-with Claude Code's dialog when Pi has a UI, and skips the import and reports it when Pi has none.
+expanded (four levels deep) and their HTML comments removed with the blank lines after them, and
+`claudeMdExcludes` applies except to managed files. An import from a project file that leads outside
+the working directory, or a project rule symlinked outside it, loads when Claude Code's
+`~/.claude.json` records approval for the project and is skipped when it records a decline.
+Otherwise Rosetta asks once per Pi process with Claude Code's dialog when Pi has a UI, and skips the
+import and reports it when Pi has none.
 A Claude rule with `paths` frontmatter is a glob rule whose
 patterns are relative to the folder that holds `.claude` (the working directory for user rules); a
 rule whose frontmatter does not parse always applies. An Antigravity rule needs frontmatter with a
@@ -340,7 +341,14 @@ What a hook can do depends on the event, as in its harness:
   An Antigravity `overwrite` that changes arguments starts the tool result with Antigravity's notice
   naming the changed keys.
 - Tool result: replace the output, append feedback or context, or stop the agent after the tool.
-- Run ends: keep the agent working with the hook's feedback. Consecutive continuations are capped
+  Appended text is labelled `[<harness> <event> hook]`, except Claude Code's, which reads as in
+  Claude Code: `PostToolUse:<tool> hook blocking error from command: "<command>": <reason>` and
+  `<event>:<tool> hook additional context: <text>`. A Claude Code refusal is the tool result
+  `PreToolUse:<tool> hook error: <reason>`, and a Claude Code `updatedToolOutput` for a built-in
+  tool applies only as an object.
+- Run ends: keep the agent working with the hook's feedback (Claude Code words a block
+  `Stop hook feedback:` and the reason on the next line, and `additionalContext` as a
+  `Stop hook additional context:` system reminder). Consecutive continuations are capped
   at 8 for Claude Code (`CLAUDE_CODE_STOP_HOOK_BLOCK_CAP` changes it; the count resets when a tool
   runs), 8 for Grok, 10 for Antigravity, and at Rosetta's own limit of 8 for Codex, which sets no
   cap. Every count also resets with each prompt.
@@ -404,7 +412,7 @@ Other tools keep Pi's name and input. A rewrite of a `read`, `grep`, `find` or `
 
 | Harness | Blocking exit | JSON on stdout | Plain stdout | Other failures |
 | --- | --- | --- | --- | --- |
-| Claude Code | 2, with stderr as the reason | Fields such as `decision`, `hookSpecificOutput`, `continue` and `systemMessage`, honored with any exit code | Context for `SessionStart` and `UserPromptSubmit`; ignored elsewhere | Do not block, unless `onFailure: "block"` |
+| Claude Code | 2, with `[<command>]: <stderr>` as the reason | Fields such as `decision`, `hookSpecificOutput`, `continue` and `systemMessage`, honored with any exit code | Context for `SessionStart` and `UserPromptSubmit` (`UserPromptSubmit hook success: <stdout>`); ignored elsewhere | Do not block, unless `onFailure: "block"` |
 | Codex | 2 with non-empty stderr, on `UserPromptSubmit`, `PreToolUse`, `PostToolUse` and `Stop`; exit 2 with empty stderr is a failure | Must match the event's output schema exactly; unknown keys and unsupported values are failures | Context for `SessionStart` and `UserPromptSubmit`, a failure for `Stop` and `Interrupt` | Do not block, unless `onFailure: "block"` |
 | Grok Build | 2 | Fields such as `decision`, `permissionDecision`, `continue`, `additionalContext` and `updatedInput` | Ignored | Do not block, unless `failClosed` on `UserPromptSubmit` or `PreToolUse` |
 | Antigravity | none | Fields such as `decision`, `overwrite`, `overwriteResult`, `injectSteps` and `terminationBehavior` | A failure | Never block |
@@ -438,7 +446,7 @@ later harnesses. Other events run every harness's hooks at once.
 
 | Harness | Working directory | How the command runs | Environment |
 | --- | --- | --- | --- |
-| Claude Code | Pi's working directory | `sh -c`; a handler with `args` runs its program directly; `shell: "powershell"` uses `pwsh` | Adds `CLAUDE_PROJECT_DIR` (the real path of the directory Pi started in), `CLAUDE_EFFORT` when the effort level is known and, for `SessionStart`, `CLAUDE_ENV_FILE`; removes `CLAUDE_CODE_OAUTH_TOKEN` and the OpenTelemetry exporter variables |
+| Claude Code | Pi's working directory | `sh -c`; a handler with `args` runs its program directly; `shell: "powershell"` uses `pwsh` | Adds `CLAUDE_PROJECT_DIR` (the real path of the directory Pi started in), `CLAUDE_EFFORT` for `PreToolUse`, `PostToolUse`, `PostToolUseFailure` and `Stop` when the effort level is known and, for `SessionStart`, `CLAUDE_ENV_FILE`; removes `CLAUDE_CODE_OAUTH_TOKEN` and the OpenTelemetry exporter variables |
 | Codex | Pi's working directory | `$SHELL -lc`, else `/bin/sh -lc` | Pi's environment minus Codex's non-inheritable tokens; nothing added |
 | Grok Build | The workspace root (repository root, else the launch directory) | A command that is a single path runs directly, found beside the hook file, then on `PATH`; a handler with `args` runs directly; anything else runs with `sh -c`. On Windows a bare name also tries `PATHEXT`, a `.ps1` runs with `-File` under PowerShell, and a `.cmd` or `.bat` through `cmd`. `$NAME` references are filled in when the hook loads. | Adds `GROK_HOOK_EVENT`, `GROK_HOOK_NAME`, `GROK_SESSION_ID`, `GROK_WORKSPACE_ROOT`, `CLAUDE_PROJECT_DIR` (the real workspace root) and the handler's `env`; removes `XAI_API_KEY`, `GROK_AUTH_PATH` and `OTEL_EXPORTER_OTLP_HEADERS` |
 | Antigravity | The folder that holds the `hooks.json` | `sh -c`, with a leading `~` expanded | Adds `ANTIGRAVITY_CONVERSATION_ID` (the Pi session id) |
@@ -556,15 +564,22 @@ All harnesses:
 Claude Code: plugin skills, commands, hooks and MCP servers are not imported, and `claudeMd` from
 MDM, registry or server-managed settings is not read. An answer to the external import dialog is
 not written to Claude Code's config, so a new Pi process asks again. A subdirectory's
-`.claude/CLAUDE.md` does not load on demand. `permissionDecision: "defer"` blocks the call.
+`.claude/CLAUDE.md` does not load on demand, and a `.claude/rules` folder is read in path order
+where Claude Code uses directory-listing order. `permissionDecision: "defer"` stops the agent before
+the call runs, where a `claude -p` run ends with the call deferred for its host to resume.
+`PostToolUse` block reasons and context ride in the tool result, and `SessionStart` context in the
+system prompt, where Claude Code sends system messages. Pi names a skill by its frontmatter `name`,
+where Claude Code names it by its folder, and skips a `SKILL.md` without a description.
+`mcp_server.source` is always `dynamic`.
 `PreCompact` plain output is dropped, because Pi cannot add instructions to a compaction.
 `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP=0` keeps Rosetta's cap of 8; in Claude Code it removes the cap.
 What a `SessionStart` hook writes to `CLAUDE_ENV_FILE` is not applied to later commands. `asyncRewake`
 deliberately runs as a plain `async` hook. Saved hook output goes to a temporary folder removed when
 Pi exits. `tool_response` objects have no `gitDiff`; Bash `stderr` is empty because Pi merges it
-into the output; and when one Pi `edit` call makes several edits, each Edit carries the patch and
-original file of the whole call. Only `allowed-tools` and settings `Bash` rules decide whether an
-injected `` !`command` `` runs. Payloads carry
+into the output; `noOutputExpected` is true when the command printed nothing; Grep content has no
+`--` separators between context groups; and when one Pi `edit` call makes several edits, each Edit
+carries the original file of the whole call. Only `allowed-tools` and settings `Bash` rules decide
+whether an injected `` !`command` `` runs. Payloads carry
 `effort` only when Pi reports the provider's level or the model is an Anthropic one Pi maps, and
 `CLAUDE_EFFORT` reaches hooks but not Pi's `bash` tool. `PostToolUseFailure` treats any abort
 Rosetta did not cause as the user's. `StopFailure` error types are matched by name, so an HTTP

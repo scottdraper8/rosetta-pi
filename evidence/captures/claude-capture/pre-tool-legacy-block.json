@@ -1,0 +1,495 @@
+{
+  "scenario": "pre-tool-legacy-block",
+  "claude": "2.1.358",
+  "model": "haiku",
+  "cwd": "<project>",
+  "prompt": "Run the shell command `cat notes.txt` once and reply with its output only.",
+  "args": [],
+  "files": {
+    "notes.txt": "hello\n"
+  },
+  "settings": {
+    "<home>/.claude/settings.json": {
+      "syncClaudeAiSkills": false,
+      "syncClaudeAiPlugins": false,
+      "disableClaudeAiConnectors": true
+    },
+    "<project>/.claude/settings.json": {
+      "hooks": {
+        "PreToolUse": [
+          {
+            "matcher": "Bash",
+            "hooks": [
+              {
+                "type": "command",
+                "command": "<node>",
+                "args": [
+                  "<recorder>",
+                  "project"
+                ]
+              }
+            ]
+          }
+        ],
+        "PostToolUse": [
+          {
+            "hooks": [
+              {
+                "type": "command",
+                "command": "<node>",
+                "args": [
+                  "<recorder>",
+                  "project"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "hooks": [
+    {
+      "event": "PreToolUse",
+      "index": 0,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_EFFORT": "medium",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {
+        "stdout": {
+          "decision": "block",
+          "reason": "LEGACY-BLOCK"
+        }
+      },
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "prompt_id": "<uuid>",
+        "permission_mode": "default",
+        "effort": {
+          "level": "medium"
+        },
+        "model": "claude-haiku-5-5",
+        "context_window": {
+          "context_window_size": 1000000
+        },
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Bash",
+        "tool_input": {
+          "command": "cat notes.txt",
+          "description": "Print contents of notes.txt"
+        },
+        "tool_use_id": "toolu_01GjTVvHMsdKKWFFCU7jSa2c"
+      }
+    }
+  ],
+  "messages": [
+    {
+      "type": "system",
+      "subtype": "init",
+      "cwd": "<project>",
+      "session_id": "<uuid>",
+      "tools": [
+        "Task",
+        "Bash",
+        "CronCreate",
+        "CronDelete",
+        "CronList",
+        "Edit",
+        "EnterWorktree",
+        "ExitWorktree",
+        "ListAgents",
+        "Monitor",
+        "NotebookEdit",
+        "PublishPlugin",
+        "PushNotification",
+        "Read",
+        "RemoteTrigger",
+        "ReportFindings",
+        "SavePlugin",
+        "ScheduleWakeup",
+        "SendMessage",
+        "ShareOnboardingGuide",
+        "Skill",
+        "TaskStop",
+        "ToolSearch",
+        "WebFetch",
+        "WebSearch",
+        "Workflow",
+        "Write"
+      ],
+      "mcp_servers": [],
+      "model": "claude-haiku-5-5",
+      "permissionMode": "default",
+      "slash_commands": [
+        "compact",
+        "clear",
+        "goal",
+        "usage",
+        "code-review",
+        "advisor",
+        "context",
+        "loop",
+        "reload-skills",
+        "deep-research",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "schedule",
+        "eval-builder",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring",
+        "agents",
+        "auto-mode-setup",
+        "autocompact",
+        "color",
+        "config",
+        "output-style",
+        "effort",
+        "fast",
+        "focus",
+        "heapdump",
+        "init",
+        "mcp",
+        "import",
+        "model",
+        "__remote-workflow",
+        "workflow-launch-exec",
+        "reload-plugins",
+        "rename",
+        "ultrareview",
+        "security-review",
+        "usage-credits",
+        "extra-usage",
+        "insights",
+        "recap",
+        "skill-doctor",
+        "list-agents",
+        "team-onboarding"
+      ],
+      "terminal_slash_commands": [
+        "doctor",
+        "color",
+        "focus",
+        "reload-plugins"
+      ],
+      "apiKeySource": "none",
+      "claude_code_version": "2.1.358",
+      "output_style": "default",
+      "agents": [
+        "claude",
+        "Explore",
+        "general-purpose",
+        "Plan",
+        "statusline-setup"
+      ],
+      "skills": [
+        "deep-research",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "eval-builder",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "plugins": [
+        {
+          "name": "cc-plugin-sec-default",
+          "path": "builtin",
+          "source": "cc-plugin-sec-default@builtin"
+        },
+        {
+          "name": "cc-plugin-agents-md",
+          "path": "builtin",
+          "source": "cc-plugin-agents-md@builtin"
+        },
+        {
+          "name": "cc-plugin-telemetry",
+          "path": "builtin",
+          "source": "cc-plugin-telemetry@builtin"
+        },
+        {
+          "name": "cc-plugin-privacy",
+          "path": "builtin",
+          "source": "cc-plugin-privacy@builtin"
+        },
+        {
+          "name": "cc-plugin-plugin-authoring",
+          "path": "builtin",
+          "source": "cc-plugin-plugin-authoring@builtin"
+        },
+        {
+          "name": "cc-plugin-flag-gate",
+          "path": "builtin",
+          "source": "cc-plugin-flag-gate@builtin"
+        },
+        {
+          "name": "cc-plugin-flag",
+          "path": "builtin",
+          "source": "cc-plugin-flag@builtin"
+        },
+        {
+          "name": "cc-plugin-verbs",
+          "path": "builtin",
+          "source": "cc-plugin-verbs@builtin"
+        }
+      ],
+      "analytics_disabled": false,
+      "product_feedback_disabled": false,
+      "served_by_anthropic": true,
+      "uuid": "<uuid>",
+      "sandbox_enabled": false,
+      "memory_paths": {
+        "auto": "<home>/.claude/projects/<encoded-cwd>/memory/"
+      },
+      "original_cwd": "<project>",
+      "additional_directories": [],
+      "messaging_socket_path": "/tmp/cc-socks/21985.sock",
+      "fast_mode_state": "off",
+      "fast_mode_disabled_reason": "sdk_opt_in_required",
+      "per_turn_effort_active": true,
+      "ultrathink_available": false,
+      "ultrathink_typed_raises": false,
+      "view_mode": "default",
+      "written_at": "<timestamp>"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiUsgGCqp6kgFyCTgCLhG",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_01GjTVvHMsdKKWFFCU7jSa2c",
+            "name": "Bash",
+            "input": {
+              "command": "cat notes.txt",
+              "description": "Print contents of notes.txt"
+            },
+            "caller": {
+              "type": "direct"
+            }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiUsgG2RpmNjGTaZ11MSG",
+      "wire_tool_inputs": {
+        "toolu_01GjTVvHMsdKKWFFCU7jSa2c": {
+          "command": "cat notes.txt",
+          "description": "Print contents of notes.txt"
+        }
+      }
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "type": "tool_result",
+            "content": "PreToolUse:Bash hook error: LEGACY-BLOCK",
+            "is_error": true,
+            "tool_use_id": "toolu_01GjTVvHMsdKKWFFCU7jSa2c"
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "tool_use_result": "Error: PreToolUse:Bash hook error: LEGACY-BLOCK",
+      "tool_result_meta": [
+        {
+          "id": "toolu_01GjTVvHMsdKKWFFCU7jSa2c",
+          "non_execution_kind": "permission-rule",
+          "refused_by": "hook",
+          "permission_decision": {
+            "decision": "reject",
+            "source": "hook",
+            "reason_type": "hook",
+            "hook_framing": {
+              "lead": "PreToolUse:Bash hook error: "
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiUsgKbEvqih3LndcU9EQ",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": ""
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiUsgKS4hcFozeQmRNKLX",
+      "thinking_duration_ms": 559,
+      "thinking_display": "updates"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiUsgKbEvqih3LndcU9EQ",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "text",
+            "text": "The command didn't run. A PreToolUse hook blocked it with the error `LEGACY-BLOCK`, so there is no output from `notes.txt`. You asked for a single run, so I didn't retry."
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiUsgKS4hcFozeQmRNKLX"
+    },
+    {
+      "duration_api_ms": "<number>",
+      "stop_reason": "end_turn",
+      "session_id": "<uuid>",
+      "total_cost_usd": "<number>",
+      "permission_denials": [
+        {
+          "tool_name": "Bash",
+          "tool_use_id": "toolu_01GjTVvHMsdKKWFFCU7jSa2c",
+          "tool_input": {
+            "command": "cat notes.txt",
+            "description": "Print contents of notes.txt"
+          }
+        }
+      ],
+      "terminal_reason": "completed",
+      "fast_mode_state": "off",
+      "fast_mode_disabled_reason": "sdk_opt_in_required",
+      "subagent_stats": {
+        "spawned": 0,
+        "requested": {
+          "background": 0,
+          "foreground": 0,
+          "unset": 0
+        },
+        "started_in_background": 0,
+        "max_depth": 0,
+        "spawned_by_subagents": 0,
+        "completed": 0,
+        "failed": 0,
+        "killed": {
+          "parent": 0,
+          "user": 0,
+          "system": 0
+        },
+        "refused": {
+          "depth_limit": 0,
+          "concurrency_limit": 0,
+          "budget": 0
+        },
+        "by_type": {}
+      },
+      "safety_stops": 0,
+      "is_error": false,
+      "num_turns": 2,
+      "subtype": "success",
+      "api_error_status": null,
+      "result": "The command didn't run. A PreToolUse hook blocked it with the error `LEGACY-BLOCK`, so there is no output from `notes.txt`. You asked for a single run, so I didn't retry.",
+      "ttft_ms": 858,
+      "type": "result",
+      "duration_ms": "<number>",
+      "uuid": "<uuid>",
+      "tool_calls": {
+        "refused": {
+          "read_only": 1,
+          "sent": 0,
+          "may_change": 0
+        },
+        "not_refused": {
+          "read_only": 0,
+          "sent": 0,
+          "may_change": 0
+        }
+      },
+      "ttft_stream_ms": 649,
+      "time_to_request_ms": 118,
+      "first_content_frame_ms": 649,
+      "queued_turn_count": 0,
+      "result_index": 0,
+      "credential_expires_at": "<timestamp>",
+      "written_at": "<timestamp>"
+    }
+  ],
+  "context": []
+}

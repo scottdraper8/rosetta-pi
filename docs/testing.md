@@ -85,7 +85,12 @@ ledger, including captures of real runs that `scripts/capture/` records locally;
 establish that rosetta matches the ledger. `tests/e2e/grok-captures.test.ts` replays captured Grok
 runs in Pi and compares rosetta's hook input with the recorded input;
 `tests/e2e/grok-resource-captures.test.ts` and `tests/unit/grok-agents.test.ts` lay out a captured
-resource scenario's files and compare what rosetta loads with what `grok inspect` listed.
+resource scenario's files and compare what rosetta loads with what `grok inspect` listed. `tests/e2e/claude-captures.test.ts`
+replays captured Claude Code runs through the capture's own settings files and reply table, and
+compares hook input, environment, the tool results and the text the model reads with the recording;
+`tests/e2e/claude-resource-captures.test.ts` lays out a captured scenario's files and compares the
+instructions, on-access memory, skills, commands and agents rosetta loads with what reached
+Claude's model.
 
 ## Substitution boundaries
 

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { after, test } from "node:test";
 import { writeCodexUserHooks } from "../support/codex.ts";
 import { createTestEnv } from "../support/env.ts";
-import { claudeSettings, disableGrokClaudeCompat, saveTrust } from "../support/files.ts";
+import { disableGrokClaudeCompat, saveTrust } from "../support/files.ts";
 import { Recorder } from "../support/recorder.ts";
 import { reply, startSession, toolTurn } from "../support/session.ts";
 
@@ -25,22 +25,6 @@ async function touchMarker() {
   await session.end();
   return session;
 }
-
-test("CC-33: a Claude PreToolUse hook that exits 2 blocks the call with stderr as the reason (oracle: Claude hooks docs, Exit code 2)", async () => {
-  const deny = recorder.script("claude-exit2", { exit: 2, stderr: "claude says no" });
-  claudeSettings(env, join(env.home, ".claude", "settings.json"), {
-    PreToolUse: [{ matcher: "Bash", hooks: [{ command: deny.command }] }],
-  });
-  const session = await touchMarker();
-  assert.equal(deny.runs().length, 1);
-  assert.equal(existsSync(marker), false, "the bash call did not run");
-  const seen = session.observed.requests.at(-1)?.map((message) => message.text) ?? [];
-  assert.ok(
-    seen.some((text) => text.includes("claude says no")),
-    "the model received the stderr reason",
-  );
-  rmSync(join(env.home, ".claude", "settings.json"));
-});
 
 test("CX-33 CX-19: a Codex PreToolUse hook that exits 2 with empty stderr is a failure, not a block (oracle: codex-rs/hooks/src/events/pre_tool_use.rs:285-298)", async () => {
   const silent = recorder.script("codex-exit2-silent", { exit: 2 });

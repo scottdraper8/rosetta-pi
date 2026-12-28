@@ -1,0 +1,667 @@
+{
+  "scenario": "memory-imports",
+  "claude": "2.1.358",
+  "model": "haiku",
+  "cwd": "<project>",
+  "prompt": "Reply with every word starting with PLANT- that appears anywhere in your context, in the order it appears, one per line, and nothing else.",
+  "args": [],
+  "files": {
+    "CLAUDE.md": "PLANT-ROOT-CLAUDE\n\nSee @docs/one.md, @~/.claude/home-import.md and `@docs/skip.md`.\n\n```\n@docs/fenced.md\n```\n\nAlso @docs/missing.md and @docs/trailing.md.\n",
+    "CLAUDE.local.md": "PLANT-ROOT-LOCAL @docs/one.md\n",
+    "docs/one.md": "PLANT-IMPORT-ONE @two.md\n",
+    "docs/two.md": "PLANT-IMPORT-TWO @three.md\n",
+    "docs/three.md": "PLANT-IMPORT-THREE @four.md\n",
+    "docs/four.md": "PLANT-IMPORT-FOUR @five.md\n",
+    "docs/five.md": "PLANT-IMPORT-FIVE @six.md\n",
+    "docs/six.md": "PLANT-IMPORT-SIX\n",
+    "docs/skip.md": "PLANT-IMPORT-CODE-SPAN\n",
+    "docs/fenced.md": "PLANT-IMPORT-FENCED\n",
+    "docs/trailing.md": "PLANT-IMPORT-TRAILING-DOT\n",
+    ".claude/rules/imp.md": "PLANT-RULE-IMPORTS @../../docs/six.md\n"
+  },
+  "home": {
+    ".claude/home-import.md": "PLANT-HOME-IMPORT\n"
+  },
+  "settings": {
+    "<home>/.claude/settings.json": {
+      "syncClaudeAiSkills": false,
+      "syncClaudeAiPlugins": false,
+      "disableClaudeAiConnectors": true
+    },
+    "<project>/.claude/settings.json": {
+      "hooks": {
+        "InstructionsLoaded": [
+          {
+            "hooks": [
+              {
+                "type": "command",
+                "command": "<node>",
+                "args": [
+                  "<recorder>",
+                  "project"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "hooks": [
+    {
+      "event": "InstructionsLoaded",
+      "index": 0,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "hook_event_name": "InstructionsLoaded",
+        "file_path": "<project>/docs/six.md",
+        "memory_type": "Project",
+        "load_reason": "include",
+        "parent_file_path": "<project>/.claude/rules/imp.md"
+      }
+    },
+    {
+      "event": "InstructionsLoaded",
+      "index": 1,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "hook_event_name": "InstructionsLoaded",
+        "file_path": "<project>/.claude/rules/imp.md",
+        "memory_type": "Project",
+        "load_reason": "session_start"
+      }
+    },
+    {
+      "event": "InstructionsLoaded",
+      "index": 2,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "hook_event_name": "InstructionsLoaded",
+        "file_path": "<project>/docs/trailing.md",
+        "memory_type": "Project",
+        "load_reason": "include",
+        "parent_file_path": "<project>/CLAUDE.md"
+      }
+    },
+    {
+      "event": "InstructionsLoaded",
+      "index": 3,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "hook_event_name": "InstructionsLoaded",
+        "file_path": "<project>/docs/four.md",
+        "memory_type": "Project",
+        "load_reason": "include",
+        "parent_file_path": "<project>/docs/three.md"
+      }
+    },
+    {
+      "event": "InstructionsLoaded",
+      "index": 4,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "hook_event_name": "InstructionsLoaded",
+        "file_path": "<project>/docs/three.md",
+        "memory_type": "Project",
+        "load_reason": "include",
+        "parent_file_path": "<project>/docs/two.md"
+      }
+    },
+    {
+      "event": "InstructionsLoaded",
+      "index": 5,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "hook_event_name": "InstructionsLoaded",
+        "file_path": "<project>/docs/one.md",
+        "memory_type": "Project",
+        "load_reason": "include",
+        "parent_file_path": "<project>/CLAUDE.md"
+      }
+    },
+    {
+      "event": "InstructionsLoaded",
+      "index": 6,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "hook_event_name": "InstructionsLoaded",
+        "file_path": "<project>/CLAUDE.local.md",
+        "memory_type": "Local",
+        "load_reason": "session_start"
+      }
+    },
+    {
+      "event": "InstructionsLoaded",
+      "index": 7,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "hook_event_name": "InstructionsLoaded",
+        "file_path": "<project>/docs/two.md",
+        "memory_type": "Project",
+        "load_reason": "include",
+        "parent_file_path": "<project>/docs/one.md"
+      }
+    },
+    {
+      "event": "InstructionsLoaded",
+      "index": 8,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "hook_event_name": "InstructionsLoaded",
+        "file_path": "<project>/CLAUDE.md",
+        "memory_type": "Project",
+        "load_reason": "session_start"
+      }
+    }
+  ],
+  "messages": [
+    {
+      "type": "system",
+      "subtype": "init",
+      "cwd": "<project>",
+      "session_id": "<uuid>",
+      "tools": [
+        "Task",
+        "Bash",
+        "CronCreate",
+        "CronDelete",
+        "CronList",
+        "Edit",
+        "EnterWorktree",
+        "ExitWorktree",
+        "ListAgents",
+        "Monitor",
+        "NotebookEdit",
+        "PublishPlugin",
+        "PushNotification",
+        "Read",
+        "RemoteTrigger",
+        "ReportFindings",
+        "SavePlugin",
+        "ScheduleWakeup",
+        "SendMessage",
+        "ShareOnboardingGuide",
+        "Skill",
+        "TaskStop",
+        "ToolSearch",
+        "WebFetch",
+        "WebSearch",
+        "Workflow",
+        "Write"
+      ],
+      "mcp_servers": [],
+      "model": "claude-haiku-5-5",
+      "permissionMode": "default",
+      "slash_commands": [
+        "compact",
+        "clear",
+        "goal",
+        "usage",
+        "code-review",
+        "advisor",
+        "context",
+        "loop",
+        "reload-skills",
+        "deep-research",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "schedule",
+        "eval-builder",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring",
+        "agents",
+        "auto-mode-setup",
+        "autocompact",
+        "color",
+        "config",
+        "output-style",
+        "effort",
+        "fast",
+        "focus",
+        "heapdump",
+        "init",
+        "mcp",
+        "import",
+        "model",
+        "__remote-workflow",
+        "workflow-launch-exec",
+        "reload-plugins",
+        "rename",
+        "ultrareview",
+        "security-review",
+        "usage-credits",
+        "extra-usage",
+        "insights",
+        "recap",
+        "skill-doctor",
+        "list-agents",
+        "team-onboarding"
+      ],
+      "terminal_slash_commands": [
+        "doctor",
+        "color",
+        "focus",
+        "reload-plugins"
+      ],
+      "apiKeySource": "none",
+      "claude_code_version": "2.1.358",
+      "output_style": "default",
+      "agents": [
+        "claude",
+        "Explore",
+        "general-purpose",
+        "Plan",
+        "statusline-setup"
+      ],
+      "skills": [
+        "deep-research",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "eval-builder",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "plugins": [
+        {
+          "name": "cc-plugin-sec-default",
+          "path": "builtin",
+          "source": "cc-plugin-sec-default@builtin"
+        },
+        {
+          "name": "cc-plugin-agents-md",
+          "path": "builtin",
+          "source": "cc-plugin-agents-md@builtin"
+        },
+        {
+          "name": "cc-plugin-telemetry",
+          "path": "builtin",
+          "source": "cc-plugin-telemetry@builtin"
+        },
+        {
+          "name": "cc-plugin-privacy",
+          "path": "builtin",
+          "source": "cc-plugin-privacy@builtin"
+        },
+        {
+          "name": "cc-plugin-plugin-authoring",
+          "path": "builtin",
+          "source": "cc-plugin-plugin-authoring@builtin"
+        },
+        {
+          "name": "cc-plugin-flag-gate",
+          "path": "builtin",
+          "source": "cc-plugin-flag-gate@builtin"
+        },
+        {
+          "name": "cc-plugin-flag",
+          "path": "builtin",
+          "source": "cc-plugin-flag@builtin"
+        },
+        {
+          "name": "cc-plugin-verbs",
+          "path": "builtin",
+          "source": "cc-plugin-verbs@builtin"
+        }
+      ],
+      "analytics_disabled": false,
+      "product_feedback_disabled": false,
+      "served_by_anthropic": true,
+      "uuid": "<uuid>",
+      "sandbox_enabled": false,
+      "memory_paths": {
+        "auto": "<home>/.claude/projects/<encoded-cwd>/memory/"
+      },
+      "original_cwd": "<project>",
+      "additional_directories": [],
+      "messaging_socket_path": "/tmp/cc-socks/23258.sock",
+      "fast_mode_state": "off",
+      "fast_mode_disabled_reason": "sdk_opt_in_required",
+      "per_turn_effort_active": true,
+      "ultrathink_available": false,
+      "ultrathink_typed_raises": false,
+      "view_mode": "default",
+      "written_at": "<timestamp>"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiUsvXLKKora2xTAFnbJm",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": ""
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiUsvXC8qmDShShzJLGfA",
+      "thinking_duration_ms": 2275,
+      "thinking_display": "updates"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiUsvXLKKora2xTAFnbJm",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "text",
+            "text": "PLANT-ROOT-CLAUDE\nPLANT-IMPORT-ONE\nPLANT-IMPORT-TWO\nPLANT-IMPORT-THREE\nPLANT-IMPORT-FOUR\nPLANT-IMPORT-TRAILING-DOT\nPLANT-RULE-IMPORTS\nPLANT-IMPORT-SIX\nPLANT-ROOT-LOCAL"
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiUsvXC8qmDShShzJLGfA"
+    },
+    {
+      "duration_api_ms": "<number>",
+      "stop_reason": "end_turn",
+      "session_id": "<uuid>",
+      "total_cost_usd": "<number>",
+      "permission_denials": [],
+      "terminal_reason": "completed",
+      "fast_mode_state": "off",
+      "fast_mode_disabled_reason": "sdk_opt_in_required",
+      "subagent_stats": {
+        "spawned": 0,
+        "requested": {
+          "background": 0,
+          "foreground": 0,
+          "unset": 0
+        },
+        "started_in_background": 0,
+        "max_depth": 0,
+        "spawned_by_subagents": 0,
+        "completed": 0,
+        "failed": 0,
+        "killed": {
+          "parent": 0,
+          "user": 0,
+          "system": 0
+        },
+        "refused": {
+          "depth_limit": 0,
+          "concurrency_limit": 0,
+          "budget": 0
+        },
+        "by_type": {}
+      },
+      "safety_stops": 0,
+      "is_error": false,
+      "num_turns": 1,
+      "subtype": "success",
+      "api_error_status": null,
+      "result": "PLANT-ROOT-CLAUDE\nPLANT-IMPORT-ONE\nPLANT-IMPORT-TWO\nPLANT-IMPORT-THREE\nPLANT-IMPORT-FOUR\nPLANT-IMPORT-TRAILING-DOT\nPLANT-RULE-IMPORTS\nPLANT-IMPORT-SIX\nPLANT-ROOT-LOCAL",
+      "ttft_ms": 2979,
+      "type": "result",
+      "duration_ms": "<number>",
+      "uuid": "<uuid>",
+      "ttft_stream_ms": 703,
+      "time_to_request_ms": 104,
+      "first_content_frame_ms": 703,
+      "queued_turn_count": 0,
+      "result_index": 0,
+      "credential_expires_at": "<timestamp>",
+      "written_at": "<timestamp>"
+    }
+  ],
+  "context": [
+    {
+      "attachment": {
+        "type": "instructions",
+        "files": [
+          {
+            "path": "<project>/CLAUDE.md",
+            "type": "Project",
+            "content": "PLANT-ROOT-CLAUDE\n\nSee @docs/one.md, @~/.claude/home-import.md and `@docs/skip.md`.\n\n```\n@docs/fenced.md\n```\n\nAlso @docs/missing.md and @docs/trailing.md."
+          },
+          {
+            "path": "<project>/docs/one.md",
+            "type": "Project",
+            "content": "PLANT-IMPORT-ONE @two.md"
+          },
+          {
+            "path": "<project>/docs/two.md",
+            "type": "Project",
+            "content": "PLANT-IMPORT-TWO @three.md"
+          },
+          {
+            "path": "<project>/docs/three.md",
+            "type": "Project",
+            "content": "PLANT-IMPORT-THREE @four.md"
+          },
+          {
+            "path": "<project>/docs/four.md",
+            "type": "Project",
+            "content": "PLANT-IMPORT-FOUR @five.md"
+          },
+          {
+            "path": "<project>/docs/trailing.md",
+            "type": "Project",
+            "content": "PLANT-IMPORT-TRAILING-DOT"
+          },
+          {
+            "path": "<project>/.claude/rules/imp.md",
+            "type": "Project",
+            "content": "PLANT-RULE-IMPORTS @../../docs/six.md"
+          },
+          {
+            "path": "<project>/docs/six.md",
+            "type": "Project",
+            "content": "PLANT-IMPORT-SIX"
+          },
+          {
+            "path": "<project>/CLAUDE.local.md",
+            "type": "Local",
+            "content": "PLANT-ROOT-LOCAL @docs/one.md"
+          }
+        ]
+      }
+    },
+    {
+      "role": "user",
+      "text": "<system-reminder>\nCodebase and user instructions are shown below. Be sure to adhere to these instructions. IMPORTANT: These instructions OVERRIDE any default behavior and you MUST follow them exactly as written.\n\nContents of <project>/CLAUDE.md (project instructions, checked into the codebase):\n\nPLANT-ROOT-CLAUDE\n\nSee @docs/one.md, @~/.claude/home-import.md and `@docs/skip.md`.\n\n```\n@docs/fenced.md\n```\n\nAlso @docs/missing.md and @docs/trailing.md.\n\nContents of <project>/docs/one.md (project instructions, checked into the codebase):\n\nPLANT-IMPORT-ONE @two.md\n\nContents of <project>/docs/two.md (project instructions, checked into the codebase):\n\nPLANT-IMPORT-TWO @three.md\n\nContents of <project>/docs/three.md (project instructions, checked into the codebase):\n\nPLANT-IMPORT-THREE @four.md\n\nContents of <project>/docs/four.md (project instructions, checked into the codebase):\n\nPLANT-IMPORT-FOUR @five.md\n\nContents of <project>/docs/trailing.md (project instructions, checked into the codebase):\n\nPLANT-IMPORT-TRAILING-DOT\n\nContents of <project>/.claude/rules/imp.md (project instructions, checked into the codebase):\n\nPLANT-RULE-IMPORTS @../../docs/six.md\n\nContents of <project>/docs/six.md (project instructions, checked into the codebase):\n\nPLANT-IMPORT-SIX\n\nContents of <project>/CLAUDE.local.md (user's private project instructions, not checked in):\n\nPLANT-ROOT-LOCAL @docs/one.md\n</system-reminder>"
+    }
+  ]
+}

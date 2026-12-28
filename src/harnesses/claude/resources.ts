@@ -363,12 +363,20 @@ export function claudeCommands(ctx: DiscoveryContext): Discovery<CommandFile> {
         path: file,
         scope: root.scope,
         name,
-        description: description.kind === "ok" ? description.value : undefined,
+        description: description.kind === "ok" ? description.value : firstParagraph(front.body),
         render: renderer(file, ctx, root.scope),
       });
     }
   }
   return { items, diagnostics };
+}
+
+function firstParagraph(body: string): string | undefined {
+  const paragraph = body
+    .split(/\n\s*\n/)
+    .map((part) => part.trim())
+    .find(Boolean);
+  return paragraph?.replace(/\s*\n\s*/g, " ");
 }
 
 function _readJsonFile(path: string): ParseResult<unknown> | undefined {

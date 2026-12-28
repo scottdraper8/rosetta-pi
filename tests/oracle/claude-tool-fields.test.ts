@@ -85,13 +85,6 @@ describe("Claude tool views against Claude Code 2.1.357 tool input fields", () =
     );
   });
 
-  test("CC-22 CC-24: Read, Edit and Write file_path is absolute (oracle: Claude hooks docs, tool_input.file_path is always absolute)", () => {
-    for (const [c, tool] of CALLS.slice(1, 4) as [PiToolCall, string][]) {
-      const path = only(c, tool).input.file_path;
-      assert.equal(path, resolve(env.repo, String(c.input.path)));
-    }
-  });
-
   test("CC-23: a Pi edit with two edits becomes two Edit views, and a mapped-back Edit patches only its own part (oracle: sdk-tools.d.ts FileEditInput has one old_string/new_string; no MultiEdit)", () => {
     const c = call("edit", {
       path: "a.ts",

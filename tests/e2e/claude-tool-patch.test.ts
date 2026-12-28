@@ -19,33 +19,6 @@ claudeSettings(env, join(env.home, ".claude", "settings.json"), {
   ],
 });
 
-test("CC-30: Edit and Write tool_response carry originalFile, the file's text before the call, and structuredPatch hunks of the change (oracle: sdk-tools.d.ts FileEditOutput and FileWriteOutput)", async () => {
-  const edited = env.write(join(env.repo, "edited.txt"), "a\nb\nc\n");
-  const written = env.write(join(env.repo, "written.txt"), "one\ntwo\n");
-  const session = await startSession({
-    env,
-    responses: [
-      toolTurn("edit", { path: edited, edits: [{ oldText: "b", newText: "B" }] }),
-      toolTurn("write", { path: written, content: "one\nTWO\n" }),
-      reply("done"),
-    ],
-  });
-  await session.prompt("go");
-  await session.end();
-  const [edit, write] = post
-    .runs()
-    .map((run) => run.input?.tool_response as Record<string, unknown> | undefined);
-  assert.ok(edit && write, "precondition: PostToolUse ran for the edit and the write");
-  assert.equal(edit.originalFile, "a\nb\nc\n");
-  assert.deepEqual(edit.structuredPatch, [
-    { oldStart: 1, oldLines: 3, newStart: 1, newLines: 3, lines: [" a", "-b", "+B", " c"] },
-  ]);
-  assert.equal(write.originalFile, "one\ntwo\n");
-  assert.deepEqual(write.structuredPatch, [
-    { oldStart: 1, oldLines: 2, newStart: 1, newLines: 2, lines: [" one", "-two", "+TWO"] },
-  ]);
-});
-
 test("CC-15: a synchronous hook's statusMessage is Pi's working message while it runs, and the default returns after (oracle: Claude hooks docs, Common fields, statusMessage)", async () => {
   const session = await startSession({
     env,

@@ -1382,13 +1382,13 @@ export const mutants: readonly Mutant[] = [
     change: {
       kind: "needle",
       file: "harnesses/claude/views.ts",
-      find: 'structuredPatch: hunks(str(asRecord(result.details)?.patch) ?? ""),',
+      find: "structuredPatch: editPatch(shown, call, result),",
       replace: "structuredPatch: [],",
     },
     mustFail: [
       {
-        file: "tests/e2e/claude-tool-patch.test.ts",
-        title: "CC-30: Edit and Write tool_response carry originalFile",
+        file: "tests/e2e/claude-captures.test.ts",
+        title: "CC-21 CC-22 CC-23 CC-24 CC-25 CC-26 CC-30: Pi's read, write",
       },
     ],
   },
@@ -3105,6 +3105,432 @@ export const mutants: readonly Mutant[] = [
       {
         file: "tests/unit/antigravity-agents.test.ts",
         title: "AG-60: model tiers flash, pro and flash_lite",
+      },
+    ],
+  },
+  {
+    name: "claude-capture-prompt-id-early",
+    claims: ["CC-27"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/hooks.ts",
+      find: "  out.cwd = data.session.cwd;\n  if (data.prompt) out.prompt_id = data.prompt.id;\n",
+      replace:
+        "  if (data.prompt) out.prompt_id = data.prompt.id;\n  out.cwd = data.session.cwd;\n",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/claude-captures.test.ts",
+        title: "CC-27 CC-28 CC-29 CC-32 CC-44 CC-16: a shell turn raises",
+      },
+    ],
+  },
+  {
+    name: "claude-capture-session-start-model",
+    claims: ["CC-28"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/profile.ts",
+      find: '    model: false,\n    contextWindow: false,\n    effort: false,\n    claims: ["X-26@claude", "CC-28"],',
+      replace:
+        '    model: true,\n    contextWindow: false,\n    effort: false,\n    claims: ["X-26@claude", "CC-28"],',
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/claude-captures.test.ts",
+        title: "CC-27 CC-28 CC-29 CC-32 CC-44 CC-16: a shell turn raises",
+      },
+    ],
+  },
+  {
+    name: "claude-capture-failure-no-effort",
+    claims: ["CC-28", "CC-31"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/profile.ts",
+      find: '    effort: true,\n    claims: ["CC-31", "CC-28"],',
+      replace: '    effort: false,\n    claims: ["CC-31", "CC-28"],',
+    },
+    mustFail: [
+      { file: "tests/e2e/claude-captures.test.ts", title: "CC-31: a failing shell command" },
+    ],
+  },
+  {
+    name: "claude-capture-effort-env-everywhere",
+    claims: ["CC-27", "CC-44"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/hooks.ts",
+      find: "EVENTS[handler.nativeEvent as ClaudeEvent].effort ? effortLevel(data) : undefined;",
+      replace: "effortLevel(data);",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/claude-captures.test.ts",
+        title: "CC-27 CC-28 CC-29 CC-32 CC-44 CC-16: a shell turn raises",
+      },
+    ],
+  },
+  {
+    name: "claude-capture-mcp-no-source",
+    claims: ["X-31@claude"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/hooks.ts",
+      find: "{ name: call.mcp.server, source: PAYLOAD.mcpSource }",
+      replace: "{ name: call.mcp.server }",
+    },
+    mustFail: [
+      { file: "tests/e2e/claude-captures.test.ts", title: "CC-38 X-31@claude CC-29: an MCP tool" },
+    ],
+  },
+  {
+    name: "claude-capture-bash-trailing-newline",
+    claims: ["CC-30"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/views.ts",
+      find: 'result.text.replace(/\\n+$/, "")',
+      replace: "result.text",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/claude-captures.test.ts",
+        title: "CC-36 X-32@claude: a PreToolUse updatedInput",
+      },
+    ],
+  },
+  {
+    name: "claude-capture-bash-no-output-text",
+    claims: ["CC-30"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/views.ts",
+      find: 'result.text === TOOLS.piEmptyOutput ? "" : ',
+      replace: "",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/claude-captures.test.ts",
+        title: "CC-35: a PreToolUse allow runs the call",
+      },
+    ],
+  },
+  {
+    name: "claude-capture-bash-output-expected",
+    claims: ["CC-30"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/views.ts",
+      find: 'noOutputExpected: stdout === "",',
+      replace: "noOutputExpected: false,",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/claude-captures.test.ts",
+        title: "CC-35: a PreToolUse allow runs the call",
+      },
+    ],
+  },
+  {
+    name: "claude-capture-create-patch",
+    claims: ["CC-30"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/views.ts",
+      find: "call.pathExisted && original !== null\n            ? writePatch",
+      replace: "call.pathExisted || original === null\n            ? writePatch",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/claude-captures.test.ts",
+        title: "CC-21 CC-22 CC-23 CC-24 CC-25 CC-26 CC-30: Pi's read, write",
+      },
+    ],
+  },
+  {
+    name: "claude-capture-patch-context",
+    claims: ["CC-30"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/profile.ts",
+      find: "patchContext: 3,",
+      replace: "patchContext: 4,",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/claude-captures.test.ts",
+        title: "CC-21 CC-22 CC-23 CC-24 CC-25 CC-26 CC-30: Pi's read, write",
+      },
+    ],
+  },
+  {
+    name: "claude-capture-grep-pi-paths",
+    claims: ["CC-25", "CC-30"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/views.ts",
+      find: "relative(cwd, resolve(base, file))",
+      replace: "file",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/claude-captures.test.ts",
+        title: "CC-21 CC-22 CC-23 CC-24 CC-25 CC-26 CC-30: Pi's read, write",
+      },
+    ],
+  },
+  {
+    name: "claude-capture-glob-count-complete",
+    claims: ["CC-26", "CC-30"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/views.ts",
+      find: "        countIsComplete: !cut,\n",
+      replace: "",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/claude-captures.test.ts",
+        title: "CC-21 CC-22 CC-23 CC-24 CC-25 CC-26 CC-30: Pi's read, write",
+      },
+    ],
+  },
+  {
+    name: "claude-capture-failure-pi-text",
+    claims: ["CC-31"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/views.ts",
+      find: "const exit = /^(?:([\\s\\S]*)\\n\\n)?Command exited with code (\\d+)$/.exec(result.text);",
+      replace: "const exit = null as RegExpExecArray | null;",
+    },
+    mustFail: [
+      { file: "tests/e2e/claude-captures.test.ts", title: "CC-31: a failing shell command" },
+    ],
+  },
+  {
+    name: "claude-capture-deny-unworded",
+    claims: ["CC-35", "CC-68"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/hooks.ts",
+      find: 'outcome.block = WORDING.toolError(event, view?.name ?? "", reason);',
+      replace: "outcome.block = reason;",
+    },
+    mustFail: [
+      { file: "tests/e2e/claude-captures.test.ts", title: "CC-35 CC-33 CC-68: a PreToolUse deny" },
+    ],
+  },
+  {
+    name: "claude-capture-exit-2-bare-stderr",
+    claims: ["CC-33", "CC-68"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/hooks.ts",
+      find: "const reason = stderrReason",
+      replace: "const reason = false",
+    },
+    mustFail: [
+      { file: "tests/e2e/claude-captures.test.ts", title: "CC-35 CC-33 CC-68: a PreToolUse deny" },
+      {
+        file: "tests/e2e/claude-captures.test.ts",
+        title: "CC-40 X-29@claude CC-68: a Stop hook that always blocks",
+      },
+    ],
+  },
+  {
+    name: "claude-capture-defer-blocks",
+    claims: ["CC-35"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/hooks.ts",
+      find: 'if (reply.values.permissionDecision === "defer") {',
+      replace: "if (false) {",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/claude-captures.test.ts",
+        title: "CC-35: a PreToolUse defer ends the run",
+      },
+    ],
+  },
+  {
+    name: "claude-capture-string-output-applies",
+    claims: ["CC-38"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/hooks.ts",
+      find: ": asRecord(reply.values.updatedToolOutput);",
+      replace: ": reply.values.updatedToolOutput;",
+    },
+    mustFail: [
+      { file: "tests/e2e/claude-captures.test.ts", title: "CC-38: an object updatedToolOutput" },
+    ],
+  },
+  {
+    name: "claude-capture-post-block-unworded",
+    claims: ["CC-39", "CC-68"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/hooks.ts",
+      find: 'case "PostToolUse": {\n      if (reply.effect === "block")\n        outcome.block = WORDING.toolBlocking(',
+      replace:
+        'case "PostToolUse": {\n      if (reply.effect === "block")\n        outcome.block = (',
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/claude-captures.test.ts",
+        title: "CC-39 CC-37 CC-68: a PostToolUse block",
+      },
+    ],
+  },
+  {
+    name: "claude-capture-context-unworded",
+    claims: ["CC-37", "CC-68"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/hooks.ts",
+      find: "...added.map((text) => WORDING.context(hook, text)),",
+      replace: "...added,",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/claude-captures.test.ts",
+        title: "CC-39 CC-37 CC-68: a PostToolUse block",
+      },
+      {
+        file: "tests/e2e/claude-captures.test.ts",
+        title: "CC-34 CC-37 CC-68: UserPromptSubmit additionalContext",
+      },
+      {
+        file: "tests/e2e/claude-captures.test.ts",
+        title: "CC-37 CC-44: SessionStart additionalContext",
+      },
+    ],
+  },
+  {
+    name: "claude-capture-tool-notes-labelled",
+    claims: ["CC-68"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/hooks.ts",
+      find: "  wordsToolNotes: true,\n",
+      replace: "",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/claude-captures.test.ts",
+        title: "CC-39 CC-37 CC-68: a PostToolUse block",
+      },
+    ],
+  },
+  {
+    name: "claude-capture-stop-feedback-labelled",
+    claims: ["CC-40", "CC-68"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/hooks.ts",
+      find: "  stopFeedback: WORDING.stopFeedback,\n",
+      replace: "",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/claude-captures.test.ts",
+        title: "CC-40 X-29@claude CC-68: a Stop hook that always blocks",
+      },
+    ],
+  },
+  {
+    name: "claude-capture-stop-context-bare",
+    claims: ["CC-51", "CC-68"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/profile.ts",
+      find: "Stop hook additional context: ",
+      replace: "",
+    },
+    mustFail: [
+      { file: "tests/e2e/claude-captures.test.ts", title: "CC-51 CC-68: a Stop additionalContext" },
+    ],
+  },
+  {
+    name: "claude-capture-plain-stdout-bare",
+    claims: ["CC-34", "CC-68"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/profile.ts",
+      find: 'plainStdoutEvents: ["UserPromptSubmit"],',
+      replace: "plainStdoutEvents: [],",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/claude-captures.test.ts",
+        title: "CC-34 CC-37 CC-68: UserPromptSubmit additionalContext",
+      },
+    ],
+  },
+  {
+    name: "claude-capture-print-end-reason",
+    claims: ["CC-32", "X-27@claude"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/profile.ts",
+      find: 'printQuit: "other",',
+      replace: 'printQuit: "prompt_input_exit",',
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/claude-captures.test.ts",
+        title: "CC-27 CC-28 CC-29 CC-32 CC-44 CC-16: a shell turn raises",
+      },
+    ],
+  },
+  {
+    name: "claude-capture-local-before-rules",
+    claims: ["CC-4", "X-5@claude"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/memory.ts",
+      find: "      if (name !== MEMORY.localFile) memoryFile(join(dir, name));",
+      replace: "      memoryFile(join(dir, name));",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/claude-resource-captures.test.ts",
+        title: "CC-2 CC-3 CC-4 CC-5 CC-7 X-2@claude X-5@claude: launched in pkg/inner",
+      },
+    ],
+  },
+  {
+    name: "claude-capture-comment-blank-kept",
+    claims: ["CC-4"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/memory.ts",
+      find: "if (afterComment && !line.trim()) continue;",
+      replace: "if (false) continue;",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/claude-resource-captures.test.ts",
+        title: "CC-2 CC-3 CC-4 CC-5 CC-7 X-2@claude X-5@claude: launched in pkg/inner",
+      },
+    ],
+  },
+  {
+    name: "claude-capture-command-no-description",
+    claims: ["CC-10"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/resources.ts",
+      find: ": firstParagraph(front.body),",
+      replace: ": undefined,",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/claude-resource-captures.test.ts",
+        title: "CC-10 X-9@claude: commands load",
       },
     ],
   },

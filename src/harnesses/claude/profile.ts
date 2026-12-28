@@ -25,6 +25,8 @@ export const MEMORY = {
   /** Managed CLAUDE.md content inline in a managed settings file. */
   managedKey: "claudeMd",
   projectFiles: ["CLAUDE.md", ".claude/CLAUDE.md", "CLAUDE.local.md"],
+  /** Loads after the directory's rules. */
+  localFile: "CLAUDE.local.md",
   agentsFiles: ["AGENTS.md", ".claude/AGENTS.md"],
   importHops: 4,
   excludesKey: "claudeMdExcludes",
@@ -248,7 +250,7 @@ export const EVENTS = {
     role: "session-context",
     matcher: "source",
     permissionMode: false,
-    model: true,
+    model: false,
     contextWindow: false,
     effort: false,
     claims: ["X-26@claude", "CC-28"],
@@ -288,10 +290,10 @@ export const EVENTS = {
     role: "tool-result",
     matcher: "tool",
     permissionMode: true,
-    model: false,
-    contextWindow: false,
-    effort: false,
-    claims: ["CC-31"],
+    model: true,
+    contextWindow: true,
+    effort: true,
+    claims: ["CC-31", "CC-28"],
   },
   Stop: {
     moment: "settle",
@@ -408,7 +410,7 @@ export const SESSION_SOURCES = {
 } as const;
 
 export const END_REASONS = {
-  claims: ["X-27@claude"],
+  claims: ["X-27@claude", "CC-32"],
   map: {
     quit: "prompt_input_exit",
     reload: "other",
@@ -416,6 +418,9 @@ export const END_REASONS = {
     resume: "resume",
     fork: "other",
   },
+  /** A print-mode run that ends by finishing its prompt, as `claude -p` does. */
+  printQuit: "other",
+  fallback: "other",
 } as const;
 
 export const COMPACT_TRIGGERS = {
@@ -465,8 +470,9 @@ export const INTERRUPT = {
 } as const;
 
 export const PAYLOAD = {
-  claims: ["CC-27", "CC-29", "CC-32"],
+  claims: ["CC-27", "CC-29", "CC-32", "X-31@claude"],
   permissionMode: "default",
+  mcpSource: "dynamic",
   effortLevels: ["low", "medium", "high", "xhigh", "max"],
 } as const;
 
@@ -498,6 +504,23 @@ export const OUTPUT = {
   outputLimitBytes: 8 * 1024 * 1024,
 } as const;
 
+export const WORDING = {
+  claims: ["CC-68", "CC-33", "CC-35", "CC-39", "CC-40"],
+  stderrReason: (command: string, stderr: string) => `[${command}]: ${stderr}`,
+  toolError: (event: string, tool: string, reason: string) =>
+    `${event}:${tool} hook error: ${reason}`,
+  toolBlocking: (event: string, tool: string, command: string, reason: string) =>
+    `${event}:${tool} hook blocking error from command: "${command}": ${reason}`,
+  context: (hook: string, text: string) => `${hook} hook additional context: ${text}`,
+  plainStdout: (hook: string, text: string) => `${hook} hook success: ${text}`,
+  plainStdoutEvents: ["UserPromptSubmit"],
+  stopFeedback: (text: string, kind: "block" | "context") =>
+    kind === "block"
+      ? `Stop hook feedback:\n${text}`
+      : `<system-reminder>\nStop hook additional context: ${text}\n</system-reminder>`,
+  deferred: "PreToolUse hook deferred the tool call",
+} as const;
+
 export const ENV = {
   claims: ["CC-44", "X-16@claude", "CC-27"],
   projectDir: "CLAUDE_PROJECT_DIR",
@@ -524,6 +547,12 @@ export const TOOLS = {
   mcpPrefix: "mcp__",
   mcpSeparator: "__",
   win32ShellNames: ["Bash", "PowerShell"],
+  /** The text Pi's bash tool returns for a command that printed nothing. */
+  piEmptyOutput: "(no output)",
+  /** The text Pi's grep tool returns when nothing matched. */
+  piNoMatches: "No matches found",
+  /** Unchanged lines around each change in Write and Edit structuredPatch hunks. */
+  patchContext: 3,
 } as const;
 
 export const STANDARD_MATCHER: MatcherGrammar = {
@@ -614,7 +643,7 @@ export const FIELDS: Readonly<Record<ClaudeEvent, FieldSet>> = {
       },
     ],
     context: [at("additionalContext")],
-    extract: { updatedInput: at("updatedInput") },
+    extract: { updatedInput: at("updatedInput"), permissionDecision: at("permissionDecision") },
   }),
   PostToolUse: fieldSet({
     specificKeys: {

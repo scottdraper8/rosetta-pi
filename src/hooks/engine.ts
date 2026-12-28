@@ -195,6 +195,10 @@ interface GroupResult {
   chainedInput: Record<string, unknown> | undefined;
 }
 
+function noteText(result: GroupResult, who: string, text: string): string {
+  return result.harness.hooks.wordsToolNotes ? text : `[${who}] ${text}`;
+}
+
 interface MomentState {
   call: PiToolCall | undefined;
   crossSeen: Map<string, HarnessId>;
@@ -1053,7 +1057,7 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
         haltAfterTool.add(event.toolCallId);
         notify(ctx, `${who} will stop the agent after this tool: ${result.halt.reason}`, "warning");
       }
-      notes.push(...result.context.map((text) => `[${who}] ${text}`));
+      notes.push(...result.context.map((text) => noteText(result, who, text)));
       prefixes.push(...result.prepend);
       return true;
     });
@@ -1103,8 +1107,8 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
         if (result.binding.role !== "tool-result") continue;
         const who = `${result.harness.label} ${result.binding.nativeEvent} hook`;
         if (result.replaceOutput !== undefined) replacement = result.replaceOutput;
-        if (result.block !== undefined) notes.push(`[${who}] ${result.block}`);
-        notes.push(...result.context.map((text) => `[${who}] ${text}`));
+        if (result.block !== undefined) notes.push(noteText(result, who, result.block));
+        notes.push(...result.context.map((text) => noteText(result, who, text)));
         if (result.halt) {
           notify(ctx, `${who} stopped the agent: ${result.halt.reason}`, "warning");
           interruptBy ??= { handler: result.halt.handler, reason: result.halt.reason };
@@ -1216,8 +1220,8 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
         }
         if (result.binding.role !== "stop-gate" && !continuing.includes(result)) continue;
         const wants = [
-          ...result.continueWith,
-          ...(result.block !== undefined ? [result.block] : []),
+          ...result.continueWith.map((text) => ({ text, kind: "context" as const })),
+          ...(result.block !== undefined ? [{ text: result.block, kind: "block" as const }] : []),
         ];
         if (wants.length === 0) continue;
         const cap = continuation(harness).max ?? SAFETY_CONTINUATION_CAP;
@@ -1233,9 +1237,9 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
         bumps.push(harness.id);
         const format = harness.hooks.stopFeedback;
         reasons.push(
-          ...wants.map((text) =>
+          ...wants.map(({ text, kind }) =>
             format
-              ? { text: format(text), own: true }
+              ? { text: format(text, kind), own: true }
               : {
                   text: `[${harness.label} ${result.binding.nativeEvent} hook] ${text}`,
                   own: false,

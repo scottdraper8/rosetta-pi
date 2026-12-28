@@ -50,6 +50,7 @@ import {
   STOP_FAILURE,
   TIMEOUTS,
   UNBOUND_EVENTS,
+  WORDING,
 } from "./profile.js";
 import {
   claudeHome,
@@ -58,7 +59,7 @@ import {
   settingsFiles,
   settingsPaths,
 } from "./settings.js";
-import { claudeToolViews, replacementText, toolResponse } from "./views.js";
+import { claudeToolViews, failureText, replacementText, toolResponse } from "./views.js";
 
 interface ClaudeHandler {
   event: ClaudeEvent;
@@ -442,6 +443,14 @@ function compactTrigger(data: EventData): string | undefined {
   return reason === undefined ? undefined : COMPACT_TRIGGERS.map[reason];
 }
 
+function endReason(data: EventData): string {
+  const reason = data.sessionEnd?.reason;
+  if (reason === undefined) return END_REASONS.fallback;
+  return reason === "quit" && data.session.mode === "print"
+    ? END_REASONS.printQuit
+    : END_REASONS.map[reason];
+}
+
 function matcherCandidates(
   event: ClaudeEvent,
   binding: EventBinding,
@@ -456,7 +465,7 @@ function matcherCandidates(
         ? [startSource(binding, data)]
         : [interruptFacts(data)?.source ?? ""];
     case "reason":
-      return [data.sessionEnd ? END_REASONS.map[data.sessionEnd.reason] : ""];
+      return [data.sessionEnd ? endReason(data) : ""];
     case "trigger":
       return [compactTrigger(data) ?? ""];
     case "error":
@@ -524,24 +533,27 @@ function payload(
 ): Record<string, unknown> {
   const event = handler.nativeEvent as ClaudeEvent;
   const out: Record<string, unknown> = { session_id: data.session.id };
-  if (data.prompt) out.prompt_id = data.prompt.id;
   if (data.session.file) out.transcript_path = data.session.file;
   out.cwd = data.session.cwd;
+  if (data.prompt) out.prompt_id = data.prompt.id;
   if (EVENTS[event].permissionMode) out.permission_mode = PAYLOAD.permissionMode;
+  const effort = EVENTS[event].effort ? effortLevel(data) : undefined;
+  if (effort !== undefined) out.effort = { level: effort };
   if (EVENTS[event].model && data.model) out.model = data.model;
   if (EVENTS[event].contextWindow && data.contextWindow !== undefined)
     out.context_window = { context_window_size: data.contextWindow };
-  const effort = EVENTS[event].effort ? effortLevel(data) : undefined;
-  if (effort !== undefined) out.effort = { level: effort };
   out.hook_event_name = event;
   const call = data.tool?.call;
   const result = data.tool?.result;
-  const toolFields = () => {
+  const toolFields = (response: boolean) => {
     if (!view || !call) return;
     out.tool_name = view.name;
     out.tool_input = view.input;
+    if (response && result) out.tool_response = toolResponse(view, call, result, data.session.cwd);
     out.tool_use_id = call.callId;
-    if (call.mcp) out.mcp_server = { name: call.mcp.server };
+  };
+  const mcpServer = () => {
+    if (call?.mcp) out.mcp_server = { name: call.mcp.server, source: PAYLOAD.mcpSource };
   };
   switch (event) {
     case "SessionStart":
@@ -551,18 +563,20 @@ function payload(
       out.prompt = data.prompt?.text ?? "";
       break;
     case "PreToolUse":
-      toolFields();
+      toolFields(false);
+      mcpServer();
       break;
     case "PostToolUse":
-      toolFields();
-      if (view && call && result) out.tool_response = toolResponse(view, call, result);
+      toolFields(true);
       if (result?.durationMs !== undefined) out.duration_ms = result.durationMs;
+      mcpServer();
       break;
     case "PostToolUseFailure":
-      toolFields();
-      out.error = result?.text ?? "";
+      toolFields(false);
+      out.error = result ? failureText(view, result) : "";
       out.is_interrupt = result?.abortedBy !== undefined;
       if (result?.durationMs !== undefined) out.duration_ms = result.durationMs;
+      mcpServer();
       break;
     case "Stop":
       out.stop_hook_active = data.stop?.active ?? false;
@@ -594,7 +608,7 @@ function payload(
       out.compact_summary = data.compaction?.summary ?? "";
       break;
     case "SessionEnd":
-      out.reason = data.sessionEnd ? END_REASONS.map[data.sessionEnd.reason] : "other";
+      out.reason = endReason(data);
       break;
   }
   return out;
@@ -616,7 +630,7 @@ function env(handler: HookHandler, data: EventData) {
   const set: Record<string, string> = { [ENV.projectDir]: data.session.launchCwd };
   const file = handler.nativeEvent === "SessionStart" ? envFile(data.session.id) : undefined;
   if (file !== undefined) set[ENV.envFile] = file;
-  const effort = effortLevel(data);
+  const effort = EVENTS[handler.nativeEvent as ClaudeEvent].effort ? effortLevel(data) : undefined;
   if (effort !== undefined) set[ENV.effort] = effort;
   const unset = [
     ...(effort === undefined ? [ENV.effort] : []),
@@ -734,10 +748,21 @@ function parse(
     );
   if (reply.exit === "blocking" && includes(REPLY.stderrToUser, event))
     return { ...empty, messages: reply.reason ? [capped(reply.reason)] : [] };
+  const command = shownCommand(handler);
+  const hook = view && EVENTS[event].matcher === "tool" ? `${event}:${view.name}` : event;
   const messages = includes(REPLY.discardControl, event) ? [] : reply.messages.map(capped);
-  const context = reply.context.map(capped);
-  if (reply.text !== undefined && includes(REPLY.plainContext, event))
-    context.push(capped(reply.text));
+  const added = reply.context.map(capped);
+  const plain =
+    reply.text !== undefined && includes(REPLY.plainContext, event) ? [capped(reply.text)] : [];
+  const context =
+    event === "Stop"
+      ? added
+      : [
+          ...added.map((text) => WORDING.context(hook, text)),
+          ...plain.map((text) =>
+            includes(WORDING.plainStdoutEvents, event) ? WORDING.plainStdout(hook, text) : text,
+          ),
+        ];
   if (handler.execution === "async") {
     const texts = [...context, ...messages];
     if (event === "SessionStart" && repeatsLastStart(handler, binding, data, texts)) return empty;
@@ -746,7 +771,13 @@ function parse(
   if (event === "SessionStart" && context.length)
     syncStartTexts.set(data.session.id, (syncStartTexts.get(data.session.id) ?? 0) + 1);
   const outcome: HookOutcome & { context: string[]; messages: string[] } = { context, messages };
-  const reason = reply.reason ?? `${event} hook gave no reason`;
+  const stderrReason =
+    reply.exit === "blocking" &&
+    reply.reason !== undefined &&
+    reply.reason === result.stderr.trim();
+  const reason = stderrReason
+    ? WORDING.stderrReason(command, reply.reason as string)
+    : (reply.reason ?? `${event} hook gave no reason`);
   if (reply.halt !== undefined && !includes(REPLY.discardControl, event)) {
     outcome.halt = {
       reason: reply.halt || `${event} hook stopped the agent`,
@@ -756,7 +787,12 @@ function parse(
   }
   switch (event) {
     case "PreToolUse":
-      if (reply.effect === "block") outcome.block = reason;
+      if (reply.values.permissionDecision === "defer") {
+        outcome.halt = { reason: WORDING.deferred, timing: "now" };
+        break;
+      }
+      if (reply.effect === "block")
+        outcome.block = WORDING.toolError(event, view?.name ?? "", reason);
       else if (reply.effect === "ask") outcome.ask = reply.reason ?? "";
       if (
         (reply.effect === "allow" || reply.effect === "ask") &&
@@ -765,32 +801,38 @@ function parse(
         outcome.updatedInput = reply.values.updatedInput;
       break;
     case "PostToolUse": {
-      if (reply.effect === "block") outcome.block = reason;
-      const mcp = data.tool?.call.mcp !== undefined;
+      if (reply.effect === "block")
+        outcome.block = WORDING.toolBlocking(event, view?.name ?? "", command, reason);
       const replacement =
-        mcp && reply.values.updatedMCPToolOutput !== undefined
-          ? reply.values.updatedMCPToolOutput
-          : reply.values.updatedToolOutput;
+        data.tool?.call.mcp !== undefined
+          ? (reply.values.updatedMCPToolOutput ?? reply.values.updatedToolOutput)
+          : asRecord(reply.values.updatedToolOutput);
       if (replacement !== undefined && view)
         outcome.replaceOutput = replacementText(view, replacement);
       break;
     }
+    case "PostToolUseFailure":
+      if (reply.effect === "block")
+        outcome.block = WORDING.toolBlocking(event, view?.name ?? "", command, reason);
+      break;
     case "Stop":
       if (reply.effect === "block") outcome.block = reason;
       if (context.length) outcome.continueWith = context.join("\n\n");
       outcome.context = [];
       break;
     case "PreCompact":
-      if (reply.effect === "block") outcome.block = reason;
-      break;
     case "UserPromptSubmit":
-    case "PostToolUseFailure":
       if (reply.effect === "block") outcome.block = reason;
       break;
     default:
       break;
   }
   return outcome;
+}
+
+function shownCommand(handler: HookHandler): string {
+  const own = handlerData.get(handler);
+  return [commandOf(handler), ...(own?.args ?? [])].join(" ");
 }
 
 function continuation(environment: Readonly<Record<string, string | undefined>>) {
@@ -859,6 +901,8 @@ export const claudeHooks: HookProtocol = {
   asyncConcurrency: undefined,
   parse,
   continuation,
+  stopFeedback: WORDING.stopFeedback,
+  wordsToolNotes: true,
   sessionSource,
   endReason: (reason) => END_REASONS.map[reason],
 };

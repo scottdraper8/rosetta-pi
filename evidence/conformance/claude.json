@@ -66,7 +66,7 @@
   },
   "CC-4": {
     "disposition": "conforms",
-    "note": "Launch loading matches. Subdirectory CLAUDE.md and CLAUDE.local.md (the files the docs name for subdirectories), their imports, and the subdirectories' .claude/rules files that apply load on a successful read, write or edit, or on a single-file Bash view that prints some of the file's text, appended to that tool result once per file per session; a read also brings a subdirectory AGENTS.md where AGENTS.md is in use. Every directory from the working directory's child to the file's own contributes, top first. On-demand files and paths rules attached on access are cut at 40,000 characters, or with a window of 1M tokens or more at 200,000 on Claude Opus 4.6 and Sonnet 4.6 and 150,000 on other models.",
+    "note": "Launch loading matches, with each directory's CLAUDE.local.md after its rules and HTML comments dropped with the blank lines after them. Subdirectory CLAUDE.md and CLAUDE.local.md (the files the docs name for subdirectories), their imports, and the subdirectories' .claude/rules files that apply load on a successful read, write or edit, or on a single-file Bash view that prints some of the file's text, appended to that tool result once per file per session; a read also brings a subdirectory AGENTS.md where AGENTS.md is in use. Every directory from the working directory's child to the file's own contributes, top first. On-demand files and paths rules attached on access are cut at 40,000 characters, or with a window of 1M tokens or more at 200,000 on Claude Opus 4.6 and Sonnet 4.6 and 150,000 on other models.",
     "sites": [
       {
         "file": "src/harnesses/claude/memory.ts",
@@ -99,7 +99,7 @@
     ]
   },
   "CC-5": {
-    "disposition": "conforms",
+    "disposition": "diverges",
     "sites": [
       {
         "file": "src/harnesses/claude/memory.ts",
@@ -109,7 +109,8 @@
         "file": "src/harnesses/claude/memory.ts",
         "symbol": "markdownFiles"
       }
-    ]
+    ],
+    "note": "Deliberate: a .claude/rules folder is read in path order; Claude Code reads it in directory-listing order, which depends on the filesystem."
   },
   "CC-6": {
     "disposition": "conforms",
@@ -170,7 +171,7 @@
   },
   "CC-9": {
     "disposition": "diverges",
-    "note": "Skills load from .claude/skills in the managed settings directory first, then the user and project folders. Deliberate: plugin skills are not imported, because rosetta loads no harness's plugins (CC-57).",
+    "note": "Skills load from .claude/skills in the managed settings directory first, then the user and project folders. Deliberate: plugin skills are not imported, because rosetta loads no harness's plugins (CC-57). Not reproducible in Pi: Pi names a skill by its frontmatter name, where Claude Code names it by its folder, and skips a SKILL.md without a description, which Claude Code lists with its first paragraph.",
     "sites": [
       {
         "file": "src/harnesses/claude/resources.ts",
@@ -188,7 +189,7 @@
   },
   "CC-10": {
     "disposition": "conforms",
-    "note": "Project command folders are scanned from cwd up to the repository root, as for skills, because the docs do not say which parent folders Claude Code scans for commands.",
+    "note": "Project command folders are scanned from cwd up to the repository root, as for skills and as the capture launched in a subfolder shows. A command without a description gets its first paragraph.",
     "sites": [
       {
         "file": "src/harnesses/claude/resources.ts",
@@ -405,7 +406,7 @@
   },
   "CC-27": {
     "disposition": "diverges",
-    "note": "effort.level is sent on PreToolUse, PostToolUse and Stop when the latest response reports one of Claude's levels as its providerThinkingLevel, else when the session's Anthropic Messages model forces adaptive thinking and the response's thinking level is not off, as the effort Pi sent for it (PI-38). Not reproducible in Pi: otherwise effort is omitted, because Pi gives no Claude effort level for the response; transcript_path is Pi's session file, which is not in Claude Code's transcript format, and it is omitted when Pi has no session file; permission_mode is always \"default\" because Pi has no permission modes.",
+    "note": "Common fields go in the order the 2.1.358 captures show. effort.level is sent on PreToolUse, PostToolUse, PostToolUseFailure and Stop when the latest response reports one of Claude's levels as its providerThinkingLevel, else when the session's Anthropic Messages model forces adaptive thinking and the response's thinking level is not off, as the effort Pi sent for it (PI-38). Not reproducible in Pi: otherwise effort is omitted, because Pi gives no Claude effort level for the response; transcript_path is Pi's session file, which is not in Claude Code's transcript format, and it is omitted when Pi has no session file; permission_mode is always \"default\" because Pi has no permission modes.",
     "sites": [
       {
         "file": "src/harnesses/claude/hooks.ts",
@@ -427,7 +428,7 @@
   },
   "CC-28": {
     "disposition": "conforms",
-    "note": "model is sent on SessionStart, PreToolUse, PostToolUse and Stop, and context_window on PreToolUse, PostToolUse and Stop, the documented events rosetta binds. Each is left out when the Pi session has no model or the model reports no context window.",
+    "note": "model and context_window are sent on PreToolUse, PostToolUse, PostToolUseFailure and Stop, and not on SessionStart, UserPromptSubmit or SessionEnd, as the 2.1.358 captures show. Each is left out when the Pi session has no model or the model reports no context window.",
     "sites": [
       {
         "file": "src/harnesses/claude/hooks.ts",
@@ -454,7 +455,7 @@
   },
   "CC-30": {
     "disposition": "diverges",
-    "note": "tool_response objects carry the documented fields. Edit and Write originalFile is the file's text read when the call started (null for a new file), Write structuredPatch is the hunks between it and the new content, and Edit structuredPatch is parsed from the unified patch Pi's edit reports. Not reproducible in Pi: Bash stderr is empty, because Pi merges it into the output; Grep filenames are parsed from Pi's text output, because Pi's grep returns only text; and one Pi edit call can make several edits, each shown as an Edit, while Pi reports one patch for the call, so each carries the hunks of all of them and the text from before all of them. Deliberate: the optional gitDiff is omitted, because rosetta runs no git command to build a hook payload.",
+    "note": "tool_response objects carry the captured fields in the captured order. Bash stdout drops trailing newlines and Pi's \"(no output)\" text, and noOutputExpected is true when stdout is empty. Write structuredPatch is empty for a new file, and Write and Edit hunks carry 3 lines of context, computed from the file's text read when the call started. Grep content lines are rewritten from Pi's `<file>:<line>: <text>`, relative to the searched folder, to Claude's `<path from cwd>:<line>:<text>`, with numFiles 0 and filenames empty as in content mode. Not reproducible in Pi: Bash stderr is empty, because Pi merges it into the output; noOutputExpected follows whether the command printed anything, because the captures show Claude's rule for it only for touch; Pi's grep prints no -- separator between context groups; one Pi edit call can make several edits, each shown as an Edit whose patch is its own change against the text from before all of them. Deliberate: the optional gitDiff is omitted, because rosetta runs no git command to build a hook payload.",
     "sites": [
       {
         "file": "src/harnesses/claude/views.ts",
@@ -467,12 +468,24 @@
       {
         "file": "src/hooks/engine.ts",
         "symbol": "registerHooks"
+      },
+      {
+        "file": "src/harnesses/claude/views.ts",
+        "symbol": "editPatch"
+      },
+      {
+        "file": "src/harnesses/claude/views.ts",
+        "symbol": "grepContent"
+      },
+      {
+        "file": "src/harnesses/claude/profile.ts",
+        "symbol": "TOOLS"
       }
     ]
   },
   "CC-31": {
     "disposition": "diverges",
-    "note": "A failure that arrives after the user aborted the run fires no PostToolUseFailure. A failure that arrives after a hook's stop aborted the run fires it with is_interrupt true, and every other failure with is_interrupt false. Not reproducible in Pi: Pi does not say who aborted, so an abort by another extension counts as the user's, and a tool that aborts itself on an internal signal is reported with is_interrupt false.",
+    "note": "A failure that arrives after the user aborted the run fires no PostToolUseFailure. A failure that arrives after a hook's stop aborted the run fires it with is_interrupt true, and every other failure with is_interrupt false. A failing bash command's error is rewritten from Pi's `<output>\\n\\nCommand exited with code N` to `Exit code N\\n<output>`. Not reproducible in Pi: Pi does not say who aborted, so an abort by another extension counts as the user's, and a tool that aborts itself on an internal signal is reported with is_interrupt false.",
     "sites": [
       {
         "file": "src/harnesses/claude/hooks.ts",
@@ -485,6 +498,10 @@
       {
         "file": "src/hooks/engine.ts",
         "symbol": "registerHooks"
+      },
+      {
+        "file": "src/harnesses/claude/views.ts",
+        "symbol": "failureText"
       }
     ]
   },
@@ -494,8 +511,13 @@
       {
         "file": "src/harnesses/claude/hooks.ts",
         "symbol": "payload"
+      },
+      {
+        "file": "src/harnesses/claude/hooks.ts",
+        "symbol": "endReason"
       }
-    ]
+    ],
+    "note": "A print-mode run's SessionEnd reason is other, as a -p run reports."
   },
   "CC-33": {
     "disposition": "conforms",
@@ -507,8 +529,13 @@
       {
         "file": "src/harnesses/claude/hooks.ts",
         "symbol": "RULES"
+      },
+      {
+        "file": "src/harnesses/claude/profile.ts",
+        "symbol": "WORDING"
       }
-    ]
+    ],
+    "note": "An exit 2 reason reads `[<command>]: <stderr>`, the command as configured with its args joined by spaces."
   },
   "CC-34": {
     "disposition": "diverges",
@@ -526,7 +553,7 @@
   },
   "CC-35": {
     "disposition": "diverges",
-    "note": "Not reproducible in Pi: permissionDecision defer, a -p decision, has no Pi equivalent, so it blocks the call.",
+    "note": "deny and a legacy decision block refuse the call with `PreToolUse:<tool> hook error: <reason>`, and a legacy decision deny decides nothing. defer stops the agent before the call runs, so neither PostToolUse nor Stop follows. Not reproducible in Pi: a -p run ends with the call deferred for its host to resume; Pi has no deferred call to resume, so the run ends.",
     "sites": [
       {
         "file": "src/harnesses/claude/profile.ts",
@@ -535,6 +562,10 @@
       {
         "file": "src/harnesses/claude/hooks.ts",
         "symbol": "parse"
+      },
+      {
+        "file": "src/harnesses/claude/profile.ts",
+        "symbol": "WORDING"
       }
     ]
   },
@@ -552,7 +583,7 @@
     ]
   },
   "CC-37": {
-    "disposition": "conforms",
+    "disposition": "diverges",
     "sites": [
       {
         "file": "src/harnesses/claude/hooks.ts",
@@ -561,8 +592,13 @@
       {
         "file": "src/harnesses/claude/profile.ts",
         "symbol": "REPLY"
+      },
+      {
+        "file": "src/harnesses/claude/profile.ts",
+        "symbol": "WORDING"
       }
-    ]
+    ],
+    "note": "additionalContext is worded `<hook> hook additional context: <text>` (CC-68). Not reproducible in Pi: Claude sends PostToolUse additionalContext and SessionStart context as system messages; Pi has no system message between turns, so rosetta appends PostToolUse context to the tool result and puts SessionStart context in the system prompt."
   },
   "CC-38": {
     "disposition": "conforms",
@@ -575,20 +611,30 @@
         "file": "src/harnesses/claude/views.ts",
         "symbol": "replacementText"
       }
-    ]
+    ],
+    "note": "A built-in tool's updatedToolOutput applies only as an object; a string is ignored. An MCP tool takes updatedMCPToolOutput, else updatedToolOutput."
   },
   "CC-39": {
-    "disposition": "conforms",
+    "disposition": "diverges",
     "sites": [
       {
         "file": "src/harnesses/claude/hooks.ts",
         "symbol": "parse"
+      },
+      {
+        "file": "src/hooks/engine.ts",
+        "symbol": "noteText"
+      },
+      {
+        "file": "src/harnesses/claude/profile.ts",
+        "symbol": "WORDING"
       }
-    ]
+    ],
+    "note": "The reason is added to the tool result as `PostToolUse:<tool> hook blocking error from command: \"<command>\": <reason>`. Not reproducible in Pi: Claude sends that text as a system message after the result; Pi has no system message between turns."
   },
   "CC-40": {
     "disposition": "diverges",
-    "note": "Deliberate: CLAUDE_CODE_STOP_HOOK_BLOCK_CAP=0 reports no cap, and the engine then applies its own safety cap of 8, as for every harness without a cap, instead of continuing without limit.",
+    "note": "Each continuation reaches the model as `Stop hook feedback:\\n<reason>`. Deliberate: CLAUDE_CODE_STOP_HOOK_BLOCK_CAP=0 reports no cap, and the engine then applies its own safety cap of 8, as for every harness without a cap, instead of continuing without limit.",
     "sites": [
       {
         "file": "src/harnesses/claude/hooks.ts",
@@ -601,17 +647,22 @@
       {
         "file": "src/harnesses/claude/profile.ts",
         "symbol": "CONTINUATION"
+      },
+      {
+        "file": "src/harnesses/claude/profile.ts",
+        "symbol": "WORDING"
       }
     ]
   },
   "CC-41": {
-    "disposition": "conforms",
+    "disposition": "diverges",
     "sites": [
       {
         "file": "src/harnesses/claude/hooks.ts",
         "symbol": "parse"
       }
-    ]
+    ],
+    "note": "The prompt is dropped before any model request, no Stop runs, and SessionEnd still runs. Deliberate: the user is told `Claude Code UserPromptSubmit hook blocked the prompt: <reason>`, rosetta's notice for every harness, which names the harness."
   },
   "CC-42": {
     "disposition": "diverges",
@@ -650,7 +701,7 @@
   },
   "CC-44": {
     "disposition": "diverges",
-    "note": "CLAUDE_ENV_FILE is provided to SessionStart hooks as a file in a per-session folder private to the user, removed when Pi exits. CLAUDE_EFFORT is set for every hook when effort.level would be sent (CC-27) and removed otherwise. Not reproducible in Pi: Pi's built-in bash tool takes no environment from extensions, so what SessionStart hooks write to CLAUDE_ENV_FILE is not applied to its commands, and it does not get CLAUDE_EFFORT. Deliberate: rosetta does not register a replacement bash tool, which could take an environment, because it would override Pi's bash tool and any other extension's.",
+    "note": "CLAUDE_ENV_FILE is provided to SessionStart hooks as a file in a per-session folder private to the user, removed when Pi exits. CLAUDE_EFFORT is set for PreToolUse, PostToolUse, PostToolUseFailure and Stop hooks when effort.level would be sent (CC-27), and removed otherwise. Not reproducible in Pi: Pi's built-in bash tool takes no environment from extensions, so what SessionStart hooks write to CLAUDE_ENV_FILE is not applied to its commands, and it does not get CLAUDE_EFFORT. Deliberate: rosetta does not register a replacement bash tool, which could take an environment, because it would override Pi's bash tool and any other extension's.",
     "sites": [
       {
         "file": "src/harnesses/claude/hooks.ts",
@@ -746,8 +797,13 @@
       {
         "file": "src/harnesses/claude/hooks.ts",
         "symbol": "parse"
+      },
+      {
+        "file": "src/harnesses/claude/profile.ts",
+        "symbol": "WORDING"
       }
-    ]
+    ],
+    "note": "The text continues the run as `<system-reminder>\\nStop hook additional context: <text>\\n</system-reminder>`."
   },
   "CC-52": {
     "disposition": "conforms",
@@ -1350,8 +1406,13 @@
       {
         "file": "src/harnesses/claude/profile.ts",
         "symbol": "END_REASONS"
+      },
+      {
+        "file": "src/harnesses/claude/hooks.ts",
+        "symbol": "endReason"
       }
-    ]
+    ],
+    "note": "quit maps to prompt_input_exit, and to other in print mode, as a -p run reports."
   },
   "X-28@claude": {
     "disposition": "diverges",
@@ -1400,7 +1461,7 @@
   },
   "X-31@claude": {
     "disposition": "diverges",
-    "note": "MCP calls are shown as mcp__<server>__<tool> with mcp_server.name. Not reproducible in Pi: mcp_server.source is not sent, because Pi's MCP servers come from Pi's configuration, not from a Claude Code scope. Deliberate: plugin-scoped server names are not reproduced, because rosetta loads no harness's plugins.",
+    "note": "MCP calls are shown as mcp__<server>__<tool> with mcp_server {name, source: \"dynamic\"}, the source of a server given at launch. Deliberate: source is always dynamic, because Pi's MCP servers come from Pi's configuration, which has no Claude Code scope; plugin-scoped server names are not reproduced, because rosetta loads no harness's plugins.",
     "sites": [
       {
         "file": "src/harnesses/claude/views.ts",
@@ -1409,6 +1470,10 @@
       {
         "file": "src/harnesses/claude/hooks.ts",
         "symbol": "payload"
+      },
+      {
+        "file": "src/harnesses/claude/profile.ts",
+        "symbol": "PAYLOAD"
       }
     ]
   },
@@ -1445,6 +1510,24 @@
       {
         "file": "src/agents.ts",
         "symbol": "registerAgents"
+      }
+    ]
+  },
+  "CC-68": {
+    "disposition": "diverges",
+    "note": "Refusals, blocks, additionalContext, UserPromptSubmit plain stdout, Stop feedback and exit 2 reasons are worded as in the 2.1.358 captures, and rosetta adds no label of its own to them. PreToolUse and PostToolUseFailure additionalContext and PostToolUseFailure blocks take the PostToolUse wording. Not reproducible in Pi: PostToolUse texts ride in the tool result and SessionStart context in the system prompt, where Claude sends system messages.",
+    "sites": [
+      {
+        "file": "src/harnesses/claude/profile.ts",
+        "symbol": "WORDING"
+      },
+      {
+        "file": "src/harnesses/claude/hooks.ts",
+        "symbol": "parse"
+      },
+      {
+        "file": "src/hooks/engine.ts",
+        "symbol": "noteText"
       }
     ]
   }

@@ -487,8 +487,10 @@ export interface HookProtocol {
   continuation(env: Readonly<Record<string, string | undefined>>): ContinuationCap;
   /** What the model reads as the result of a call a hook stopped the agent at; the stop reason when absent. */
   haltedCallText?: string;
-  /** The message that carries a stop hook's feedback to the model, one line per feedback text. */
-  stopFeedback?(text: string): string;
+  /** The message that carries a stop hook's feedback to the model, given a block reason or added context. */
+  stopFeedback?(text: string, kind: "block" | "context"): string;
+  /** Set when the harness words a tool hook's block reasons and added context itself, so rosetta adds no label. */
+  wordsToolNotes?: boolean;
   /** How a refused rewrite reads to the model, given why the rewritten input was refused. */
   rewriteRefusal?(problem: string): string;
   sessionSource(reason: SessionStartEvent["reason"] | "compact"): string;

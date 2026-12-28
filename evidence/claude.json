@@ -45,19 +45,19 @@
     "claude-docs-claude-directory": {
       "kind": "docs",
       "url": "https://code.claude.com/docs/en/claude-directory.md",
-      "retrieved": "2026-12-23",
+      "retrieved": "2026-12-28",
       "normalization": "markdown-v1",
-      "sha256": "1446ea1ec95ec9083535976e05a2f88aef18fd1c0b9e77374be59dced4b3e866",
-      "reviewedAt": "2026-12-23T15:31:51Z",
+      "sha256": "f991a3fdeb7c4e8873444946ef41050f17e5c7dddf49d5582b1720d24ff159b3",
+      "reviewedAt": "2026-12-28T00:00:00Z",
       "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
     },
     "claude-docs-env-vars": {
       "kind": "docs",
       "url": "https://code.claude.com/docs/en/env-vars.md",
-      "retrieved": "2026-12-23",
+      "retrieved": "2026-12-28",
       "normalization": "markdown-v1",
-      "sha256": "3778dc8526d646f5e3ba59b396eb6903956de056421bda73dc4878e738097753",
-      "reviewedAt": "2026-12-23T15:31:51Z",
+      "sha256": "0c1b0b0c43fa267d9df51f4c1f6ca9d2564f1aff063d41355f746f14fc0753b6",
+      "reviewedAt": "2026-12-28T00:00:00Z",
       "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
     },
     "claude-docs-goal": {
@@ -72,64 +72,64 @@
     "claude-docs-hooks": {
       "kind": "docs",
       "url": "https://code.claude.com/docs/en/hooks.md",
-      "retrieved": "2026-12-24",
+      "retrieved": "2026-12-28",
       "normalization": "markdown-v1",
-      "sha256": "d62d210c5d2585ec60a6c1a45f31ddf42a647f67ae46096cbcf06ec16a900a8c",
-      "reviewedAt": "2026-12-24T15:00:00Z",
-      "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
+      "sha256": "80d52791e3386c353bb98c9abd07e14223451a7aa50bf273e2c4da566f9fd39a",
+      "reviewedAt": "2026-12-28T00:00:00Z",
+      "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body. Against the previously reviewed body, this version only adds that one ConfigChange run can cover several skill, command or agent files changed together, and updates link anchors."
     },
     "claude-docs-hooks-guide": {
       "kind": "docs",
       "url": "https://code.claude.com/docs/en/hooks-guide.md",
-      "retrieved": "2026-12-23",
+      "retrieved": "2026-12-28",
       "normalization": "markdown-v1",
-      "sha256": "5bfb719d9888387e0eac9440ccc94a733c8f4fbf3cab34a5845cad9502383340",
-      "reviewedAt": "2026-12-23T15:31:51Z",
+      "sha256": "1116ad08513cd9361ca1f28d047d9963ef1aeaebc23cc38dde314d7f6587f86e",
+      "reviewedAt": "2026-12-28T00:00:00Z",
       "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
     },
     "claude-docs-managed-settings": {
       "kind": "docs",
       "url": "https://code.claude.com/docs/en/managed-settings.md",
-      "retrieved": "2026-12-24",
+      "retrieved": "2026-12-28",
       "normalization": "markdown-v1",
-      "sha256": "0f5071a2583c52044306e9afd567340e4d9642396fe08106455844e01fd386db",
-      "reviewedAt": "2026-12-24T15:00:00Z",
+      "sha256": "0c7a6ec4f3d0e9132dc60328b2bf6ef89998d2eaa7c289f7e790d451b4041118",
+      "reviewedAt": "2026-12-28T00:00:00Z",
       "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
     },
     "claude-docs-memory": {
       "kind": "docs",
       "url": "https://code.claude.com/docs/en/memory.md",
-      "retrieved": "2026-12-24",
+      "retrieved": "2026-12-28",
       "normalization": "markdown-v1",
-      "sha256": "c2346ef5fafe7e7c6a7db4b319ca75dbdd0ef120f1a3e399211bd32c90a7bd1f",
-      "reviewedAt": "2026-12-24T15:00:00Z",
+      "sha256": "3447c3cbd3c8f3f806ded6bc92bd8ea57ce4daecba19084ad80f2418d2a57afa",
+      "reviewedAt": "2026-12-28T00:00:00Z",
       "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
     },
     "claude-docs-model-config": {
       "kind": "docs",
       "url": "https://code.claude.com/docs/en/model-config.md",
-      "retrieved": "2026-12-27",
+      "retrieved": "2026-12-28",
       "normalization": "markdown-v1",
-      "sha256": "98edd75bbee36199df565ef3368bd9ff7a6fff6c1e658252e2d61026a74ee6c3",
-      "reviewedAt": "2026-12-27T12:00:00Z",
+      "sha256": "06cfd22aca201e4fc700dc32caab7b03f6bac8ccbc5e7a000e3eb8fed3c0edff",
+      "reviewedAt": "2026-12-28T00:00:00Z",
       "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
     },
     "claude-docs-permissions": {
       "kind": "docs",
       "url": "https://code.claude.com/docs/en/permissions.md",
-      "retrieved": "2026-12-23",
+      "retrieved": "2026-12-28",
       "normalization": "markdown-v1",
-      "sha256": "7a09d826de9e800e314912667c608cf29618318142df09a105090c8c94d394f4",
-      "reviewedAt": "2026-12-23T15:31:51Z",
+      "sha256": "b7b9c9948bfa01fe4ebbd6262d33702f0e6f6835311ba49206c7416773acda3e",
+      "reviewedAt": "2026-12-28T00:00:00Z",
       "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
     },
     "claude-docs-sessions": {
       "kind": "docs",
       "url": "https://code.claude.com/docs/en/sessions.md",
-      "retrieved": "2026-12-23",
+      "retrieved": "2026-12-28",
       "normalization": "markdown-v1",
-      "sha256": "1ec35747015850f94a7361f2efb6bb5f5ce6a098359fe9e5b40c1dab5ad82181",
-      "reviewedAt": "2026-12-23T15:31:51Z",
+      "sha256": "c862fb5f792051b671320b4811ec781a00724b490ea3cbf6938e0eae084378da",
+      "reviewedAt": "2026-12-28T00:00:00Z",
       "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
     },
     "claude-docs-settings": {
@@ -153,20 +153,20 @@
     "claude-docs-sub-agents": {
       "kind": "docs",
       "url": "https://code.claude.com/docs/en/sub-agents.md",
-      "retrieved": "2026-12-27",
+      "retrieved": "2026-12-28",
       "normalization": "markdown-v1",
-      "sha256": "02a5dfd79e92ad89f6c24b9409ac5580075fe1861dcf4522565e7ee8419e03c5",
-      "reviewedAt": "2026-12-27T12:00:00Z",
+      "sha256": "1b612cc21c7646fc7866805043198fab524e9efca1b6cbfeac168f627c06de24",
+      "reviewedAt": "2026-12-28T00:00:00Z",
       "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
     },
     "claude-docs-tools-reference": {
       "kind": "docs",
       "url": "https://code.claude.com/docs/en/tools-reference.md",
-      "retrieved": "2026-12-23",
+      "retrieved": "2026-12-28",
       "normalization": "markdown-v1",
-      "sha256": "de1a6433e061ed1cd7fb0e5ae48c2083b087713e3082aa753c5a3d8d498f8d08",
-      "reviewedAt": "2026-12-23T15:31:51Z",
-      "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
+      "sha256": "88c5261f651512b7ae8398b4188f3a9a13164a9bf90dea9341fc406bce8c564a",
+      "reviewedAt": "2026-12-28T00:00:00Z",
+      "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body. At this review the page no longer says that Read refuses directories (CC-26), and it lists the commands whose exit code 1 is a valid result as bullets, the same set as before (X-10@claude)."
     }
   },
   "claims": [
@@ -224,13 +224,13 @@
         },
         {
           "artifact": "claude-docs-managed-settings",
-          "locator": "Managed settings drop-in directory",
+          "locator": "Split a file-based policy across teams",
           "quote": "Claude Code merges `managed-settings.json` first, then every `*.json` file in the directory in alphabetical order."
         }
       ],
       "limits": "The user settings file that could set the variable sits in the folder the variable selects, and the docs do not say where Claude reads that env block from. The docs say the settings value applies 'in most sessions' without listing the exceptions on these pages. Admin sources other than the managed settings files (macOS managed preferences, Windows registry policy, server-managed settings) can also carry env. The evidence does not show whether skills/ and commands/ move too, beyond 'all settings, session history, and plugins'.",
       "verification": "test",
-      "reviewedAt": "2026-12-25T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-2",
@@ -270,7 +270,7 @@
       ],
       "limits": "The docs do not say whether YAML frontmatter in a CLAUDE.md is stripped, nor whether the managed file comes before managed claudeMd (read here as so).",
       "verification": "test",
-      "reviewedAt": "2026-12-26T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-3",
@@ -290,7 +290,7 @@
       ],
       "limits": "The recursion sentence appears under project rules, and the docs do not repeat it for ~/.claude/rules. Symlinked rule dirs are supported upstream.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-4",
@@ -355,7 +355,7 @@
       ],
       "limits": "The docs name only CLAUDE.md and CLAUDE.local.md among a subdirectory's files that load on demand, and do not say whether a subdirectory's .claude/CLAUDE.md loads (read here as no). They do not fix where .claude/CLAUDE.md sits relative to CLAUDE.local.md within one directory, whether a file deep in a subdirectory loads the CLAUDE.md of every directory above it (read here as yes, top directory first), the wording of the size note, or which model ids the limit's model names cover (read here as ids containing claude-opus-4-6 or claude-sonnet-4-6). A Bash view is read as counting when it prints some of the file's text, the condition the docs give for the read-before-edit check. The Claude Code binary is compiled bytecode, so the nested-memory code could not be read.",
       "verification": "test",
-      "reviewedAt": "2026-12-26T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-5",
@@ -380,7 +380,7 @@
       ],
       "limits": "The docs do not say how rules in a parent dir's .claude/rules are ordered against the cwd's.",
       "verification": "test",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-6",
@@ -405,7 +405,7 @@
       ],
       "limits": "Glob semantics are covered under X-4@claude. Invalid YAML makes Claude ignore the frontmatter and treat the rule as always-on.",
       "verification": "test",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-7",
@@ -420,7 +420,7 @@
       ],
       "limits": "Rule descriptions have no upstream meaning.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-8",
@@ -475,7 +475,7 @@
       ],
       "limits": "The config keys are recovered from binary strings: the docs do not say that hasClaudeMdExternalIncludesWarningShown true with approval false records a decline (read here as so), nor which projects entry Claude reads (read here as the working directory's, else its repository root's).",
       "verification": "test",
-      "reviewedAt": "2026-12-26T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-9",
@@ -544,13 +544,13 @@
         },
         {
           "artifact": "claude-docs-managed-settings",
-          "locator": "line 115",
+          "locator": "Where each mechanism stores the policy, File-based (line 125)",
           "quote": "**File-based**: `managed-settings.json`, an optional `managed-settings.d/` directory, and `managed-mcp.json` in the system directory: `/Library/Application Support/ClaudeCode/` on macOS, `/etc/claude-code/` on Linux and WSL"
         }
       ],
       "limits": "The local file stays next to .claude/settings.json outside git, when the repo root is $HOME, on Windows, or when ownership differs. MDM and server-managed settings cannot be read from disk portably.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-14",
@@ -570,7 +570,7 @@
       ],
       "limits": "With the CC-13 file set (user, cwd project, root local) a plain last-wins order would match.",
       "verification": "test",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-15",
@@ -595,7 +595,7 @@
       ],
       "limits": "A handler with no type is reported invalid and does not run. The docs mark type as required but do not show what Claude does with a handler that omits it, nor how it shows the status messages of several hooks that run at once.",
       "verification": "test",
-      "reviewedAt": "2026-12-26T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-16",
@@ -615,7 +615,7 @@
       ],
       "limits": "PostToolBatch and PostModelSwitch have plausible Pi analogues (turn_end, model change) that are not checked here.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-17",
@@ -647,7 +647,7 @@
       ],
       "limits": "Users on Claude Code older than 2.1.335 have no Interrupt event. Both events ignore hook output except terminalSequence.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-18",
@@ -667,7 +667,7 @@
       ],
       "limits": "Upstream, a Bash matcher also matches Monitor commands on PreToolUse, which has no Pi analogue.",
       "verification": "test",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-19",
@@ -693,7 +693,7 @@
       ],
       "limits": "The binary string shows only that the name is recognised somewhere (probably permission-rule aliasing), not that a tool exists.",
       "verification": "test",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-20",
@@ -753,7 +753,7 @@
       ],
       "limits": "The docs call the filter best-effort. An if rule is read as an allow rule, as its dir/** depth is: a lone ! path pattern carves nothing out and so selects nothing, and a tool-name glob counts only after a glob-free mcp__<server>__ prefix. Whether Claude applies deny-rule tool-name globs to if is not stated.",
       "verification": "test",
-      "reviewedAt": "2026-12-26T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-21",
@@ -774,7 +774,7 @@
       ],
       "limits": "Pi seconds are converted to ms correctly (PI-21). Claude caps values above the maximum instead of rejecting them.",
       "verification": "test",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-22",
@@ -800,7 +800,7 @@
       ],
       "limits": "rosetta resolves Pi's path (expanding ~, file:// URLs and relative paths against the session cwd) before the hook sees file_path. pages and allow_large have no Pi counterpart, so a hook can set them only to false.",
       "verification": "test",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-23",
@@ -821,7 +821,7 @@
       ],
       "limits": "A Pi edit call can carry several edits; each becomes its own Edit view with replace_all false, and a hook can change file_path only when the call has one edit. A call with no edits produces no Edit view.",
       "verification": "test",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-24",
@@ -864,11 +864,11 @@
       ],
       "limits": "There is no Claude counterpart to Pi's `literal`. On most Unix setups a Claude-native hook author never sees Grep/Glob, so hooks that match Bash for searches won't fire on Pi grep/find.",
       "verification": "test",
-      "reviewedAt": "2026-12-23T15:31:51Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-26",
-      "claim": "find\u2192Glob {pattern, path} matches the current Glob tool (absent by default on Unix native builds). There is no LS tool: Claude lists directories with Bash `ls`, and Read does not read directories.",
+      "claim": "find\u2192Glob {pattern, path} matches the current Glob tool (absent by default on Unix native builds). There is no LS tool: the tool list has none, and `ls` runs through the Bash tool, where it is one of the built-in read-only commands.",
       "status": "supported",
       "evidence": [
         {
@@ -879,8 +879,13 @@
         },
         {
           "artifact": "claude-docs-tools-reference",
-          "locator": "Read tool behavior (line 581)",
-          "quote": "Read only reads files, not directories. Claude lists directory contents with a shell command such as `ls`."
+          "locator": "Tools available to Claude, table, Read row",
+          "quote": "| `Read` | Reads the contents of files."
+        },
+        {
+          "artifact": "claude-docs-permissions",
+          "locator": "Read-only commands",
+          "quote": "A built-in set of read-only Bash commands can run without a prompt on paths in your [working directories](#working-directories). The set includes `ls`, `cat`, `echo`, `pwd`, `head`, `tail`, `grep`, `find`, `wc`, `which`, `diff`, `stat`, `du`, `cd`, and read-only forms of `git`."
         },
         {
           "artifact": "claude-code-repo",
@@ -889,9 +894,9 @@
           "quote": "- Renamed tools for consistency: LSTool -> LS, View -> Read, etc."
         }
       ],
-      "limits": "The current tool list (tools-reference table and sdk-tools.d.ts) has no LS.",
+      "limits": "The current tool list (tools-reference table and sdk-tools.d.ts) has no LS. The tools reference no longer says that Read refuses directories or that Claude lists directories with `ls`: it describes Read only as reading files, images, PDFs and notebooks, so what Read does with a directory path is not established here.",
       "verification": "test",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-27",
@@ -931,7 +936,7 @@
       ],
       "limits": "The docs do not list exactly which events get permission_mode, or which events besides PreToolUse, PostToolUse, Stop and SubagentStop count as having a tool-use context for effort. A null transcript_path is outside Claude's contract.",
       "verification": "test",
-      "reviewedAt": "2026-12-25T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-28",
@@ -961,7 +966,7 @@
       ],
       "limits": "The docs name examples ('events such as'), not the full list: whether PostToolUseFailure, UserPromptSubmit, StopFailure, Interrupt, PreCompact, PostCompact or SessionEnd input carries model or context_window is unknown. The JSON examples in the event sections omit both fields. SessionStart may also carry agent_type, session_title and resume-cost fields, which are optional.",
       "verification": "test",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-29",
@@ -981,7 +986,7 @@
       ],
       "limits": "Pi toolCallIds are not toolu_-prefixed. The docs do not state the format.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-30",
@@ -1030,7 +1035,7 @@
       ],
       "limits": "The number of context lines in Claude's structuredPatch hunks and the size above which originalFile is null are not documented. gitDiff is not reproduced.",
       "verification": "test",
-      "reviewedAt": "2026-12-26T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-31",
@@ -1055,7 +1060,7 @@
       ],
       "limits": "Pi's error text for bash may not start with 'Exit code N'. The docs do not say which aborts other than a cancellation reach the hook.",
       "verification": "test",
-      "reviewedAt": "2026-12-25T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-32",
@@ -1085,7 +1090,7 @@
       ],
       "limits": "Pi may not expose the compaction summary or the API error class directly. Mapping a Pi error to the Claude error vocabulary is a heuristic.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-33",
@@ -1110,7 +1115,7 @@
       ],
       "limits": "Exit 2 on a non-blocking event (SessionStart, PostCompact, SessionEnd) only shows stderr to the user, and on StopFailure or Interrupt it is ignored.",
       "verification": "test",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-34",
@@ -1135,7 +1140,7 @@
       ],
       "limits": "Mapping PreCompact stdout onto Pi's customInstructions is not checked against Pi's API here.",
       "verification": "test",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-35",
@@ -1165,7 +1170,7 @@
       ],
       "limits": "The binary strings show the validation messages exist. Without running the binary they do not show whether a mismatched hookEventName drops the whole object or only hookSpecificOutput.",
       "verification": "test",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-36",
@@ -1180,7 +1185,7 @@
       ],
       "limits": "The docs do not say how several hooks' updatedInput values combine. They say nothing either way about updatedInput alongside deny, so ignoring it then is safe.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-37",
@@ -1205,7 +1210,7 @@
       ],
       "limits": "terminalSequence has no Pi analogue.",
       "verification": "test",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-38",
@@ -1231,7 +1236,7 @@
       ],
       "limits": "The object form must match the tool's output shape (e.g. a Bash {stdout: \"[redacted]\"} redaction).",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-39",
@@ -1246,7 +1251,7 @@
       ],
       "limits": "ctx.abort() is an approximation of 'ends its turn after the hook runs'.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-40",
@@ -1271,7 +1276,7 @@
       ],
       "limits": "Stop does not run on user interrupts. On structured-output completion Stop runs, but the turn can end even if the hook blocks or returns additionalContext; Pi has no structured-output completion.",
       "verification": "test",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-41",
@@ -1291,7 +1296,7 @@
       ],
       "limits": "The docs say nothing specific about whether continue:false on UserPromptSubmit drops the prompt, beyond 'ends its turn'. suppressOriginalPrompt and sessionTitle have no Pi analogue.",
       "verification": "test",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-42",
@@ -1316,7 +1321,7 @@
       ],
       "limits": "Never cancelling overflow compaction is a reasonable Pi-side safety choice, but it is not Claude's behaviour.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-43",
@@ -1346,7 +1351,7 @@
       ],
       "limits": "See X-22@claude for the SessionEnd budget.",
       "verification": "test",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-44",
@@ -1386,7 +1391,7 @@
       ],
       "limits": "Pi has no built-in mechanism to apply CLAUDE_ENV_FILE exports to later bash calls, or to set CLAUDE_EFFORT in its bash tool's subprocesses.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-25T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-45",
@@ -1411,7 +1416,7 @@
       ],
       "limits": "The hash algorithm for long names is undocumented. `-` also encodes `/`, `.` and `_`, so /a/b-c and /a/b/c map to the same directory name.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:31:51Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-46",
@@ -1426,7 +1431,7 @@
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:31:51Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-47",
@@ -1446,7 +1451,7 @@
       ],
       "limits": "No primary source establishes sessionId, cwd, type:\"user\" or message.content. Static strings show the names exist in the binary, not how records are written.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-48",
@@ -1563,7 +1568,7 @@
       ],
       "limits": "This counts toward the 8-continuation cap under the same rules.",
       "verification": "test",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-52",
@@ -1583,7 +1588,7 @@
       ],
       "limits": "The exact moment of the stop (after the tool runs versus before) is described only loosely.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-53",
@@ -1598,7 +1603,7 @@
       ],
       "limits": "",
       "verification": "test",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-54",
@@ -1628,7 +1633,7 @@
       ],
       "limits": "The docs name the HTTP status only for server_error (529). Which other statuses, provider error types or stop reasons Claude maps to each type, including whether a 404 or an unknown model is model_not_found and whether a reply cut off at the output limit is max_output_tokens, is not documented. Pi's error details for the settle event are not checked here.",
       "verification": "test",
-      "reviewedAt": "2026-12-25T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-55",
@@ -1643,7 +1648,7 @@
       ],
       "limits": "Pi does not say who aborted, so \"user\"/\"stop\" is an approximation.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-56",
@@ -1663,7 +1668,7 @@
       ],
       "limits": "Whether Pi lets an extension add compaction instructions or read the summary is not checked here.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-57",
@@ -1683,7 +1688,7 @@
       ],
       "limits": "The plugin install layout and enabledPlugins resolution were not verified in this pass. Emulating skill-scoped hooks would need Pi skill activation events.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-58",
@@ -1698,7 +1703,7 @@
       ],
       "limits": "Pi's own loader decides AGENTS.md handling.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-59",
@@ -1713,7 +1718,7 @@
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-60",
@@ -1758,7 +1763,7 @@
       ],
       "limits": "The docs do not say whether hidden files and folders or symlinked folders are scanned, which `.claude/agents/` counts outside a repository, or how a user folder that is also a project folder ranks. `--add-dir` folders and `--agents` JSON have no counterpart in Pi.",
       "verification": "test",
-      "reviewedAt": "2026-12-27T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-61",
@@ -1813,7 +1818,7 @@
       ],
       "limits": "Which of two same-named files in one folder loads is not documented. The docs do not say whether an empty description counts as missing.",
       "verification": "test",
-      "reviewedAt": "2026-12-27T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-62",
@@ -1858,7 +1863,7 @@
       ],
       "limits": "When no `tools` entry resolves, Claude Code usually refuses to launch the subagent; the docs do not list every name it resolves. How a `tools` entry with a specifier other than `Agent(...)` is read is not documented.",
       "verification": "test",
-      "reviewedAt": "2026-12-27T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-63",
@@ -1923,7 +1928,7 @@
       ],
       "limits": "Model IDs are read from the vendor's model names (Opus 5.6 as `claude-opus-5-6`); the binary holds those IDs but its alias table could not be read statically. Other providers, organization restrictions and `availableModels` change what an alias selects. Spellings of the force variable other than `1` are not checked.",
       "verification": "test",
-      "reviewedAt": "2026-12-27T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-64",
@@ -1948,7 +1953,7 @@
       ],
       "limits": "What the field does when `CLAUDE_CODE_EFFORT_LEVEL` is `auto` or `unset` is not documented for subagents.",
       "verification": "test",
-      "reviewedAt": "2026-12-27T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-65",
@@ -1983,7 +1988,7 @@
       ],
       "limits": "The table is read from the docs; the per-field semantics beyond the quoted sentences are not restated here.",
       "verification": "test",
-      "reviewedAt": "2026-12-27T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-66",
@@ -2003,7 +2008,7 @@
       ],
       "limits": "`Agent(model:...)` and `Agent(isolation:...)` rules gate the parameters of one Agent call rather than a definition. `--disallowedTools` has no counterpart in Pi.",
       "verification": "test",
-      "reviewedAt": "2026-12-27T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-1@claude",
@@ -2048,7 +2053,7 @@
       ],
       "limits": "Commands' parent-dir scanning is undocumented.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-3@claude",
@@ -2068,7 +2073,7 @@
       ],
       "limits": "Rule frontmatter is parsed with the yaml library; when it does not parse, the rule applies as if it had no paths, as in Claude. Skill frontmatter is parsed by Pi when it loads the skill.",
       "verification": "test",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-4@claude",
@@ -2093,7 +2098,7 @@
       ],
       "limits": "The docs don't say how `src/components/*.tsx` is anchored beyond 'directly in the base directory's src/components/'.",
       "verification": "test",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-5@claude",
@@ -2113,7 +2118,7 @@
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-8@claude",
@@ -2217,13 +2222,13 @@
         },
         {
           "artifact": "claude-docs-tools-reference",
-          "locator": "Bash tool behavior, exit codes",
-          "quote": "A command that exits 1 counts as a valid result for the Bash tool only when Claude Code recognizes exit code 1 as a benign outcome for that command: `grep`, `rg`, `egrep`, `fgrep`, `find`, `diff`, `test`, and `[`, plus `git diff` and `git grep`."
+          "locator": "Bash tool behavior, Output limits",
+          "quote": "A command that exits 0 is a valid result. In the Bash tool, exit code 1 can count as valid only for these commands:\n\n* `grep`, `rg`, `egrep`, `fgrep`, and `git grep`\n* `find`\n* `diff` and `git diff`\n* `test` and `[`"
         }
       ],
       "limits": "Pi's own template semantics are not checked here. The docs do not say whether arguments are substituted before injected commands run (read here as before), whether the injected output keeps its trailing newline (read here as trimmed), or which subcommand's exit code 1 counts as benign (read here as the last one).",
       "verification": "test",
-      "reviewedAt": "2026-12-26T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-11@claude",
@@ -2243,7 +2248,7 @@
       ],
       "limits": "Pi's trust model differs. Gating only project files is a defensible policy, but it is not Claude's.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-12@claude",
@@ -2263,7 +2268,7 @@
       ],
       "limits": "The docs do not say whether Claude rejects or ignores a flat entry.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-13@claude",
@@ -2278,7 +2283,7 @@
       ],
       "limits": "commandWindows may come from another harness. This entry verifies only that Claude doesn't define it.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-14@claude",
@@ -2298,7 +2303,7 @@
       ],
       "limits": "The docs list three placeholders by name. Whether other ${VAR} are left literal in exec form is implied but not stated outright.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-15@claude",
@@ -2323,7 +2328,7 @@
       ],
       "limits": "The kill signal and process-group handling are not documented, nor the wording around the saved file's path and preview.",
       "verification": "test",
-      "reviewedAt": "2026-12-26T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-16@claude",
@@ -2338,7 +2343,7 @@
       ],
       "limits": "rosetta sets CLAUDE_PROJECT_DIR to the real path of the directory the Pi session started in. Whether Claude resolves symlinks in this value is not documented.",
       "verification": "test",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-17@claude",
@@ -2353,7 +2358,7 @@
       ],
       "limits": "The docs don't say whether 'same handler' means command+args only or the whole object (matcher, timeout, if).",
       "verification": "test",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-18@claude",
@@ -2368,7 +2373,7 @@
       ],
       "limits": "PreModelSwitch is described as sequential, but it is not mapped.",
       "verification": "test",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-19@claude",
@@ -2393,7 +2398,7 @@
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-20@claude",
@@ -2429,7 +2434,7 @@
       ],
       "limits": "Since v2.1.309 the docs no longer restrict this to hooks that do not set shell to powershell, so it is read as covering every shell-form hook.",
       "verification": "test",
-      "reviewedAt": "2026-12-26T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-21@claude",
@@ -2464,7 +2469,7 @@
       ],
       "limits": "",
       "verification": "test",
-      "reviewedAt": "2026-12-26T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-22@claude",
@@ -2479,7 +2484,7 @@
       ],
       "limits": "Pi's shutdown latency tolerance is not checked here.",
       "verification": "test",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-23@claude",
@@ -2494,7 +2499,7 @@
       ],
       "limits": "",
       "verification": "test",
-      "reviewedAt": "2026-12-25T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-24@claude",
@@ -2509,7 +2514,7 @@
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-25@claude",
@@ -2529,7 +2534,7 @@
       ],
       "limits": "The docs do not say which hook, if any, runs when a turn ends by a failure that is not an API error, or whether a credential or provider failure found before the request is sent counts as an API error. Because of the first gap, rosetta fires neither Stop nor StopFailure for a failure Pi's agent loop throws outside the model request.",
       "verification": "test",
-      "reviewedAt": "2026-12-25T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-26@claude",
@@ -2549,7 +2554,7 @@
       ],
       "limits": "Pi reload\u2192resume is a judgement call.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-27@claude",
@@ -2564,7 +2569,7 @@
       ],
       "limits": "Pi has no logout. Mapping quit to prompt_input_exit is plausible but approximate.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-28@claude",
@@ -2579,7 +2584,7 @@
       ],
       "limits": "Never cancelling overflow is a safety divergence (CC-42).",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-29@claude",
@@ -2594,7 +2599,7 @@
       ],
       "limits": "",
       "verification": "test",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-30@claude",
@@ -2614,7 +2619,7 @@
       ],
       "limits": "The docs name the HTTP status behind an error type only for server_error (529); the other types are named without the status, provider error type or stop reason behind them.",
       "verification": "test",
-      "reviewedAt": "2026-12-25T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-31@claude",
@@ -2629,7 +2634,7 @@
       ],
       "limits": "Pi may not expose which server an extension tool came from.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-32@claude",
@@ -2644,7 +2649,7 @@
       ],
       "limits": "Some Claude fields have no Pi equivalent.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-33@claude",
@@ -2659,7 +2664,7 @@
       ],
       "limits": "These rules are documented only for Claude. Async hooks follow separate one-line rules.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T15:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "CC-67",
@@ -2694,7 +2699,7 @@
       ],
       "limits": "The binary gives the heading and a tools fragment; the full entry layout `- name: description (Tools: ...)` is not established by these strings.",
       "verification": "test",
-      "reviewedAt": "2026-12-27T21:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     }
   ]
 }

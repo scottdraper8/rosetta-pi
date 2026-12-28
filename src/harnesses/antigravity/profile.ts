@@ -4,7 +4,7 @@ import type { BindingRole, Moment } from "../types.js";
 export const target = {
   product: "Antigravity CLI (agy)",
   version: "1.6.4",
-  docsRetrieved: "2026-12-27",
+  docsRetrieved: "2026-12-28",
 } as const;
 
 export const HOME = {
@@ -550,12 +550,14 @@ export const REPLY = {
   stop: {
     decision: "decision",
     reason: "reason",
-    decisions: { stop: "none", continue: "continue", block: "continue" },
+    continue: "continue",
+    continueReason: "Continue working.",
   },
   steps: {
     injectSteps: "injectSteps",
     terminationBehavior: "terminationBehavior",
     terminate: "terminate",
+    forceContinue: "force_continue",
     systemMessage: "systemMessage",
     userMessage: "userMessage",
     ephemeralMessage: "ephemeralMessage",

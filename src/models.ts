@@ -3,7 +3,7 @@ import type { AgentModel } from "./harnesses/types.js";
 export const MODEL_IDS = {
   claims: ["PI-48"],
   vendorPrefix: /^(?:[a-z]+\.)+(?=[a-z])/,
-  suffixes: [/:batch$/, /-batch$/, /-v\d+:\d+$/, /-\d{8}$/],
+  suffixes: [/:batch$/, /-batch$/, /-v\d+(?::\d+)?$/, /-\d{8}$/],
   versionDot: /(\d)\.(?=\d)/g,
 } as const;
 

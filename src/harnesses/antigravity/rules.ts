@@ -194,7 +194,7 @@ function contextSource(
     diagnostics.push(
       diagnostic("invalid", path, undefined, `frontmatter does not parse: ${front.error}`),
     );
-  const body = front.body.trim();
+  const body = (front.error === undefined ? front.body : text).trim();
   if (!body) return undefined;
   let description: string | undefined;
   for (const key of CONTEXT.descriptionKeys) {

@@ -70,11 +70,11 @@
     "grok-unified-installer": {
       "kind": "docs",
       "url": "https://x.ai/cli/unified/install.sh",
-      "retrieved": "2026-12-23",
+      "retrieved": "2026-12-28",
       "normalization": "markdown-v1",
-      "sha256": "c944cdde8b1882cc471005469f270c45e55a269b8a9aa47adc38ed1c0db4ad19",
-      "reviewedAt": "2026-12-23T15:40:00Z",
-      "reviewNote": "Grok unified installer, read as text and not run; its comment states what the unified build installs. The only change since the previous review is the message shown when a Cursor CLI handover file is left behind. x.ai/cli/stable still names 1.0.116 and x.ai/cli/unified/latest 2.0.25."
+      "sha256": "5e50eb9741f8bc7de19e094d5c80267a73ded07796a8f676f1eddc838b85fc20",
+      "reviewedAt": "2026-12-28T00:00:00Z",
+      "reviewNote": "Grok unified installer, read as text and not run; its comment states what the unified build installs. Since the previous review it reads the Cursor CLI's switch record (grok-switch.json) and leaves grok and agent alone while that switch is pending or active. x.ai/cli/stable still names 1.0.116 and x.ai/cli/unified/latest 2.0.25."
     }
   },
   "claims": [
@@ -911,7 +911,7 @@
         },
         {
           "artifact": "grok-unified-installer",
-          "locator": "install.sh line 5, 573-579",
+          "locator": "install.sh line 5",
           "quote": "# Installs the unified build (agent-host, grok with its agent-host daemon embedded) from a public"
         },
         {
@@ -927,7 +927,7 @@
       ],
       "limits": "Legacy 1.0.116 integrity rests only on TLS + Apple code signature (no published checksum). Neither binary was executed. The unified build's agent harness bundle (GROK_AGENT_HOST_BUNDLE) is downloaded separately and was not obtained. The grok.com changelog page cited at capture (HTML, over the watch's 512 KiB response cap) and the published agent-host .sha256 file are not ledger artifacts; the agent-host artifact's sha256 equals that published checksum.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:40:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "GK-36",

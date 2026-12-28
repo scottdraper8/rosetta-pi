@@ -882,6 +882,88 @@ export const mutants: readonly Mutant[] = [
     mustFail: [{ file: "tests/e2e/antigravity-overwrite.test.ts", title: "AG-30:" }],
   },
   {
+    name: "ag-stop-block-continues",
+    claims: ["AG-32"],
+    change: {
+      kind: "needle",
+      file: "harnesses/antigravity/hooks.ts",
+      find: "if (fields[r.decision] !== r.continue) return empty;",
+      replace:
+        'if (fields[r.decision] !== r.continue && fields[r.decision] !== "block") return empty;',
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/stop-continuation.test.ts",
+        title: "AG-32: an Antigravity Stop hook's block decision lets the run end",
+      },
+    ],
+  },
+  {
+    name: "ag-stop-reason-dropped",
+    claims: ["AG-32"],
+    change: {
+      kind: "needle",
+      file: "harnesses/antigravity/hooks.ts",
+      find: "continueWith: stringField(fields, r.reason) || r.continueReason",
+      replace: "continueWith: r.continueReason",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/stop-continuation.test.ts",
+        title:
+          "AG-32: an Antigravity Stop hook's continue decision continues the run with its reason",
+      },
+    ],
+  },
+  {
+    name: "ag-force-continue-ignored",
+    claims: ["AG-51"],
+    change: {
+      kind: "needle",
+      file: "harnesses/antigravity/hooks.ts",
+      find: "if (behavior === REPLY.steps.forceContinue)",
+      replace: 'if (behavior === "")',
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/stop-continuation.test.ts",
+        title: "AG-51 X-29@antigravity: an Antigravity PostInvocation hook's force_continue",
+      },
+    ],
+  },
+  {
+    name: "engine-turn-continue-kept",
+    claims: ["AG-51"],
+    change: {
+      kind: "needle",
+      file: "hooks/engine.ts",
+      find: "    lastTurnContinue = results.filter(",
+      replace: "    lastTurnContinue = [...lastTurnContinue, ...results].filter(",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/stop-continuation.test.ts",
+        title: "AG-51 X-29@antigravity: an Antigravity PostInvocation hook's force_continue",
+      },
+    ],
+  },
+  {
+    name: "ag-context-malformed-stripped",
+    claims: ["AG-2"],
+    change: {
+      kind: "needle",
+      file: "harnesses/antigravity/rules.ts",
+      find: "const body = (front.error === undefined ? front.body : text).trim();",
+      replace: "const body = front.body.trim();",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/rules.test.ts",
+        title: "AG-2: a global GEMINI.md whose frontmatter does not parse",
+      },
+    ],
+  },
+  {
     name: "ag-overwrite-keys-reversed",
     claims: ["AG-30"],
     change: {
@@ -1780,6 +1862,26 @@ export const mutants: readonly Mutant[] = [
       {
         file: "tests/e2e/subagents.test.ts",
         title: "PI-46 PI-48 CC-63 CX-37 GK-41 AG-60: each harness's model is resolved",
+      },
+    ],
+  },
+  {
+    name: "agent-model-dateless-revision",
+    claims: ["PI-48"],
+    change: {
+      kind: "needle",
+      file: "models.ts",
+      find: "/-v\\d+(?::\\d+)?$/",
+      replace: "/-v\\d+:\\d+$/",
+    },
+    mustFail: [
+      {
+        file: "tests/unit/model-ids.test.ts",
+        title: "PI-48: the ids Pi's own registry gives one Claude model",
+      },
+      {
+        file: "tests/unit/model-ids.test.ts",
+        title: "PI-48: every Claude model id Pi lists",
       },
     ],
   },

@@ -80,3 +80,60 @@ test("X-29@antigravity AG-32: an Antigravity Stop hook returning continue is cap
   const session = await run(texts(20));
   assert.equal(session.faux.state.callCount, 11, "the first answer plus ten continuations");
 });
+
+test("AG-32: an Antigravity Stop hook's continue decision continues the run with its reason (oracle: Antigravity hooks docs, Stop)", async () => {
+  const stop = recorder.script("antigravity-stop-reason", {
+    stdout: JSON.stringify({ decision: "continue", reason: "Not done yet" }),
+  });
+  env.write(
+    antigravityFile,
+    json({ loop: { Stop: [{ type: "command", command: stop.command }] } }),
+  );
+  const session = await run(texts(20));
+  assert.ok(
+    session.observed.requests[1]?.some((message) => message.text.includes("Not done yet")),
+    "the continuation carried the reason",
+  );
+});
+
+for (const decision of ["stop", "block", "halt"]) {
+  test(`AG-32: an Antigravity Stop hook's ${decision} decision lets the run end (oracle: Antigravity hooks docs, Stop: any value other than continue allows the stop)`, async () => {
+    const stop = recorder.script(`antigravity-stop-${decision}`, {
+      stdout: JSON.stringify({ decision, reason: "x" }),
+    });
+    env.write(
+      antigravityFile,
+      json({ loop: { Stop: [{ type: "command", command: stop.command }] } }),
+    );
+    const session = await run(texts(20));
+    assert.equal(session.faux.state.callCount, 1);
+  });
+}
+
+test("AG-51 X-29@antigravity: an Antigravity PostInvocation hook's force_continue continues a run that would end, up to 10 consecutive continuations, and does nothing after a tool call (oracle: Antigravity hooks docs, PostInvocation terminationBehavior)", async () => {
+  const post = recorder.script("antigravity-post-force", {
+    stdout: JSON.stringify({ terminationBehavior: "force_continue" }),
+  });
+  env.write(
+    antigravityFile,
+    json({ loop: { PostInvocation: [{ type: "command", command: post.command }] } }),
+  );
+  const session = await run([toolTurn("bash", { command: "true" }), ...texts(20)]);
+  assert.equal(
+    session.faux.state.callCount,
+    12,
+    "the tool turn, the answer, then ten forced continuations",
+  );
+});
+
+test("AG-51: an Antigravity PreInvocation hook's force_continue is not a PostInvocation behavior and changes nothing (oracle: Antigravity hooks docs, PreInvocation terminationBehavior)", async () => {
+  const pre = recorder.script("antigravity-pre-force", {
+    stdout: JSON.stringify({ terminationBehavior: "force_continue" }),
+  });
+  env.write(
+    antigravityFile,
+    json({ loop: { PreInvocation: [{ type: "command", command: pre.command }] } }),
+  );
+  const session = await run(texts(20));
+  assert.equal(session.faux.state.callCount, 1);
+});

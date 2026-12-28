@@ -213,6 +213,7 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
   const sessionContext = new Map<HarnessId, string[]>();
   let promptContext: string[] = [];
   let turnContext: string[] = [];
+  let lastTurnContinue: Awaited<ReturnType<typeof dispatch>> = [];
   const toolNotes = new Map<string, string[]>();
   const toolPrefixes = new Map<string, string[]>();
   const haltAfterTool = new Set<string>();
@@ -941,6 +942,9 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
         errorMessage: reply?.errorMessage,
       },
     });
+    lastTurnContinue = results.filter(
+      (result) => result.binding.role === "turn-gate" && result.continueWith.length > 0,
+    );
     for (const result of results) {
       if (result.binding.role === "turn-gate") turnContext.push(...result.context);
       if (result.binding.role !== "observe") halt(ctx, result);
@@ -1087,6 +1091,7 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
 
   pi.on("agent_start", () => {
     runAssistant = undefined;
+    lastTurnContinue = [];
     responseStatus = undefined;
     switching = false;
   });
@@ -1146,8 +1151,12 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
     const reasons: string[] = [];
     const bumps: Harness["id"][] = [];
     let halted = false;
+    const continuing = lastTurnContinue;
+    lastTurnContinue = [];
     for (const harness of harnesses) {
-      for (const result of results.filter((item) => item.harness.id === harness.id)) {
+      for (const result of [...results, ...continuing].filter(
+        (item) => item.harness.id === harness.id,
+      )) {
         if (result.halt) {
           halted = true;
           notify(
@@ -1156,7 +1165,7 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
             "warning",
           );
         }
-        if (result.binding.role !== "stop-gate") continue;
+        if (result.binding.role !== "stop-gate" && !continuing.includes(result)) continue;
         const wants = [
           ...result.continueWith,
           ...(result.block !== undefined ? [result.block] : []),

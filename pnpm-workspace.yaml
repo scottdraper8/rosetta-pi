@@ -15,4 +15,3 @@ allowBuilds:
   protobufjs@7.6.6: false
 overrides:
   katex@0.16.47: 0.18.2
-  semver@7.8.5: 7.8.6

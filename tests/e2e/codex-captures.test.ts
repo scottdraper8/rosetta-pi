@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { after, test } from "node:test";
 import { type CodexCapture, codexCapture, placeholders } from "../support/captures.ts";
 import { type CodexReplay, codexOnly, layOut, replayCodex } from "../support/codex-replay.ts";
@@ -234,8 +235,10 @@ test("CX-21 X-16@codex: hooks run in the session's working directory, a subfolde
   const added = (env: Record<string, string>, base: readonly string[]) =>
     Object.keys(env).filter((key) => !base.includes(key) && !shell.includes(key));
   for (const hook of capture.hooks) assert.deepEqual(added(hook.env, launched), [], hook.event);
+  const login = spawnSync(process.env.SHELL || "/bin/sh", ["-lc", "env"], { encoding: "utf8" });
+  const profile = [...login.stdout.matchAll(/^([A-Za-z_]\w*)=/gm)].map((match) => match[1] ?? "");
   for (const run of rosetta.runs)
-    assert.deepEqual(added(run.env, Object.keys(process.env)), [], run.event);
+    assert.deepEqual(added(run.env, [...Object.keys(process.env), ...profile]), [], run.event);
 });
 
 test("CX-7 CX-27: hooks.json and config.toml [hooks] in one layer both run, and rosetta reports Codex's warning about the two representations (oracle: codex 0.180.0 capture hooks-both-files)", async () => {

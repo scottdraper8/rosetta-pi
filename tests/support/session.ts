@@ -66,6 +66,8 @@ export interface TestSession {
   workingMessages: (string | undefined)[];
   widgets: Map<string, readonly string[]>;
   notifications: string[];
+  /** The session changes extension commands asked Pi for: shutdown, new and fork. */
+  sessionActions: string[];
   prompt(text: string): Promise<void>;
   end(): Promise<void>;
 }
@@ -209,20 +211,34 @@ export async function startSession(options: StartOptions): Promise<TestSession> 
       (message) => notifications.push(message),
     );
   }
-  if (options.mode === "print") {
-    const refuse = async () => {
-      throw new Error("not available in the test print mode");
-    };
-    bindings.mode = "print";
-    bindings.commandContextActions = {
-      waitForIdle: () => session.waitForIdle(),
-      newSession: refuse,
-      fork: refuse,
-      navigateTree: refuse,
-      switchSession: refuse,
-      reload: refuse,
-    };
-  }
+  const sessionActions: string[] = [];
+  const refuse = async () => {
+    throw new Error("not available in tests");
+  };
+  if (options.mode === "print") bindings.mode = "print";
+  bindings.shutdownHandler = () => {
+    sessionActions.push("shutdown");
+  };
+  bindings.commandContextActions = {
+    waitForIdle: () => session.waitForIdle(),
+    newSession:
+      options.mode === "print"
+        ? refuse
+        : async () => {
+            sessionActions.push("new");
+            return { cancelled: false };
+          },
+    fork:
+      options.mode === "print"
+        ? refuse
+        : async (entryId, forkOptions) => {
+            sessionActions.push(`fork ${entryId} ${forkOptions?.position ?? "before"}`);
+            return { cancelled: false };
+          },
+    navigateTree: refuse,
+    switchSession: refuse,
+    reload: refuse,
+  };
   await session.bindExtensions(bindings);
 
   return {
@@ -233,6 +249,7 @@ export async function startSession(options: StartOptions): Promise<TestSession> 
     workingMessages,
     widgets,
     notifications,
+    sessionActions,
     async prompt(text) {
       await session.prompt(text);
       if (options.mode !== "print") await session.waitForIdle();

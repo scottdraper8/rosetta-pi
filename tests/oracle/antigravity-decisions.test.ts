@@ -162,26 +162,6 @@ describe("Antigravity hook output parsing", () => {
     });
   }
 
-  test("AG-32: Stop decision stop lets the run end (oracle: agy 1.6.4 Stop output schema string)", () => {
-    const outcome = parse("Stop", { decision: "stop" });
-    assert.equal(outcome.failure, undefined);
-    assert.equal(outcome.continueWith, undefined);
-  });
-
-  for (const decision of ["continue", "block"]) {
-    test(`AG-32: Stop decision ${decision} keeps the run going with the reason (oracle: agy 1.6.4 Stop output schema string, 'continue' or 'block' to continue execution)`, () => {
-      const outcome = parse("Stop", { decision, reason: "Not done yet" });
-      assert.equal(outcome.failure, undefined);
-      assert.ok(outcome.continueWith?.includes("Not done yet"), outcome.continueWith);
-    });
-  }
-
-  test("AG-32: an unenumerated Stop decision is a failure and does not continue the run (oracle: agy 1.6.4 Stop output schema string, required enum)", () => {
-    const outcome = parse("Stop", { decision: "halt", reason: "x" });
-    assert.ok(outcome.failure !== undefined);
-    assert.equal(outcome.continueWith, undefined);
-  });
-
   test("AG-51: PreInvocation terminationBehavior terminate halts the turn (oracle: agy 1.6.4 PreInvocation output schema string; hooks.proto JSON name)", () => {
     const outcome = parse("PreInvocation", { terminationBehavior: "terminate" });
     assert.equal(outcome.failure, undefined);

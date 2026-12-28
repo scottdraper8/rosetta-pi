@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { rmSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { createTestEnv } from "../support/env.ts";
@@ -83,4 +84,21 @@ test("CC-6: a rule with paths does not load when a shell command changes a match
   assert.match(results[0]?.text ?? "", /app = 2/, "control: sed changed the file and printed");
   assert.equal(occurrences(results[0]?.text ?? "", "RULE-SED-5b2e"), 0);
   assert.equal(occurrences(results[1]?.text ?? "", "RULE-SED-5b2e"), 1);
+});
+
+test("AG-2: a global GEMINI.md whose frontmatter does not parse reaches the model unmodified, frontmatter included (oracle: Antigravity rules docs, YAML frontmatter and activation modes)", async () => {
+  const file = env.write(
+    join(env.home, ".gemini", "GEMINI.md"),
+    "---\ndescription: [unclosed\n---\nMarker GEMINI-BAD-5a1e: keep commits small.\n",
+  );
+  try {
+    const session = await startSession({ env, responses: [reply("ok")] });
+    await session.prompt("hello");
+    await session.end();
+    const system = session.observed.systemPrompts[0] ?? "";
+    assert.equal(occurrences(system, "GEMINI-BAD-5a1e"), 1);
+    assert.equal(occurrences(system, "description: [unclosed"), 1);
+  } finally {
+    rmSync(file, { force: true });
+  }
 });

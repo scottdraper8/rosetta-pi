@@ -328,10 +328,8 @@ function interpret(
     }
     case "Stop": {
       const r = REPLY.stop;
-      const effect = decision(fields, r.decision, r.decisions, "Stop");
-      const reason = stringField(fields, r.reason);
-      if (effect !== "continue") return empty;
-      return { ...empty, continueWith: reason ?? "Continue working." };
+      if (fields[r.decision] !== r.continue) return empty;
+      return { ...empty, continueWith: stringField(fields, r.reason) || r.continueReason };
     }
     case "SessionStart":
       return { ...empty, ...injected(fields) };
@@ -339,6 +337,8 @@ function interpret(
     case "PostInvocation": {
       const steps = injected(fields);
       const behavior = stringField(fields, REPLY.steps.terminationBehavior);
+      if (behavior === REPLY.steps.forceContinue)
+        return { ...empty, ...steps, continueWith: REPLY.stop.continueReason };
       if (behavior !== REPLY.steps.terminate) return { ...empty, ...steps };
       return {
         ...empty,

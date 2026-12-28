@@ -5,7 +5,7 @@ import type { BindingRole, Moment } from "../types.js";
 export const target = {
   product: "Claude Code",
   version: "2.1.358",
-  docsRetrieved: "2026-12-27",
+  docsRetrieved: "2026-12-28",
 } as const;
 
 export const HOME = {

@@ -15,7 +15,7 @@
   },
   "AG-2": {
     "disposition": "conforms",
-    "note": "The App and CLI list is used (the IDE-only list is a subset). Frontmatter is removed from the injected text; upstream handling of it is not established.",
+    "note": "The App and CLI list is used (the IDE-only list is a subset). Parsed frontmatter is removed from the injected text; frontmatter that does not parse is injected as written, with a diagnostic.",
     "sites": [
       {
         "file": "src/harnesses/antigravity/rules.ts",
@@ -539,7 +539,7 @@
   },
   "AG-32": {
     "disposition": "conforms",
-    "note": "continue and block continue the run with reason (\"Continue working.\" when the hook gives none); stop ends it; \"\" is unset; any other value is a failure.",
+    "note": "continue continues the run with reason (\"Continue working.\" when the hook gives none); any other decision, including stop, block, \"\" and a missing one, lets the run end.",
     "sites": [
       {
         "file": "src/harnesses/antigravity/hooks.ts",
@@ -799,7 +799,7 @@
   },
   "AG-51": {
     "disposition": "conforms",
-    "note": "injectSteps text reaches the model before its next request; errorMessage.userMessage is shown to the user; terminationBehavior \"terminate\" stops the run now. Context from PostInvocation reaches the next request of the run, if there is one.",
+    "note": "injectSteps text reaches the model before its next request; errorMessage.userMessage is shown to the user; terminationBehavior \"terminate\" stops the run now. Context from PostInvocation reaches the next request of the run, if there is one. PostInvocation \"force_continue\" on the run's last model response continues the run; after a response with tool calls the run continues anyway. Deliberate: forced continuations count toward the Stop hook continuation limit (X-29@antigravity), so a hook that always forces cannot loop forever.",
     "sites": [
       {
         "file": "src/harnesses/antigravity/hooks.ts",
@@ -947,7 +947,7 @@
   },
   "AG-60": {
     "disposition": "diverges",
-    "note": "disabled: true and subagent: false leave the agent out with a diagnostic; an unknown model tier or commandExecutionPolicy makes it invalid, as in agy. With excludeDefaultComponents: true the listed run_command, read_file, write_file, edit_file, grep_search, find_by_name and list_dir become Pi bash, read, write, edit, grep, find and ls, and nothing else. The tiers flash, pro and flash_lite become the newest Gemini model of the tier Pi knows (gemini-<version>-flash, gemini-<version>-pro or its preview, gemini-<version>-flash-lite) under google, google-vertex or a provider with credentials (PI-48); inherit keeps the parent's model. Deliberate: without excludeDefaultComponents the subagent keeps Pi's usual tools in place of Antigravity's default set, so a listed tool outside them, such as grep_search, is not added. Deliberate: Antigravity's service picks each tier's model, so rosetta takes the newest model of the tier that Pi knows. Not reproducible in Pi: listed tools Pi lacks, MCP tools, commandExecutionPolicy, mcpServers, skills, preloadSkills, plugins, rules, agents, hooks, the inherit* switches and hidden have no pi-subagentura setting and are listed as unsupported; Antigravity's default prompt sections, which excludeDefaultComponents drops, have no Pi counterpart; mainAgent selects a primary agent, which Pi does not have.",
+    "note": "disabled: true and subagent: false leave the agent out with a diagnostic; an unknown model tier or commandExecutionPolicy makes it invalid, as in agy. With excludeDefaultComponents: true the listed run_command, read_file, write_file, edit_file, grep_search, find_by_name and list_dir become Pi bash, read, write, edit, grep, find and ls, and nothing else. The tiers flash, pro and flash_lite become the newest Gemini model of the tier Pi knows (gemini-<version>-flash, gemini-<version>-pro or its preview, gemini-<version>-flash-lite) under google, google-vertex or a provider with credentials (PI-48); inherit keeps the parent's model. Deliberate: without excludeDefaultComponents the subagent keeps Pi's usual tools in place of Antigravity's default set, so a listed tool outside them, such as grep_search, is not added. Deliberate: Antigravity's service picks each tier's model, so rosetta takes the newest model of the tier that Pi knows. Not reproducible in Pi: listed tools Pi lacks, MCP tools, commandExecutionPolicy, mcpServers, skills, preloadSkills, plugins, rules, agents, hooks, the inherit* switches and hidden have no pi-subagentura setting and are listed as unsupported; Antigravity's default prompt sections and its send_message tool, which excludeDefaultComponents drops, have no Pi counterpart; mainAgent selects a primary agent, which Pi does not have.",
     "sites": [
       {
         "file": "src/harnesses/antigravity/agents.ts",

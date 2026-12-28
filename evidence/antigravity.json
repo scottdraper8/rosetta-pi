@@ -19,11 +19,11 @@
     "antigravity-docs-artifacts": {
       "kind": "docs",
       "url": "https://antigravity.google/docs/artifacts.md",
-      "retrieved": "2026-12-24",
+      "retrieved": "2026-12-28",
       "normalization": "markdown-v1",
-      "sha256": "e6ec0e27c51f12692b94865db0d0cabf2267c366ae566cc033b26f36122afbf6",
-      "reviewedAt": "2026-12-24T22:30:00Z",
-      "reviewNote": "Vendor documentation page fetched as markdown from /docs/artifacts.md, the target of the permanent redirect from /docs/cli/artifacts.md. It names implementation plans but no artifact file names. Every quote citing it is present in this body."
+      "sha256": "95240e7d21104f030f716daf44d9a8dc0f1340f75620ad492d279075762c1fe4",
+      "reviewedAt": "2026-12-28T00:00:00Z",
+      "reviewNote": "Vendor documentation page fetched as markdown from /docs/artifacts.md, the target of the permanent redirect from /docs/cli/artifacts.md, and read in full against AG-36. The page was rewritten (App, Mobile and CLI review surfaces, /artifact picker); it still names implementation plans but no artifact file names or storage layout. Every quote citing it is present in this body."
     },
     "antigravity-docs-build-plugins": {
       "kind": "docs",
@@ -55,11 +55,11 @@
     "antigravity-docs-commands-goal": {
       "kind": "docs",
       "url": "https://antigravity.google/docs/commands/goal.md",
-      "retrieved": "2026-12-24",
+      "retrieved": "2026-12-28",
       "normalization": "markdown-v1",
-      "sha256": "f12dd2171eaf6899c189ee56b72b8bbaa5050c52ccda00f715ae89692d7b562e",
-      "reviewedAt": "2026-12-24T22:30:00Z",
-      "reviewNote": "Vendor documentation page fetched as markdown and read in full against AG-38; every quote citing it is present in this body."
+      "sha256": "065dc2284b0edb34bdd2f511b53f92317e53aca3e0239280dd75b064932bcae8",
+      "reviewedAt": "2026-12-28T00:00:00Z",
+      "reviewNote": "Vendor documentation page fetched as markdown and read in full against AG-38; the page still describes goal state only through the Active, Completed and Cancelled statuses (no iteration cap, one active goal per conversation). Every quote citing it is present in this body."
     },
     "antigravity-docs-customization-discovery": {
       "kind": "docs",
@@ -73,11 +73,11 @@
     "antigravity-docs-hooks": {
       "kind": "docs",
       "url": "https://antigravity.google/docs/hooks.md",
-      "retrieved": "2026-12-24",
+      "retrieved": "2026-12-28",
       "normalization": "markdown-v1",
-      "sha256": "b5a2590570d64f8889a9212b370eb9b420436eea46473973369e9550bebc38ea",
-      "reviewedAt": "2026-12-24T22:30:00Z",
-      "reviewNote": "Vendor documentation page fetched as markdown. The common-fields rows and the PostToolUse result row no longer carry App or CLI version notes; the App section says workspace hooks.json is blocked in Restricted Mode until every project folder is trusted. Every quote citing it is present in this body."
+      "sha256": "38e135dab2840f7469e168c03dbfea2e4587a48396fdc9f5d34909f2fac745af",
+      "reviewedAt": "2026-12-28T00:00:00Z",
+      "reviewNote": "Vendor documentation page fetched as markdown and read in full; the page was restructured (lifecycle table, per-surface locations, tool list as single lines) and every citing quote was re-taken from this body. It now documents PostInvocation terminationBehavior \"force_continue\" (AG-51), says any Stop decision other than \"continue\" allows the stop and that reason is injected as a system message (AG-32), limits fail-closed behaviour to organization-required PreToolUse hooks (AG-27, X-20@antigravity), documents PostToolUse overwriteResult chaining, and lists browser_* only as a matcher example (AG-21)."
     },
     "antigravity-docs-ide-workflows": {
       "kind": "docs",
@@ -100,29 +100,29 @@
     "antigravity-docs-rules": {
       "kind": "docs",
       "url": "https://antigravity.google/docs/rules.md",
-      "retrieved": "2026-12-21",
+      "retrieved": "2026-12-28",
       "normalization": "markdown-v1",
-      "sha256": "43a95a0a0289337e9ec71be88c68a2d00d2fdafdc6092f16a7179e6580b49b2a",
-      "reviewedAt": "2026-12-21T12:00:00Z",
-      "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
+      "sha256": "898540da34ab79804f333c43a4e37d48183a92621171c57113219a8a0bdc8e46",
+      "reviewedAt": "2026-12-28T00:00:00Z",
+      "reviewNote": "Vendor documentation page fetched as markdown and read in full; the page was restructured and every citing quote was re-taken from this body. The IDE global-rule list now names the IDE and extensions, and the page now says missing or malformed AGENTS.md/GEMINI.md frontmatter fails open without modifying the rule content (AG-2). It also documents @ includes, a 24,000-byte per-file limit and a 20,000-token rules budget, which no claim covers."
     },
     "antigravity-docs-skills": {
       "kind": "docs",
       "url": "https://antigravity.google/docs/skills.md",
-      "retrieved": "2026-12-21",
+      "retrieved": "2026-12-28",
       "normalization": "markdown-v1",
-      "sha256": "805a8df24f363136ad47f193bbe94c5def674809f59a3f3763e27ec805e6d7d5",
-      "reviewedAt": "2026-12-21T12:00:00Z",
-      "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
+      "sha256": "283cfdd891fd3017d390f0b1a07fe09db335267edb2451e106211a4d95b809b5",
+      "reviewedAt": "2026-12-28T00:00:00Z",
+      "reviewNote": "Vendor documentation page fetched as markdown and read in full; the page was restructured and every citing quote was re-taken from this body. Skill roots, precedence and versioned packages match AG-9 and X-8@antigravity. It also documents an optional name defaulting to the folder name, disable-slash-command, and per-read, preloaded-body and customization-budget limits, which no claim covers."
     },
     "antigravity-docs-subagents": {
       "kind": "docs",
       "url": "https://antigravity.google/docs/subagents.md",
-      "retrieved": "2026-12-27",
+      "retrieved": "2026-12-28",
       "normalization": "markdown-v1",
-      "sha256": "6f90865254296178ca62023a932434050840fab5204e4f4ce5186a7dd85c4aa6",
-      "reviewedAt": "2026-12-27T12:00:00Z",
-      "reviewNote": "Vendor documentation page fetched as markdown and read in full against AG-59 and AG-60; every quote citing it is present in this body."
+      "sha256": "78464b84d7c3babf56cd804d468c48ed4d78454693915cfc6c5603a6dd218cce",
+      "reviewedAt": "2026-12-28T00:00:00Z",
+      "reviewNote": "Vendor documentation page fetched as markdown and read in full against AG-59 and AG-60; the location and frontmatter tables were rewritten and every citing quote was re-taken from this body. It now documents plugin agents, mainAgent (default true), that the default system prompt sections follow the Markdown body, and that excludeDefaultComponents also drops the auto-provisioned send_message tool."
     },
     "antigravity-docs-workspace-trust": {
       "kind": "docs",
@@ -162,23 +162,28 @@
     },
     {
       "id": "AG-2",
-      "claim": "Global always-on context files for the App and CLI are ~/.gemini/GEMINI.md, ~/.gemini/AGENTS.md, ~/.gemini/config/GEMINI.md and ~/.gemini/config/AGENTS.md. The standalone IDE lists only ~/.gemini/AGENTS.md and ~/.gemini/GEMINI.md. Frontmatter in these files is optional and supplies a description.",
+      "claim": "Global always-on context files for the App and CLI are ~/.gemini/GEMINI.md, ~/.gemini/AGENTS.md, ~/.gemini/config/GEMINI.md and ~/.gemini/config/AGENTS.md. The IDE and IDE extensions list only ~/.gemini/AGENTS.md and ~/.gemini/GEMINI.md. Frontmatter in these files is optional and supplies a description; missing or malformed frontmatter fails open without modifying the rule content.",
       "status": "supported",
       "evidence": [
         {
           "artifact": "antigravity-docs-rules",
-          "locator": "Global rules",
+          "locator": "Where rules are stored > Global rules",
           "quote": "**Standalone global files** (no frontmatter needed, always active): `~/.gemini/AGENTS.md`, `~/.gemini/GEMINI.md`, `~/.gemini/config/AGENTS.md`, or `~/.gemini/config/GEMINI.md`"
         },
         {
           "artifact": "antigravity-docs-rules",
           "locator": "YAML frontmatter and activation modes",
-          "quote": "**`AGENTS.md` and `GEMINI.md` don’t require frontmatter.** Antigravity keeps standalone `AGENTS.md` and `GEMINI.md` files continuously active (`always_on`)."
+          "quote": "**`AGENTS.md` and `GEMINI.md` don’t require frontmatter.** Antigravity keeps these standalone files continuously active (`always_on`)."
         },
         {
           "artifact": "antigravity-docs-rules",
-          "locator": "Antigravity IDE (rule locations)",
-          "quote": "*   **Global rules**: `~/.gemini/AGENTS.md`, `~/.gemini/GEMINI.md`, or `~/.gemini/config/rules/*.md`."
+          "locator": "YAML frontmatter and activation modes",
+          "quote": "Missing or malformed frontmatter fails open without modifying the rule content."
+        },
+        {
+          "artifact": "antigravity-docs-rules",
+          "locator": "Manage rules by surface > Antigravity IDE & Extensions",
+          "quote": "Antigravity IDE and extensions load directory-scoped workspace rules plus global rules from `~/.gemini/AGENTS.md`, `~/.gemini/GEMINI.md`, and `~/.gemini/config/rules/*.md`."
         },
         {
           "artifact": "agy-darwin-arm64",
@@ -187,9 +192,9 @@
           "quote": "101a617dc: add\tx1, x1, #0xe51 ; 0x1051c7e51 always_on"
         }
       ],
-      "limits": "The docs do not say whether the frontmatter block is removed from the injected text; that was not verified in code.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "limits": "The docs do not say whether a well-formed frontmatter block is removed from the injected text; that was not verified in code. \"Without modifying the rule content\" for malformed frontmatter is read as the file being injected unchanged, frontmatter lines included; the page does not spell that out.",
+      "verification": "test",
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "AG-3",
@@ -198,18 +203,23 @@
       "evidence": [
         {
           "artifact": "antigravity-docs-rules",
-          "locator": "Global rules",
+          "locator": "Where rules are stored > Global rules",
           "quote": "**Modular global rules** (YAML frontmatter required): `~/.gemini/config/rules/*.md`"
         },
         {
           "artifact": "antigravity-docs-rules",
-          "locator": "Flat directory scanning",
-          "quote": "**Flat directory scanning**: Antigravity scans only immediate `.md` children inside `.agents/rules/`"
+          "locator": "Where rules are stored > Flat directory scanning",
+          "quote": "Antigravity scans only immediate `.md` children inside `.agents/rules/` (such as `.agents/rules/typescript.md`)."
+        },
+        {
+          "artifact": "antigravity-docs-rules",
+          "locator": "Manage rules by surface > Antigravity CLI",
+          "quote": "*   **Plugin rules**: Automatically activates rules packaged inside installed [plugins](/docs/plugins) under `~/.gemini/config/plugins/<plugin-folder>/rules/`."
         }
       ],
       "limits": "Docs only.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "AG-4",
@@ -218,8 +228,8 @@
       "evidence": [
         {
           "artifact": "antigravity-docs-rules",
-          "locator": "Workspace rules",
-          "quote": "*   `<dir>/AGENTS.md` or `<dir>/GEMINI.md`\n*   `<dir>/.agents/AGENTS.md` or `<dir>/.agents/GEMINI.md`"
+          "locator": "Where rules are stored > Directory-scoped rules",
+          "quote": "*   `<dir>/AGENTS.md` or `<dir>/GEMINI.md` _(always active, no frontmatter required)_\n*   `<dir>/.agents/AGENTS.md` or `<dir>/.agents/GEMINI.md` _(always active, no frontmatter required)_"
         },
         {
           "artifact": "antigravity-docs-customization-discovery",
@@ -229,7 +239,7 @@
       ],
       "limits": "The docs do not say whether AGENTS.md and GEMINI.md inside .agent/, _agents/ or _agent/ are read; the folder-name list was not confirmed in code (the string '.agents/skills_agents/skills' appears in rodata).",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "AG-5",
@@ -238,8 +248,8 @@
       "evidence": [
         {
           "artifact": "antigravity-docs-rules",
-          "locator": "Workspace rules",
-          "quote": "*   `<dir>/.agents/rules/*.md` _(and legacy `<dir>/.agent/rules/*.md`)_"
+          "locator": "Where rules are stored > Directory-scoped rules",
+          "quote": "*   `<dir>/.agents/rules/*.md` _(YAML frontmatter required; legacy `<dir>/.agent/rules/*.md` is also supported)_"
         },
         {
           "artifact": "antigravity-docs-customization-discovery",
@@ -248,13 +258,18 @@
         },
         {
           "artifact": "antigravity-docs-rules",
-          "locator": "Flat directory scanning",
+          "locator": "Where rules are stored > Flat directory scanning",
           "quote": "Antigravity ignores files nested in subdirectories (such as `.agents/rules/frontend/react.md`) unless you explicitly register them in `.agents/rules.json`."
+        },
+        {
+          "artifact": "antigravity-docs-rules",
+          "locator": "Where rules are stored > Directory-scoped rules",
+          "quote": "Antigravity doesn’t load rules from subfolders below the workspace folder, even when the agent reads or edits files there."
         }
       ],
       "limits": "Docs only for the folder list.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "AG-6",
@@ -287,13 +302,13 @@
         },
         {
           "artifact": "antigravity-docs-rules",
-          "locator": "Missing frontmatter or invalid trigger",
-          "quote": "If a file in `.agents/rules/*.md` omits frontmatter or specifies an unrecognized `trigger` value (such as camelCase `alwaysOn` or `modelDecision`), Antigravity silently discards the rule."
+          "locator": "YAML frontmatter and activation modes > Missing frontmatter or invalid trigger",
+          "quote": "If a file in `.agents/rules/*.md` omits frontmatter or uses an unrecognized `trigger` value (such as camelCase `alwaysOn` or `modelDecision`), Antigravity silently discards the rule."
         }
       ],
       "limits": "Static reading of the parseRuleFile switch (length then byte comparison); not observed at runtime.",
       "verification": "test",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "AG-7",
@@ -325,7 +340,7 @@
         },
         {
           "artifact": "antigravity-docs-rules",
-          "locator": "Frontmatter keys",
+          "locator": "Supported frontmatter keys",
           "quote": "| `globs` _(or `glob`)_ | `string` | **Required** for `glob` | Comma-separated file glob patterns (for example, `\"*.py, *_test.py\"`)."
         },
         {
@@ -336,7 +351,7 @@
       ],
       "limits": "The list failure is inferred from the field type, not observed at runtime. What upstream does with trigger: glob and empty globs (dropped, inert or manual) is not established.",
       "verification": "test",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "AG-8",
@@ -346,7 +361,7 @@
         {
           "artifact": "antigravity-docs-rules",
           "locator": "YAML frontmatter and activation modes",
-          "quote": "You can optionally add a leading YAML frontmatter block with a `description` (or `summary` as a fallback) field"
+          "quote": "You can optionally add leading YAML frontmatter with a `description` (or `summary` as a fallback) so Antigravity displays a concise summary and uses it as fallback context if the rule is demoted under the 20,000-token rules budget."
         },
         {
           "artifact": "agy-darwin-arm64",
@@ -362,7 +377,7 @@
       ],
       "limits": "The internals of extractMarkdownRuleDescription were not decoded; the summary fallback for context files rests on the docs.",
       "verification": "test",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "AG-9",
@@ -371,13 +386,13 @@
       "evidence": [
         {
           "artifact": "antigravity-docs-skills",
-          "locator": "Skill locations",
-          "quote": "**Note**: Antigravity defaults to `.agents/skills`, but still maintains backward compatibility for `.agent/skills`."
+          "locator": "Where skills live",
+          "quote": "Antigravity also checks `.agents/skills/` in parent folders up to the repository root (including `.git` and non-colocated `.jj` repositories) and keeps backward compatibility for `.agent/skills/`."
         },
         {
           "artifact": "antigravity-docs-skills",
-          "locator": "Skill locations (IDE)",
-          "quote": "| `~/.gemini/config/skills/<skill-folder>/` | Global (all workspaces; legacy `~/.gemini/antigravity/skills/` is also supported) |"
+          "locator": "Invoke and manage skills by surface > Antigravity IDE",
+          "quote": "The standalone Antigravity IDE loads workspace skills from `<workspace-root>/.agents/skills/<skill-folder>/` and personal skills from `~/.gemini/config/skills/<skill-folder>/` (legacy `~/.gemini/antigravity/skills/` is also supported)."
         },
         {
           "artifact": "antigravity-docs-customization-discovery",
@@ -386,18 +401,38 @@
         },
         {
           "artifact": "antigravity-docs-skills",
-          "locator": "Skill locations",
-          "quote": "| `~/.agents/skills/<skill-folder>/` | Global (cross-tool Agent Skills location; all workspaces) |"
+          "locator": "Where skills live",
+          "quote": "| **Personal (cross-tool)** | `~/.agents/skills/<skill-folder>/` | Cross-tool Agent Skills location loaded across all workspaces. |"
         },
         {
           "artifact": "antigravity-docs-skills",
-          "locator": "Skill locations",
-          "quote": "Antigravity scans `skills/` one level deep, so each skill folder sits directly inside `skills/`."
+          "locator": "Where skills live",
+          "quote": "| **Personal (all workspaces)** | `~/.gemini/config/skills/<skill-folder>/` | Available across all projects in the Antigravity App, CLI, and IDE. Takes precedence over `~/.agents/skills/` when names match. |"
+        },
+        {
+          "artifact": "antigravity-docs-skills",
+          "locator": "Where skills live",
+          "quote": "Antigravity scans `skills/` one level deep, so place each skill folder directly inside `skills/`."
+        },
+        {
+          "artifact": "antigravity-docs-skills",
+          "locator": "Where skills live",
+          "quote": "| **Plugins** | `~/.gemini/config/plugins/<plugin-folder>/skills/` | Bundled inside installed [plugins](/docs/plugins). |"
+        },
+        {
+          "artifact": "antigravity-docs-skills",
+          "locator": "Where skills live",
+          "quote": "Versioned directories (`<package>/<version>/SKILL.md`, where `<version>` is a SemVer directory name such as `1.0.0` or `v2.1.0`) resolve the `stable` channel when defined or the highest SemVer version otherwise."
+        },
+        {
+          "artifact": "antigravity-docs-skills",
+          "locator": "Invoke and manage skills by surface > Antigravity CLI",
+          "quote": "In addition to the shared paths above, the CLI reads `~/.gemini/antigravity-cli/skills/` and `~/.gemini/skills/`, which the Antigravity App doesn’t read."
         }
       ],
       "limits": "Docs only.",
       "verification": "test",
-      "reviewedAt": "2026-12-26T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "AG-10",
@@ -436,7 +471,7 @@
       "evidence": [
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "Antigravity CLI hook locations",
+          "locator": "Where hooks are configured > Antigravity CLI",
           "quote": "*   **Workspace level**: `.agents/hooks.json` at your project root.\n*   **Global level**: `~/.gemini/config/hooks.json`. Hooks in `~/.gemini/antigravity-cli/settings.json` aren’t loaded."
         },
         {
@@ -458,7 +493,7 @@
       ],
       "limits": "Per-level discovery rests on the general customization-root rule plus GetJSONHookPaths joining hooks.json onto every aggregated root; the root list was not enumerated at runtime. hooks.json is taken to be plain JSON, without comments or trailing commas: jsonhook.ParseHooks was not seen calling hujson.Standardize, as the MCP loader does (AG-11), but its path was not traced to json.Unmarshal. Whether it drops a leading BOM is unknown.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "AG-13",
@@ -467,13 +502,13 @@
       "evidence": [
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "Hook spec fields",
+          "locator": "Schema and file format > Hook definition fields",
           "quote": "| `enabled` | boolean | Optional. Set to `false` to disable the hook without removing it. Defaults to `true`. |"
         },
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "Configuration",
-          "quote": "The `hooks.json` file maps hook names to their event configurations:"
+          "locator": "Schema and file format",
+          "quote": "A `hooks.json` file maps named hook definitions to one or more lifecycle events. `PreToolUse` and `PostToolUse` wrap handlers in `{ \"matcher\", \"hooks\" }` groups; `SessionStart`, `PreInvocation`, `PostInvocation`, and `Stop` list handler objects directly under the event key:"
         },
         {
           "artifact": "agy-darwin-arm64",
@@ -486,9 +521,9 @@
           "quote": "customization/hooks/jsonhook/jsonhook.JSONHookSpec"
         }
       ],
-      "limits": "What upstream does with a flat handler under a tool event or a group under a non-tool event was not established (likely a parse error).",
+      "limits": "What upstream does with a flat handler under a tool event or a group under a non-tool event was not established (likely a parse error). The page says only that a `matcher` field under SessionStart, PreInvocation, PostInvocation or Stop is ignored.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "AG-14",
@@ -497,23 +532,28 @@
       "evidence": [
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "Hook spec fields",
-          "quote": "| `PreInvocation` | array | Handlers that run before Antigravity calls the model. |"
+          "locator": "Lifecycle events at a glance",
+          "quote": "Antigravity fires hooks at six points in the execution loop:"
         },
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "Hook spec fields",
-          "quote": "| `PostInvocation` | array | Handlers that run immediately after each model invocation completes. |"
+          "locator": "Lifecycle events at a glance",
+          "quote": "| [`PreInvocation`](#preinvocation) | Before each model invocation. | Ignored | `injectSteps`, `terminationBehavior` |"
         },
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "Supported events",
-          "quote": "| `SessionStart` | Fires once when a new conversation session starts, before the first model invocation. | N/A (matcher ignored) |"
+          "locator": "Schema and file format > Hook definition fields",
+          "quote": "| `PostInvocation` | array | Handler objects that run immediately after each model invocation completes. |"
+        },
+        {
+          "artifact": "antigravity-docs-hooks",
+          "locator": "Lifecycle events at a glance",
+          "quote": "| [`SessionStart`](#sessionstart) | Once when a session starts, before the first model call. | Ignored | `injectSteps` |"
         }
       ],
-      "limits": "The per-model-call firing of PreInvocation comes from the embedded doc.",
+      "limits": "The page says PreInvocation runs before each model invocation; that this includes follow-up calls after tool results within one turn is stated by the embedded hooks doc (X-25@antigravity).",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "AG-15",
@@ -522,8 +562,8 @@
       "evidence": [
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "PostToolUse input",
-          "quote": "| `error` | string | Optional. The detailed runtime error message if the tool call failed. Empty if successful. |"
+          "locator": "PostToolUse",
+          "quote": "| `error` | string | Optional. Runtime error message if the tool call failed; empty if successful. |"
         },
         {
           "artifact": "agy-darwin-arm64",
@@ -534,7 +574,7 @@
       ],
       "limits": "The documented `error` field implies it; core.runPostToolHooks was not traced for every failure path (denied or cancelled calls). The changelog notes a fix that stopped PostToolUse firing on non-tool steps.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "AG-16",
@@ -567,7 +607,7 @@
         },
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "Matchers",
+          "locator": "Schema and file format > Tool matchers",
           "quote": "*   `\"run_command|read_file\"`: Match either tool."
         },
         {
@@ -578,7 +618,7 @@
       ],
       "limits": "The embedded doc example using `\\|` is wrong relative to the code. The syntax beyond what the matcher code shows is AG-55.",
       "verification": "test",
-      "reviewedAt": "2026-12-26T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "AG-17",
@@ -587,13 +627,13 @@
       "evidence": [
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "System and execution",
-          "quote": "*   **`run_command`**: Execute a shell command.\n    *   **Arguments**: `CommandLine`, `WaitMsBeforeAsync`, `IsDaemon` (optional), `BypassSandbox` (optional), `NotificationTimeoutSeconds` (optional), `toolSummary`"
+          "locator": "Schema and file format > Tool matchers > System and execution",
+          "quote": "*   **`run_command`**: Execute a shell command. Arguments: `CommandLine`, `WaitMsBeforeAsync`, `IsDaemon` (optional), `BypassSandbox` (optional), `NotificationTimeoutSeconds` (optional), `toolSummary`."
         }
       ],
       "limits": "Docs only for the argument list.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "AG-18",
@@ -602,8 +642,8 @@
       "evidence": [
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "File and directory operations",
-          "quote": "*   **`read_file`**: Read the contents of a file.\n    *   **Arguments**: `Path`, `StartLine` (optional), `EndLine` (optional), `ByteOffset` (optional)"
+          "locator": "Schema and file format > Tool matchers > File and directory operations",
+          "quote": "*   **`read_file`**: Read the contents of a file. Arguments: `Path`, `StartLine` (optional), `EndLine` (optional), `ByteOffset` (optional)."
         },
         {
           "artifact": "agy-darwin-arm64",
@@ -613,7 +653,7 @@
       ],
       "limits": "Whether EndLine is inclusive is not stated in the docs.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "AG-19",
@@ -622,13 +662,13 @@
       "evidence": [
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "File and directory operations",
-          "quote": "*   **`write_file`**: Create, overwrite, or append to a file.\n    *   **Arguments**: `Path`, `Content`, `Overwrite` (optional), `Append` (optional), `ArtifactMetadata` (optional)"
+          "locator": "Schema and file format > Tool matchers > File and directory operations",
+          "quote": "*   **`write_file`**: Create, overwrite, or append to a file. Arguments: `Path`, `Content`, `Overwrite` (optional), `Append` (optional), `ArtifactMetadata` (optional)."
         }
       ],
       "limits": "Docs only.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "AG-20",
@@ -637,33 +677,38 @@
       "evidence": [
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "File and directory operations",
-          "quote": "*   **`edit_file`**: Replace text in an existing file.\n    *   **Arguments**: `Path`, `Target`, `Replacement`, `ArtifactMetadata` (optional)"
+          "locator": "Schema and file format > Tool matchers > File and directory operations",
+          "quote": "*   **`edit_file`**: Replace text in an existing file. Arguments: `Path`, `Target`, `Replacement`, `ArtifactMetadata` (optional)."
         }
       ],
       "limits": "Whether native edit_file accepts several edits in one call is not established.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "AG-21",
-      "claim": "The documented active Antigravity tool list (file operations, search_web, run_command, manage_task, schedule, MCP, subagents, ask_question, generate_image, browser_*) has no grep, find or ls tool. The legacy names grep_search, find_by_name and list_dir appear only in the Claude-plugin importer map.",
+      "claim": "The documented Antigravity tool list for matchers (read_file, write_file, edit_file, search_web, run_command, manage_task, schedule, call_mcp_tool, list_resources, read_resource, the subagent tools, ask_question and generate_image, plus browser_* in a matcher example) has no grep, find or ls tool. The legacy names grep_search, find_by_name and list_dir appear only in the Claude-plugin importer map.",
       "status": "supported",
       "evidence": [
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "Matchers",
-          "quote": "For `PreToolUse` and `PostToolUse` matchers, you can match against standard tool names, grouped by category."
+          "locator": "Schema and file format > Tool matchers > Search and research",
+          "quote": "**Search and research**\n\n*   **`search_web`**: Perform a general web search. Arguments: `query`, `domain` (optional).\n\n**System and execution**"
         },
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "System and execution",
-          "quote": "*   **`run_command`**: Execute a shell command.\n    *   **Arguments**: `CommandLine`, `WaitMsBeforeAsync`, `IsDaemon` (optional), `BypassSandbox` (optional), `NotificationTimeoutSeconds` (optional), `toolSummary`"
+          "locator": "Schema and file format > Tool matchers > System and execution",
+          "quote": "*   **`run_command`**: Execute a shell command. Arguments: `CommandLine`, `WaitMsBeforeAsync`, `IsDaemon` (optional), `BypassSandbox` (optional), `NotificationTimeoutSeconds` (optional), `toolSummary`."
+        },
+        {
+          "artifact": "antigravity-docs-hooks",
+          "locator": "Schema and file format > Tool matchers",
+          "quote": "*   `\"browser_.*\"`: Match any tool starting with `browser_`."
         }
       ],
       "limits": "Docs plus binary strings; dynamic or plugin tools may carry other names.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "AG-22",
@@ -672,8 +717,23 @@
       "evidence": [
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "Common input fields",
-          "quote": "| _(Common fields)_ |  | Includes `conversationId`, `workspacePaths`, `transcriptPath`, `artifactDirectoryPath`, `modelName`, `lastUserInput`, `hookEventName`, `cwd`, and `rootConversationId`. |"
+          "locator": "Input and output contract > Common input fields",
+          "quote": "| `conversationId` | string | The unique UUID of the active agent conversation. |\n| `workspacePaths` | array of strings | Absolute directory paths representing your mounted workspaces. |"
+        },
+        {
+          "artifact": "antigravity-docs-hooks",
+          "locator": "Input and output contract > Common input fields",
+          "quote": "This file lives in `<app_data_dir>/brain/<conversationId>/.system_generated/logs/transcript.jsonl` where `<app_data_dir>` is:"
+        },
+        {
+          "artifact": "antigravity-docs-hooks",
+          "locator": "Input and output contract > Common input fields",
+          "quote": "| `modelName` | string | The name or identifier of the model handling the invocation (for example, `gemini-3.6-flash-medium`). |\n| `lastUserInput` | string | The most recent user prompt in the conversation. |"
+        },
+        {
+          "artifact": "antigravity-docs-hooks",
+          "locator": "Input and output contract > Common input fields",
+          "quote": "| `hookEventName` | string | The hook event being run, as written in `hooks.json` (for example, `\"PreToolUse\"`). |"
         },
         {
           "artifact": "agy-darwin-arm64",
@@ -689,13 +749,18 @@
         },
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "Common input fields",
+          "locator": "Input and output contract > Common input fields",
           "quote": "| `cwd` | string | The agent’s default working directory for commands (not the hook process’s working directory). Empty when the conversation has no workspace. |"
+        },
+        {
+          "artifact": "antigravity-docs-hooks",
+          "locator": "Input and output contract > Common input fields",
+          "quote": "| `rootConversationId` | string | The ID of the top-level conversation. In a subagent, this is the ID of the top-level conversation it belongs to, so you can treat a conversation and all of its subagents as one unit. Equal to `conversationId` in a top-level conversation. |"
         }
       ],
       "limits": "",
       "verification": "test",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "AG-23",
@@ -710,8 +775,8 @@
         },
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "PostToolUse input",
-          "quote": "| `result` | string | The text output of the tool call, or empty for tools that return no text. If an earlier `PostToolUse` hook replaced the output, this is the replaced text. |"
+          "locator": "PostToolUse",
+          "quote": "| `result` | string | Text output of the tool call, or empty for tools that return no text. If an earlier `PostToolUse` hook replaced the output, this contains the replaced text. |"
         },
         {
           "artifact": "agy-darwin-arm64",
@@ -732,7 +797,7 @@
       ],
       "limits": "The embedded hooks doc says hooks do not get the result; the web doc, changelog and proto say they do. The 1.5.22 date comes from the embedded changelog; the web doc states no version.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "AG-24",
@@ -760,17 +825,17 @@
         {
           "artifact": "antigravity-docs-hooks",
           "locator": "PostInvocation",
-          "quote": "**Input fields (stdin)**: Same as `PreInvocation` (`invocationNum`, `initialNumSteps`, and the common fields, with `\"hookEventName\": \"PostInvocation\"`)."
+          "quote": "**Input (stdin):** Same fields as [`PreInvocation`](#preinvocation) (`invocationNum`, `initialNumSteps`, and the common fields), with `\"hookEventName\": \"PostInvocation\"`."
         },
         {
           "artifact": "antigravity-docs-hooks",
           "locator": "PreInvocation",
-          "quote": "| `invocationNum` | integer | The 0-indexed sequence number of the current model invocation (the first invocation is 0). |"
+          "quote": "| `invocationNum` | integer | 0-indexed sequence number of the model invocation (first invocation is `0`). |"
         }
       ],
       "limits": "components.(*JSONHookLoader).Load @0x102a7b494 builds the Caller with no options, so useFullHookInterface is false; the option name that enables it was not decoded.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "AG-25",
@@ -791,12 +856,12 @@
         },
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "Stop input",
+          "locator": "Stop",
           "quote": "| `continuationActive` | boolean | `true` when this turn is already a continuation triggered by an earlier `Stop` hook (`executionNum > 0`). Check this field before returning `{\"decision\": \"continue\"}` to avoid infinite loops. |"
         },
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "Stop input",
+          "locator": "Stop",
           "quote": "| `terminationReason` | string | Why the execution loop stopped: `\"NO_TOOL_CALL\"`, `\"MAX_INVOCATIONS\"`, `\"MAX_FORCED_INVOCATIONS\"`, `\"MAX_TOKEN_BUDGET_EXCEEDED\"`, `\"ERROR\"`, `\"USER_CANCELED\"`, `\"TERMINAL_STEP_TYPE\"`, `\"TERMINAL_CUSTOM_HOOK\"`, or `\"INJECTED_RESPONSE\"`. |"
         },
         {
@@ -808,7 +873,7 @@
       ],
       "limits": "Same internal-field mechanism as AG-24.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "AG-26",
@@ -840,11 +905,11 @@
       ],
       "limits": "The byte offset of EmitUnpopulated in MarshalOptions was inferred from the struct layout, not observed at runtime.",
       "verification": "test",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "AG-27",
-      "claim": "Any non-zero exit is a hook failure (exit 2 is not special) and fails open for user and workspace hooks. Non-empty stdout must decode to a JSON object, otherwise the run is a failure. Organization-required hooks are fail-closed.",
+      "claim": "Any non-zero exit is a hook failure (exit 2 is not special) and fails open for user and workspace hooks. Non-empty stdout must decode to a JSON object, otherwise the run is a failure. Organization-required PreToolUse hooks configured by enterprise administrators are fail-closed.",
       "status": "supported",
       "evidence": [
         {
@@ -868,11 +933,16 @@
           "artifact": "antigravity-docs-hooks",
           "locator": "Timeouts and failure behavior",
           "quote": "Execution failures include a missing or non-executable binary, a non-zero exit code, a timeout, invalid JSON output, or an unrecognized `decision` string in `PreToolUse`."
+        },
+        {
+          "artifact": "antigravity-docs-hooks",
+          "locator": "Timeouts and failure behavior",
+          "quote": "Organization-required `PreToolUse` hooks configured by enterprise administrators remain fail-closed."
         }
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "AG-28",
@@ -881,12 +951,12 @@
       "evidence": [
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "PreToolUse output",
+          "locator": "PreToolUse",
           "quote": "\\- `\"auto_approve\"`: Automatically approves the tool call when the default policy would otherwise prompt, while honoring explicit user-configured rules."
         },
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "PreToolUse output",
+          "locator": "PreToolUse",
           "quote": "\\- `\"deny_unless_prior_grant\"`: Denies execution unless the resource was previously approved in a prior grant. |"
         },
         {
@@ -908,7 +978,7 @@
       ],
       "limits": "The full decision enum was not re-derived from code; it rests on the docs plus the decision proto field.",
       "verification": "test",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "AG-29",
@@ -950,8 +1020,8 @@
       "evidence": [
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "PreToolUse output",
-          "quote": "| `overwrite` | object | **Optional.** Replacement arguments merged (shallow top-level merge) into `toolCall.args` before execution. When arguments are modified, a notice naming the changed keys is prepended to the tool result. |"
+          "locator": "PreToolUse",
+          "quote": "| `overwrite` | object | Optional. Replacement arguments shallow-merged at the top level into `toolCall.args` before execution. When arguments change, a notice naming the modified keys is prepended to the tool result. |"
         },
         {
           "artifact": "agy-darwin-arm64",
@@ -985,7 +1055,7 @@
       ],
       "limits": "Behaviour of overwrite alongside a deny is not documented. completeWithOptions skips the notices on a flag (byte +0x50 of a structure reached from its first argument) that was not identified, so whether the notice is added to a failed tool's result was not established.",
       "verification": "test",
-      "reviewedAt": "2026-12-26T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "AG-31",
@@ -994,8 +1064,8 @@
       "evidence": [
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "PostToolUse output",
-          "quote": "| `overwriteResult` | string | **Optional.** Replaces the tool output before the agent sees it, for example to redact a secret. Set it to `\"\"` to remove the output entirely."
+          "locator": "PostToolUse",
+          "quote": "`overwriteResult` | string | Optional. Replaces the tool output before the agent sees it (for example, to redact a secret). Set to `\"\"` to remove the output entirely. When multiple `PostToolUse` hooks match the same call, each receives the updated output and the last hook that sets this field wins."
         },
         {
           "artifact": "agy-darwin-arm64",
@@ -1006,16 +1076,26 @@
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "AG-32",
-      "claim": "Stop `decision: \"continue\"` with `reason` keeps the agent working; the Stop decision enum is stop, continue and block.",
-      "status": "supported",
+      "claim": "Stop `decision: \"continue\"` keeps the agent from stopping and re-enters the execution loop, and Antigravity injects `reason` into the conversation as a system message. The page says any other decision value allows the stop.",
+      "status": "partial",
       "evidence": [
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "Stop output",
+          "locator": "Stop",
+          "quote": "| `decision` | string | **Required.** Set to `\"continue\"` to prevent the agent from stopping and re-enter the execution loop. Any other value allows the stop. |"
+        },
+        {
+          "artifact": "antigravity-docs-hooks",
+          "locator": "Stop",
+          "quote": "| `reason` | string | Optional. When `decision` is `\"continue\"`, Antigravity injects this message as a system message into the conversation. |"
+        },
+        {
+          "artifact": "antigravity-docs-hooks",
+          "locator": "Stop example",
           "quote": "  \"decision\": \"continue\",\n  \"reason\": \"Not done yet\""
         },
         {
@@ -1025,9 +1105,9 @@
           "quote": "decision = 1 type=9  json=decision opts=a0a0f09801f015"
         }
       ],
-      "limits": "How the reason text is injected upstream was not decoded. For the continuation cap, see X-29@antigravity.",
+      "limits": "The page and the binary disagree on `block`: agy 1.6.4 holds a Stop schema string enumerating stop, continue and block (\"'continue' or 'block' to continue execution\", captured in tests/fixtures/upstream/antigravity/hook-output-schema-strings.txt), but its snake_case JSON names and allow/deny-only PreToolUse sibling suggest it describes prompt-hook model output, and how native command hooks treat `block`, an unknown value or an omitted decision (which the page marks required) was not re-derived from code. For the continuation cap, see X-29@antigravity.",
       "verification": "test",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "AG-33",
@@ -1060,7 +1140,7 @@
         },
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "PreInvocation output",
+          "locator": "PreInvocation",
           "quote": "*   **`errorMessage`** (object): Displays an error message without sending it to the model (for example, `{\"userMessage\": \"Prompt blocked by policy.\"}`)."
         },
         {
@@ -1096,7 +1176,7 @@
       ],
       "limits": "Pre/PostInvocation injectSteps are AG-51. The variant-to-builder mapping is read from the type switch's itab comparisons; what each builder's step does in the conversation, and how the caller reports the error, were not traced.",
       "verification": "test",
-      "reviewedAt": "2026-12-26T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "AG-34",
@@ -1111,13 +1191,13 @@
         },
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "Hook handler configuration",
+          "locator": "Schema and file format > Hook handler configuration",
           "quote": "| `timeout` | integer | Optional. Timeout in seconds. Defaults to `30`. |"
         }
       ],
       "limits": "",
       "verification": "test",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "AG-35",
@@ -1159,13 +1239,18 @@
       "evidence": [
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "Common input fields",
-          "quote": "**Note**: This file lives in `<app_data_dir>/brain/<conversationId>/.system_generated/logs/transcript.jsonl` where `<app_data_dir>` is:"
+          "locator": "Input and output contract > Common input fields",
+          "quote": "This file lives in `<app_data_dir>/brain/<conversationId>/.system_generated/logs/transcript.jsonl` where `<app_data_dir>` is:"
         },
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "Antigravity IDE hook locations",
-          "quote": "For Antigravity IDE, `<app_data_dir>` in hook payloads resolves to `~/.gemini/antigravity-ide`."
+          "locator": "Where hooks are configured > Antigravity IDE",
+          "quote": "*   **`<app_data_dir>`**: Resolves to `~/.gemini/antigravity-ide`."
+        },
+        {
+          "artifact": "antigravity-docs-hooks",
+          "locator": "SessionStart example",
+          "quote": "  \"artifactDirectoryPath\": \"~/.gemini/antigravity/brain/ec33ebf9-0cba-4100-8142-c61503f6c587\","
         },
         {
           "artifact": "antigravity-docs-artifacts",
@@ -1190,7 +1275,7 @@
       ],
       "limits": "No doc gives the exact file layout inside brain/<id>/.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "AG-37",
@@ -1224,13 +1309,13 @@
         },
         {
           "artifact": "antigravity-docs-commands-goal",
-          "locator": "Goal status",
+          "locator": "Start a goal > Antigravity App",
           "quote": "Earlier goals from the conversation are listed in the side panel with their **Active**, **Completed**, or **Cancelled** status."
         }
       ],
       "limits": "No primary source defines an objective or completion rule for the markdown artifacts.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "AG-39",
@@ -1244,13 +1329,13 @@
         },
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "Common input fields",
-          "quote": "**Note**: This file lives in `<app_data_dir>/brain/<conversationId>/.system_generated/logs/transcript.jsonl` where `<app_data_dir>` is:"
+          "locator": "Input and output contract > Common input fields",
+          "quote": "This file lives in `<app_data_dir>/brain/<conversationId>/.system_generated/logs/transcript.jsonl` where `<app_data_dir>` is:"
         }
       ],
       "limits": "Goal elapsed time cannot be read from files.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "AG-40",
@@ -1271,8 +1356,8 @@
         },
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "PostToolUse input",
-          "quote": "| `result` | string | The text output of the tool call, or empty for tools that return no text. If an earlier `PostToolUse` hook replaced the output, this is the replaced text."
+          "locator": "PostToolUse",
+          "quote": "| `result` | string | Text output of the tool call, or empty for tools that return no text. If an earlier `PostToolUse` hook replaced the output, this contains the replaced text. |"
         },
         {
           "artifact": "agy-darwin-arm64",
@@ -1282,7 +1367,7 @@
       ],
       "limits": "The embedded changelog places this at 1.5.22, so it applies to 1.6.4. The embedded hooks doc says hooks do not get the original result, which the changelog contradicts. The review did not trace the exact source of ctx.Result.Output for every tool type.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "AG-41",
@@ -1316,12 +1401,12 @@
         {
           "artifact": "antigravity-docs-hooks",
           "locator": "PostInvocation",
-          "quote": "**Input fields (stdin)**: Same as `PreInvocation` (`invocationNum`, `initialNumSteps`, and the common fields, with `\"hookEventName\": \"PostInvocation\"`)."
+          "quote": "**Input (stdin):** Same fields as [`PreInvocation`](#preinvocation) (`invocationNum`, `initialNumSteps`, and the common fields), with `\"hookEventName\": \"PostInvocation\"`."
         }
       ],
       "limits": "useFullHookInterface is set only through a Caller option. components.(*JSONHookLoader).Load @0x102a7b494 calls NewCallerFromHooks without options, so user, workspace and plugin hooks.json hooks get the stripped interface. Internal (Google-built) hook callers may see the full fields. Which option name enables it was not decoded.",
       "verification": "test",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "AG-42",
@@ -1346,13 +1431,13 @@
         },
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "Antigravity App hook locations",
+          "locator": "Where hooks are configured > Antigravity App",
           "quote": "*   **Plugin level**: Packaged inside an installed plugin’s `hooks.json` file (managed from **Plugins** > **Installed**)."
         }
       ],
       "limits": "GetJSONHookPaths joins hooks.json onto aggregated customization roots, then appends plugin hook dirs (pluginHookSources, explicitPluginHookDirs). Plugin files declaring the Agent Plugins schema are routed elsewhere (declaresAgentPluginsSchema). The review did not enumerate the aggregated roots at runtime, so the per-parent .agents/hooks.json behaviour is inferred from that call plus the general discovery docs. The hooks page itself names only the project-root file.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "AG-43",
@@ -1454,7 +1539,7 @@
       "evidence": [
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "PreToolUse output",
+          "locator": "PreToolUse",
           "quote": "\\- `\"auto_approve\"`: Automatically approves the tool call when the default policy would otherwise prompt, while honoring explicit user-configured rules."
         },
         {
@@ -1470,7 +1555,7 @@
       ],
       "limits": "Docs and changelog. The review did not decode the decision-validation table in code. Pi has no default prompting policy for tools, so mapping auto_approve to allow (no-op) is the closest equivalent.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "AG-47",
@@ -1502,13 +1587,13 @@
         },
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "Hook handler configuration",
-          "quote": "| `type` | string | Optional. Currently only `\"command\"` is supported. Defaults to `\"command\"`. |"
+          "locator": "Schema and file format > Hook handler configuration",
+          "quote": "| `type` | string | Optional. Only `\"command\"` is supported. Defaults to `\"command\"`. |"
         }
       ],
       "limits": "Validation and an execution path exist in the binary. The public docs disagree, and the review did not trace whether a feature flag gates prompt hooks for user hooks.json. The prompt hook's output contract (what the model must return) was not decoded beyond the hookInjectedStepResponse JSON schema types.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "AG-48",
@@ -1576,7 +1661,7 @@
       ],
       "limits": "Same finding as AG-26, recorded separately for upstream behaviour. Proto3 `optional` fields (invokedBy, allowTool) are the exception. The EmitUnpopulated offset was inferred from struct layout.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "AG-50",
@@ -1591,43 +1676,53 @@
         },
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "Common input fields",
+          "locator": "Input and output contract > Common input fields",
           "quote": "| `artifactDirectoryPath` | string | The absolute path to the directory containing all conversation artifacts and screenshots. |"
         },
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "Antigravity CLI hook locations",
-          "quote": "For Antigravity CLI, `<app_data_dir>` in hook payloads resolves to `~/.gemini/antigravity-cli`."
+          "locator": "Where hooks are configured > Antigravity CLI",
+          "quote": "*   **`<app_data_dir>`**: Resolves to `~/.gemini/antigravity-cli`."
+        },
+        {
+          "artifact": "antigravity-docs-hooks",
+          "locator": "SessionStart example",
+          "quote": "  \"artifactDirectoryPath\": \"~/.gemini/antigravity/brain/ec33ebf9-0cba-4100-8142-c61503f6c587\","
         }
       ],
       "limits": "Docs and proto.",
       "verification": "test",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "AG-51",
-      "claim": "PreInvocation and PostInvocation hooks can return injectSteps and terminationBehavior (\"terminate\" stops the turn).",
+      "claim": "PreInvocation and PostInvocation hooks can return injectSteps and terminationBehavior. \"terminate\" stops the turn (for PreInvocation, before the model is called); PostInvocation also accepts \"force_continue\", which forces the loop to continue.",
       "status": "supported",
       "evidence": [
         {
           "artifact": "antigravity-docs-hooks",
           "locator": "Timeouts and failure behavior",
-          "quote": "To block a tool call in `PreToolUse`, stop a turn in `PreInvocation` or `PostInvocation`, or keep the loop running in `Stop`, your hook must exit with code `0` and write a valid JSON decision to `stdout`."
+          "quote": "*   **Policy decisions (exit `0`)**: To block a tool call in `PreToolUse`, stop a turn in `PreInvocation` or `PostInvocation`, or keep the loop running in `Stop`, your hook must exit with code `0` and write valid JSON to `stdout`."
         },
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "PreInvocation output",
-          "quote": "| `injectSteps` | array of objects | **Optional.** List of steps to inject into the conversation trajectory before the model is called. |"
+          "locator": "PreInvocation",
+          "quote": "| `injectSteps` | array of objects | Optional. Steps to inject into the conversation trajectory before calling the model. |"
         },
         {
           "artifact": "agy-darwin-arm64",
           "locator": "embedded CLI changelog text in rodata, 1.4.11 entry (file offset 0x5ddfcfc)",
           "quote": "Added `terminationBehavior` to `PreInvocation` hooks: returning `\"terminate\"` stops the turn before the model is called"
+        },
+        {
+          "artifact": "antigravity-docs-hooks",
+          "locator": "PostInvocation",
+          "quote": "\\- `\"force_continue\"`: Forces the loop to continue.\n\\- `\"terminate\"`: Forces the loop to terminate."
         }
       ],
-      "limits": "Upstream behaviour comes from the docs and changelog.",
-      "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "limits": "Upstream behaviour comes from the docs and changelog. What force_continue does after a model response with no tool call (whether another model call follows) is not detailed.",
+      "verification": "test",
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "AG-52",
@@ -1667,8 +1762,8 @@
         },
         {
           "artifact": "antigravity-docs-rules",
-          "locator": "Antigravity CLI (rule locations)",
-          "quote": "*   **Plugin rules**: Antigravity automatically activates rules packaged inside installed [plugins](/docs/plugins) under `~/.gemini/config/plugins/<plugin-folder>/rules/`."
+          "locator": "Manage rules by surface > Antigravity CLI",
+          "quote": "*   **Plugin rules**: Automatically activates rules packaged inside installed [plugins](/docs/plugins) under `~/.gemini/config/plugins/<plugin-folder>/rules/`."
         },
         {
           "artifact": "antigravity-docs-customization-discovery",
@@ -1694,7 +1789,7 @@
       ],
       "limits": "Docs only for manifests. The docs leave open how an inherited manifest outside an .agents/ folder resolves relative paths, whether manifests in .agent/, _agents/ and _agent/ count, how include_only and exclude name a versioned skill package, and what an invalid or cyclic manifest does. Whether hooks.json and mcp_config.json in the personal folder are read is not established. personalConfigDirs also derives an internal second folder from a resolved LDAP name, which does not apply outside Google.",
       "verification": "test",
-      "reviewedAt": "2026-12-26T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "AG-54",
@@ -1946,18 +2041,28 @@
     },
     {
       "id": "AG-59",
-      "claim": "Custom agents are agents/<name>.md or agents/<name>/agent.md one level deep in a customization folder or ~/.gemini/config/agents (agent.json folders and agents.json manifests also exist). The frontmatter needs a name and a description and the body is the system prompt. Of two agents with one name the personal folder wins, then the workspace, then ~/.gemini/config. Workspace agent files are blocked in Restricted Mode.",
+      "claim": "Custom agents are agents/<name>.md or agents/<name>/agent.md one level deep in a customization folder or ~/.gemini/config/agents (agent.json folders and agents.json manifests also exist); plugins can also supply agents (plugins/<plugin_name>/agents/). The frontmatter needs a name and a description and the body is the system prompt. Of two agents with one name the personal folder wins, then the workspace, then ~/.gemini/config. Workspace agent files are blocked in Restricted Mode.",
       "status": "supported",
       "evidence": [
         {
           "artifact": "antigravity-docs-subagents",
-          "locator": "Custom subagent locations",
-          "quote": "| **Workspace Customizations** | `.agents/agents/<name>.md` or `.agents/agents/<name>/agent.md` | Workspace / Repository Root |"
+          "locator": "Custom subagents > Where custom subagents live",
+          "quote": "| **Workspace** | `.agents/agents/<name>.md` or `.agents/agents/<name>/agent.md` |"
         },
         {
           "artifact": "antigravity-docs-subagents",
-          "locator": "Custom subagent locations",
-          "quote": "| **Global Customizations** | `~/.gemini/config/agents/<name>.md` or `.../agents/<name>/agent.md` | Machine-wide / All Projects |"
+          "locator": "Custom subagents > Where custom subagents live",
+          "quote": "| **Personal (all projects)** | `~/.gemini/config/agents/<name>.md` or `~/.gemini/config/agents/<name>/agent.md` |"
+        },
+        {
+          "artifact": "antigravity-docs-subagents",
+          "locator": "Custom subagents > Where custom subagents live",
+          "quote": "| **Plugins** | `plugins/<plugin_name>/agents/` |"
+        },
+        {
+          "artifact": "antigravity-docs-subagents",
+          "locator": "Custom subagents > Where custom subagents live",
+          "quote": "Antigravity scans `agents/` one level deep, loading `agents/<name>.md` and `agents/<name>/agent.md` without descending into deeper folders."
         },
         {
           "artifact": "antigravity-docs-cli-commands-agents",
@@ -1966,8 +2071,13 @@
         },
         {
           "artifact": "antigravity-docs-subagents",
-          "locator": "System prompt",
-          "quote": "The content following the YAML `---` delimiter defines the subagent’s system prompt."
+          "locator": "Custom subagents > Frontmatter configuration (YAML)",
+          "quote": "| `name` | `string` | _(Required)_ | Unique identifier for the custom agent. |"
+        },
+        {
+          "artifact": "antigravity-docs-subagents",
+          "locator": "Custom subagents > System prompt and Markdown body",
+          "quote": "The content after the YAML `---` delimiter defines the subagent’s system prompt."
         },
         {
           "artifact": "antigravity-docs-customization-discovery",
@@ -2000,16 +2110,16 @@
       ],
       "limits": "The order of project folders between the working directory and the repository root, and of the .agent, _agents and _agent aliases, is taken from the shared customization walk used for skills (AG-9), not from an agent-specific doc. JSON agents (agent.json) were not decoded.",
       "verification": "test",
-      "reviewedAt": "2026-12-27T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "AG-60",
-      "claim": "Agent frontmatter fields are name, description, disabled, tools, excludeDefaultComponents, mainAgent, subagent, hidden, inheritCustomizations, inheritScopes, inheritMcp, model, commandExecutionPolicy, mcpServers, skills, preloadSkills, plugins, rules, agents and hooks. tools adds to the default tool set unless excludeDefaultComponents is true, which also drops the default prompt sections; find_by_name, grep_search and list_dir are only available when listed. model is a tier (inherit, flash, pro, flash_lite) parsed after trimming and lower-casing, and an unknown tier or execution policy (off, auto, eager, sandbox) fails the agent. subagent: false keeps an agent from being invoked as a subagent.",
+      "claim": "Agent frontmatter fields are name, description, disabled, tools, excludeDefaultComponents, mainAgent, subagent, hidden, inheritCustomizations, inheritScopes, inheritMcp, model, commandExecutionPolicy, mcpServers, skills, preloadSkills, plugins, rules, agents and hooks. tools adds to the default tool set unless excludeDefaultComponents is true, which also drops the default prompt sections (otherwise appended after the Markdown body) and the send_message tool auto-provisioned for subagents; find_by_name, grep_search and list_dir are only available when listed. model is a tier (inherit, flash, pro, flash_lite) parsed after trimming and lower-casing, and an unknown tier or execution policy (off, auto, eager, sandbox) fails the agent. subagent: false keeps an agent from being invoked as a subagent; mainAgent (default true) allows selecting the agent as the primary agent.",
       "status": "supported",
       "evidence": [
         {
           "artifact": "antigravity-docs-subagents",
-          "locator": "Frontmatter fields",
+          "locator": "Custom subagents > Frontmatter configuration (YAML)",
           "quote": "| `tools` | `string[]` | `[]` | Explicit list of tools permitted for this subagent (for example, `read_file`, `edit_file`, `write_file`, `run_command`). |"
         },
         {
@@ -2024,12 +2134,22 @@
         },
         {
           "artifact": "antigravity-docs-subagents",
-          "locator": "Frontmatter fields",
+          "locator": "Custom subagents > Frontmatter configuration (YAML)",
+          "quote": "When `true`, omits the default system prompt sections and default tools (including the default tool set when `tools` is omitted and the auto-provisioned `send_message` tool for subagents) so only your Markdown body and explicit `tools` list apply."
+        },
+        {
+          "artifact": "antigravity-docs-subagents",
+          "locator": "Custom subagents > System prompt and Markdown body",
+          "quote": "By default, Antigravity appends its standard system prompt sections after your custom sections; set `excludeDefaultComponents: true` in frontmatter to omit them."
+        },
+        {
+          "artifact": "antigravity-docs-subagents",
+          "locator": "Custom subagents > Frontmatter configuration (YAML)",
           "quote": "| `model` | `string` | `inherit` | Model tier used when invoked (`inherit`, `flash`, or `pro`). |"
         },
         {
           "artifact": "antigravity-docs-subagents",
-          "locator": "Frontmatter fields",
+          "locator": "Custom subagents > Frontmatter configuration (YAML)",
           "quote": "| `commandExecutionPolicy` | `string` | `sandbox` | Auto-execution policy for shell commands (`off`, `auto`, `eager`, `sandbox`). |"
         },
         {
@@ -2053,11 +2173,16 @@
           "view": "disassembly",
           "locator": "modelutils.ParseModelTier @0x101984b50; instruction 0x101984bb8 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (the value is trimmed and lower-cased first; the enum names MODEL_TIER_FLASH_LITE besides flash and pro)",
           "quote": "101984bb8: add\tx1, x1, #0xe67 ; 0x1052e2e67 Invalid model tier %v"
+        },
+        {
+          "artifact": "antigravity-docs-subagents",
+          "locator": "Custom subagents > Frontmatter configuration (YAML)",
+          "quote": "| `mainAgent` | `boolean` | `true` | When `true`, allows selection as the primary agent in chat interfaces. |"
         }
       ],
-      "limits": "The full field list comes from the agent frontmatter struct's yaml tags; what mainAgent, hidden and the inherit* fields do is not documented. Which models the tiers resolve to is decided by Antigravity's service, not the binary.",
+      "limits": "The full field list comes from the agent frontmatter struct's yaml tags; what hidden and the inherit* fields do is not documented, and the page lists only inherit, flash and pro as tiers (flash_lite comes from the binary). That tools adds to the defaults rather than replacing them is read from the excludeDefaultComponents description, not stated for tools itself. Which models the tiers resolve to is decided by Antigravity's service, not the binary.",
       "verification": "test",
-      "reviewedAt": "2026-12-27T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-1@antigravity",
@@ -2134,13 +2259,13 @@
         },
         {
           "artifact": "antigravity-docs-rules",
-          "locator": "glob trigger",
-          "quote": "*   **`glob`** _(file-pattern scoped)_: Automatically activates when the agent interacts with files matching any comma-separated pattern in `globs`:"
+          "locator": "Activation modes",
+          "quote": "| `glob` | Activates automatically when the agent interacts with files matching any pattern in `globs`. | Language-, framework-, or directory-specific conventions. |"
         }
       ],
       "limits": "The matcher function itself was not located; this rests on the embedded skill text.",
       "verification": "test",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-8@antigravity",
@@ -2154,13 +2279,13 @@
         },
         {
           "artifact": "antigravity-docs-skills",
-          "locator": "Skill locations",
-          "quote": "You can also organize skills in versioned directories (`<package>/<version>/SKILL.md`, where `<version>` is a SemVer directory name such as `1.0.0` or `v2.1.0`); Antigravity automatically resolves the `stable` channel"
+          "locator": "Where skills live",
+          "quote": "Versioned directories (`<package>/<version>/SKILL.md`, where `<version>` is a SemVer directory name such as `1.0.0` or `v2.1.0`) resolve the `stable` channel when defined or the highest SemVer version otherwise."
         }
       ],
       "limits": "Docs only.",
       "verification": "test",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-11@antigravity",
@@ -2184,13 +2309,13 @@
         },
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "Antigravity App hook locations",
+          "locator": "Where hooks are configured > Antigravity App",
           "quote": "*   **Workspace level**: `.agents/hooks.json` in your workspace root. Blocked in Restricted Mode until you trust every folder in the project (see [Workspace trust](/docs/workspace-trust))."
         }
       ],
       "limits": "The CLI's own trust prompt semantics are not detailed.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-13@antigravity",
@@ -2211,13 +2336,13 @@
         },
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "Hook handler configuration",
-          "quote": "| `type` | string | Optional. Currently only `\"command\"` is supported. Defaults to `\"command\"`. |"
+          "locator": "Schema and file format > Hook handler configuration",
+          "quote": "| `type` | string | Optional. Only `\"command\"` is supported. Defaults to `\"command\"`. |"
         }
       ],
       "limits": "Whether upstream rejects unknown keys was not determined.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-14@antigravity",
@@ -2232,7 +2357,7 @@
         },
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "Hook handler configuration",
+          "locator": "Schema and file format > Hook handler configuration",
           "quote": "Antigravity runs it through `sh` on macOS and Linux and through `cmd.exe` on Windows."
         },
         {
@@ -2243,7 +2368,7 @@
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-15@antigravity",
@@ -2265,12 +2390,12 @@
         {
           "artifact": "antigravity-docs-hooks",
           "locator": "Input and output contract",
-          "quote": "Hooks receive input through **stdin** as JSON and return output through **stdout** as JSON."
+          "quote": "Hooks receive JSON input on `stdin` and return JSON output on `stdout` using camelCase field names."
         }
       ],
       "limits": "Kill-signal details on timeout were not decoded.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-16@antigravity",
@@ -2317,13 +2442,13 @@
         },
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "PostToolUse output",
-          "quote": "If several `PostToolUse` hooks match the same tool call, each one receives the current output and the last hook that sets this field wins."
+          "locator": "PostToolUse",
+          "quote": "When multiple `PostToolUse` hooks match the same call, each receives the updated output and the last hook that sets this field wins."
         }
       ],
       "limits": "What happens when two files define the same hook name, and whether a deny stops later handlers, was not established.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-19@antigravity",
@@ -2332,8 +2457,8 @@
       "evidence": [
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "PostToolUse output",
-          "quote": "If several `PostToolUse` hooks match the same tool call, each one receives the current output and the last hook that sets this field wins."
+          "locator": "PostToolUse",
+          "quote": "When multiple `PostToolUse` hooks match the same call, each receives the updated output and the last hook that sets this field wins."
         },
         {
           "artifact": "agy-darwin-arm64",
@@ -2343,17 +2468,22 @@
       ],
       "limits": "How several PreToolUse decisions or overwrites combine (deny over ask, overwrite merge order) was not established from code.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-20@antigravity",
-      "claim": "A hook failure (timeout, spawn error, non-zero exit, malformed output) fails open for user and workspace hooks; organization-required hooks fail closed.",
+      "claim": "A hook failure (timeout, spawn error, non-zero exit, malformed output) fails open for user and workspace hooks; organization-required PreToolUse hooks fail closed.",
       "status": "supported",
       "evidence": [
         {
           "artifact": "antigravity-docs-hooks",
           "locator": "Timeouts and failure behavior",
           "quote": "*   **Execution failures (fail open)**: For user and workspace `hooks.json` hooks across all event types (including `PreToolUse`), execution failures are logged and ignored so the agent continues as if the hook produced no output."
+        },
+        {
+          "artifact": "antigravity-docs-hooks",
+          "locator": "Timeouts and failure behavior",
+          "quote": "Organization-required `PreToolUse` hooks configured by enterprise administrators remain fail-closed."
         },
         {
           "artifact": "agy-darwin-arm64",
@@ -2364,7 +2494,7 @@
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-21@antigravity",
@@ -2378,13 +2508,13 @@
         },
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "Hook handler configuration",
+          "locator": "Schema and file format > Hook handler configuration",
           "quote": "| `timeout` | integer | Optional. Timeout in seconds. Defaults to `30`. |"
         }
       ],
       "limits": "Whether upstream rejects an unknown async key was not checked.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-24@antigravity",
@@ -2410,13 +2540,13 @@
         },
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "Hook handler configuration",
-          "quote": "| `type` | string | Optional. Currently only `\"command\"` is supported. Defaults to `\"command\"`. |"
+          "locator": "Schema and file format > Hook handler configuration",
+          "quote": "| `type` | string | Optional. Only `\"command\"` is supported. Defaults to `\"command\"`. |"
         }
       ],
       "limits": "Whether prompt hooks are enabled for user hooks.json in release builds was not established (no flag trace).",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-25@antigravity",
@@ -2425,8 +2555,8 @@
       "evidence": [
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "Supported events",
-          "quote": "| `PreInvocation` | Fires before the model is called. | N/A (matcher ignored) |"
+          "locator": "Lifecycle events at a glance",
+          "quote": "| [`PreInvocation`](#preinvocation) | Before each model invocation. | Ignored | `injectSteps`, `terminationBehavior` |"
         },
         {
           "artifact": "agy-darwin-arm64",
@@ -2436,7 +2566,7 @@
       ],
       "limits": "Whether Pi turn_start/turn_end are per model call is a Pi question.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-29@antigravity",
@@ -2470,13 +2600,18 @@
       "evidence": [
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "Matchers",
-          "quote": "For `SessionStart`, `PreInvocation`, `PostInvocation`, and `Stop`, the structure is simpler (a list of handlers directly under the event key) and the matcher is ignored."
+          "locator": "Schema and file format > Tool matchers",
+          "quote": "For `SessionStart`, `PreInvocation`, `PostInvocation`, and `Stop`, list handlers directly under the event key; any `matcher` field is ignored."
+        },
+        {
+          "artifact": "antigravity-docs-hooks",
+          "locator": "Lifecycle events at a glance",
+          "quote": "Antigravity fires hooks at six points in the execution loop:"
         }
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-31@antigravity",
@@ -2485,13 +2620,13 @@
       "evidence": [
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "Matchers",
+          "locator": "Schema and file format > Tool matchers",
           "quote": "*   `\"call_mcp_tool|mcp_.*\"`: Match both default lazy-loaded MCP tool calls (`call_mcp_tool`) and eager MCP tools (`mcp_<server>_<tool>`)."
         }
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-32@antigravity",
@@ -2500,18 +2635,18 @@
       "evidence": [
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "File and directory operations",
-          "quote": "*   **`edit_file`**: Replace text in an existing file.\n    *   **Arguments**: `Path`, `Target`, `Replacement`, `ArtifactMetadata` (optional)"
+          "locator": "Schema and file format > Tool matchers > File and directory operations",
+          "quote": "*   **`edit_file`**: Replace text in an existing file. Arguments: `Path`, `Target`, `Replacement`, `ArtifactMetadata` (optional)."
         },
         {
           "artifact": "antigravity-docs-hooks",
-          "locator": "System and execution",
-          "quote": "*   **`run_command`**: Execute a shell command.\n    *   **Arguments**: `CommandLine`, `WaitMsBeforeAsync`, `IsDaemon` (optional), `BypassSandbox` (optional), `NotificationTimeoutSeconds` (optional), `toolSummary`"
+          "locator": "Schema and file format > Tool matchers > System and execution",
+          "quote": "*   **`run_command`**: Execute a shell command. Arguments: `CommandLine`, `WaitMsBeforeAsync`, `IsDaemon` (optional), `BypassSandbox` (optional), `NotificationTimeoutSeconds` (optional), `toolSummary`."
         }
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-33@antigravity",

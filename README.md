@@ -19,10 +19,10 @@ adapter follows a specific upstream release, recorded as its `target` and shown 
 
 | Harness | Label in Rosetta | Target | Vendor docs read |
 | --- | --- | --- | --- |
-| Claude Code | Claude Code | Claude Code 2.1.358 | 2026-12-27 |
+| Claude Code | Claude Code | Claude Code 2.1.358 | 2026-12-28 |
 | Codex | Codex | Codex CLI `rust-v0.180.0` (commit `cc8ab2ea5654c15673ca3095fee461c88429a0c3`) | 2026-12-27 |
-| Grok Build | Grok Build | Grok CLI 1.0.116, shell route (Grok's own agent) | 2026-12-23 |
-| Antigravity | Antigravity | Antigravity CLI (agy) 1.6.4 | 2026-12-27 |
+| Grok Build | Grok Build | Grok CLI 1.0.116, shell route (Grok's own agent) | 2026-12-28 |
+| Antigravity | Antigravity | Antigravity CLI (agy) 1.6.4 | 2026-12-28 |
 
 The harnesses are registered in the order Claude Code, Codex, Grok Build, Antigravity. That order decides
 which copy wins when rules, skills, commands or hooks are deduplicated, the order of rules within a
@@ -89,12 +89,13 @@ patterns are relative to the folder that holds `.claude` (the working directory 
 rule whose frontmatter does not parse always applies. An Antigravity rule needs frontmatter with a
 `trigger` of `always_on`, `model_decision`, `glob` or `manual`; any other file in a `rules` folder
 is skipped and reported. Its `globs` (else `glob`) are split on commas and tested against the
-absolute path and the file name. A global Antigravity `GEMINI.md` or `AGENTS.md` that resolves,
-through symlinks, to a project context file or an `always_on` project rule is skipped, so the
-project copy loads, as Antigravity does. Antigravity's repository root is the nearest of the working
-directory and up to 20 of its parents, taken without resolving symlinks (starting from `$PWD` when
-it names the same folder), that holds a `.git` folder with a `HEAD`, a `.git` file, `.hg`, `.repo`
-or `.jj`.
+absolute path and the file name. A global Antigravity `GEMINI.md` or `AGENTS.md` loses its
+frontmatter in the injected text when the frontmatter parses and keeps it as written when it does
+not. One that resolves, through symlinks, to a project context file or an `always_on` project rule
+is skipped, so the project copy loads, as Antigravity does. Antigravity's repository root is the
+nearest of the working directory and up to 20 of its parents, taken without resolving symlinks
+(starting from `$PWD` when it names the same folder), that holds a `.git` folder with a `HEAD`, a
+`.git` file, `.hg`, `.repo` or `.jj`.
 
 A `.gemini/config.json` at the repository root (the working directory outside a repository) may
 name a personal Antigravity folder in `personal_customization_dir`; its first `{user}` becomes
@@ -355,7 +356,10 @@ What a hook can do depends on the event, as in its harness:
   its token limit (about 2,500 tokens, or the hook's `additionalContextLimit`) is saved under
   `<temp>/hook_outputs/<session id>/` and replaced by a preview ending in the file's path.
 - Antigravity `PreInvocation` and `PostInvocation`: context reaches the model before its next
-  request, and `terminationBehavior: "terminate"` stops the agent.
+  request, and `terminationBehavior: "terminate"` stops the agent. `PostInvocation`
+  `"force_continue"` on the run's last reply keeps the agent working; these continuations count
+  toward Antigravity's limit of 10. An Antigravity `Stop` hook continues the run only with
+  `decision: "continue"`; any other decision lets it end.
 - Observed events only show the hook's messages.
 
 ### Tool names

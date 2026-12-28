@@ -4,41 +4,41 @@
     "pi-agent-core-npm": {
       "kind": "npm",
       "package": "@earendil-works/pi-agent-core",
-      "version": "1.11.0",
-      "integrity": "sha512-boAyTmukKuMKiLKhwI23OOiJhADYvlEW7S+hgvZwuSUTwjeBQnuYvfGS6thK02ea5aT9jG3/qX2VEZWhfGKa0A==",
+      "version": "1.12.0",
+      "integrity": "sha512-lOE6giImdk6Wi4WIPCSqBVJMtSuUhl7ws+eJRfskunHcZQ0bbWCXqRYEdMj0e01iJNZ+4O/pSUa3MLXSdug9ow==",
       "files": {
         "dist/agent-loop.js": "34fb3d04548ac39260162abac40ff6d2f5f1be0022b28f08f9bb184281c97e0c",
         "dist/agent.js": "391255bcabfbdc8427c18a3a0ac313466282d1cebc966d83a224594db1eb3a5c",
         "dist/types.d.ts": "2bcfe68a4bd7364fd47a98a734b6dfb5777fec2355b54caf32139813c36d1d51"
       },
-      "reviewedAt": "2026-12-23T15:45:00Z",
-      "reviewNote": "@earendil-works/pi-agent-core 1.11.0 from npm (integrity checked against the downloaded tarball), diffed against 1.10.0; every quote citing it was re-read in this version's files. 1.11.0 adds AgentLoopConfig.missingToolError and a client identity; tool preparation and execution are otherwise unchanged."
+      "reviewedAt": "2026-12-28T00:00:00Z",
+      "reviewNote": "@earendil-works/pi-agent-core 1.12.0 from npm (integrity checked against the downloaded tarball); every cited file is byte-identical to 1.11.0, and every quote citing it was re-read."
     },
     "pi-ai-npm": {
       "kind": "npm",
       "package": "@earendil-works/pi-ai",
-      "version": "1.11.0",
-      "integrity": "sha512-6quCF6jSNXafeD/zgE7rZR8dahTE31w+UQ4WRCzCxqi3Yuzv3dZrtDbmuwV/QfgCWxUJktvwAGWCRYfvbClyjQ==",
+      "version": "1.12.0",
+      "integrity": "sha512-JaQvaX24cTrreTFmMI9MvU2ISXCHlUe+S5NYRLhdjXkwpUEwUF8JWhNig3bqcZmQqWVj5Mvx+hMqkeWL28zSMw==",
       "files": {
         "dist/api/anthropic-messages.js": "ca324a711d1cd97d82801d6e155a2b618ce490518ecc3dbc73f2a46a934b2ee7",
         "dist/types.d.ts": "00a1cb4f061b4a9191b680311bc36582936d77ef3e1b6ef884141e201a6f4959",
         "dist/utils/validation.js": "5d26e3a8b3621d895f96f94b917b69c3ffc0f5b882cd1a899ed490ebca284e3f",
         "dist/api/openai-responses-shared.js": "b3a84cba157b7284d56ecf1b32d5204076d93e41668a7f05a747d069bbff9e43",
         "dist/providers/data/anthropic.json": "3d0427b081c438e29e4e72216c5d0bb89f605730e259378ea4f51ec49756732f",
-        "dist/providers/data/openrouter.json": "6ab2ca0d499283cdd4fe5cd6123f4ec1b24858e774fd196190db359c748622ed",
-        "dist/providers/data/github-copilot.json": "26dcba5e21c9c362050a8051d5f2cabbb9e77cf160b2d735537c8285cc66a7dc",
-        "dist/providers/data/amazon-bedrock.json": "31d0307ee976371ad30c4a387ecd08472cf4325a955f4db7032141fc728f646f"
+        "dist/providers/data/openrouter.json": "56e61ce4f5f69f31f73f51788e2724b194813d72ebb41ce2a7b7d455769b7e99",
+        "dist/providers/data/github-copilot.json": "32f563c861e5d21ae926449e88dbe0bdb3997b3adac6efba9dd51b5cc8f0b5ce",
+        "dist/providers/data/amazon-bedrock.json": "7963e1eab3457ab1f596f77d8805da7d32d7294173249ae883ec0e3b980e51e4"
       },
-      "reviewedAt": "2026-12-23T15:45:00Z",
-      "reviewNote": "@earendil-works/pi-ai 1.11.0 from npm (integrity checked against the downloaded tarball); the cited file is byte-identical to 1.10.0, and every quote citing it was re-read."
+      "reviewedAt": "2026-12-28T00:00:00Z",
+      "reviewNote": "@earendil-works/pi-ai 1.12.0 from npm (integrity checked against the downloaded tarball), diffed against 1.11.0; every quote citing it was re-read in this version's files. 1.12.0 changes only model catalog entries among the cited files: the openrouter, github-copilot and amazon-bedrock catalogs moved, and the unprefixed Bedrock anthropic.claude-sonnet-4-5-20250929-v1:0 is gone, so PI-48 cites the eu. copy and a dateless -v1 revision."
     },
     "pi-coding-agent-npm": {
       "kind": "npm",
       "package": "@earendil-works/pi-coding-agent",
-      "version": "1.11.0",
-      "integrity": "sha512-fbrXgetaUwe5gn6rU4KUe5kzqZOzuupjmerbTNCa+0KPtkdJpVUkQEMC1WF93T1zT6qC+oOk961uUFKv24WbPA==",
+      "version": "1.12.0",
+      "integrity": "sha512-DI7YaoRnLoudJD1Foj+eN1aqTuXowMkM8Biix+IAstlSNPOMSdcESqQO8/YGLenf/JZOBzt5Cgc4FZs+ZANtXQ==",
       "files": {
-        "CHANGELOG.md": "a0caa839574460b791a5ebdd424c14868c02e6edeeb94a30907e2b5d020cb88e",
+        "CHANGELOG.md": "0d0e56e5433935207a29e5d1692834e53f3fe8e54c45e39d6b9367babb5ef4fc",
         "dist/config.js": "08a766271736065c0f0dc978766bc93fbcea5f44dfc58020fafb50c2084c5713",
         "dist/core/agent-session-runtime.js": "9a1453cc830744dacb62dc241a36af227003af0ad8538cc92165bc3f625a7710",
         "dist/core/agent-session.js": "42588b99d34df4d394907941e724936febcbd54d71eb63d3518c05bbfba545ec",
@@ -53,7 +53,7 @@
         "dist/core/session-manager.js": "f1462173fd279b6761716fa20d9b89a4a159a864cbec389ff3c85ede1151b4cf",
         "dist/core/skills.js": "42f923888261e538f255f7205d570553054dee0d8fecba6a25b666cf4b5c1e2c",
         "dist/core/system-prompt.d.ts": "95ae85661ad3c390e4ac456b3327e5eeac92827b4c8a12cace4daf6587fbbd21",
-        "dist/core/tools/bash.js": "08a167b0602cdce1d8b4f48bf4581ec7ca1e2fc019fb0846ad86e74f7989a54d",
+        "dist/core/tools/bash.js": "07c0e2c592f3509dfe5a401395e5bf081a4a7ceb6ff8b6e2fbffe0be6b19117d",
         "dist/core/tools/edit.js": "1c5e4f22c4db848ea213eaf9cd387873a7a22da40875a97b8f89867f3b6ceeed",
         "dist/core/tools/grep.js": "0b6c32476d121e7c04a61e329578bcca1aaded7ac7ce2334fc697aaa31216925",
         "dist/core/tools/index.js": "16a517a54e2aa1386fada22cbef63205ca11463394f95fd20d74bee6fb2898a3",
@@ -64,7 +64,7 @@
         "dist/extensions/mcp/config.js": "ccea4f04819902f2f42488f35334b351955421411bd26f21a1d1691768b770b7",
         "dist/index.d.ts": "c11e0b9866c25beca811d37691f5c764a98433ed179ced530f6542295bf6ff58",
         "dist/main.js": "9067b0032052e36f90aeea313a8ee1051feb5cb9328bce3a149ca1fdf5fe7863",
-        "dist/modes/interactive/interactive-mode.js": "8122e534ea881666df0c9f4451fb9c5bf65c7455f5c4ec6b0fe3c937fcbd100a",
+        "dist/modes/interactive/interactive-mode.js": "98b4ecfe760702d879d1ad496683002857031fcdb25e5dcbf26d5212828b0b51",
         "dist/modes/interactive/theme/theme-tokens.js": "13e1374e108358de6ce88b332a58a76c01a80d8659106cdd65fc2dc150708742",
         "dist/modes/print-mode.js": "8cb15a868520ecc391c2ff426ff10fc992949cf402db6bfd739878afe02298ad",
         "dist/utils/paths.js": "f68e0efd3ba94781c22343b530919e0356000d850fe8b2bed23d92261e926175",
@@ -77,32 +77,32 @@
         "docs/slash-commands.md": "8d44fc21253e7f0cdd468d0484e6a6ed50cc90f3e2b639d9e804a00f1ea93080",
         "docs/virtual-models.md": "5ab04dee3b3712b317522bb0784e28a3fef2e6b7fe1aeb1c1ca27778685a38f7"
       },
-      "reviewedAt": "2026-12-23T15:45:00Z",
-      "reviewNote": "@earendil-works/pi-coding-agent 1.11.0 from npm (integrity checked against the downloaded tarball), diffed against 1.10.0; every quote citing it was re-read in this version's files. 1.11.0 resolves built-in tool paths as written (PI-22) and adds ToolDefinition.directCallError; runner.js and print-mode.js are unchanged."
+      "reviewedAt": "2026-12-28T00:00:00Z",
+      "reviewNote": "@earendil-works/pi-coding-agent 1.12.0 from npm (integrity checked against the downloaded tarball), diffed against 1.11.0; every quote citing it was re-read in this version's files. Among the cited files 1.12.0 changes the bash tool's timeout start, the MCP setup prompt in interactive mode and the changelog; no claim's behaviour changes, only changelog line locators."
     },
     "pi-mcp-npm": {
       "kind": "npm",
       "package": "@earendil-works/pi-mcp",
-      "version": "1.11.0",
-      "integrity": "sha512-MgvbfURIOT/ZfwrlivD7a4MtB6St85vhKOkb3FsMVmmJnr7bQP0UfaLkSyzBqjHP7QUjsJxGh89Jw8K5mb0YYQ==",
+      "version": "1.12.0",
+      "integrity": "sha512-9efq6eZL3w/mLIyXODxvvWI4aKY/S7eEi5YibPTMdY2mWcpldDf4HXl0Xqp5HShI9ECWEPSwdr6TS376lR6Wtw==",
       "files": {
         "dist/naming.js": "421de9d7cae782b3d872790e88e2eb3358d760093a07f33ac36f941453039129"
       },
-      "reviewedAt": "2026-12-23T15:45:00Z",
-      "reviewNote": "@earendil-works/pi-mcp 1.11.0 from npm (integrity checked against the downloaded tarball); the cited file is byte-identical to 1.10.0, and every quote citing it was re-read."
+      "reviewedAt": "2026-12-28T00:00:00Z",
+      "reviewNote": "@earendil-works/pi-mcp 1.12.0 from npm (integrity checked against the downloaded tarball); every cited file is byte-identical to 1.11.0, and every quote citing it was re-read."
     },
     "pi-tui-npm": {
       "kind": "npm",
       "package": "@earendil-works/pi-tui",
-      "version": "1.11.0",
-      "integrity": "sha512-9o02tJbfWlCpbwZUo/6F/r51kTbqIeM5VirJo2qA7mwbJiM1E6rwsBh465t81JD8vCPdRMSQo98Y3N3Wj/rAfg==",
+      "version": "1.12.0",
+      "integrity": "sha512-9fq9QGixJvZU2nxIepPf47mbSbgMywbS3Gal9mu/7Z5nSZSz8UV2zoJJvj+DPYUHCqh2H/Yas2j+pW1RMeQEww==",
       "files": {
         "dist/autocomplete.d.ts": "9cca0f889ec76fdceb8f2f136107d6eb9916962f3811964389b727ce682ad1cd",
         "dist/keybindings.d.ts": "e169d3c6fb33762beb3bea76e26b9771ad4b360a18c9d6ac682cc161701f4bf8",
         "dist/tui.d.ts": "bd2eaf284acd505df7a8161c5f5feca9884bfb1ebe1f701aa874a471afb8dbdf"
       },
-      "reviewedAt": "2026-12-23T15:45:00Z",
-      "reviewNote": "@earendil-works/pi-tui 1.11.0 from npm (integrity checked against the downloaded tarball), diffed against 1.10.0; every quote citing it was re-read in this version's files. 1.11.0 adds AutocompleteItem.trigger and frame-cost scheduling; the cited TUI and keybinding types are unchanged."
+      "reviewedAt": "2026-12-28T00:00:00Z",
+      "reviewNote": "@earendil-works/pi-tui 1.12.0 from npm (integrity checked against the downloaded tarball); every cited file is byte-identical to 1.11.0, and every quote citing it was re-read."
     },
     "pi-coding-agent-dev-pin": {
       "kind": "local",
@@ -192,7 +192,7 @@
       ],
       "limits": "Docs and the loader header only.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-2",
@@ -208,19 +208,19 @@
         {
           "artifact": "pi-coding-agent-npm",
           "file": "CHANGELOG.md",
-          "locator": "[1.2.0] section, line 774",
+          "locator": "[1.2.0] section, line 786",
           "quote": "`BeforeAgentStartEvent` is now a union on `messageType`: `\"user\"` events carry `prompt` and `images`, and `\"custom\"` events carry the starting `message` and no `prompt`."
         },
         {
           "artifact": "pi-coding-agent-npm",
           "file": "CHANGELOG.md",
-          "locator": "[1.1.0] section, line 842",
+          "locator": "[1.1.0] section, line 854",
           "quote": "Added `aborted` to `agent_settled` session, extension, and JSON events, so integrations can tell a cancelled run from a finished one"
         },
         {
           "artifact": "pi-coding-agent-npm",
           "file": "CHANGELOG.md",
-          "locator": "[1.11.0] Fixed, line 43",
+          "locator": "[1.11.0] Fixed, line 55",
           "quote": "Tools now use the path as given; custom tools no longer need to strip a leading `@`"
         },
         {
@@ -232,7 +232,7 @@
       ],
       "limits": "The changelog dates the API additions; runtime behaviour before 1.11.0 is not exercised, since rosetta does not run there. Typecheck probes made during capture are not upstream artifacts and are not cited.",
       "verification": "test",
-      "reviewedAt": "2026-12-24T10:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-3",
@@ -260,7 +260,7 @@
       ],
       "limits": "Pi does not trim whitespace. Pi also converts `file://` URLs and Windows shell paths. A Pi distribution with a different `piConfig.name` would use a different env var name.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-4",
@@ -294,7 +294,7 @@
       ],
       "limits": "From 1.10.0 duplicate detection uses real-path keys. In 1.7.0 it compares raw paths. Neither changes the candidate list.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-5",
@@ -328,7 +328,7 @@
       ],
       "limits": "Pi resolves skill name collisions first-wins.",
       "verification": "test",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-6",
@@ -356,7 +356,7 @@
       ],
       "limits": "Settings, package and CLI prompt sources add further templates. Name collisions are resolved by Pi.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-7",
@@ -390,7 +390,7 @@
       ],
       "limits": "The review did not check which session cwd Pi passes for a subdirectory launch beyond `ctx.cwd` in defaultLoadConfig (index.js:1200). Servers registered by extensions via `pi.registerMcpServer` also count as \"in Pi\", but they are not in any file.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-8",
@@ -424,7 +424,7 @@
       ],
       "limits": "Discovery order inside Pi's native set (project before user) was read from package-manager.js. The review did not run it against real files.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-9",
@@ -452,7 +452,7 @@
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-10",
@@ -468,7 +468,7 @@
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-11",
@@ -502,7 +502,7 @@
       ],
       "limits": "`messageType` exists only from Pi 1.2.0. Sections are rebuilt from base options each run (system-prompt.js:19 copies them), so a section is not sticky across runs.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-12",
@@ -536,7 +536,7 @@
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-13",
@@ -576,7 +576,7 @@
       ],
       "limits": "This is static reading of 1.7.0, 1.10.0 and 1.11.0 dist; the relevant code is identical in all three. tool_call fires only after preparation and validation succeed: unknown tools and invalid args skip it.",
       "verification": "test",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-14",
@@ -604,7 +604,7 @@
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-15",
@@ -626,7 +626,7 @@
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-16",
@@ -642,7 +642,7 @@
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-17",
@@ -682,7 +682,7 @@
       ],
       "limits": "An 'aborted' outcome can reach agent_before_settle only if a message has stopReason 'aborted' without an abort request. The review did not determine whether that happens.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-18",
@@ -722,7 +722,7 @@
       ],
       "limits": "A session_before_switch or session_before_fork that another extension cancels is followed by no teardown, and extensions are not told about the cancellation.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-25T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-19",
@@ -756,7 +756,7 @@
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-26T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-20",
@@ -778,7 +778,7 @@
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-21",
@@ -818,7 +818,7 @@
       ],
       "limits": "The `old_string`/`new_string` spelling never reaches tool_call for Pi built-ins, because edits are normalized to oldText/newText before tool_call.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-22",
@@ -840,13 +840,13 @@
         {
           "artifact": "pi-coding-agent-npm",
           "file": "CHANGELOG.md",
-          "locator": "[1.11.0] Fixed, line 43",
+          "locator": "[1.11.0] Fixed, line 55",
           "quote": "Tools now use the path as given; custom tools no longer need to strip a leading `@`"
         },
         {
           "artifact": "pi-coding-agent-npm",
           "file": "CHANGELOG.md",
-          "locator": "[1.11.0] Fixed, line 44",
+          "locator": "[1.11.0] Fixed, line 56",
           "quote": "`write` takes the path as written; `read`, `edit`, `ls`, `grep` and `find` try it as written first, then the macOS variants (U+202F before AM/PM, NFD, a curly apostrophe), then the path with plain spaces and its variants"
         },
         {
@@ -858,7 +858,7 @@
       ],
       "limits": "Custom or extension tools may use `file_path`.",
       "verification": "test",
-      "reviewedAt": "2026-12-24T10:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-23",
@@ -886,7 +886,7 @@
       ],
       "limits": "Checked types and wiring only. Using a ctx after session replacement throws via assertActive (stale-instance check).",
       "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-24",
@@ -902,7 +902,7 @@
       ],
       "limits": "Types only. Behavior in non-TUI modes (rpc, json, print) was not traced.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-25",
@@ -930,7 +930,7 @@
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-26",
@@ -946,7 +946,7 @@
       ],
       "limits": "Pi clamps a requested level to what the current model supports (agent-session.js _clampThinkingLevel), so `/reasoning max` may land on a lower level.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-27",
@@ -974,7 +974,7 @@
       ],
       "limits": "Types only. Rendering was not exercised.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-28",
@@ -996,7 +996,7 @@
       ],
       "limits": "The review did not check whether any shipped flow writes non-conforming header ids. The gap is only for hand-edited, imported or foreign session files.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-29",
@@ -1024,7 +1024,7 @@
       ],
       "limits": "Traced for interactive mode only; RPC command listing was not traced. Pi has no unregister for commands, so rule commands whose rule disappears stay registered until reload. Every runtime replacement re-instantiates the extension, so that is the effective scope.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-30",
@@ -1046,7 +1046,7 @@
       ],
       "limits": "Importing changes behavior (it executes servers) and raises the same trust question as X-11@pi. Field translation (TOML to JSON, VS Code `servers`, OpenCode shapes) follows mcp.md's migration table and is not verified here.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-31",
@@ -1080,7 +1080,7 @@
       ],
       "limits": "This is a diff of the 1.10.0 and 1.11.0 dist JS, .d.ts and docs. Behavior was not executed.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-32",
@@ -1096,7 +1096,7 @@
       ],
       "limits": "",
       "verification": "test",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-33",
@@ -1118,7 +1118,7 @@
       ],
       "limits": "The input event does not expose `expandPromptTemplates`, so a handler cannot tell whether Pi would expand an extension-sourced message.",
       "verification": "test",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-34",
@@ -1152,7 +1152,7 @@
       ],
       "limits": "Read from source. rosetta does not call pi.sendUserMessage, so no test exercises the race.",
       "verification": "test",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-35",
@@ -1174,7 +1174,7 @@
       ],
       "limits": "No test drives the TUI editor; the suggestion merge is unverified beyond typechecking.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-36",
@@ -1202,7 +1202,7 @@
       ],
       "limits": "The test session copies print mode's extension binding and returns when session.prompt() does; it does not run the print-mode process itself. A send during agent_settled emission is deferred and not covered.",
       "verification": "test",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-37",
@@ -1242,7 +1242,7 @@
       ],
       "limits": "The review covered the agent loop and the virtual-model router; it did not list every Pi code path that can throw outside the model request.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-25T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-38",
@@ -1288,7 +1288,7 @@
       ],
       "limits": "Other providers' adapters were not reviewed for providerThinkingLevel.",
       "verification": "test",
-      "reviewedAt": "2026-12-25T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-39",
@@ -1316,7 +1316,7 @@
       ],
       "limits": "Pi does not record who aborted the run, and a tool that aborts itself on an internal signal looks the same as any other failure.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-25T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-40",
@@ -1344,7 +1344,7 @@
       ],
       "limits": "The status-and-body format comes from @anthropic-ai/sdk 0.129.0 (APIError.makeMessage), which is not a ledger artifact. Other providers' adapters were not reviewed.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-25T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-11@pi",
@@ -1384,7 +1384,7 @@
       ],
       "limits": "The point is what `true` means: in Pi it does not mean the user approved this folder. Before host binding, the runner default is `() => true` (relevant for SDK hosts). The review did not trace every mode's binding.",
       "verification": "test",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-25@pi",
@@ -1418,7 +1418,7 @@
       ],
       "limits": "This row only confirms Pi's side.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-26@pi",
@@ -1440,7 +1440,7 @@
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-27@pi",
@@ -1462,7 +1462,7 @@
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-28@pi",
@@ -1484,7 +1484,7 @@
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-31@pi",
@@ -1512,7 +1512,7 @@
       ],
       "limits": "Claude Code's own MCP name sanitization was not checked here.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "X-32@pi",
@@ -1534,7 +1534,7 @@
       ],
       "limits": "This row only establishes the Pi-side consequence: there is no safety net.",
       "verification": "test",
-      "reviewedAt": "2026-12-23T15:45:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-41",
@@ -1574,7 +1574,7 @@
       ],
       "limits": "Only the OpenAI Responses adapter's input accounting was reviewed. A provider that reports no usage leaves zeros.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-26T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-42",
@@ -1608,7 +1608,7 @@
       ],
       "limits": "The quotes cover Pi 1.11.0; AfterProviderResponseEvent's fields are quoted in PI-40.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-26T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-43",
@@ -1768,7 +1768,7 @@
       ],
       "limits": "Resolution happens at launch, not at registration, so a registered model that Pi stops knowing fails only when the agent runs.",
       "verification": "test",
-      "reviewedAt": "2026-12-27T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-47",
@@ -1802,11 +1802,11 @@
       ],
       "limits": "A listener that awaits before writing to the event payload would write after `emit` returns; pi-subagentura's listener does not.",
       "verification": "test",
-      "reviewedAt": "2026-12-27T12:00:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-48",
-      "claim": "Pi's model registry names one model differently under each provider that serves it: Claude Sonnet 5.6 is claude-sonnet-5-6 under anthropic and anthropic/claude-sonnet-5.6 under openrouter, Sonnet 5.5 is claude-sonnet-5.5 under github-copilot and us.anthropic.claude-sonnet-5-5 under amazon-bedrock, where older models also carry a date and revision. `ModelRegistry.hasConfiguredAuth(model)` says whether Pi has credentials for the model's provider.",
+      "claim": "Pi's model registry names one model differently under each provider that serves it: Claude Sonnet 5.6 is claude-sonnet-5-6 under anthropic and anthropic/claude-sonnet-5.6 under openrouter, Sonnet 5.5 is claude-sonnet-5.5 under github-copilot and us.anthropic.claude-sonnet-5-5 under amazon-bedrock, where some models also carry a revision, with or without a date before it. `ModelRegistry.hasConfiguredAuth(model)` says whether Pi has credentials for the model's provider.",
       "status": "supported",
       "evidence": [
         {
@@ -1824,20 +1824,26 @@
         {
           "artifact": "pi-ai-npm",
           "file": "dist/providers/data/github-copilot.json",
-          "locator": "model catalog, byte offset 7070",
+          "locator": "model catalog, byte offset 7988",
           "quote": "\"id\":\"claude-sonnet-5.5\",\"name\""
         },
         {
           "artifact": "pi-ai-npm",
           "file": "dist/providers/data/amazon-bedrock.json",
-          "locator": "model catalog, byte offset 101282",
+          "locator": "model catalog, byte offset 98830",
           "quote": "\"id\":\"us.anthropic.claude-sonnet-5-5\",\"name\""
         },
         {
           "artifact": "pi-ai-npm",
           "file": "dist/providers/data/amazon-bedrock.json",
-          "locator": "model catalog, byte offset 8486",
-          "quote": "\"id\":\"anthropic.claude-sonnet-4-5-20250929-v1:0\",\"name\""
+          "locator": "model catalog, byte offset 25119",
+          "quote": "\"id\":\"eu.anthropic.claude-sonnet-4-5-20250929-v1:0\",\"name\""
+        },
+        {
+          "artifact": "pi-ai-npm",
+          "file": "dist/providers/data/amazon-bedrock.json",
+          "locator": "model catalog, byte offset 93409",
+          "quote": "\"id\":\"us.anthropic.claude-opus-4-6-v1\",\"name\""
         },
         {
           "artifact": "pi-coding-agent-npm",
@@ -1846,9 +1852,9 @@
           "quote": "    hasConfiguredAuth(model: Model<Api>): boolean;"
         }
       ],
-      "limits": "The naming forms are those of Pi 1.11.0's catalog; a provider that names models in another form is not covered.",
+      "limits": "The naming forms are those of Pi 1.12.0's catalog; a provider that names models in another form is not covered.",
       "verification": "test",
-      "reviewedAt": "2026-12-27T21:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-50",
@@ -1870,7 +1876,7 @@
       ],
       "limits": "Restoring a session does not fire it.",
       "verification": "test",
-      "reviewedAt": "2026-12-27T21:30:00Z"
+      "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "PI-49",

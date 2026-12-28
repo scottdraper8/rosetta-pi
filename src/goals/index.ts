@@ -6,7 +6,7 @@ import type {
 import { Type } from "typebox";
 import type { GoalCandidate, Harness } from "../harnesses/types.js";
 import { errorMessage, formatElapsed, previewLine } from "../shared.js";
-import { findGoalCandidates, importedStatus } from "./import.js";
+import { findGoalCandidates, importedStatus, readPiGoal } from "./import.js";
 import {
   createGoal,
   deleteGoal,
@@ -15,6 +15,7 @@ import {
   type GoalStatus,
   heartbeat,
   label,
+  type NewGoal,
   readGoal,
   recoverClock,
   stopClock,
@@ -67,7 +68,9 @@ function describe(goal: Goal | null, harnesses: readonly Harness[]): string {
   const time = formatElapsed(elapsedSeconds(goal));
   const lines = [`Goal ${label(goal.status)} (${time}): ${goal.objective}`];
   if (goal.reason) lines.push(`Reason: ${goal.reason}`);
-  if (goal.source.provider !== "pi") {
+  if (goal.source.provider === "pi" && goal.source.threadId) {
+    lines.push(`Imported from Pi session ${goal.source.threadId}, which holds its history.`);
+  } else if (goal.source.provider !== "pi") {
     const provider = goal.source.provider;
     const from = harnesses.find((harness) => harness.id === provider)?.label ?? provider;
     lines.push(
@@ -105,6 +108,14 @@ function unwrapQuotes(value: string): string {
     return value.slice(1, -1).trim();
   }
   return value;
+}
+
+interface ImportOffer {
+  summary: string;
+  notes: string[];
+  goal: Omit<NewGoal, "sessionId" | "cwd">;
+  done: string;
+  recheck?: () => void;
 }
 
 function candidateLine(candidate: GoalCandidate, harnesses: readonly Harness[]): string {
@@ -393,6 +404,18 @@ export function registerGoals(pi: ExtensionAPI, harnesses: readonly Harness[]): 
     },
   });
 
+  const offerImport = async (offer: ImportOffer, ctx: ExtensionCommandContext) => {
+    const confirmed = await ctx.ui.confirm(
+      "Continue this goal in Pi?",
+      [offer.summary, "", previewLine(offer.goal.objective, 400), "", ...offer.notes].join("\n"),
+    );
+    if (!confirmed) return ctx.ui.notify("Import cancelled.", "info");
+    offer.recheck?.();
+    save(createGoal({ sessionId, cwd: ctx.cwd, ...offer.goal }));
+    resetContinuations();
+    ctx.ui.notify(offer.done, "info");
+  };
+
   const importGoal = async (ctx: ExtensionCommandContext) => {
     const { candidates, failures } = await findGoalCandidates(harnesses, ctx.cwd);
     if (failures.length)
@@ -431,34 +454,61 @@ export function registerGoals(pi: ExtensionAPI, harnesses: readonly Harness[]): 
     if (chosen.heuristic)
       warnings.push(`The objective was inferred from files ${from} does not define as goal state.`);
     if (chosen.timeIsEstimate) warnings.push("The elapsed time is estimated from file timestamps.");
-    const confirmed = await ctx.ui.confirm(
-      "Continue this goal in Pi?",
-      [
-        candidateLine(chosen, harnesses),
-        "",
-        previewLine(chosen.objective, 400),
-        "",
-        ...warnings,
-      ].join("\n"),
-    );
-    if (!confirmed) return ctx.ui.notify("Import cancelled.", "info");
-    save(
-      createGoal({
-        sessionId,
-        cwd: ctx.cwd,
-        objective: chosen.objective,
-        status: importedStatus(chosen),
-        usedSeconds: chosen.usedSeconds,
-        source: {
-          provider: chosen.harness,
-          threadId: chosen.threadId,
-          goalId: chosen.goalId,
-          transcriptPath: chosen.transcriptPath,
+    await offerImport(
+      {
+        summary: candidateLine(chosen, harnesses),
+        notes: warnings,
+        goal: {
+          objective: chosen.objective,
+          status: importedStatus(chosen),
+          usedSeconds: chosen.usedSeconds,
+          source: {
+            provider: chosen.harness,
+            threadId: chosen.threadId,
+            goalId: chosen.goalId,
+            transcriptPath: chosen.transcriptPath,
+          },
         },
-      }),
+        done: `Imported the ${from} goal into this session.`,
+      },
+      ctx,
     );
-    resetContinuations();
-    ctx.ui.notify(`Imported the ${from} goal into this session.`, "info");
+  };
+
+  const importPiGoal = async (sourceSessionId: string, ctx: ExtensionCommandContext) => {
+    const load = () => {
+      if (sourceSessionId === sessionId)
+        throw new Error("That is this session's id; import a goal from another Pi session.");
+      if (goal)
+        throw new Error(
+          "This session already has a goal, and an import would replace it. Start a new session with /new and import there.",
+        );
+      return readPiGoal(sourceSessionId, ctx.cwd);
+    };
+    const source = load();
+    const time = formatElapsed(source.usedSeconds);
+    const left = `The goal stays paused in session ${sourceSessionId}. Do not also resume it there, or two sessions would work on it and both would count its time.`;
+    await offerImport(
+      {
+        summary: `Pi session ${sourceSessionId}  paused  ${time}`,
+        notes: [left, "Its conversation is not copied into this session."],
+        goal: {
+          objective: source.objective,
+          status: "paused",
+          usedSeconds: source.usedSeconds,
+          source: { provider: "pi", threadId: sourceSessionId, goalId: source.id },
+        },
+        done: `Imported the goal from Pi session ${sourceSessionId}, paused at ${time}. ${left} Use /goal resume to continue it here.`,
+        recheck: () => {
+          const current = load();
+          if (current.id !== source.id || current.updatedAt !== source.updatedAt)
+            throw new Error(
+              `The goal in Pi session ${sourceSessionId} changed while the import waited for confirmation. Run /goal import ${sourceSessionId} again.`,
+            );
+        },
+      },
+      ctx,
+    );
   };
 
   const handleCommand = async (args: string, ctx: ExtensionCommandContext) => {
@@ -502,10 +552,13 @@ export function registerGoals(pi: ExtensionAPI, harnesses: readonly Harness[]): 
       return;
     }
     if (name === "import") {
-      await importGoal(ctx);
+      if (rest) await importPiGoal(rest, ctx);
+      else await importGoal(ctx);
       return;
     }
-    throw new Error("Usage: /goal [set [objective] | pause | resume | cancel | import]");
+    throw new Error(
+      "Usage: /goal [set [objective] | pause | resume | cancel | import [session id]]",
+    );
   };
 
   pi.registerCommand("goal", {

@@ -474,6 +474,7 @@ A goal belongs to one Pi session and is stored at `<agent dir>/rosetta/goals/<se
 | `/goal set` | Asks the model to choose the goal |
 | `/goal pause`, `/goal resume`, `/goal cancel` | Change the status; `resume` also starts work |
 | `/goal import` | Imports a goal for this repository from another harness |
+| `/goal import <session id>` | Imports a paused goal from another Pi session |
 
 The model's `goal` tool supports `get`, `set`, `pause`, `resume` and `complete`. While a goal is
 active its objective is in the system prompt, and Pi continues automatically when a run ends. The
@@ -504,6 +505,24 @@ goal records where its source conversation is stored, and the `goal` tool report
 | Codex | `thread_goals` in `goals_1.sqlite`, joined to the thread's directory and rollout in `state_5.sqlite`, in Codex's SQLite home (`sqlite_home`, else `CODEX_SQLITE_HOME`, else `CODEX_HOME`). A `complete` goal imports as complete, and `budget_limited`, also terminal in Codex, as cancelled. |
 | Grok Build | `goal/state.json` in each session under `$GROK_HOME/sessions` whose `summary.json` records a working directory in scope |
 | Antigravity | A conversation folder in `~/.gemini/<app>/brain` (`antigravity`, `antigravity-cli` or `antigravity-ide`) whose `implementation_plan.md`, `task.md` or metadata mention a path in the repository. The first heading is the objective, `task.md` checkboxes give progress, and a list with every box checked marks it complete. Elapsed time is estimated. |
+
+### Goal transfer between Pi sessions
+
+`/goal import <session id>` continues a goal in a fresh Pi session without its conversation:
+
+1. In the session that has the goal, run `/goal pause`.
+2. Run `/session` and note its `ID`.
+3. Run `/new` to start a fresh session.
+4. Run `/goal import <ID>` and confirm.
+5. Run `/goal resume`.
+
+The new goal has the same objective and elapsed time, arrives paused, and records the source
+session id and goal id; the `goal` tool names the source session. The source session's goal record
+and conversation are left untouched, so its goal stays paused there and must not also be resumed,
+or both sessions would work on it and count its time. The import is refused when the id is the
+current session's, when that session has no goal record or a malformed one, when its goal is not
+paused or was set outside this repository (or, outside a repository, this working directory), and
+when the current session already has a goal.
 
 ## The `/rosetta` panel
 

@@ -50,6 +50,8 @@ export interface StartOptions {
   /** Extension entry files Pi loads itself, as it loads installed packages. */
   extensionPaths?: string[];
   confirm?: boolean;
+  /** A file-backed session to run instead of an in-memory one. */
+  sessionManager?: SessionManager;
   tools?: string[];
   mode?: "print";
   /** Keeps the session in a file, as Pi does outside tests, so a transcript exists once a reply is saved. */
@@ -140,9 +142,11 @@ export async function startSession(options: StartOptions): Promise<TestSession> 
     thinkingLevel: "off",
     modelRuntime,
     resourceLoader,
-    sessionManager: options.persist
-      ? SessionManager.create(cwd, `${env.agentDir}/sessions`)
-      : SessionManager.inMemory(cwd),
+    sessionManager:
+      options.sessionManager ??
+      (options.persist
+        ? SessionManager.create(cwd, `${env.agentDir}/sessions`)
+        : SessionManager.inMemory(cwd)),
     settingsManager,
     tools: options.tools ?? ["read", "bash", "edit", "write"],
   });

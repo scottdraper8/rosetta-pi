@@ -48,6 +48,11 @@ after you trust the project. It asks the first time a repository has any; `/rose
 | `/goal pause`, `/goal resume`, `/goal cancel` | Changes the goal's status |
 | `/goal import` | Continues a goal from another harness in this repository |
 | `/goal import <session id>` | Continues a paused goal from another Pi session |
+| `/exit` | Exits Pi |
+| `/clear`, `/reset` | Starts a fresh session |
+| `/rename <name>` | Names the session |
+| `/branch` | Copies the conversation into a new session |
+| `/effort <level>` | Sets the thinking level; with no level, shows it |
 
 To carry a goal into a fresh session: `/goal pause`, `/session` to note its ID, `/new`,
 `/goal import <ID>`, then `/goal resume`.

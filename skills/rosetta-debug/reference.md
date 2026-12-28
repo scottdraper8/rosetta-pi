@@ -530,8 +530,13 @@ page keys scroll the panel, and Escape or Enter closes it.
 
 - `/rosetta trust` and `/rosetta untrust` save the project trust decision.
 - `/rule-<name>` inserts a manual Antigravity rule.
-- `/exit` exits Pi, `/clear` starts a fresh session, and `/reasoning <level>` sets the thinking level
-  (`off`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`).
+- `/exit` exits Pi. `/clear` and `/reset` start a fresh session.
+- `/rename <name>` names the session; with no name it shows the current one.
+- `/branch` copies the conversation up to its latest entry into a new session, as Pi's `/clone`
+  does.
+- `/effort <level>` sets the thinking level (`off`, `minimal`, `low`, `medium`, `high`, `xhigh`,
+  `max`; `none` means `off`) and reports the level the model accepted. With no level, or
+  `status`, it shows the current one.
 
 ## Where Rosetta differs from each harness
 

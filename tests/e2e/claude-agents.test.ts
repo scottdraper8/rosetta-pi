@@ -12,7 +12,7 @@ for (const name of Object.keys(process.env))
   if (name.startsWith("CLAUDE_CODE_") || name.startsWith("ANTHROPIC_DEFAULT_"))
     delete process.env[name];
 
-test("CC-60 CC-62 CC-64: a Claude project agent waits for Rosetta's trust decision, then pi-subagentura runs it on its body as prompt, with Pi's tools for its tools and its effort as thinking level (oracle: Claude sub-agents docs, Choose the subagent scope, Restrict which tools a subagent can use; reason: README Project trust)", async () => {
+test("CC-60 CC-62 CC-64: a Claude project agent waits for Rosetta's trust decision, then pi-subagentura runs it on its body as prompt, with Pi's tools for its tools and its effort as thinking level (oracle: Claude sub-agents docs, Choose the subagent scope, Restrict which tools a subagent can use; reason: rosetta-debug reference, Project trust)", async () => {
   const repo = env.makeRepo("claude-agents");
   env.write(
     join(repo, ".claude", "agents", "review", "reviewer.md"),

@@ -13,9 +13,9 @@ Fixes target the latest release.
 
 ## Supply chain
 
-- The npm package contains only its TypeScript source, README, and license. Its runtime
-  dependencies are `smol-toml` and `yaml`; the Pi packages it uses are peer dependencies supplied by
-  Pi.
+- The npm package contains only its TypeScript source, the rosetta-debug skill, README, and
+  license. Its runtime dependencies are `smol-toml` and `yaml`; the Pi packages it uses are peer
+  dependencies supplied by Pi.
 - Runtime and development dependencies, GitHub Actions, and pre-commit hooks are pinned to exact
   versions or full commit SHAs, and CI installs Python tooling from hash-pinned requirements. pnpm
   installs only releases at least a day old and runs no dependency build scripts.

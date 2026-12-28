@@ -53,7 +53,7 @@ volatile numbers replaced by placeholders) to `evidence/captures/grok-capture/<s
 then rewrites the artifact's `version`, `captured` date and file hashes. Resource scenarios lay
 out instruction files, skills, commands and agents, optionally with no repository, no trust grant,
 `core.worktree` or a scratch `GROK_HOME`, and record `grok inspect --json` and the init message of
-a `grok -p` run instead of hooks. Run it with scenario names to record only those, after installing
+a `grok -p` run. Run it with scenario names to record only those, after installing
 the binary version the ledger names and signing in:
 
 ```sh

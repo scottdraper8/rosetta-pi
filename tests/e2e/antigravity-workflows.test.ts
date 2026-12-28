@@ -33,7 +33,7 @@ test("AG-57 AG-56: typing /<name> with text sends an Antigravity workflow's body
   assert.doesNotMatch(text, /description: Ship a release/);
 });
 
-test("AG-58 AG-57: a project workflow waits for rosetta's trust decision, while a global workflow expands without it (reason: README Project trust; oracle: Antigravity migration docs, global workflows in ~/.gemini/config/global_workflows)", async () => {
+test("AG-58 AG-57: a project workflow waits for rosetta's trust decision, while a global workflow expands without it (reason: rosetta-debug reference, Project trust; oracle: Antigravity migration docs, global workflows in ~/.gemini/config/global_workflows)", async () => {
   const repo = env.makeRepo("workflow-untrusted");
   saveTrust(env, repo, false);
   env.write(join(repo, ".agents", "workflows", "local.md"), "---\n---\nLocal AG-WF-0d4a.\n");

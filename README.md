@@ -8,13 +8,11 @@
 [![Codex](https://img.shields.io/badge/Codex-0.180.0-f1fa8c?logo=openai&logoColor=white&labelColor=6272a4)](https://github.com/openai/codex)
 [![Grok Build](https://img.shields.io/badge/Grok_Build-2.0.30-50fa7b?logo=x&logoColor=white&labelColor=6272a4)](https://x.ai/cli)
 [![Antigravity](https://img.shields.io/badge/Antigravity-1.6.4-8be9fd?logo=google&logoColor=white&labelColor=6272a4)](https://antigravity.google)
-[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-bd93f9?logo=gnu&logoColor=white&labelColor=6272a4)](LICENSE)
 
 ---
 
-Use your Claude Code, Codex, Grok Build and Antigravity setup in [Pi](https://pi.dev):
-the rules, skills, commands, hooks, subagents and goals you already have, following each
-harness's own rules.
+A Pi extension that loads Claude Code, Codex, Grok Build and Antigravity rules, skills, commands,
+hooks and subagents into [Pi](https://pi.dev), and adds session goals.
 
 ---
 
@@ -26,18 +24,18 @@ harness's own rules.
 pi install git:github.com/scottdraper8/rosetta-pi
 ```
 
-Rosetta needs Pi 1.11.0 or later. The badges show the release of each harness it follows.
+Requires Pi 1.11.0 or later. Each harness badge shows the release Rosetta targets.
 
-## What it brings into Pi
+## What it loads
 
-- **Rules and instructions** such as `CLAUDE.md`, `AGENTS.md`, `GEMINI.md` and each harness's rules
-  folders, added to Pi's system prompt.
-- **Skills and commands** from each harness's folders, listed alongside Pi's own.
-- **Hooks** that run at the matching moments, with the input and replies each harness uses.
-- **Subagents** defined for Claude Code, Codex, Grok Build or Antigravity, run through
+- Rules and instruction files, such as `CLAUDE.md`, `AGENTS.md`, `GEMINI.md` and each harness's
+  rules folders, added to Pi's system prompt.
+- Skills and commands from each harness's folders, listed with Pi's own.
+- Hooks, run at the matching Pi events with each harness's input and reply format.
+- Subagents defined for Claude Code, Codex, Grok Build or Antigravity, run through
   [pi-subagentura](https://github.com/scottdraper8/pi-subagentura) when it is installed.
-- **Goals**: `/goal` keeps a session working toward an objective, and `/goal import` continues a
-  goal from another harness or another Pi session.
+- Goals: `/goal` keeps a session working toward an objective, and `/goal import` continues a goal
+  from another harness or another Pi session.
 
 ## Project trust
 

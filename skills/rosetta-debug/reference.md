@@ -127,7 +127,7 @@ are scanned with that harness's rules, in its precedence order:
 | Harness | Skill folders, in order | How deep |
 | --- | --- | --- |
 | Claude Code | `.claude/skills` in the platform's managed settings folder, `skills` in `$CLAUDE_CONFIG_DIR` or `~/.claude`, then `.claude/skills` in the working directory and each parent up to the repository root | `<folder>/<name>/SKILL.md`; hidden folders, `synced` and `anthropic-skills` skipped |
-| Codex | `skills` in each Codex-trusted project `.codex` folder (nearest first), `$CODEX_HOME/skills`, the bundled skills Codex extracts to `$CODEX_HOME/skills/.system` (unless `[skills.bundled] enabled = false`), `/etc/codex/skills` | Nested, up to six folders deep; hidden folders skipped; bundled skills are direct child folders, symlinks not followed |
+| Codex | `skills` in each project `.codex` folder (nearest first, whatever Codex's project trust), `$CODEX_HOME/skills`, the bundled skills Codex extracts to `$CODEX_HOME/skills/.system` (unless `[skills.bundled] enabled = false`), `/etc/codex/skills` | Nested, up to six folders deep; hidden folders skipped; bundled skills are direct child folders, symlinks not followed |
 | Grok Build | `.grok/skills` and `.agents/skills` from the working directory up to the repository root, `[skills] paths` entries inside the repository, `$GROK_HOME/skills`, `~/.agents/skills`, other `[skills] paths` entries, `$GROK_HOME/bundled/skills`; `[skills] ignore` and `disabled` in `$GROK_HOME/config.toml` leave skills out | Nested, up to six levels; hidden folders skipped |
 | Antigravity | `~/.gemini/antigravity-cli/skills`, `~/.gemini/skills`, `.agents/skills` in the personal folder, `skills` in the project's `.agents`, `.agent`, `_agents` and `_agent` folders (working directory outward), `~/.gemini/config/skills`, `~/.gemini/antigravity/skills`, `~/.agents/skills` | `<folder>/<name>/SKILL.md`, plus `<package>/<version>/SKILL.md`, which loads the highest stable version |
 
@@ -320,7 +320,7 @@ every tool call or prompt it selects. That covers a Claude Code `http` or `mcp_t
 | --- | --- | --- | --- | --- |
 | Session start | `SessionStart` | `SessionStart` | `SessionStart` (observed only) | `SessionStart` |
 | User prompt (`input`) | `UserPromptSubmit` | `UserPromptSubmit` | `UserPromptSubmit` | |
-| Turn start and end | | `PreModelRequest`, `PostModelRequest` (observed only) | | `PreInvocation`, `PostInvocation` |
+| Turn start and end | | `PreModelRequest` at turn start, `PostModelRequest` when the turn's reply ends, before its tools (observed only) | | `PreInvocation`, `PostInvocation` |
 | Tool call | `PreToolUse` | `PreToolUse` | `PreToolUse` | `PreToolUse` |
 | Tool result | `PostToolUse` on success, `PostToolUseFailure` on error (not after a user abort) | `PostToolUse` on success and for failed `bash` calls | `PostToolUse`; `PostToolUseFailure` for failed MCP and non-built-in tools | `PostToolUse` |
 | Run ends (`agent_before_settle`) | `Stop` when completed, `StopFailure` when a model request failed or hit the output limit | `Stop` when completed | `Stop` when completed, `StopFailure` on an error | `Stop` (only a completed run can continue) |
@@ -336,8 +336,10 @@ What a hook can do depends on the event, as in its harness:
 - User prompt: block the prompt (Pi drops it and shows the reason), ask for confirmation, or add
   context that reaches the model with the prompt.
 - Tool call: deny, ask for confirmation (denied when Pi has no UI), rewrite the input, add context
-  to the result, or stop the agent. A rewrite is mapped back to Pi's arguments and checked against
-  the Pi tool's schema; one that cannot be expressed in Pi, or fails the schema, blocks the call.
+  to the result, or stop the agent. A call a Codex hook denies reads to the model as Codex's block
+  text (`Command blocked by PreToolUse hook: <reason>` for `Bash` and `apply_patch`). A rewrite is
+  mapped back to Pi's arguments and checked against the Pi tool's schema; one that cannot be
+  expressed in Pi, or fails the schema, blocks the call.
   An Antigravity `overwrite` that changes arguments starts the tool result with Antigravity's notice
   naming the changed keys.
 - Tool result: replace the output, append feedback or context, or stop the agent after the tool.
@@ -345,13 +347,16 @@ What a hook can do depends on the event, as in its harness:
   Claude Code: `PostToolUse:<tool> hook blocking error from command: "<command>": <reason>` and
   `<event>:<tool> hook additional context: <text>`. A Claude Code refusal is the tool result
   `PreToolUse:<tool> hook error: <reason>`, and a Claude Code `updatedToolOutput` for a built-in
-  tool applies only as an object.
+  tool applies only as an object. Codex tool-hook context arrives as its own message after the
+  result, holding only the text.
 - Run ends: keep the agent working with the hook's feedback (Claude Code words a block
   `Stop hook feedback:` and the reason on the next line, and `additionalContext` as a
   `Stop hook additional context:` system reminder). Consecutive continuations are capped
   at 8 for Claude Code (`CLAUDE_CODE_STOP_HOOK_BLOCK_CAP` changes it; the count resets when a tool
   runs), 8 for Grok, 10 for Antigravity, and at Rosetta's own limit of 8 for Codex, which sets no
-  cap. Every count also resets with each prompt.
+  cap. Every count also resets with each prompt. Codex feedback reaches the model as Codex's
+  `<hook_prompt hook_run_id="stop:<n>:<hook file>">` message, where `<n>` is the hook's place in
+  Codex's hook list.
 - Before compaction: cancel a manual or threshold compaction. Overflow-recovery compaction always
   runs.
 - After compaction: Codex `PostCompact` `continue: false` stops the agent, so a turn that
@@ -596,15 +601,16 @@ project settings `env` blocks do not choose agent models or effort; and a change
 effect after `/reload`.
 
 Codex: project `AGENTS.md` files are left to Pi, so Codex's project-root bound, fallback file names,
-size limit and project-trust gate do not apply to them. `~/.agents/skills` and `.agents/skills` are
-left to Pi, plugin skills and plugin hooks are not imported, and a skill whose `agents/openai.yaml`
-sets `allow_implicit_invocation: false` is still listed in the model's prompt. MDM and
-cloud-managed requirements are not read.
+size limit and its skip for a project marked `untrusted` do not apply to them. `~/.agents/skills`
+and `.agents/skills` are left to Pi, plugin skills and plugin hooks are not imported, and a skill
+whose `agents/openai.yaml` sets `allow_implicit_invocation: false` is still listed in the model's
+prompt. MDM and cloud-managed requirements are not read.
 `read`, `grep`, `find` and `ls` reach hooks as `Bash` commands that cannot be rewritten, and a
 rewritten patch maps back only when it adds one file (for `write`) or updates one file (for `edit`).
 Payload values Pi cannot supply are filled in: `turn_id` is Pi's prompt or turn id,
-`permission_mode` is always `bypassPermissions`, and model-request hooks fire once per Pi turn with
-`kind` `sampling`; a failed one never carries the usage Codex reports for an incomplete response.
+`permission_mode` is always `bypassPermissions`, an `apply_patch` result's wall time is Pi's tool
+time, and model-request hooks fire once per Pi turn with `kind` `sampling`; a failed one never
+carries the usage Codex reports for an incomplete response.
 `PreCompact` cancels compaction only with `continue: false`.
 `workspace_roots` lists only Pi's working directory.
 Codex's built-in agent roles are not registered. A role's reasoning summary, verbosity,

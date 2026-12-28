@@ -1057,7 +1057,8 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
         haltAfterTool.add(event.toolCallId);
         notify(ctx, `${who} will stop the agent after this tool: ${result.halt.reason}`, "warning");
       }
-      notes.push(...result.context.map((text) => noteText(result, who, text)));
+      if (result.harness.hooks.toolContext === "message") deliverContext(result.context);
+      else notes.push(...result.context.map((text) => noteText(result, who, text)));
       prefixes.push(...result.prepend);
       return true;
     });
@@ -1108,7 +1109,8 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
         const who = `${result.harness.label} ${result.binding.nativeEvent} hook`;
         if (result.replaceOutput !== undefined) replacement = result.replaceOutput;
         if (result.block !== undefined) notes.push(noteText(result, who, result.block));
-        notes.push(...result.context.map((text) => noteText(result, who, text)));
+        if (result.harness.hooks.toolContext === "message") deliverContext(result.context);
+        else notes.push(...result.context.map((text) => noteText(result, who, text)));
         if (result.halt) {
           notify(ctx, `${who} stopped the agent: ${result.halt.reason}`, "warning");
           interruptBy ??= { handler: result.halt.handler, reason: result.halt.reason };
@@ -1153,10 +1155,25 @@ export function registerHooks(pi: ExtensionAPI, harnesses: readonly Harness[]): 
     responseStatus = event.status;
   });
 
-  pi.on("message_end", (event) => {
+  pi.on("message_end", async (event, ctx) => {
     if (event.message.role !== "assistant") return;
     runAssistant = event.message as unknown as Record<string, unknown>;
     latestAssistant = runAssistant;
+    const reply = event.message;
+    await dispatch(ctx, "response_end", {
+      turnEnd: {
+        outcome:
+          reply.stopReason === "aborted"
+            ? "aborted"
+            : reply.stopReason === "error"
+              ? "error"
+              : "completed",
+        lastAssistantText: assistantText(reply),
+        usage: reply.usage,
+        responseId: reply.responseId,
+        errorMessage: reply.errorMessage,
+      },
+    });
   });
 
   pi.on("session_before_switch", () => {

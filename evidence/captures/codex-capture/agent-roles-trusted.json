@@ -1,0 +1,69 @@
+{
+  "scenario": "agent-roles-trusted",
+  "codex": "0.180.0",
+  "model": "gpt-6-luna",
+  "cwd": "<project>",
+  "prompt": null,
+  "projectTrust": "trusted",
+  "files": {
+    ".codex/agents/proj.toml": "name = \"proj\"\ndescription = \"Project role.\"\ndeveloper_instructions = \"Act as proj.\"\n",
+    ".codex/agents/rev.toml": "name = \"rev\"\ndescription = \"Project reviewer.\"\ndeveloper_instructions = \"Act as rev.\"\n"
+  },
+  "codexHome": {
+    "agents/rev.toml": "name = \"rev\"\ndescription = \"Reviews code.\"\ndeveloper_instructions = \"Act as rev.\"\n",
+    "agents/nested/deep.toml": "name = \"deep\"\ndescription = \"Nested role file.\"\ndeveloper_instructions = \"Act as deep.\"\n",
+    "agents/noinstr.toml": "name = \"noinstr\"\ndescription = \"No instructions.\"\n",
+    "agents/tabled.toml": "developer_instructions = \"Act as tabled.\"\n",
+    "agents/notes.md": "not a role\n"
+  },
+  "config": "model = \"gpt-6-luna\"\nmodel_reasoning_effort = \"low\"\n\n[agents.tabled]\ndescription = \"Declared in config.toml.\"\nconfig_file = \"agents/tabled.toml\"\n\n[projects.\"<project>\"]\ntrust_level = \"trusted\"\n",
+  "hookFiles": {},
+  "hooks": [],
+  "events": [],
+  "transcript": [],
+  "stderr": [],
+  "promptInput": {
+    "": {
+      "messages": [
+        {
+          "type": "message",
+          "role": "developer",
+          "content": [
+            "You are Codex <omitted>"
+          ]
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "content": [
+            "<skills_instructions>\n## Skills\nA skill is a set of local instructions to follow that is stored in a `SKILL.md` file. Below is the list of skills that can be used. Each entry includes a name and a short path that can be expanded into an absolute path using the skill roots table.\n### Skill roots\n- `r0` = `<codex-home>/skills/.system`\n### Available skills\n- imagegen: (file: r0/imagegen/SKILL.md)\n- openai-docs: (file: r0/openai-docs/SKILL.md)\n- skill-creator: (file: r0/skill-creator/SKILL.md)\n- skill-installer: (file: r0/skill-installer/SKILL.md)\n</skills_instructions>",
+            "<permissions instructions> <omitted>",
+            "<tools> <omitted>"
+          ]
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "content": [
+            "<multi_agent_role>You are `/root`, the primary agent in a team of agents collaborating to fulfill the user's goals.\n\nAt the start of your turn, you are the active agent.\nYou can spawn sub-agents to handle subtasks, and those sub-agents can spawn their own sub-agents.\nAll agents in the team, including the agents that you can assign tasks to, are equally intelligent and capable, and have access to the same set of tools.\n\nYou can use `spawn_agent` to create a new agent, `followup_task` to give an existing agent a new task and trigger a turn, and `send_message` to pass a message to a running agent without triggering a turn.\n`send_message` calls may be read by a human, so ensure they are legible. Always put proper spaces between words and/or numbers.\nChild agents can also spawn their own sub-agents.\nYou can decide how much context you want to propagate to your sub-agents with the `fork_turns` parameter.\n\nYou will receive messages in the analysis channel in the form:\n```\nMessage Type: MESSAGE | FINAL_ANSWER\nTask name: <recipient>\nSender: <author>\nPayload:\n<payload text>\n```\nThey may be addressed as to=/root\n\nNote that collaboration tools cannot be called from inside `functions.exec`. Call `spawn_agent`, `send_message`, `followup_task`, `wait_agent`, `interrupt_agent`, and `list_agents` only as direct tool calls using the recipient shown in their tool definitions, such as `to=functions.collaboration.spawn_agent`, since they are intentionally absent from the `functions.exec` `tools.*` namespace. Available tools in `functions.exec` are explicitly described with a `tools` namespace in the developer message.\n\nAll agents share the same directory. In detail:\n- All agents have access to the same container and filesystem as you.\n- All agents use the same current working directory.\n- As a result, edits made by one agent are immediately visible to all other agents.\n\nWhen calling `wait_agent`, prefer longer waits (minutes) to avoid busy polling.\n\nThere are 4 available concurrency slots, meaning that up to 4 agents can be active at once, including you.\n\nFull-history forks (`fork_turns` omitted or `\"all\"`) inherit the parent model and reasoning effort and do not accept overrides. Only set `model` or `reasoning_effort` when explicitly requested by the user, applicable `AGENTS.md` instructions, or skill instructions; when doing so, set `fork_turns` to `\"none\"`.</multi_agent_role>"
+          ]
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "content": [
+            "<multi_agent_mode>Any earlier instruction enabling proactive multi-agent delegation no longer applies. Do not spawn sub-agents unless the user or applicable AGENTS.md/skill instructions explicitly ask for sub-agents, delegation, or parallel agent work.</multi_agent_mode>"
+          ]
+        },
+        {
+          "type": "message",
+          "role": "user",
+          "content": [
+            "<environment_context>\n  <cwd><project></cwd>\n  <shell>zsh</shell>\n  <current_date><date></current_date>\n  <timezone><timezone></timezone>\n  <filesystem><workspace_roots><root><project></root></workspace_roots><permission_profile type=\"managed\"><file_system type=\"restricted\"><entry access=\"read\"><special>:root</special></entry><entry access=\"write\"><path><project></path></entry><entry access=\"write\"><special>:slash_tmp</special></entry><entry access=\"write\"><special>:tmpdir</special></entry><entry access=\"read\"><path><project>/.git</path></entry><entry access=\"read\"><path><project>/.agents</path></entry><entry access=\"read\"><path><project>/.codex</path></entry><entry access=\"read\"><path><project>/.aws</path></entry></file_system></permission_profile></filesystem>\n</environment_context>"
+          ]
+        }
+      ],
+      "agentTypes": "Agent type override for the new agent. Omit unless explicitly asked. The selected role applies regardless of how much parent history is inherited.\nAvailable roles:\ndeep: {\nNested role file.\n}\nproj: {\nProject role.\n}\nrev: {\nProject reviewer.\n}\ntabled: {\nDeclared in config.toml.\n}\ndefault: {\nDefault agent.\n}\nexplorer: {\nUse `explorer` for specific codebase questions.\nExplorers are fast and authoritative.\nThey must be used to ask specific, well-scoped questions on the codebase.\nRules:\n- In order to avoid redundant work, you should avoid exploring the same problem that explorers have already covered. Typically, you should trust the explorer results without additional verification. You are still allowed to inspect the code yourself to gain the needed context!\n- You are encouraged to spawn up multiple explorers in parallel when you have multiple distinct questions to ask about the codebase that can be answered independently. This allows you to get more information faster without waiting for one question to finish before asking the next. While waiting for the explorer results, you can continue working on other local tasks that do not depend on those results. This parallelism is a key advantage of delegation, so use it whenever you have multiple questions to ask.\n- Reuse existing explorers for related questions.\n}\nworker: {\nUse for execution and production work.\nTypical tasks:\n- Implement part of a feature\n- Fix tests or bugs\n- Split large refactors into independent chunks\nRules:\n- Explicitly assign **ownership** of the task (files / responsibility). When the subtask involves code changes, you should clearly specify which files or modules the worker is responsible for. This helps avoid merge conflicts and ensures accountability. For example, you can say \"Worker 1 is responsible for updating the authentication module, while Worker 2 will handle the database layer.\" By defining clear ownership, you can delegate more effectively and reduce coordination overhead.\n- Always tell workers they are **not alone in the codebase**, and they should not revert the edits made by others, and they should adjust their implementation to accommodate the changes made by others. This is important because there may be multiple workers making changes in parallel, and they need to be aware of each other's work to avoid conflicts and ensure a cohesive final product.\n}"
+    }
+  }
+}

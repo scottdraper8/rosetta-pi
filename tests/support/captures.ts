@@ -47,6 +47,72 @@ export function claudeCapture(scenario: string): ClaudeCapture {
   return JSON.parse(readFileSync(file, "utf8")) as ClaudeCapture;
 }
 
+export interface CodexListedHook {
+  key: string;
+  eventName: string;
+  command: string;
+  matcher: string | null;
+  sourcePath: string;
+  source: string;
+  enabled: boolean;
+  currentHash: string;
+  trustStatus: string;
+  [field: string]: unknown;
+}
+
+export interface CodexHookList {
+  hooks: CodexListedHook[];
+  warnings: string[];
+  errors: unknown[];
+}
+
+export interface CodexPromptInput {
+  messages: Array<{ type: string; role?: string; content?: unknown }>;
+  agentTypes: string | null;
+}
+
+export interface CodexCapture {
+  scenario: string;
+  codex: string;
+  model: string;
+  cwd: string;
+  prompt: string | null;
+  projectTrust: "trusted" | "untrusted" | "unset";
+  files: Record<string, string>;
+  codexHome?: Record<string, string>;
+  home?: Record<string, string>;
+  outside?: Record<string, string>;
+  links?: Record<string, string>;
+  config: string;
+  lateConfig?: string;
+  hookFiles: Record<
+    string,
+    Record<string, Array<{ matcher?: string; hooks: Array<Record<string, unknown>> }>>
+  >;
+  hookList?: {
+    before: CodexHookList;
+    writes: Record<string, Record<string, unknown>>;
+    after: CodexHookList;
+  };
+  hooks: CapturedHook[];
+  events: Record<string, unknown>[];
+  transcript: Array<{
+    type: string;
+    role?: string;
+    content?: unknown;
+    output?: unknown;
+    input?: unknown;
+    name?: string;
+  }>;
+  stderr: string[];
+  promptInput?: Record<string, CodexPromptInput>;
+}
+
+export function codexCapture(scenario: string): CodexCapture {
+  const file = join(repoRoot, "evidence", "captures", "codex-capture", `${scenario}.json`);
+  return JSON.parse(readFileSync(file, "utf8")) as CodexCapture;
+}
+
 export const capturedPayloads = (capture: Pick<Capture, "hooks">, event: string) =>
   capture.hooks.filter((hook) => hook.event === event).map((hook) => hook.payload);
 

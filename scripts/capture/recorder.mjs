@@ -18,9 +18,12 @@ const index = existsSync(countFile) ? Number(readFileSync(countFile, "utf8")) : 
 writeFileSync(countFile, String(index + 1));
 const replies = table[key] ?? [];
 const reply = replies[Math.min(index, replies.length - 1)] ?? {};
+const plumbing = new Set(["CAPTURE_DIR", "CAPTURE_ENV", "_"]);
+const whole = process.env.CAPTURE_ENV === "all";
 const env = Object.fromEntries(
   Object.entries(process.env).filter(
     ([name]) =>
+      (whole && !plumbing.has(name) && !name.startsWith("__CF_")) ||
       name.startsWith("GROK_HOOK_") ||
       name === "GROK_SESSION_ID" ||
       name === "GROK_WORKSPACE_ROOT" ||

@@ -195,6 +195,7 @@ export type Moment =
   | "prompt"
   | "turn_start"
   | "turn_end"
+  | "response_end"
   | "tool_call"
   | "tool_result"
   | "settle"
@@ -324,7 +325,7 @@ export interface EventData {
   turnEnd?: {
     outcome: "completed" | "aborted" | "error";
     lastAssistantText: string;
-    /** The turn's assistant message's usage, response id and error message, as Pi reports them. */
+    /** The assistant message's usage, response id and error message, as Pi reports them. */
     usage?: TurnUsage | undefined;
     responseId?: string | undefined;
     errorMessage?: string | undefined;
@@ -491,6 +492,11 @@ export interface HookProtocol {
   stopFeedback?(text: string, kind: "block" | "context"): string;
   /** Set when the harness words a tool hook's block reasons and added context itself, so rosetta adds no label. */
   wordsToolNotes?: boolean;
+  /**
+   * With "message", tool hooks' additional context reaches the model unlabelled in its own message after
+   * the tool result; otherwise as a note on the result.
+   */
+  toolContext?: "message";
   /** How a refused rewrite reads to the model, given why the rewritten input was refused. */
   rewriteRefusal?(problem: string): string;
   sessionSource(reason: SessionStartEvent["reason"] | "compact"): string;

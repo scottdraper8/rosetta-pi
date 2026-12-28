@@ -218,7 +218,25 @@ export function codexToolViews(call: PiToolCall, ctx: ToolViewContext): ToolView
   }
 }
 
-export function toolResponse(call: PiToolCall, result: PiToolResult): unknown {
+/** Codex's apply_patch result: its exec output format around the changed-file summary. */
+function patchResponse(call: PiToolCall, result: PiToolResult): string {
+  const path = str(call.input.path) ?? "";
+  const added = call.pathExisted === false;
+  const seconds = Math.round((result.durationMs ?? 0) / 100) / 10;
+  return [
+    `${TOOLS.patchExit}0`,
+    `${TOOLS.patchWallTime}${seconds} seconds`,
+    TOOLS.patchOutput,
+    `${TOOLS.patchSummary}\n${added ? "A" : "M"} ${path}\n`,
+  ].join("\n");
+}
+
+export function toolResponse(
+  call: PiToolCall,
+  result: PiToolResult,
+  view: ToolView | undefined,
+): unknown {
+  if (view?.name === TOOLS.applyPatch) return patchResponse(call, result);
   if (!call.mcp) return result.text;
   const content = asRecord(result.details)?.content;
   return {

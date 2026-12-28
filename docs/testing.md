@@ -40,8 +40,8 @@ never from rosetta's code:
 - Proprietary upstream files are not vendored. Where only a field list matters, the fixture holds
   the names the ledger quotes and its provenance points at the artifact and its hash.
 - When a check needs an upstream algorithm, the tests carry their own port, checked against
-  upstream's test vector before anything relies on it (the Codex trust hash in
-  `tests/support/codex.ts` against `fingerprint_tests.rs`).
+  upstream's output before anything relies on it (the Codex trust hash in `tests/support/codex.ts`
+  against the `currentHash` values in the `trust-hashes` capture).
 - Relational oracles are preferred where an absolute value is not published: two declarations
   Codex hashes equally must both be admitted by one trusted hash.
 
@@ -90,7 +90,11 @@ replays captured Claude Code runs through the capture's own settings files and r
 compares hook input, environment, the tool results and the text the model reads with the recording;
 `tests/e2e/claude-resource-captures.test.ts` lays out a captured scenario's files and compares the
 instructions, on-access memory, skills, commands and agents rosetta loads with what reached
-Claude's model.
+Claude's model. `tests/e2e/codex-captures.test.ts` replays captured `codex exec` runs, with the
+trust records Codex wrote rebuilt for the replay's own hook commands, and compares the hooks that
+ran, their input and what the model read; its resource tests compare Pi's skills, instructions and
+rosetta's agent roles with `codex debug prompt-input`. `tests/oracle/codex-trust-hash.test.ts`
+checks the trust hash, the timeouts and the hook order against the hooks `codex app-server` listed.
 
 ## Substitution boundaries
 

@@ -1,0 +1,1844 @@
+{
+  "scenario": "hook-trust",
+  "codex": "0.180.0",
+  "model": "gpt-6-luna",
+  "cwd": "<project>",
+  "prompt": "Run the shell command `cat notes.txt` once and reply with its output only.",
+  "projectTrust": "trusted",
+  "files": {
+    "notes.txt": "hello\n"
+  },
+  "config": "model = \"gpt-6-luna\"\nmodel_reasoning_effort = \"low\"\n\n[projects.\"<project>\"]\ntrust_level = \"trusted\"\n",
+  "hookFiles": {
+    "home/hooks.json": {
+      "PreToolUse": [
+        {
+          "matcher": "Bash",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node> <recorder> exact"
+            }
+          ]
+        },
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node> <recorder> timeout-600",
+              "timeout": 600
+            }
+          ]
+        },
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node> <recorder> timeout-600"
+            }
+          ]
+        },
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node> <recorder> roots-false",
+              "includeWorkspaceRoots": false
+            }
+          ]
+        },
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node> <recorder> roots-false"
+            }
+          ]
+        },
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node> <recorder> roots-true",
+              "includeWorkspaceRoots": true
+            }
+          ]
+        },
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node> <recorder> roots-true"
+            }
+          ]
+        },
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node> <recorder> block",
+              "onFailure": "block"
+            }
+          ]
+        },
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node> <recorder> block"
+            }
+          ]
+        },
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node> <recorder> limit-default",
+              "additionalContextLimit": 2500
+            }
+          ]
+        },
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node> <recorder> limit-default"
+            }
+          ]
+        },
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node> <recorder> limit-custom",
+              "additionalContextLimit": 20000
+            }
+          ]
+        },
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node> <recorder> limit-custom"
+            }
+          ]
+        },
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node> <recorder> status",
+              "statusMessage": "Checking"
+            }
+          ]
+        },
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node> <recorder> status"
+            }
+          ]
+        },
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node> <recorder> async",
+              "async": true
+            }
+          ]
+        },
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node> <recorder> async"
+            }
+          ]
+        },
+        {
+          "matcher": "Bash",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node> <recorder> matcher"
+            }
+          ]
+        },
+        {
+          "matcher": "Read",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node> <recorder> matcher"
+            }
+          ]
+        },
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node> <recorder> none"
+            }
+          ]
+        },
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node> <recorder> disabled"
+            }
+          ]
+        }
+      ],
+      "Stop": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node> <recorder> stop-limit",
+              "additionalContextLimit": 4096
+            }
+          ]
+        },
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node> <recorder> stop-limit"
+            }
+          ]
+        },
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node> <recorder> stop-limit-own",
+              "additionalContextLimit": 4096
+            }
+          ]
+        }
+      ],
+      "SessionEnd": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node> <recorder> clamp",
+              "timeout": 10
+            }
+          ]
+        },
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node> <recorder> clamp",
+              "timeout": 3
+            }
+          ]
+        }
+      ]
+    },
+    "home/config.toml": {
+      "UserPromptSubmit": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "<node> <recorder> toml"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "hookList": {
+    "before": {
+      "hooks": [
+        {
+          "key": "<codex-home>/hooks.json:pre_tool_use:0:0",
+          "eventName": "preToolUse",
+          "handlerType": "command",
+          "command": "<node> <recorder> exact",
+          "async": false,
+          "matcher": "Bash",
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 0,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:68581f250e83c74028e7b8484e72027824167aae3f0cec36aa4c67c0e7786402",
+          "trustStatus": "untrusted"
+        },
+        {
+          "key": "<codex-home>/hooks.json:pre_tool_use:1:0",
+          "eventName": "preToolUse",
+          "handlerType": "command",
+          "command": "<node> <recorder> timeout-600",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 1,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:853f158854ea759a53de126518e8b41853938f843e98e8eb5e85d47d169646a9",
+          "trustStatus": "untrusted"
+        },
+        {
+          "key": "<codex-home>/hooks.json:pre_tool_use:2:0",
+          "eventName": "preToolUse",
+          "handlerType": "command",
+          "command": "<node> <recorder> timeout-600",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 2,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:853f158854ea759a53de126518e8b41853938f843e98e8eb5e85d47d169646a9",
+          "trustStatus": "untrusted"
+        },
+        {
+          "key": "<codex-home>/hooks.json:pre_tool_use:3:0",
+          "eventName": "preToolUse",
+          "handlerType": "command",
+          "command": "<node> <recorder> roots-false",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 3,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:60053d4408949f125bfaa9b8b9e96278c5f92c5b2179bbd2029824ad42ea93b9",
+          "trustStatus": "untrusted"
+        },
+        {
+          "key": "<codex-home>/hooks.json:pre_tool_use:4:0",
+          "eventName": "preToolUse",
+          "handlerType": "command",
+          "command": "<node> <recorder> roots-false",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 4,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:60053d4408949f125bfaa9b8b9e96278c5f92c5b2179bbd2029824ad42ea93b9",
+          "trustStatus": "untrusted"
+        },
+        {
+          "key": "<codex-home>/hooks.json:pre_tool_use:5:0",
+          "eventName": "preToolUse",
+          "handlerType": "command",
+          "command": "<node> <recorder> roots-true",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 5,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:efd482d7d055b07b7d9389df4f52f4f9326f5f4b75a283b3c6c3a286729f5eed",
+          "trustStatus": "untrusted"
+        },
+        {
+          "key": "<codex-home>/hooks.json:pre_tool_use:6:0",
+          "eventName": "preToolUse",
+          "handlerType": "command",
+          "command": "<node> <recorder> roots-true",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 6,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:dc6fc13e69a293a2c7e501e1020b44315b08c6a63b41ef117d26c8924aabb6bb",
+          "trustStatus": "untrusted"
+        },
+        {
+          "key": "<codex-home>/hooks.json:pre_tool_use:7:0",
+          "eventName": "preToolUse",
+          "handlerType": "command",
+          "command": "<node> <recorder> block",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 7,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:bf3a59622aa79647550b8fb7b16696e88ccb7d3f89d807179de50e107c26aa9d",
+          "trustStatus": "untrusted"
+        },
+        {
+          "key": "<codex-home>/hooks.json:pre_tool_use:8:0",
+          "eventName": "preToolUse",
+          "handlerType": "command",
+          "command": "<node> <recorder> block",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 8,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:522b104eeb9cb9d83856ffbe3ed7f08daf23efb64b9a79289839fbe00dcd785e",
+          "trustStatus": "untrusted"
+        },
+        {
+          "key": "<codex-home>/hooks.json:pre_tool_use:9:0",
+          "eventName": "preToolUse",
+          "handlerType": "command",
+          "command": "<node> <recorder> limit-default",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": 2500,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 9,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:4d42ed7a5e563cc4c5a84966e62cb6fe0e40dcf399b0b16ef2beea0993125163",
+          "trustStatus": "untrusted"
+        },
+        {
+          "key": "<codex-home>/hooks.json:pre_tool_use:10:0",
+          "eventName": "preToolUse",
+          "handlerType": "command",
+          "command": "<node> <recorder> limit-default",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 10,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:4d42ed7a5e563cc4c5a84966e62cb6fe0e40dcf399b0b16ef2beea0993125163",
+          "trustStatus": "untrusted"
+        },
+        {
+          "key": "<codex-home>/hooks.json:pre_tool_use:11:0",
+          "eventName": "preToolUse",
+          "handlerType": "command",
+          "command": "<node> <recorder> limit-custom",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": 20000,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 11,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:5b2eb07f028b74ff46c8d6dd1f648da5158a3d0985d83783597625484df72139",
+          "trustStatus": "untrusted"
+        },
+        {
+          "key": "<codex-home>/hooks.json:pre_tool_use:12:0",
+          "eventName": "preToolUse",
+          "handlerType": "command",
+          "command": "<node> <recorder> limit-custom",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 12,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:61cac8e0483d133690a3defdf03dbcddc60408639a9544186fd4d888755733ae",
+          "trustStatus": "untrusted"
+        },
+        {
+          "key": "<codex-home>/hooks.json:pre_tool_use:13:0",
+          "eventName": "preToolUse",
+          "handlerType": "command",
+          "command": "<node> <recorder> status",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 600,
+          "statusMessage": "Checking",
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 13,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:60e558af32949e751d5a58e95b0ccd993b6bb91a27419059e10037a5ec9ba744",
+          "trustStatus": "untrusted"
+        },
+        {
+          "key": "<codex-home>/hooks.json:pre_tool_use:14:0",
+          "eventName": "preToolUse",
+          "handlerType": "command",
+          "command": "<node> <recorder> status",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 14,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:1395fe7f3f6818276e9061d8ff18ce7d4714134713b43ac5e7687b7067cda243",
+          "trustStatus": "untrusted"
+        },
+        {
+          "key": "<codex-home>/hooks.json:pre_tool_use:15:0",
+          "eventName": "preToolUse",
+          "handlerType": "command",
+          "command": "<node> <recorder> async",
+          "async": true,
+          "matcher": null,
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 15,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:706fb30352918d7495009cc90088bd8f49cd370de3ca0752c186a10ae154647e",
+          "trustStatus": "untrusted"
+        },
+        {
+          "key": "<codex-home>/hooks.json:pre_tool_use:16:0",
+          "eventName": "preToolUse",
+          "handlerType": "command",
+          "command": "<node> <recorder> async",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 16,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:99f13456284577b7741cdd2d15f9a732f02e9121f2543a6977fa50d0ad65da69",
+          "trustStatus": "untrusted"
+        },
+        {
+          "key": "<codex-home>/hooks.json:pre_tool_use:17:0",
+          "eventName": "preToolUse",
+          "handlerType": "command",
+          "command": "<node> <recorder> matcher",
+          "async": false,
+          "matcher": "Bash",
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 17,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:e661a65542ea892942ca81fd7e605f45371c96ca12952e2b995870e0db99d643",
+          "trustStatus": "untrusted"
+        },
+        {
+          "key": "<codex-home>/hooks.json:pre_tool_use:18:0",
+          "eventName": "preToolUse",
+          "handlerType": "command",
+          "command": "<node> <recorder> matcher",
+          "async": false,
+          "matcher": "Read",
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 18,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:a8768d062d8dfb1b4b0f351881fb8e9349db95be6f8ad2be7582df35b46ae20f",
+          "trustStatus": "untrusted"
+        },
+        {
+          "key": "<codex-home>/hooks.json:pre_tool_use:19:0",
+          "eventName": "preToolUse",
+          "handlerType": "command",
+          "command": "<node> <recorder> none",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 19,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:8b0d31b867d5ff5bd128c6626080870d8154923f8c45078264a3599ad79124d2",
+          "trustStatus": "untrusted"
+        },
+        {
+          "key": "<codex-home>/hooks.json:pre_tool_use:20:0",
+          "eventName": "preToolUse",
+          "handlerType": "command",
+          "command": "<node> <recorder> disabled",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 20,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:3b5e0ce8a18c3d0cf9ae2da031abaf8e16587c2b66278a98419af1a09cf1830d",
+          "trustStatus": "untrusted"
+        },
+        {
+          "key": "<codex-home>/hooks.json:session_end:0:0",
+          "eventName": "sessionEnd",
+          "handlerType": "command",
+          "command": "<node> <recorder> clamp",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 3,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 21,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:e2ae23967920d266a036db5b0d0ca17536b42b322b679c3c8c44b6622a972f3b",
+          "trustStatus": "untrusted"
+        },
+        {
+          "key": "<codex-home>/hooks.json:session_end:1:0",
+          "eventName": "sessionEnd",
+          "handlerType": "command",
+          "command": "<node> <recorder> clamp",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 3,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 22,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:e2ae23967920d266a036db5b0d0ca17536b42b322b679c3c8c44b6622a972f3b",
+          "trustStatus": "untrusted"
+        },
+        {
+          "key": "<codex-home>/hooks.json:stop:0:0",
+          "eventName": "stop",
+          "handlerType": "command",
+          "command": "<node> <recorder> stop-limit",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 23,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:dd821d5c03eb80834a3831fd112a75b35a59757f30919bb4c6e6b059a3f0a87f",
+          "trustStatus": "untrusted"
+        },
+        {
+          "key": "<codex-home>/hooks.json:stop:1:0",
+          "eventName": "stop",
+          "handlerType": "command",
+          "command": "<node> <recorder> stop-limit",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 24,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:dd821d5c03eb80834a3831fd112a75b35a59757f30919bb4c6e6b059a3f0a87f",
+          "trustStatus": "untrusted"
+        },
+        {
+          "key": "<codex-home>/hooks.json:stop:2:0",
+          "eventName": "stop",
+          "handlerType": "command",
+          "command": "<node> <recorder> stop-limit-own",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 25,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:19f9ac05d74c931d107a3ca4091dbb8e26e6a071d6aea34cb1afd311f37209bb",
+          "trustStatus": "untrusted"
+        },
+        {
+          "key": "<codex-home>/config.toml:user_prompt_submit:0:0",
+          "eventName": "userPromptSubmit",
+          "handlerType": "command",
+          "command": "<node> <recorder> toml",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/config.toml",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 26,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:ea585c5219a5a757bf2d9fe6506b2dbe6be123ceae36e1363bd6957f644e32e4",
+          "trustStatus": "untrusted"
+        }
+      ],
+      "warnings": [
+        "loading hooks from both <codex-home>/hooks.json and <codex-home>/config.toml; prefer a single representation for this layer",
+        "clamping SessionEnd hook timeout to 3s in <codex-home>/hooks.json",
+        "ignoring additionalContextLimit for Stop hook in <codex-home>/hooks.json: this event cannot emit additionalContext",
+        "ignoring additionalContextLimit for Stop hook in <codex-home>/hooks.json: this event cannot emit additionalContext"
+      ],
+      "errors": []
+    },
+    "writes": {
+      "<codex-home>/hooks.json:pre_tool_use:0:0": {
+        "trusted_hash": "sha256:68581f250e83c74028e7b8484e72027824167aae3f0cec36aa4c67c0e7786402"
+      },
+      "<codex-home>/hooks.json:pre_tool_use:1:0": {
+        "trusted_hash": "sha256:853f158854ea759a53de126518e8b41853938f843e98e8eb5e85d47d169646a9"
+      },
+      "<codex-home>/hooks.json:pre_tool_use:3:0": {
+        "trusted_hash": "sha256:60053d4408949f125bfaa9b8b9e96278c5f92c5b2179bbd2029824ad42ea93b9"
+      },
+      "<codex-home>/hooks.json:pre_tool_use:5:0": {
+        "trusted_hash": "sha256:dc6fc13e69a293a2c7e501e1020b44315b08c6a63b41ef117d26c8924aabb6bb"
+      },
+      "<codex-home>/hooks.json:pre_tool_use:7:0": {
+        "trusted_hash": "sha256:522b104eeb9cb9d83856ffbe3ed7f08daf23efb64b9a79289839fbe00dcd785e"
+      },
+      "<codex-home>/hooks.json:pre_tool_use:9:0": {
+        "trusted_hash": "sha256:4d42ed7a5e563cc4c5a84966e62cb6fe0e40dcf399b0b16ef2beea0993125163"
+      },
+      "<codex-home>/hooks.json:pre_tool_use:11:0": {
+        "trusted_hash": "sha256:61cac8e0483d133690a3defdf03dbcddc60408639a9544186fd4d888755733ae"
+      },
+      "<codex-home>/hooks.json:pre_tool_use:13:0": {
+        "trusted_hash": "sha256:1395fe7f3f6818276e9061d8ff18ce7d4714134713b43ac5e7687b7067cda243"
+      },
+      "<codex-home>/hooks.json:pre_tool_use:15:0": {
+        "trusted_hash": "sha256:99f13456284577b7741cdd2d15f9a732f02e9121f2543a6977fa50d0ad65da69"
+      },
+      "<codex-home>/hooks.json:pre_tool_use:17:0": {
+        "trusted_hash": "sha256:a8768d062d8dfb1b4b0f351881fb8e9349db95be6f8ad2be7582df35b46ae20f"
+      },
+      "<codex-home>/hooks.json:pre_tool_use:20:0": {
+        "trusted_hash": "sha256:3b5e0ce8a18c3d0cf9ae2da031abaf8e16587c2b66278a98419af1a09cf1830d",
+        "enabled": false
+      },
+      "<codex-home>/hooks.json:stop:0:0": {
+        "trusted_hash": "sha256:dd821d5c03eb80834a3831fd112a75b35a59757f30919bb4c6e6b059a3f0a87f"
+      },
+      "<codex-home>/hooks.json:stop:2:0": {
+        "trusted_hash": "sha256:19f9ac05d74c931d107a3ca4091dbb8e26e6a071d6aea34cb1afd311f37209bb"
+      },
+      "<codex-home>/hooks.json:session_end:0:0": {
+        "trusted_hash": "sha256:e2ae23967920d266a036db5b0d0ca17536b42b322b679c3c8c44b6622a972f3b"
+      },
+      "<codex-home>/config.toml:user_prompt_submit:0:0": {
+        "trusted_hash": "sha256:ea585c5219a5a757bf2d9fe6506b2dbe6be123ceae36e1363bd6957f644e32e4"
+      }
+    },
+    "after": {
+      "hooks": [
+        {
+          "key": "<codex-home>/hooks.json:pre_tool_use:0:0",
+          "eventName": "preToolUse",
+          "handlerType": "command",
+          "command": "<node> <recorder> exact",
+          "async": false,
+          "matcher": "Bash",
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 0,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:68581f250e83c74028e7b8484e72027824167aae3f0cec36aa4c67c0e7786402",
+          "trustStatus": "trusted"
+        },
+        {
+          "key": "<codex-home>/hooks.json:pre_tool_use:1:0",
+          "eventName": "preToolUse",
+          "handlerType": "command",
+          "command": "<node> <recorder> timeout-600",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 1,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:853f158854ea759a53de126518e8b41853938f843e98e8eb5e85d47d169646a9",
+          "trustStatus": "trusted"
+        },
+        {
+          "key": "<codex-home>/hooks.json:pre_tool_use:2:0",
+          "eventName": "preToolUse",
+          "handlerType": "command",
+          "command": "<node> <recorder> timeout-600",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 2,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:853f158854ea759a53de126518e8b41853938f843e98e8eb5e85d47d169646a9",
+          "trustStatus": "untrusted"
+        },
+        {
+          "key": "<codex-home>/hooks.json:pre_tool_use:3:0",
+          "eventName": "preToolUse",
+          "handlerType": "command",
+          "command": "<node> <recorder> roots-false",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 3,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:60053d4408949f125bfaa9b8b9e96278c5f92c5b2179bbd2029824ad42ea93b9",
+          "trustStatus": "trusted"
+        },
+        {
+          "key": "<codex-home>/hooks.json:pre_tool_use:4:0",
+          "eventName": "preToolUse",
+          "handlerType": "command",
+          "command": "<node> <recorder> roots-false",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 4,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:60053d4408949f125bfaa9b8b9e96278c5f92c5b2179bbd2029824ad42ea93b9",
+          "trustStatus": "untrusted"
+        },
+        {
+          "key": "<codex-home>/hooks.json:pre_tool_use:5:0",
+          "eventName": "preToolUse",
+          "handlerType": "command",
+          "command": "<node> <recorder> roots-true",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 5,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:efd482d7d055b07b7d9389df4f52f4f9326f5f4b75a283b3c6c3a286729f5eed",
+          "trustStatus": "modified"
+        },
+        {
+          "key": "<codex-home>/hooks.json:pre_tool_use:6:0",
+          "eventName": "preToolUse",
+          "handlerType": "command",
+          "command": "<node> <recorder> roots-true",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 6,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:dc6fc13e69a293a2c7e501e1020b44315b08c6a63b41ef117d26c8924aabb6bb",
+          "trustStatus": "untrusted"
+        },
+        {
+          "key": "<codex-home>/hooks.json:pre_tool_use:7:0",
+          "eventName": "preToolUse",
+          "handlerType": "command",
+          "command": "<node> <recorder> block",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 7,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:bf3a59622aa79647550b8fb7b16696e88ccb7d3f89d807179de50e107c26aa9d",
+          "trustStatus": "modified"
+        },
+        {
+          "key": "<codex-home>/hooks.json:pre_tool_use:8:0",
+          "eventName": "preToolUse",
+          "handlerType": "command",
+          "command": "<node> <recorder> block",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 8,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:522b104eeb9cb9d83856ffbe3ed7f08daf23efb64b9a79289839fbe00dcd785e",
+          "trustStatus": "untrusted"
+        },
+        {
+          "key": "<codex-home>/hooks.json:pre_tool_use:9:0",
+          "eventName": "preToolUse",
+          "handlerType": "command",
+          "command": "<node> <recorder> limit-default",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": 2500,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 9,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:4d42ed7a5e563cc4c5a84966e62cb6fe0e40dcf399b0b16ef2beea0993125163",
+          "trustStatus": "trusted"
+        },
+        {
+          "key": "<codex-home>/hooks.json:pre_tool_use:10:0",
+          "eventName": "preToolUse",
+          "handlerType": "command",
+          "command": "<node> <recorder> limit-default",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 10,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:4d42ed7a5e563cc4c5a84966e62cb6fe0e40dcf399b0b16ef2beea0993125163",
+          "trustStatus": "untrusted"
+        },
+        {
+          "key": "<codex-home>/hooks.json:pre_tool_use:11:0",
+          "eventName": "preToolUse",
+          "handlerType": "command",
+          "command": "<node> <recorder> limit-custom",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": 20000,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 11,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:5b2eb07f028b74ff46c8d6dd1f648da5158a3d0985d83783597625484df72139",
+          "trustStatus": "modified"
+        },
+        {
+          "key": "<codex-home>/hooks.json:pre_tool_use:12:0",
+          "eventName": "preToolUse",
+          "handlerType": "command",
+          "command": "<node> <recorder> limit-custom",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 12,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:61cac8e0483d133690a3defdf03dbcddc60408639a9544186fd4d888755733ae",
+          "trustStatus": "untrusted"
+        },
+        {
+          "key": "<codex-home>/hooks.json:pre_tool_use:13:0",
+          "eventName": "preToolUse",
+          "handlerType": "command",
+          "command": "<node> <recorder> status",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 600,
+          "statusMessage": "Checking",
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 13,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:60e558af32949e751d5a58e95b0ccd993b6bb91a27419059e10037a5ec9ba744",
+          "trustStatus": "modified"
+        },
+        {
+          "key": "<codex-home>/hooks.json:pre_tool_use:14:0",
+          "eventName": "preToolUse",
+          "handlerType": "command",
+          "command": "<node> <recorder> status",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 14,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:1395fe7f3f6818276e9061d8ff18ce7d4714134713b43ac5e7687b7067cda243",
+          "trustStatus": "untrusted"
+        },
+        {
+          "key": "<codex-home>/hooks.json:pre_tool_use:15:0",
+          "eventName": "preToolUse",
+          "handlerType": "command",
+          "command": "<node> <recorder> async",
+          "async": true,
+          "matcher": null,
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 15,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:706fb30352918d7495009cc90088bd8f49cd370de3ca0752c186a10ae154647e",
+          "trustStatus": "modified"
+        },
+        {
+          "key": "<codex-home>/hooks.json:pre_tool_use:16:0",
+          "eventName": "preToolUse",
+          "handlerType": "command",
+          "command": "<node> <recorder> async",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 16,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:99f13456284577b7741cdd2d15f9a732f02e9121f2543a6977fa50d0ad65da69",
+          "trustStatus": "untrusted"
+        },
+        {
+          "key": "<codex-home>/hooks.json:pre_tool_use:17:0",
+          "eventName": "preToolUse",
+          "handlerType": "command",
+          "command": "<node> <recorder> matcher",
+          "async": false,
+          "matcher": "Bash",
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 17,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:e661a65542ea892942ca81fd7e605f45371c96ca12952e2b995870e0db99d643",
+          "trustStatus": "modified"
+        },
+        {
+          "key": "<codex-home>/hooks.json:pre_tool_use:18:0",
+          "eventName": "preToolUse",
+          "handlerType": "command",
+          "command": "<node> <recorder> matcher",
+          "async": false,
+          "matcher": "Read",
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 18,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:a8768d062d8dfb1b4b0f351881fb8e9349db95be6f8ad2be7582df35b46ae20f",
+          "trustStatus": "untrusted"
+        },
+        {
+          "key": "<codex-home>/hooks.json:pre_tool_use:19:0",
+          "eventName": "preToolUse",
+          "handlerType": "command",
+          "command": "<node> <recorder> none",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 19,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:8b0d31b867d5ff5bd128c6626080870d8154923f8c45078264a3599ad79124d2",
+          "trustStatus": "untrusted"
+        },
+        {
+          "key": "<codex-home>/hooks.json:pre_tool_use:20:0",
+          "eventName": "preToolUse",
+          "handlerType": "command",
+          "command": "<node> <recorder> disabled",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 20,
+          "enabled": false,
+          "isManaged": false,
+          "currentHash": "sha256:3b5e0ce8a18c3d0cf9ae2da031abaf8e16587c2b66278a98419af1a09cf1830d",
+          "trustStatus": "trusted"
+        },
+        {
+          "key": "<codex-home>/hooks.json:session_end:0:0",
+          "eventName": "sessionEnd",
+          "handlerType": "command",
+          "command": "<node> <recorder> clamp",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 3,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 21,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:e2ae23967920d266a036db5b0d0ca17536b42b322b679c3c8c44b6622a972f3b",
+          "trustStatus": "trusted"
+        },
+        {
+          "key": "<codex-home>/hooks.json:session_end:1:0",
+          "eventName": "sessionEnd",
+          "handlerType": "command",
+          "command": "<node> <recorder> clamp",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 3,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 22,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:e2ae23967920d266a036db5b0d0ca17536b42b322b679c3c8c44b6622a972f3b",
+          "trustStatus": "untrusted"
+        },
+        {
+          "key": "<codex-home>/hooks.json:stop:0:0",
+          "eventName": "stop",
+          "handlerType": "command",
+          "command": "<node> <recorder> stop-limit",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 23,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:dd821d5c03eb80834a3831fd112a75b35a59757f30919bb4c6e6b059a3f0a87f",
+          "trustStatus": "trusted"
+        },
+        {
+          "key": "<codex-home>/hooks.json:stop:1:0",
+          "eventName": "stop",
+          "handlerType": "command",
+          "command": "<node> <recorder> stop-limit",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 24,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:dd821d5c03eb80834a3831fd112a75b35a59757f30919bb4c6e6b059a3f0a87f",
+          "trustStatus": "untrusted"
+        },
+        {
+          "key": "<codex-home>/hooks.json:stop:2:0",
+          "eventName": "stop",
+          "handlerType": "command",
+          "command": "<node> <recorder> stop-limit-own",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/hooks.json",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 25,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:19f9ac05d74c931d107a3ca4091dbb8e26e6a071d6aea34cb1afd311f37209bb",
+          "trustStatus": "trusted"
+        },
+        {
+          "key": "<codex-home>/config.toml:user_prompt_submit:0:0",
+          "eventName": "userPromptSubmit",
+          "handlerType": "command",
+          "command": "<node> <recorder> toml",
+          "async": false,
+          "matcher": null,
+          "timeoutSec": 600,
+          "statusMessage": null,
+          "additionalContextLimit": null,
+          "sourcePath": "<codex-home>/config.toml",
+          "source": "user",
+          "pluginId": null,
+          "environmentId": null,
+          "displayOrder": 26,
+          "enabled": true,
+          "isManaged": false,
+          "currentHash": "sha256:ea585c5219a5a757bf2d9fe6506b2dbe6be123ceae36e1363bd6957f644e32e4",
+          "trustStatus": "trusted"
+        }
+      ],
+      "warnings": [
+        "loading hooks from both <codex-home>/hooks.json and <codex-home>/config.toml; prefer a single representation for this layer",
+        "clamping SessionEnd hook timeout to 3s in <codex-home>/hooks.json",
+        "ignoring additionalContextLimit for Stop hook in <codex-home>/hooks.json: this event cannot emit additionalContext",
+        "ignoring additionalContextLimit for Stop hook in <codex-home>/hooks.json: this event cannot emit additionalContext"
+      ],
+      "errors": []
+    }
+  },
+  "hooks": [
+    {
+      "event": "UserPromptSubmit",
+      "index": 0,
+      "mark": "toml",
+      "cwd": "<project>",
+      "env": {
+        "CODEX_HOME": "<codex-home>",
+        "HOME": "<home>",
+        "LANG": "en_US.UTF-8",
+        "PATH": "<codex-home>/tmp/arg0-macos/codex-arg0<random>:/opt/homebrew/Caskroom/codex/0.180.0/codex-path:<node-dir>:/opt/homebrew/bin:/usr/bin:/bin",
+        "SHELL": "/bin/sh",
+        "TERM": "dumb",
+        "TMPDIR": "<tmp>",
+        "USER": "<user>",
+        "LOGNAME": "<user>",
+        "SHLVL": "0",
+        "PWD": "<project>",
+        "OLDPWD": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "turn_id": "<uuid>",
+        "transcript_path": "<codex-home>/sessions/<date>/rollout-<time>-<uuid>.jsonl",
+        "cwd": "<project>",
+        "hook_event_name": "UserPromptSubmit",
+        "model": "gpt-6-luna",
+        "permission_mode": "bypassPermissions",
+        "prompt": "Run the shell command `cat notes.txt` once and reply with its output only."
+      }
+    },
+    {
+      "event": "PreToolUse",
+      "index": 0,
+      "mark": "exact",
+      "cwd": "<project>",
+      "env": {
+        "CODEX_HOME": "<codex-home>",
+        "HOME": "<home>",
+        "LANG": "en_US.UTF-8",
+        "PATH": "<codex-home>/tmp/arg0-macos/codex-arg0<random>:/opt/homebrew/Caskroom/codex/0.180.0/codex-path:<node-dir>:/opt/homebrew/bin:/usr/bin:/bin",
+        "SHELL": "/bin/sh",
+        "TERM": "dumb",
+        "TMPDIR": "<tmp>",
+        "USER": "<user>",
+        "LOGNAME": "<user>",
+        "SHLVL": "0",
+        "PWD": "<project>",
+        "OLDPWD": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "turn_id": "<uuid>",
+        "transcript_path": "<codex-home>/sessions/<date>/rollout-<time>-<uuid>.jsonl",
+        "cwd": "<project>",
+        "hook_event_name": "PreToolUse",
+        "model": "gpt-6-luna",
+        "permission_mode": "bypassPermissions",
+        "tool_name": "Bash",
+        "tool_input": {
+          "command": "cat notes.txt"
+        },
+        "tool_use_id": "exec-<uuid>"
+      }
+    },
+    {
+      "event": "PreToolUse",
+      "index": 1,
+      "mark": "limit-default",
+      "cwd": "<project>",
+      "env": {
+        "CODEX_HOME": "<codex-home>",
+        "HOME": "<home>",
+        "LANG": "en_US.UTF-8",
+        "PATH": "<codex-home>/tmp/arg0-macos/codex-arg0<random>:/opt/homebrew/Caskroom/codex/0.180.0/codex-path:<node-dir>:/opt/homebrew/bin:/usr/bin:/bin",
+        "SHELL": "/bin/sh",
+        "TERM": "dumb",
+        "TMPDIR": "<tmp>",
+        "USER": "<user>",
+        "LOGNAME": "<user>",
+        "SHLVL": "0",
+        "PWD": "<project>",
+        "OLDPWD": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "turn_id": "<uuid>",
+        "transcript_path": "<codex-home>/sessions/<date>/rollout-<time>-<uuid>.jsonl",
+        "cwd": "<project>",
+        "hook_event_name": "PreToolUse",
+        "model": "gpt-6-luna",
+        "permission_mode": "bypassPermissions",
+        "tool_name": "Bash",
+        "tool_input": {
+          "command": "cat notes.txt"
+        },
+        "tool_use_id": "exec-<uuid>"
+      }
+    },
+    {
+      "event": "PreToolUse",
+      "index": 2,
+      "mark": "roots-false",
+      "cwd": "<project>",
+      "env": {
+        "CODEX_HOME": "<codex-home>",
+        "HOME": "<home>",
+        "LANG": "en_US.UTF-8",
+        "PATH": "<codex-home>/tmp/arg0-macos/codex-arg0<random>:/opt/homebrew/Caskroom/codex/0.180.0/codex-path:<node-dir>:/opt/homebrew/bin:/usr/bin:/bin",
+        "SHELL": "/bin/sh",
+        "TERM": "dumb",
+        "TMPDIR": "<tmp>",
+        "USER": "<user>",
+        "LOGNAME": "<user>",
+        "SHLVL": "0",
+        "PWD": "<project>",
+        "OLDPWD": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "turn_id": "<uuid>",
+        "transcript_path": "<codex-home>/sessions/<date>/rollout-<time>-<uuid>.jsonl",
+        "cwd": "<project>",
+        "hook_event_name": "PreToolUse",
+        "model": "gpt-6-luna",
+        "permission_mode": "bypassPermissions",
+        "tool_name": "Bash",
+        "tool_input": {
+          "command": "cat notes.txt"
+        },
+        "tool_use_id": "exec-<uuid>"
+      }
+    },
+    {
+      "event": "PreToolUse",
+      "index": 3,
+      "mark": "timeout-600",
+      "cwd": "<project>",
+      "env": {
+        "CODEX_HOME": "<codex-home>",
+        "HOME": "<home>",
+        "LANG": "en_US.UTF-8",
+        "PATH": "<codex-home>/tmp/arg0-macos/codex-arg0<random>:/opt/homebrew/Caskroom/codex/0.180.0/codex-path:<node-dir>:/opt/homebrew/bin:/usr/bin:/bin",
+        "SHELL": "/bin/sh",
+        "TERM": "dumb",
+        "TMPDIR": "<tmp>",
+        "USER": "<user>",
+        "LOGNAME": "<user>",
+        "SHLVL": "0",
+        "PWD": "<project>",
+        "OLDPWD": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "turn_id": "<uuid>",
+        "transcript_path": "<codex-home>/sessions/<date>/rollout-<time>-<uuid>.jsonl",
+        "cwd": "<project>",
+        "hook_event_name": "PreToolUse",
+        "model": "gpt-6-luna",
+        "permission_mode": "bypassPermissions",
+        "tool_name": "Bash",
+        "tool_input": {
+          "command": "cat notes.txt"
+        },
+        "tool_use_id": "exec-<uuid>"
+      }
+    },
+    {
+      "event": "Stop",
+      "index": 0,
+      "mark": "stop-limit",
+      "cwd": "<project>",
+      "env": {
+        "CODEX_HOME": "<codex-home>",
+        "HOME": "<home>",
+        "LANG": "en_US.UTF-8",
+        "PATH": "<codex-home>/tmp/arg0-macos/codex-arg0<random>:/opt/homebrew/Caskroom/codex/0.180.0/codex-path:<node-dir>:/opt/homebrew/bin:/usr/bin:/bin",
+        "SHELL": "/bin/sh",
+        "TERM": "dumb",
+        "TMPDIR": "<tmp>",
+        "USER": "<user>",
+        "LOGNAME": "<user>",
+        "SHLVL": "0",
+        "PWD": "<project>",
+        "OLDPWD": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "turn_id": "<uuid>",
+        "transcript_path": "<codex-home>/sessions/<date>/rollout-<time>-<uuid>.jsonl",
+        "cwd": "<project>",
+        "hook_event_name": "Stop",
+        "model": "gpt-6-luna",
+        "permission_mode": "bypassPermissions",
+        "stop_hook_active": false,
+        "last_assistant_message": "hello"
+      }
+    },
+    {
+      "event": "Stop",
+      "index": 1,
+      "mark": "stop-limit-own",
+      "cwd": "<project>",
+      "env": {
+        "CODEX_HOME": "<codex-home>",
+        "HOME": "<home>",
+        "LANG": "en_US.UTF-8",
+        "PATH": "<codex-home>/tmp/arg0-macos/codex-arg0<random>:/opt/homebrew/Caskroom/codex/0.180.0/codex-path:<node-dir>:/opt/homebrew/bin:/usr/bin:/bin",
+        "SHELL": "/bin/sh",
+        "TERM": "dumb",
+        "TMPDIR": "<tmp>",
+        "USER": "<user>",
+        "LOGNAME": "<user>",
+        "SHLVL": "0",
+        "PWD": "<project>",
+        "OLDPWD": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "turn_id": "<uuid>",
+        "transcript_path": "<codex-home>/sessions/<date>/rollout-<time>-<uuid>.jsonl",
+        "cwd": "<project>",
+        "hook_event_name": "Stop",
+        "model": "gpt-6-luna",
+        "permission_mode": "bypassPermissions",
+        "stop_hook_active": false,
+        "last_assistant_message": "hello"
+      }
+    },
+    {
+      "event": "SessionEnd",
+      "index": 0,
+      "mark": "clamp",
+      "cwd": "<project>",
+      "env": {
+        "CODEX_HOME": "<codex-home>",
+        "HOME": "<home>",
+        "LANG": "en_US.UTF-8",
+        "PATH": "<codex-home>/tmp/arg0-macos/codex-arg0<random>:/opt/homebrew/Caskroom/codex/0.180.0/codex-path:<node-dir>:/opt/homebrew/bin:/usr/bin:/bin",
+        "SHELL": "/bin/sh",
+        "TERM": "dumb",
+        "TMPDIR": "<tmp>",
+        "USER": "<user>",
+        "LOGNAME": "<user>",
+        "SHLVL": "0",
+        "PWD": "<project>",
+        "OLDPWD": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<codex-home>/sessions/<date>/rollout-<time>-<uuid>.jsonl",
+        "cwd": "<project>",
+        "hook_event_name": "SessionEnd",
+        "reason": "other"
+      }
+    }
+  ],
+  "events": [
+    {
+      "type": "thread.started",
+      "thread_id": "<uuid>"
+    },
+    {
+      "type": "item.completed",
+      "item": {
+        "id": "item_0",
+        "type": "error",
+        "message": "loading hooks from both <codex-home>/hooks.json and <codex-home>/config.toml; prefer a single representation for this layer",
+        "severity": "warning"
+      }
+    },
+    {
+      "type": "item.completed",
+      "item": {
+        "id": "item_1",
+        "type": "error",
+        "message": "clamping SessionEnd hook timeout to 3s in <codex-home>/hooks.json",
+        "severity": "warning"
+      }
+    },
+    {
+      "type": "item.completed",
+      "item": {
+        "id": "item_2",
+        "type": "error",
+        "message": "ignoring additionalContextLimit for Stop hook in <codex-home>/hooks.json: this event cannot emit additionalContext",
+        "severity": "warning"
+      }
+    },
+    {
+      "type": "item.completed",
+      "item": {
+        "id": "item_3",
+        "type": "error",
+        "message": "ignoring additionalContextLimit for Stop hook in <codex-home>/hooks.json: this event cannot emit additionalContext",
+        "severity": "warning"
+      }
+    },
+    {
+      "type": "turn.started"
+    },
+    {
+      "type": "item.started",
+      "item": {
+        "id": "item_4",
+        "type": "tool_call",
+        "tool": "exec"
+      }
+    },
+    {
+      "type": "item.started",
+      "item": {
+        "id": "item_5",
+        "type": "command_execution",
+        "command": "/bin/zsh -lc 'cat notes.txt'",
+        "aggregated_output": "",
+        "exit_code": null,
+        "status": "in_progress"
+      }
+    },
+    {
+      "type": "item.completed",
+      "item": {
+        "id": "item_5",
+        "type": "command_execution",
+        "command": "/bin/zsh -lc 'cat notes.txt'",
+        "aggregated_output": "hello\n",
+        "exit_code": 0,
+        "status": "completed"
+      }
+    },
+    {
+      "type": "item.completed",
+      "item": {
+        "id": "item_4",
+        "type": "tool_call",
+        "tool": "exec"
+      }
+    },
+    {
+      "type": "item.completed",
+      "item": {
+        "id": "item_6",
+        "type": "agent_message",
+        "text": "hello",
+        "phase": "final_answer"
+      }
+    },
+    {
+      "type": "turn.completed",
+      "usage": {
+        "input_tokens": "<number>",
+        "cached_input_tokens": "<number>",
+        "cache_write_input_tokens": "<number>",
+        "output_tokens": "<number>",
+        "reasoning_output_tokens": "<number>"
+      }
+    }
+  ],
+  "transcript": [
+    {
+      "type": "message",
+      "role": "developer",
+      "content": [
+        "You are Codex <omitted>"
+      ]
+    },
+    {
+      "type": "message",
+      "role": "developer",
+      "content": [
+        "<skills_instructions>\n## Skills\nA skill is a set of local instructions to follow that is stored in a `SKILL.md` file. Below is the list of skills that can be used. Each entry includes a name and a short path that can be expanded into an absolute path using the skill roots table.\n### Skill roots\n- `r0` = `<codex-home>/skills/.system`\n### Available skills\n- imagegen: (file: r0/imagegen/SKILL.md)\n- openai-docs: (file: r0/openai-docs/SKILL.md)\n- skill-creator: (file: r0/skill-creator/SKILL.md)\n- skill-installer: (file: r0/skill-installer/SKILL.md)\n</skills_instructions>",
+        "<permissions instructions> <omitted>",
+        "<tools> <omitted>"
+      ]
+    },
+    {
+      "type": "message",
+      "role": "developer",
+      "content": [
+        "<multi_agent_role>You are `/root`, the primary agent in a team of agents collaborating to fulfill the user's goals.\n\nAt the start of your turn, you are the active agent.\nYou can spawn sub-agents to handle subtasks, and those sub-agents can spawn their own sub-agents.\nAll agents in the team, including the agents that you can assign tasks to, are equally intelligent and capable, and have access to the same set of tools.\n\nYou can use `spawn_agent` to create a new agent, `followup_task` to give an existing agent a new task and trigger a turn, and `send_message` to pass a message to a running agent without triggering a turn.\n`send_message` calls may be read by a human, so ensure they are legible. Always put proper spaces between words and/or numbers.\nChild agents can also spawn their own sub-agents.\nYou can decide how much context you want to propagate to your sub-agents with the `fork_turns` parameter.\n\nYou will receive messages in the analysis channel in the form:\n```\nMessage Type: MESSAGE | FINAL_ANSWER\nTask name: <recipient>\nSender: <author>\nPayload:\n<payload text>\n```\nThey may be addressed as to=/root\n\nNote that collaboration tools cannot be called from inside `functions.exec`. Call `spawn_agent`, `send_message`, `followup_task`, `wait_agent`, `interrupt_agent`, and `list_agents` only as direct tool calls using the recipient shown in their tool definitions, such as `to=functions.collaboration.spawn_agent`, since they are intentionally absent from the `functions.exec` `tools.*` namespace. Available tools in `functions.exec` are explicitly described with a `tools` namespace in the developer message.\n\nAll agents share the same directory. In detail:\n- All agents have access to the same container and filesystem as you.\n- All agents use the same current working directory.\n- As a result, edits made by one agent are immediately visible to all other agents.\n\nWhen calling `wait_agent`, prefer longer waits (minutes) to avoid busy polling.\n\nThere are 4 available concurrency slots, meaning that up to 4 agents can be active at once, including you.\n\nFull-history forks (`fork_turns` omitted or `\"all\"`) inherit the parent model and reasoning effort and do not accept overrides. Only set `model` or `reasoning_effort` when explicitly requested by the user, applicable `AGENTS.md` instructions, or skill instructions; when doing so, set `fork_turns` to `\"none\"`.</multi_agent_role>"
+      ]
+    },
+    {
+      "type": "message",
+      "role": "developer",
+      "content": [
+        "<multi_agent_mode>Any earlier instruction enabling proactive multi-agent delegation no longer applies. Do not spawn sub-agents unless the user or applicable AGENTS.md/skill instructions explicitly ask for sub-agents, delegation, or parallel agent work.</multi_agent_mode>"
+      ]
+    },
+    {
+      "type": "message",
+      "role": "user",
+      "content": [
+        "<environment_context>\n  <cwd><project></cwd>\n  <shell>zsh</shell>\n  <current_date><date></current_date>\n  <timezone><timezone></timezone>\n  <filesystem><workspace_roots><root><project></root></workspace_roots><permission_profile type=\"disabled\"><file_system type=\"unrestricted\" /></permission_profile></filesystem>\n</environment_context>"
+      ]
+    },
+    {
+      "type": "message",
+      "role": "user",
+      "content": [
+        "Run the shell command `cat notes.txt` once and reply with its output only."
+      ]
+    },
+    {
+      "type": "custom_tool_call",
+      "name": "exec",
+      "input": "const r = await tools.exec_command({cmd:\"cat notes.txt\",yield_time_ms:10000,max_output_tokens:2000});\ntext(r.output);\n"
+    },
+    {
+      "type": "custom_tool_call_output",
+      "output": [
+        "Script completed\nWall time <seconds> seconds\nOutput:\n",
+        "hello\n"
+      ]
+    },
+    {
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        "hello"
+      ]
+    }
+  ],
+  "stderr": [
+    "Reading additional input from stdin. Close stdin to start the turn."
+  ]
+}

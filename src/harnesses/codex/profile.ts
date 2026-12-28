@@ -281,7 +281,7 @@ export const EVENTS: Readonly<Record<CodexEvent, EventFacts>> = {
   },
   PostModelRequest: {
     label: "post_model_request",
-    moment: "turn_end",
+    moment: "response_end",
     role: "observe",
     matcher: "none",
     exit2: false,
@@ -333,6 +333,10 @@ export const TOOLS = {
   bash: "Bash",
   applyPatch: "apply_patch",
   applyPatchAliases: ["Write", "Edit"],
+  patchExit: "Exit code: ",
+  patchWallTime: "Wall time: ",
+  patchOutput: "Output:",
+  patchSummary: "Success. Updated the following files:",
   mcpPrefix: "mcp__",
   mcpSeparator: "__",
 } as const;
@@ -411,7 +415,34 @@ export const OUTPUT = {
     "Interrupt",
   ],
   postToolStopped: "PostToolUse hook stopped execution",
+  /** Bash and apply_patch calls a PreToolUse hook blocks read the first form; other tools the second. */
+  commandBlocked: "Command blocked by PreToolUse hook: ",
+  toolBlocked: "Tool call blocked by PreToolUse hook: ",
+  blockedTool: ". Tool: ",
+  commandTools: ["Bash", "apply_patch"],
+  /** A Stop hook's continuation reaches the model as `<hook_prompt hook_run_id="stop:<order>:<source>">reason</hook_prompt>`. */
+  hookPrompt: "hook_prompt",
+  hookRunId: "hook_run_id",
+  stopRunLabel: "stop",
 } as const;
+
+/** Codex's hook event order, by which it numbers the handlers within each source file. */
+export const EVENT_ORDER = [
+  "PreModelRequest",
+  "PostModelRequest",
+  "PreToolUse",
+  "PermissionRequest",
+  "PostToolUse",
+  "PreCompact",
+  "PostCompact",
+  "SessionStart",
+  "SessionEnd",
+  "UserPromptSubmit",
+  "SubagentStart",
+  "SubagentStop",
+  "Stop",
+  "Interrupt",
+] as const satisfies ReadonlyArray<CodexEvent | UnboundEvent>;
 
 export const DECLINED = {
   plugins:

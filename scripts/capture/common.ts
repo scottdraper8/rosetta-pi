@@ -37,13 +37,20 @@ export const field = (value: Json | undefined, key: string): Json | undefined =>
   value !== null && typeof value === "object" && !Array.isArray(value) ? value[key] : undefined;
 export const need = (ok: boolean, why: string) => (ok ? undefined : why);
 
-export function run(command: string, args: string[], cwd: string, env: NodeJS.ProcessEnv) {
+export function run(
+  command: string,
+  args: string[],
+  cwd: string,
+  env: NodeJS.ProcessEnv,
+  input?: string,
+) {
   const result = spawnSync(command, args, {
     cwd,
     env,
     encoding: "utf8",
     timeout: 300_000,
     maxBuffer: 64 * 1024 * 1024,
+    ...(input === undefined ? {} : { input }),
   });
   if (result.error) throw result.error;
   return result;
@@ -120,15 +127,23 @@ const VOLATILE_NUMBERS = new Set([
   "costUsd",
 ]);
 
-export function normalizer(pairs: ReadonlyArray<readonly [string, string]>): Walk {
+export function normalizer(
+  pairs: ReadonlyArray<readonly [string, string]>,
+  extra: {
+    volatile?: ReadonlySet<string>;
+    patterns?: ReadonlyArray<readonly [RegExp, string]>;
+  } = {},
+): Walk {
   const text = (value: string) => {
     let out = value;
     for (const [from, to] of pairs) out = out.split(from).join(to);
+    for (const [pattern, to] of extra.patterns ?? []) out = out.replace(pattern, to);
     return out.replace(TIMESTAMP, "<timestamp>").replace(UUID, "<uuid>");
   };
+  const volatile = (key: string) => VOLATILE_NUMBERS.has(key) || extra.volatile?.has(key);
   const walk: Walk = (value, key) => {
     if (typeof value === "string") return text(value);
-    if (typeof value === "number" && key && VOLATILE_NUMBERS.has(key)) return "<number>";
+    if (typeof value === "number" && key && volatile(key)) return "<number>";
     if (Array.isArray(value)) return value.map((item) => walk(item));
     if (value && typeof value === "object")
       return Object.fromEntries(Object.entries(value).map(([k, v]) => [text(k), walk(v, k)]));
@@ -152,12 +167,12 @@ export interface CaptureRun<S extends { name: string }, R> {
   script: string;
   version: string;
   scenarios: readonly S[];
-  capture: (scenario: S) => Recorded<R>;
+  capture: (scenario: S) => Recorded<R> | Promise<Recorded<R>>;
   expect: (scenario: S, raw: R) => string | undefined;
   guard?: (text: string) => string | undefined;
 }
 
-export function captureAll<S extends { name: string }, R>(options: CaptureRun<S, R>) {
+export async function captureAll<S extends { name: string }, R>(options: CaptureRun<S, R>) {
   const { system, artifact, version } = options;
   const outDir = join(root, "evidence", "captures", artifact);
   const ledgerFile = join(root, "evidence", `${system}.json`);
@@ -177,7 +192,7 @@ export function captureAll<S extends { name: string }, R>(options: CaptureRun<S,
   for (const scenario of chosen) {
     let problem: string | undefined;
     for (let attempt = 1; attempt <= attempts; attempt++) {
-      const { raw, base, walk, document } = options.capture(scenario);
+      const { raw, base, walk, document } = await options.capture(scenario);
       problem = options.expect(scenario, raw);
       if (problem === undefined) {
         const text = `${JSON.stringify(document(), null, 2)}\n`;

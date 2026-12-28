@@ -73,7 +73,7 @@ const sortKeys = (value: unknown): unknown => {
   return value;
 };
 
-export function versionForToml(value: unknown): string {
+function versionForToml(value: unknown): string {
   return `sha256:${createHash("sha256")
     .update(JSON.stringify(sortKeys(value)))
     .digest("hex")}`;

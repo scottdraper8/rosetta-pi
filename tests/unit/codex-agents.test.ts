@@ -227,9 +227,4 @@ describe("Codex custom agents", () => {
     assert.deepEqual(found.items, []);
     assert.ok(found.diagnostics.some((item) => item.kind === "invalid"));
   });
-
-  test("CX-38: with no role files Codex's compiled-in default, explorer and worker roles are not returned (reason: they are not files and add nothing to a plain Pi subagent)", async () => {
-    const { found } = await withCodex(() => {});
-    assert.deepEqual(found.items, []);
-  });
 });

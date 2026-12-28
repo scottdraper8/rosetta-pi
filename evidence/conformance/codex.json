@@ -28,7 +28,7 @@
   },
   "CX-3": {
     "disposition": "diverges",
-    "note": "Deliberate: project instructions are left to Pi, which already loads AGENTS.override.md or AGENTS.md from cwd and every ancestor (PI-4), so Codex's project-root bound, project_doc_fallback_filenames, project_doc_max_bytes and project-trust gating do not apply to them; rosetta imports only the global CODEX_HOME file.",
+    "note": "Deliberate: project instructions are left to Pi, which loads AGENTS.override.md or AGENTS.md from cwd and every ancestor (PI-4), the same files Codex reads in a trusted project or one with no trust entry; Codex's project-root bound, project_doc_fallback_filenames, project_doc_max_bytes and its skip for an untrusted project do not apply to them. rosetta imports only the global CODEX_HOME file.",
     "sites": [
       {
         "file": "src/harnesses/codex/resources.ts",
@@ -38,7 +38,7 @@
   },
   "CX-4": {
     "disposition": "diverges",
-    "note": "Roots imported: <trusted project .codex layer>/skills (nearest first), $CODEX_HOME/skills, the bundled skills Codex extracts to $CODEX_HOME/skills/.system (direct child folders, symlinks not followed, dropped when [skills.bundled] enabled = false) and /etc/codex/skills. Deliberate: ~/.agents/skills and <dir>/.agents/skills are left to Pi, which searches them natively (PI-5), and plugin skill roots are not imported, because rosetta loads no harness's plugins. Not reproducible in Pi: a skill whose agents/openai.yaml sets allow_implicit_invocation false still appears in the model's prompt, because Pi lists every skill from the roots it is given.",
+    "note": "Roots imported: <project .codex layer>/skills (nearest first, whatever the project's Codex trust level), $CODEX_HOME/skills, the bundled skills Codex extracts to $CODEX_HOME/skills/.system (direct child folders, symlinks not followed, dropped when [skills.bundled] enabled = false) and /etc/codex/skills. Deliberate: ~/.agents/skills and <dir>/.agents/skills are left to Pi, which searches them natively (PI-5), and plugin skill roots are not imported, because rosetta loads no harness's plugins. Not reproducible in Pi: a skill whose agents/openai.yaml sets allow_implicit_invocation false still appears in the model's prompt, because Pi lists every skill from the roots it is given.",
     "sites": [
       {
         "file": "src/harnesses/codex/resources.ts",
@@ -78,7 +78,7 @@
   },
   "CX-7": {
     "disposition": "diverges",
-    "note": "hooks.json and [hooks] are both read from every enabled layer (untrusted project layers contribute none), worktree project hooks come from the main checkout, and /etc/codex/requirements.toml managed hooks are read. A layer whose hooks.json and [hooks] both define handlers gets Codex's warning, loading hooks from both files. Deliberate: plugin-bundled hooks are not imported, because rosetta loads no harness's plugins.",
+    "note": "hooks.json and [hooks] are both read from every enabled layer (project layers that are untrusted or have no trust entry contribute none), worktree project hooks come from the main checkout, and /etc/codex/requirements.toml managed hooks are read. A layer whose hooks.json and [hooks] both define handlers gets Codex's warning, loading hooks from both files. Deliberate: plugin-bundled hooks are not imported, because rosetta loads no harness's plugins.",
     "sites": [
       {
         "file": "src/harnesses/codex/hooks.ts",
@@ -144,7 +144,7 @@
   },
   "CX-10": {
     "disposition": "diverges",
-    "note": "Not reproducible in Pi: PermissionRequest, SubagentStart and SubagentStop hooks are read but reported unsupported, because Pi has no moment for them, and Pre/PostModelRequest run once per Pi turn, because Pi's turn events do not show request attempts and its provider hooks cannot be paired into attempts (PI-42).",
+    "note": "Not reproducible in Pi: PermissionRequest, SubagentStart and SubagentStop hooks are read but reported unsupported, because Pi has no moment for them, and Pre/PostModelRequest run once per Pi turn, PreModelRequest at its start and PostModelRequest when its assistant message ends, before the turn's tools run, because Pi's turn events do not show request attempts and its provider hooks cannot be paired into attempts (PI-42).",
     "sites": [
       {
         "file": "src/harnesses/codex/profile.ts",
@@ -275,7 +275,7 @@
   },
   "CX-17": {
     "disposition": "diverges",
-    "note": "Fields and presence follow the 0.180 input schemas. PostModelRequest error, token_usage and response_id follow CX-32. Not reproducible in Pi: turn_id is the Pi prompt or turn id, transcript_path is Pi's session file (null when in memory), permission_mode is always bypassPermissions (Pi has no approvals), and Pre/PostModelRequest kind is sampling with attempt_number 1, because Pi's turn events show neither compaction requests nor retry attempts, and its provider hooks carry no request id to pair them into attempts (PI-42).",
+    "note": "Fields, presence and key order follow the 0.180 input schemas and the captured payloads. PostModelRequest error, token_usage and response_id follow CX-32. Not reproducible in Pi: turn_id is the Pi prompt or turn id, transcript_path is Pi's session file (null when in memory), permission_mode is always bypassPermissions (Pi has no approvals), and Pre/PostModelRequest kind is sampling with attempt_number 1, because Pi's turn events show neither compaction requests nor retry attempts, and its provider hooks carry no request id to pair them into attempts (PI-42).",
     "sites": [
       {
         "file": "src/harnesses/codex/hooks.ts",
@@ -297,11 +297,19 @@
   },
   "CX-18": {
     "disposition": "conforms",
-    "note": "Built-in tools send Pi's text result as a JSON string; MCP calls send {content, isError}.",
+    "note": "Bash sends Pi's text result. Pi write and edit, seen as apply_patch, send Codex's exec-format text with Pi's measured tool time as the wall time and A or M by whether the file existed before the call. MCP calls send {content, isError}.",
     "sites": [
       {
         "file": "src/harnesses/codex/views.ts",
         "symbol": "toolResponse"
+      },
+      {
+        "file": "src/harnesses/codex/views.ts",
+        "symbol": "patchResponse"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "TOOLS"
       }
     ]
   },
@@ -323,8 +331,17 @@
       {
         "file": "src/harnesses/codex/output.ts",
         "symbol": "checkWire"
+      },
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "blockedCall"
+      },
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "parse"
       }
-    ]
+    ],
+    "note": "A blocked call reads to the model as Codex's block text for the tool's Codex name. SessionStart context goes into the system prompt, the closest Pi place to a developer message before the prompt; UserPromptSubmit and PostToolUse context each arrive as a separate hidden message holding only the text."
   },
   "CX-20": {
     "disposition": "conforms",
@@ -422,7 +439,7 @@
   },
   "CX-26": {
     "disposition": "conforms",
-    "note": "Untrusted or changed hooks get an untrusted diagnostic asking the user to review them in Codex; enabled=false hooks get a disabled diagnostic.",
+    "note": "Untrusted or changed hooks get an untrusted diagnostic asking the user to review them in Codex; enabled=false hooks get a disabled diagnostic. The hash matches the currentHash Codex lists for every captured hook.",
     "sites": [
       {
         "file": "src/harnesses/codex/hooks.ts",
@@ -596,7 +613,8 @@
         "file": "src/harnesses/codex/resources.ts",
         "symbol": "codexSkills"
       }
-    ]
+    ],
+    "note": "Every project .codex/skills folder from the project root to cwd is imported whatever the project's Codex trust level; Pi's own project trust still gates it."
   },
   "CX-35": {
     "disposition": "diverges",
@@ -1023,7 +1041,7 @@
   },
   "X-25@codex": {
     "disposition": "diverges",
-    "note": "Interrupt fires on a user abort. Not reproducible in Pi: Pre/PostModelRequest fire once per Pi turn (turn_start/turn_end), with PostModelRequest on completed, aborted and failed turns, because Pi's turn events show neither compaction model requests nor retry attempts and its provider hooks carry no request id to pair them into attempts (PI-42); PermissionRequest, SubagentStart and SubagentStop are reported unsupported, because Pi has no moment for them.",
+    "note": "Interrupt fires on a user abort. Not reproducible in Pi: Pre/PostModelRequest fire once per Pi turn, PreModelRequest at turn_start and PostModelRequest when the turn's assistant message ends (completed, aborted or failed), before its tools run, because Pi's turn events show neither compaction model requests nor retry attempts and its provider hooks carry no request id to pair them into attempts (PI-42); PermissionRequest, SubagentStart and SubagentStop are reported unsupported, because Pi has no moment for them.",
     "sites": [
       {
         "file": "src/harnesses/codex/hooks.ts",
@@ -1088,7 +1106,7 @@
   },
   "X-29@codex": {
     "disposition": "diverges",
-    "note": "Deliberate: the harness sets no cap, but the engine stops after 8 consecutive Stop continuations as a safety bound, as for every harness without a cap.",
+    "note": "The continuation message is Codex's hook_prompt fragment, numbered by the handler's place in Codex's hook list. Deliberate: the harness sets no cap, but the engine stops after 8 consecutive Stop continuations as a safety bound, as for every harness without a cap.",
     "sites": [
       {
         "file": "src/harnesses/codex/hooks.ts",
@@ -1097,6 +1115,14 @@
       {
         "file": "src/harnesses/codex/output.ts",
         "symbol": "readJson"
+      },
+      {
+        "file": "src/harnesses/codex/hooks.ts",
+        "symbol": "hookPrompt"
+      },
+      {
+        "file": "src/harnesses/codex/profile.ts",
+        "symbol": "EVENT_ORDER"
       }
     ]
   },

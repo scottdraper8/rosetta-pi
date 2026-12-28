@@ -296,7 +296,7 @@ test('GK-21 GK-31: a shell command that exits 1 raises PostToolUse, not PostTool
   const capture = grokCapture("bash-nonzero");
   const rosetta = await replay(
     capture,
-    () => [toolTurn("bash", { command: "ls missing-capture-file" }), reply("1")],
+    () => [toolTurn("bash", { command: "test -e missing-capture-file" }), reply("1")],
     { events: { PostToolUse: [{}], PostToolUseFailure: [{}] } },
   );
   sameKeys(rosetta, capture, "post_tool_use");

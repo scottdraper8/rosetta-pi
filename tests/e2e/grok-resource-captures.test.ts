@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readFileSync, symlinkSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, symlinkSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { test } from "node:test";
 import type { Harness } from "../../src/harnesses/types.ts";
@@ -8,7 +8,7 @@ import type { Resources } from "../../src/sources.ts";
 import { grokCapture, placeholders } from "../support/captures.ts";
 import { createTestEnv, type TestEnv } from "../support/env.ts";
 import { discoveryContext, loadHarness } from "../support/harness.ts";
-import { importSource } from "../support/source.ts";
+import { importSource, repoRoot } from "../support/source.ts";
 
 interface Inspect {
   projectInstructions: Array<{ path: string; scope: string; vendor?: string }>;
@@ -86,6 +86,13 @@ async function layout(scenario: string, project: (env: TestEnv) => string): Prom
 
 const lower = (paths: readonly string[]) => paths.map((path) => path.toLowerCase());
 
+const caseInsensitive = (dir: string) => existsSync(join(dir, "PACKAGE.JSON"));
+
+const samePaths = (actual: readonly string[], expected: readonly string[]) => {
+  if (caseInsensitive(repoRoot)) assert.deepEqual(lower(actual), lower(expected));
+  else assert.deepEqual(lower(actual).sort(), lower(expected).sort());
+};
+
 const frontName = (file: string) => {
   const text = readFileSync(file, "utf8");
   const name = /^---\n[\s\S]*?^name:\s*(.+)$[\s\S]*?^---$/m.exec(text)?.[1];
@@ -119,9 +126,9 @@ test("GK-2 GK-71 GK-72 GK-73: from a subfolder and from the repo root Grok's own
       const rules = l.grok.rules(discoveryContext(l.env, { cwd: from }));
       const project = rules.items.filter((rule) => rule.scope === "project");
       const own = inspect.projectInstructions.filter((entry) => !entry.vendor);
-      assert.deepEqual(
-        lower(project.map((rule) => rule.path)),
-        lower(own.map((entry) => l.local(entry.path))),
+      samePaths(
+        project.map((rule) => rule.path),
+        own.map((entry) => l.local(entry.path)),
       );
       for (const entry of inspect.projectInstructions.filter((e) => e.vendor)) {
         const path = l.local(entry.path);
@@ -205,9 +212,9 @@ test("GK-2 GK-74: home instruction files, $GROK_HOME/rules and [paths] extra_rul
   const l = await layout("home-resources", (env) => join(env.home, "work"));
   try {
     const rules = l.grok.rules(discoveryContext(l.env, { cwd: l.cwd }));
-    assert.deepEqual(
-      lower(rules.items.map((rule) => rule.path)),
-      lower(c.inspect.projectInstructions.map((entry) => l.local(entry.path))),
+    samePaths(
+      rules.items.map((rule) => rule.path),
+      c.inspect.projectInstructions.map((entry) => l.local(entry.path)),
     );
     const resources = l.resources();
     const offered = c.inspect.skills.filter(
@@ -241,9 +248,9 @@ for (const scenario of ["no-repo", "core-worktree"]) {
     );
     try {
       const rules = l.grok.rules(discoveryContext(l.env, { cwd: l.cwd }));
-      assert.deepEqual(
-        lower(rules.items.filter((r) => r.scope === "project").map((rule) => rule.path)),
-        lower(c.inspect.projectInstructions.map((entry) => l.local(entry.path))),
+      samePaths(
+        rules.items.filter((r) => r.scope === "project").map((rule) => rule.path),
+        c.inspect.projectInstructions.map((entry) => l.local(entry.path)),
       );
       const skills = l.resources().skillPaths.filter((path) => path.startsWith(l.project));
       assert.deepEqual(

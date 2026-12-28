@@ -71,7 +71,8 @@ Each layer establishes no more than its setup reaches:
 - `tests/e2e/`: real Pi (`createAgentSession`, `SessionManager.inMemory()`, the pi-ai faux
   provider, Pi's own model registry), real `sh` hook scripts, a temporary `HOME` and real git
   repositories. Subagent tests load the pinned pi-subagentura from its package manifest, as Pi
-  loads an installed package, and launch its subagents. One scenario
+  loads an installed package, and launch its subagents. Goal transfer tests store their sessions
+  in files (`SessionManager.create()`) and reopen them in the same process. One scenario
   per file, so each file's process keeps its own `HOME`. These establish how rosetta behaves as a
   Pi extension.
 - `tests/oracle/`: harness objects checked against upstream artifacts (schemas, scenario

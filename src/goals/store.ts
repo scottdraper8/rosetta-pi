@@ -94,6 +94,10 @@ function parseGoal(value: unknown, sessionId: string): Goal | null {
   };
 }
 
+export function goalExists(sessionId: string): boolean {
+  return existsSync(goalPath(sessionId));
+}
+
 export function readGoal(sessionId: string): Goal | null {
   const path = goalPath(sessionId);
   if (!existsSync(path)) return null;

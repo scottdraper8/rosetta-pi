@@ -1,10 +1,24 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { after, test } from "node:test";
+import type { ExtensionFactory } from "@earendil-works/pi-coding-agent";
+import { Type } from "typebox";
 import { type CodexCapture, codexCapture, placeholders } from "../support/captures.ts";
 import { type CodexReplay, codexOnly, layOut, replayCodex } from "../support/codex-replay.ts";
 import { discoveryContext, loadHarness } from "../support/harness.ts";
 import { reply, startSession, toolTurn } from "../support/session.ts";
+
+const echoTool: ExtensionFactory = (pi) => {
+  pi.registerTool({
+    name: "mcp__capture__echo",
+    label: "Echo",
+    description: "Echo the text back",
+    parameters: Type.Object({ text: Type.String() }),
+    async execute(_id, params) {
+      return { content: [{ type: "text", text: params.text }], details: {} };
+    },
+  });
+};
 
 const replays: Array<Pick<CodexReplay, "env">> = [];
 after(() => {
@@ -14,8 +28,9 @@ after(() => {
 async function replay(
   capture: CodexCapture,
   responses: Parameters<typeof replayCodex>[1],
+  options: Parameters<typeof replayCodex>[2] = {},
 ): Promise<CodexReplay> {
-  const result = await replayCodex(capture, responses);
+  const result = await replayCodex(capture, responses, options);
   replays.push(result);
   return result;
 }
@@ -127,6 +142,17 @@ test("CX-19: a PreToolUse deny skips the call and the model reads Codex's block 
   assert.deepEqual(toolResults(rosetta), capturedToolTexts(capture));
 });
 
+test("CX-19: a PreToolUse deny on an MCP tool reads 'Tool call blocked by PreToolUse hook: <reason>. Tool: <name>', the reason's trailing period dropped (oracle: codex 0.180.0 capture pre-tool-deny-mcp)", async () => {
+  const capture = codexCapture("pre-tool-deny-mcp");
+  const rosetta = await replay(
+    capture,
+    () => [toolTurn("mcp__capture__echo", { text: "hello" }), reply("blocked")],
+    { extensions: [echoTool], tools: ["mcp__capture__echo"] },
+  );
+  assert.deepEqual(ran(rosetta.runs), ran(capture.hooks));
+  assert.deepEqual(toolResults(rosetta), capturedToolTexts(capture).slice(-1));
+});
+
 test("CX-19 CX-33: a PreToolUse hook that exits 2 with stderr blocks the call with the same block text, and one that exits 2 with empty stderr lets the call run (oracle: codex 0.180.0 captures pre-tool-exit-2, pre-tool-exit-2-empty)", async () => {
   const blocked = codexCapture("pre-tool-exit-2");
   const stopped = await replay(blocked, shellPrompt(""));
@@ -189,10 +215,11 @@ test("CX-19: UserPromptSubmit additionalContext follows the prompt as its own me
   );
 });
 
-test("CX-19 X-29@codex: a Stop block and a Stop exit 2 continue the turn with Codex's hook_prompt message, numbered by the handler's place in Codex's event-ordered hook list, and the next Stop sees stop_hook_active true (oracle: codex 0.180.0 captures stop-block, stop-exit-2)", async () => {
+test("CX-19 X-29@codex: a Stop block and a Stop exit 2 continue the turn with Codex's hook_prompt message, numbered by the handler's place in Codex's event-ordered hook list, a quote in the hook file's path escaped as &quot;, and the next Stop sees stop_hook_active true (oracle: codex 0.180.0 captures stop-block, stop-exit-2)", async () => {
   for (const [name, again] of [
     ["stop-block", "AGAIN"],
     ["stop-exit-2", "EXITTWO"],
+    ["stop-block-quoted-source", "AGAIN"],
   ] as const) {
     const capture = codexCapture(name);
     const rosetta = await replay(capture, () => [reply("START"), reply(again)]);

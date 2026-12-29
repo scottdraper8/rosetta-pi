@@ -80,6 +80,7 @@ export interface CodexCapture {
   projectTrust: "trusted" | "untrusted" | "unset";
   files: Record<string, string>;
   codexHome?: Record<string, string>;
+  codexHomeName?: string;
   home?: Record<string, string>;
   outside?: Record<string, string>;
   links?: Record<string, string>;

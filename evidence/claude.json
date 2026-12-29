@@ -172,10 +172,13 @@
       "kind": "capture",
       "binary": "claude-code-darwin-arm64",
       "version": "2.1.358",
-      "captured": "2026-12-28",
+      "captured": "2026-12-29",
       "script": "scripts/capture/claude.ts",
       "files": {
         "agents-md.json": "e880c532d3277c91b711daeafc84aa33ff65e0327cab877dbb7785f30594d76f",
+        "bash-quiet-edges.json": "d6988027b2150b149641c36d95bb9bc16388563142c307748dcf4f2c29ec07e7",
+        "bash-quiet-operators.json": "120b61de1f6500c8d72ba2887fdf84fbead109b0df7525e822f79dc5c48a916b",
+        "bash-quiet.json": "b3026f1c82c77c54454daa5cb43945f76370e14db63a5b2a1d6fce98d537b689",
         "disable-all-hooks-local-false.json": "d25aa5c1af961f87baa930142ea4465b1ca7a43278383a7a9d260100db252b83",
         "disable-all-hooks.json": "64b4016ae227e8633af09748d6c646199a1a346bfd904fec21958fe006df5357",
         "file-tools.json": "569b96a6ceb7a6f971fb3a359ae8302905b351655efc0dd39d463d00f736855d",
@@ -186,12 +189,14 @@
         "nested-memory.json": "9057eb1c7f7e1bd6396e473f3e43bbff6fbc011db0af49c1b1ba6def10a20518",
         "post-tool-block.json": "de459d5991669e4870590693f6b0202e48673a7712cf9e52d13707cc2ffb67ba",
         "post-tool-context.json": "932d46b5ba0cc921688893214b657605a5794b8d543035ac5adc2af8bdee1d81",
+        "post-tool-failure-context.json": "9dca6495ded9d7316350efa19933e06d25ea3150b26640d3a10f0f43b7aa5463",
         "post-tool-failure.json": "e431901798a3c24f921a130f6901ba3e69ef7ec4ee4170bda3c0c4ecd3aa81d7",
         "post-tool-mcp-output.json": "ce0a1cc432e97ed37d072b246d0bd355e3d75eb47a722454bb2495b9be051ce0",
         "post-tool-updated-output-string.json": "da72f5a8f8fe1fdb85f82c34061bb662ff302b22b19a2e23965ebfa2ef0c5f3c",
         "post-tool-updated-output.json": "76bb90f6d0da5b710948a9d99b993a876929c441ac2643d1ded53dd3663f4fe1",
         "pre-tool-allow.json": "cddcf3cbbbbf07e56bb79ac4ac6b8a68ac12f6a42fa90f8878bd20ed5bf55d2e",
         "pre-tool-ask.json": "01ff7fba9b2bfcebbe200a39aa4e55cad69b8180c4f6b47aff56a4bd0f9d42ee",
+        "pre-tool-context.json": "982ec8ad3bb1d722419f754034337abd64c95c216940771ca96a39c16734e0ac",
         "pre-tool-continue-false.json": "4325a716dee19dc6ee081174efd0276afbeb33231176fd413783723528a09e4b",
         "pre-tool-defer.json": "e99b2d3d0f18dda3c62adedb526369aab699243b6f8f8180c25d8d145be3ea7c",
         "pre-tool-deny.json": "8306ec04ceb747ad4021ee6e6d66083fbc681477be9a45ef74c2f4d30bff5dac",
@@ -203,6 +208,7 @@
         "prompt-context.json": "11f4b67f8eeca8e36482c6701f252d48c66990a23019bf2fb13825f5d3126aa9",
         "prompt-exit-2.json": "3e0a71d5cc4582c19e008d856b2c8a3786917fc02e6f40d5a5b07e533376fe31",
         "resources.json": "746c1eebb64e72a8b553f7251a9c57f19a357f992c6641ff5bc01e90085842dd",
+        "session-start-plain.json": "b906d9b1aabeb84ca6b39f00af3b79cbc89b52d7e120be4cfd28953ff6132eb0",
         "session-start.json": "c002bf7978e4902d2fe70a738ad52ced14db1eb85d6e9e78af6275472d143b87",
         "settings-dedupe.json": "becf5388e4566d9d5584aa8024c3609f34053a217f56419abfcc6f6eabf42baf",
         "stop-block.json": "6e640e0da04ac1dec53e27c7c7e2ead8a2d3ccc9ed683c4149dcc3ed48e8c78b",
@@ -1190,7 +1196,7 @@
     },
     {
       "id": "CC-30",
-      "claim": "PostToolUse tool_response is the tool's own result object, so its shape varies per tool. In 2.1.358: Bash {stdout, stderr, interrupted, isImage, noOutputExpected}, stdout without its trailing newline; Read {type:\"text\", file:{filePath, content, numLines, startLine, totalLines}}; Write {type, filePath, content, structuredPatch, originalFile, userModified}, structuredPatch empty on create; Edit {filePath, oldString, newString, originalFile, structuredPatch, userModified, replaceAll}, hunks with 3 lines of context; Grep in content mode {mode, numFiles:0, filenames:[], content, numLines, totalLines}, each line `<path from cwd>:<line>:<text>`; Glob {filenames, durationMs, numFiles, truncated, totalMatches, countIsComplete}; an MCP tool its content array. There is no generic {output, success, filePath}.",
+      "claim": "PostToolUse tool_response is the tool's own result object, so its shape varies per tool. In 2.1.358: Bash {stdout, stderr, interrupted, isImage, noOutputExpected}, stdout without its trailing newline, and noOutputExpected true when every part of the command, split at `&&`, `||`, `;`, `|` and `&`, starts with mkdir, cp, mv, rm, rmdir, touch, chmod, chgrp, chown, ln, cd, export, unset or wait, whatever the call printed; Read {type:\"text\", file:{filePath, content, numLines, startLine, totalLines}}; Write {type, filePath, content, structuredPatch, originalFile, userModified}, structuredPatch empty on create; Edit {filePath, oldString, newString, originalFile, structuredPatch, userModified, replaceAll}, hunks with 3 lines of context; Grep in content mode {mode, numFiles:0, filenames:[], content, numLines, totalLines}, each line `<path from cwd>:<line>:<text>`; Glob {filenames, durationMs, numFiles, truncated, totalMatches, countIsComplete}; an MCP tool its content array. There is no generic {output, success, filePath}.",
       "status": "supported",
       "evidence": [
         {
@@ -1267,9 +1273,39 @@
           "file": "post-tool-mcp-output.json",
           "locator": "hooks[].payload.tool_response (mcp__capture__echo)",
           "quote": "\"tool_response\": [\n          {\n            \"type\": \"text\",\n            \"text\": \"hello\"\n          }\n        ],"
+        },
+        {
+          "artifact": "claude-capture",
+          "file": "bash-quiet.json",
+          "locator": "hooks[].payload (Bash true)",
+          "quote": "\"command\": \"true\",\n          \"description\": \"Run true\"\n        },\n        \"tool_response\": {\n          \"stdout\": \"\",\n          \"stderr\": \"\",\n          \"interrupted\": false,\n          \"isImage\": false,\n          \"noOutputExpected\": false"
+        },
+        {
+          "artifact": "claude-capture",
+          "file": "bash-quiet-edges.json",
+          "locator": "hooks[].payload (Bash chgrp staff notes.txt)",
+          "quote": "\"command\": \"chgrp staff notes.txt\",\n          \"description\": \"Change group of notes.txt to staff\"\n        },\n        \"tool_response\": {\n          \"stdout\": \"\",\n          \"stderr\": \"\",\n          \"interrupted\": false,\n          \"isImage\": false,\n          \"noOutputExpected\": true"
+        },
+        {
+          "artifact": "claude-capture",
+          "file": "bash-quiet-operators.json",
+          "locator": "hooks[].payload (Bash mkdir g1 && rm -r g1 && touch g2)",
+          "quote": "\"command\": \"mkdir g1 && rm -r g1 && touch g2\",\n          \"description\": \"Create g1, remove it, then create file g2\"\n        },\n        \"tool_response\": {\n          \"stdout\": \"\",\n          \"stderr\": \"\",\n          \"interrupted\": false,\n          \"isImage\": false,\n          \"noOutputExpected\": true"
+        },
+        {
+          "artifact": "claude-capture",
+          "file": "bash-quiet-operators.json",
+          "locator": "hooks[].payload (Bash cd a1 && ls)",
+          "quote": "\"command\": \"cd a1 && ls\",\n          \"description\": \"Change into a1 and list its contents\"\n        },\n        \"tool_response\": {\n          \"stdout\": \"\",\n          \"stderr\": \"\",\n          \"interrupted\": false,\n          \"isImage\": false,\n          \"noOutputExpected\": false"
+        },
+        {
+          "artifact": "claude-capture",
+          "file": "bash-quiet-operators.json",
+          "locator": "hooks[].payload.tool_response (Bash mkdir -v v1)",
+          "quote": "\"stdout\": \"v1\",\n          \"stderr\": \"\",\n          \"interrupted\": false,\n          \"isImage\": false,\n          \"noOutputExpected\": true"
         }
       ],
-      "limits": "noOutputExpected was true for `touch` and false for commands that printed; rosetta sets it when Pi's bash printed nothing. The size above which originalFile is null, Grep's `--` separators between context groups and gitDiff are not reproduced.",
+      "limits": "The command list comes from 52 recorded commands; commands not recorded, such as install or truncate, count as not quiet. The size above which originalFile is null, Grep's `--` separators between context groups and gitDiff are not reproduced.",
       "verification": "test",
       "reviewedAt": "2026-12-28T00:00:00Z"
     },
@@ -1385,7 +1421,7 @@
     },
     {
       "id": "CC-34",
-      "claim": "Plain-text stdout on exit 0 becomes context for UserPromptSubmit, UserPromptExpansion, SessionStart and PostModelSwitch. PreCompact stdout becomes the compaction-summary instructions. Stdout counts as JSON only if it starts with `{` and ends with `}`. Text that starts with `{` and ends with `}` but doesn't parse is a parse failure and is not added as context. UserPromptSubmit plain stdout reaches the model as `UserPromptSubmit hook success: <stdout>`.",
+      "claim": "Plain-text stdout on exit 0 becomes context for UserPromptSubmit, UserPromptExpansion, SessionStart and PostModelSwitch. PreCompact stdout becomes the compaction-summary instructions. Stdout counts as JSON only if it starts with `{` and ends with `}`. Text that starts with `{` and ends with `}` but doesn't parse is a parse failure and is not added as context. UserPromptSubmit plain stdout reaches the model as `UserPromptSubmit hook success: <stdout>`, and SessionStart plain stdout as `SessionStart:<source> hook success: <stdout>`.",
       "status": "supported",
       "evidence": [
         {
@@ -1408,6 +1444,12 @@
           "file": "prompt-context.json",
           "locator": "context[] system excerpts",
           "quote": "\"UserPromptSubmit hook success: PLANT-PROMPT-PLAIN-STDOUT\""
+        },
+        {
+          "artifact": "claude-capture",
+          "file": "session-start-plain.json",
+          "locator": "context[] system excerpts",
+          "quote": "\"SessionStart:startup hook success: PLANT-START-PLAIN-STDOUT\""
         }
       ],
       "limits": "Mapping PreCompact stdout onto Pi's customInstructions is not checked against Pi's API here.",
@@ -1503,7 +1545,7 @@
     },
     {
       "id": "CC-37",
-      "claim": "additionalContext is delivered as a system reminder, continue:false plus stopReason ends the turn, and systemMessage warns the user. Exceptions: PreCompact and PostCompact discard systemMessage and continue. SessionEnd discards its JSON. StopFailure and Interrupt ignore everything but terminalSequence. On PreToolUse, continue:false does not block the call but does end the turn. In 2.1.358 the model reads additionalContext as `<hook> hook additional context: <text>`, with <hook> `PostToolUse:<tool>`, `UserPromptSubmit` or `SessionStart`.",
+      "claim": "additionalContext is delivered as a system reminder, continue:false plus stopReason ends the turn, and systemMessage warns the user. Exceptions: PreCompact and PostCompact discard systemMessage and continue. SessionEnd discards its JSON. StopFailure and Interrupt ignore everything but terminalSequence. On PreToolUse, continue:false does not block the call but does end the turn. In 2.1.358 the model reads additionalContext as `<hook> hook additional context: <text>`, with <hook> `PreToolUse:<tool>`, `PostToolUse:<tool>`, `PostToolUseFailure:<tool>`, `UserPromptSubmit` or `SessionStart`.",
       "status": "supported",
       "evidence": [
         {
@@ -1532,9 +1574,21 @@
           "file": "session-start.json",
           "locator": "context[] system excerpts",
           "quote": "\"SessionStart hook additional context: PLANT-START-CONTEXT\""
+        },
+        {
+          "artifact": "claude-capture",
+          "file": "pre-tool-context.json",
+          "locator": "context[] system text",
+          "quote": "\"text\": \"PreToolUse:Bash hook additional context: PLANT-PRE-CONTEXT"
+        },
+        {
+          "artifact": "claude-capture",
+          "file": "post-tool-failure-context.json",
+          "locator": "context[] system text",
+          "quote": "\"text\": \"PostToolUseFailure:Bash hook additional context: PLANT-FAILURE-CONTEXT"
         }
       ],
-      "limits": "terminalSequence has no Pi analogue. Claude sends PostToolUse and SessionStart context as system messages; rosetta adds PostToolUse context to the tool result and SessionStart context to the system prompt.",
+      "limits": "terminalSequence has no Pi analogue. Claude sends tool-hook and SessionStart context as system messages; rosetta adds tool-hook context to the tool result and SessionStart context to the system prompt.",
       "verification": "test",
       "reviewedAt": "2026-12-28T00:00:00Z"
     },
@@ -3197,7 +3251,7 @@
     },
     {
       "id": "CC-68",
-      "claim": "Claude Code words hook results for the model. A PreToolUse refusal is the tool result `PreToolUse:<tool> hook error: <reason>`. A PostToolUse block adds `PostToolUse:<tool> hook blocking error from command: \"<command>\": <reason>`. additionalContext reads `<hook> hook additional context: <text>`, and UserPromptSubmit plain stdout `UserPromptSubmit hook success: <stdout>`. A Stop block continues with the user message `Stop hook feedback:\\n<reason>`, and Stop additionalContext with `<system-reminder>\\nStop hook additional context: <text>\\n</system-reminder>`. An exit 2 reason reads `[<command>]: <stderr>`.",
+      "claim": "Claude Code words hook results for the model. A PreToolUse refusal is the tool result `PreToolUse:<tool> hook error: <reason>`. A PostToolUse block adds `PostToolUse:<tool> hook blocking error from command: \"<command>\": <reason>`. additionalContext reads `<hook> hook additional context: <text>`, UserPromptSubmit plain stdout `UserPromptSubmit hook success: <stdout>`, and SessionStart plain stdout `SessionStart:<source> hook success: <stdout>`. A Stop block continues with the user message `Stop hook feedback:\\n<reason>`, and Stop additionalContext with `<system-reminder>\\nStop hook additional context: <text>\\n</system-reminder>`. An exit 2 reason reads `[<command>]: <stderr>`.",
       "status": "supported",
       "evidence": [
         {
@@ -3235,9 +3289,15 @@
           "file": "pre-tool-exit-2.json",
           "locator": "messages[] tool_result",
           "quote": "\"content\": \"PreToolUse:Bash hook error: [<node> <recorder> project]: BLOCKED-BY-EXIT-2\""
+        },
+        {
+          "artifact": "claude-capture",
+          "file": "session-start-plain.json",
+          "locator": "context[] system excerpts",
+          "quote": "\"SessionStart:startup hook success: PLANT-START-PLAIN-STDOUT\""
         }
       ],
-      "limits": "The wording of PreToolUse and PostToolUseFailure additionalContext, of a PostToolUseFailure block and of SessionStart plain stdout was not captured; rosetta words the first three like their PostToolUse counterparts and passes SessionStart plain stdout through unchanged.",
+      "limits": "The wording of a PostToolUseFailure block was not captured; rosetta words it like a PostToolUse block.",
       "verification": "test",
       "reviewedAt": "2026-12-28T00:00:00Z"
     }

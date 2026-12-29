@@ -1,0 +1,3496 @@
+{
+  "scenario": "bash-quiet",
+  "claude": "2.1.358",
+  "model": "haiku",
+  "cwd": "<project>",
+  "prompt": "Run each of these shell commands exactly as written, one Bash call per command, in this order, and do not combine or skip any: `true`, `mkdir made`, `cp notes.txt copy.txt`, `printf ''`, `grep -q hello notes.txt`, `echo hi > out.txt`, `ls made`, `mv copy.txt moved.txt`, `rm moved.txt`, `rmdir made`, `touch t.txt`, `chmod 644 t.txt`, `ln -s t.txt link.txt`, `cd .`, `export CAPTURE_X=1`, `unset CAPTURE_X`, `sleep 0`, `git add notes.txt`, `mkdir -p a/b && cp notes.txt a/b`, `mkdir m2 && echo hi > m2/x`, `FOO=1 mkdir envd`, `/bin/mkdir absd`, `cp -r a c`, `touch u.txt; ls u.txt >/dev/null`, `mkdir -p q || true`. Then reply DONE.",
+  "args": [
+    "--allowedTools",
+    "Bash"
+  ],
+  "files": {
+    "notes.txt": "hello\n"
+  },
+  "settings": {
+    "<home>/.claude/settings.json": {
+      "syncClaudeAiSkills": false,
+      "syncClaudeAiPlugins": false,
+      "disableClaudeAiConnectors": true
+    },
+    "<project>/.claude/settings.json": {
+      "hooks": {
+        "PostToolUse": [
+          {
+            "matcher": "Bash",
+            "hooks": [
+              {
+                "type": "command",
+                "command": "<node>",
+                "args": [
+                  "<recorder>",
+                  "project"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "hooks": [
+    {
+      "event": "PostToolUse",
+      "index": 0,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_EFFORT": "medium",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "prompt_id": "<uuid>",
+        "permission_mode": "default",
+        "effort": {
+          "level": "medium"
+        },
+        "model": "claude-haiku-5-5",
+        "context_window": {
+          "context_window_size": 1000000
+        },
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Bash",
+        "tool_input": {
+          "command": "true",
+          "description": "Run true"
+        },
+        "tool_response": {
+          "stdout": "",
+          "stderr": "",
+          "interrupted": false,
+          "isImage": false,
+          "noOutputExpected": false
+        },
+        "tool_use_id": "toolu_01KwYynip2uUzsMMrXTP5RCN",
+        "duration_ms": "<number>"
+      }
+    },
+    {
+      "event": "PostToolUse",
+      "index": 1,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_EFFORT": "medium",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "prompt_id": "<uuid>",
+        "permission_mode": "default",
+        "effort": {
+          "level": "medium"
+        },
+        "model": "claude-haiku-5-5",
+        "context_window": {
+          "context_window_size": 1000000
+        },
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Bash",
+        "tool_input": {
+          "command": "mkdir made",
+          "description": "Create directory made"
+        },
+        "tool_response": {
+          "stdout": "",
+          "stderr": "",
+          "interrupted": false,
+          "isImage": false,
+          "noOutputExpected": true
+        },
+        "tool_use_id": "toolu_01A5dwwtgUt298ywBQVf3jrP",
+        "duration_ms": "<number>"
+      }
+    },
+    {
+      "event": "PostToolUse",
+      "index": 2,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_EFFORT": "medium",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "prompt_id": "<uuid>",
+        "permission_mode": "default",
+        "effort": {
+          "level": "medium"
+        },
+        "model": "claude-haiku-5-5",
+        "context_window": {
+          "context_window_size": 1000000
+        },
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Bash",
+        "tool_input": {
+          "command": "cp notes.txt copy.txt",
+          "description": "Copy notes.txt to copy.txt"
+        },
+        "tool_response": {
+          "stdout": "",
+          "stderr": "",
+          "interrupted": false,
+          "isImage": false,
+          "noOutputExpected": true
+        },
+        "tool_use_id": "toolu_01XBZqjaL3M4mZNohGxPMULy",
+        "duration_ms": "<number>"
+      }
+    },
+    {
+      "event": "PostToolUse",
+      "index": 3,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_EFFORT": "medium",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "prompt_id": "<uuid>",
+        "permission_mode": "default",
+        "effort": {
+          "level": "medium"
+        },
+        "model": "claude-haiku-5-5",
+        "context_window": {
+          "context_window_size": 1000000
+        },
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Bash",
+        "tool_input": {
+          "command": "printf ''",
+          "description": "Run printf with empty string"
+        },
+        "tool_response": {
+          "stdout": "",
+          "stderr": "",
+          "interrupted": false,
+          "isImage": false,
+          "noOutputExpected": false
+        },
+        "tool_use_id": "toolu_01Mcq6nrQRszJQeCtE38dGA7",
+        "duration_ms": "<number>"
+      }
+    },
+    {
+      "event": "PostToolUse",
+      "index": 4,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_EFFORT": "medium",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "prompt_id": "<uuid>",
+        "permission_mode": "default",
+        "effort": {
+          "level": "medium"
+        },
+        "model": "claude-haiku-5-5",
+        "context_window": {
+          "context_window_size": 1000000
+        },
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Bash",
+        "tool_input": {
+          "command": "grep -q hello notes.txt",
+          "description": "Quietly grep notes.txt for hello"
+        },
+        "tool_response": {
+          "stdout": "",
+          "stderr": "",
+          "interrupted": false,
+          "isImage": false,
+          "noOutputExpected": false
+        },
+        "tool_use_id": "toolu_014Ym9a8WnR84snb9vcMeGGX",
+        "duration_ms": "<number>"
+      }
+    },
+    {
+      "event": "PostToolUse",
+      "index": 5,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_EFFORT": "medium",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "prompt_id": "<uuid>",
+        "permission_mode": "default",
+        "effort": {
+          "level": "medium"
+        },
+        "model": "claude-haiku-5-5",
+        "context_window": {
+          "context_window_size": 1000000
+        },
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Bash",
+        "tool_input": {
+          "command": "echo hi > out.txt",
+          "description": "Write hi to out.txt"
+        },
+        "tool_response": {
+          "stdout": "",
+          "stderr": "",
+          "interrupted": false,
+          "isImage": false,
+          "noOutputExpected": false
+        },
+        "tool_use_id": "toolu_01Bm2TDog2HyamnKYrpmE1RD",
+        "duration_ms": "<number>"
+      }
+    },
+    {
+      "event": "PostToolUse",
+      "index": 6,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_EFFORT": "medium",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "prompt_id": "<uuid>",
+        "permission_mode": "default",
+        "effort": {
+          "level": "medium"
+        },
+        "model": "claude-haiku-5-5",
+        "context_window": {
+          "context_window_size": 1000000
+        },
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Bash",
+        "tool_input": {
+          "command": "ls made",
+          "description": "List made directory"
+        },
+        "tool_response": {
+          "stdout": "",
+          "stderr": "",
+          "interrupted": false,
+          "isImage": false,
+          "noOutputExpected": false
+        },
+        "tool_use_id": "toolu_016U7vgLQ79P9odWzuFRyg5P",
+        "duration_ms": "<number>"
+      }
+    },
+    {
+      "event": "PostToolUse",
+      "index": 7,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_EFFORT": "medium",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "prompt_id": "<uuid>",
+        "permission_mode": "default",
+        "effort": {
+          "level": "medium"
+        },
+        "model": "claude-haiku-5-5",
+        "context_window": {
+          "context_window_size": 1000000
+        },
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Bash",
+        "tool_input": {
+          "command": "mv copy.txt moved.txt",
+          "description": "Rename copy.txt to moved.txt"
+        },
+        "tool_response": {
+          "stdout": "",
+          "stderr": "",
+          "interrupted": false,
+          "isImage": false,
+          "noOutputExpected": true
+        },
+        "tool_use_id": "toolu_01HGZ8pS9oHoJz6FbvnxTrbM",
+        "duration_ms": "<number>"
+      }
+    },
+    {
+      "event": "PostToolUse",
+      "index": 8,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_EFFORT": "medium",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "prompt_id": "<uuid>",
+        "permission_mode": "default",
+        "effort": {
+          "level": "medium"
+        },
+        "model": "claude-haiku-5-5",
+        "context_window": {
+          "context_window_size": 1000000
+        },
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Bash",
+        "tool_input": {
+          "command": "rm moved.txt",
+          "description": "Remove moved.txt"
+        },
+        "tool_response": {
+          "stdout": "",
+          "stderr": "",
+          "interrupted": false,
+          "isImage": false,
+          "noOutputExpected": true
+        },
+        "tool_use_id": "toolu_01E7va2cZW3WUesFgkBTSn12",
+        "duration_ms": "<number>"
+      }
+    },
+    {
+      "event": "PostToolUse",
+      "index": 9,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_EFFORT": "medium",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "prompt_id": "<uuid>",
+        "permission_mode": "default",
+        "effort": {
+          "level": "medium"
+        },
+        "model": "claude-haiku-5-5",
+        "context_window": {
+          "context_window_size": 1000000
+        },
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Bash",
+        "tool_input": {
+          "command": "rmdir made",
+          "description": "Remove empty made directory"
+        },
+        "tool_response": {
+          "stdout": "",
+          "stderr": "",
+          "interrupted": false,
+          "isImage": false,
+          "noOutputExpected": true
+        },
+        "tool_use_id": "toolu_018j85eNJ17M7fzyWPHa2HPJ",
+        "duration_ms": "<number>"
+      }
+    },
+    {
+      "event": "PostToolUse",
+      "index": 10,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_EFFORT": "medium",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "prompt_id": "<uuid>",
+        "permission_mode": "default",
+        "effort": {
+          "level": "medium"
+        },
+        "model": "claude-haiku-5-5",
+        "context_window": {
+          "context_window_size": 1000000
+        },
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Bash",
+        "tool_input": {
+          "command": "touch t.txt",
+          "description": "Create empty t.txt"
+        },
+        "tool_response": {
+          "stdout": "",
+          "stderr": "",
+          "interrupted": false,
+          "isImage": false,
+          "noOutputExpected": true
+        },
+        "tool_use_id": "toolu_01FsR1n1cjzZUXAfK6UuNYtX",
+        "duration_ms": "<number>"
+      }
+    },
+    {
+      "event": "PostToolUse",
+      "index": 11,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_EFFORT": "medium",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "prompt_id": "<uuid>",
+        "permission_mode": "default",
+        "effort": {
+          "level": "medium"
+        },
+        "model": "claude-haiku-5-5",
+        "context_window": {
+          "context_window_size": 1000000
+        },
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Bash",
+        "tool_input": {
+          "command": "chmod 644 t.txt",
+          "description": "Set t.txt permissions to 644"
+        },
+        "tool_response": {
+          "stdout": "",
+          "stderr": "",
+          "interrupted": false,
+          "isImage": false,
+          "noOutputExpected": true
+        },
+        "tool_use_id": "toolu_01LJJY2C72Dd95hW1wns7ZkF",
+        "duration_ms": "<number>"
+      }
+    },
+    {
+      "event": "PostToolUse",
+      "index": 12,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_EFFORT": "medium",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "prompt_id": "<uuid>",
+        "permission_mode": "default",
+        "effort": {
+          "level": "medium"
+        },
+        "model": "claude-haiku-5-5",
+        "context_window": {
+          "context_window_size": 1000000
+        },
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Bash",
+        "tool_input": {
+          "command": "ln -s t.txt link.txt",
+          "description": "Create symlink link.txt to t.txt"
+        },
+        "tool_response": {
+          "stdout": "",
+          "stderr": "",
+          "interrupted": false,
+          "isImage": false,
+          "noOutputExpected": true
+        },
+        "tool_use_id": "toolu_01ASs3bfaRibc57i3rmQ6fUi",
+        "duration_ms": "<number>"
+      }
+    },
+    {
+      "event": "PostToolUse",
+      "index": 13,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_EFFORT": "medium",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "prompt_id": "<uuid>",
+        "permission_mode": "default",
+        "effort": {
+          "level": "medium"
+        },
+        "model": "claude-haiku-5-5",
+        "context_window": {
+          "context_window_size": 1000000
+        },
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Bash",
+        "tool_input": {
+          "command": "cd .",
+          "description": "Change to current directory"
+        },
+        "tool_response": {
+          "stdout": "",
+          "stderr": "",
+          "interrupted": false,
+          "isImage": false,
+          "noOutputExpected": true
+        },
+        "tool_use_id": "toolu_01DHs4WxS5izwLY8tqKEu297",
+        "duration_ms": "<number>"
+      }
+    },
+    {
+      "event": "PostToolUse",
+      "index": 14,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_EFFORT": "medium",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "prompt_id": "<uuid>",
+        "permission_mode": "default",
+        "effort": {
+          "level": "medium"
+        },
+        "model": "claude-haiku-5-5",
+        "context_window": {
+          "context_window_size": 1000000
+        },
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Bash",
+        "tool_input": {
+          "command": "export CAPTURE_X=1",
+          "description": "Export CAPTURE_X variable"
+        },
+        "tool_response": {
+          "stdout": "",
+          "stderr": "",
+          "interrupted": false,
+          "isImage": false,
+          "noOutputExpected": true
+        },
+        "tool_use_id": "toolu_018WtDZKyjQoovWtwas6Zhd4",
+        "duration_ms": "<number>"
+      }
+    },
+    {
+      "event": "PostToolUse",
+      "index": 15,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_EFFORT": "medium",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "prompt_id": "<uuid>",
+        "permission_mode": "default",
+        "effort": {
+          "level": "medium"
+        },
+        "model": "claude-haiku-5-5",
+        "context_window": {
+          "context_window_size": 1000000
+        },
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Bash",
+        "tool_input": {
+          "command": "unset CAPTURE_X",
+          "description": "Unset CAPTURE_X variable"
+        },
+        "tool_response": {
+          "stdout": "",
+          "stderr": "",
+          "interrupted": false,
+          "isImage": false,
+          "noOutputExpected": true
+        },
+        "tool_use_id": "toolu_01VbmxoyxJjz2Z3zbsQoqDU4",
+        "duration_ms": "<number>"
+      }
+    },
+    {
+      "event": "PostToolUse",
+      "index": 16,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_EFFORT": "medium",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "prompt_id": "<uuid>",
+        "permission_mode": "default",
+        "effort": {
+          "level": "medium"
+        },
+        "model": "claude-haiku-5-5",
+        "context_window": {
+          "context_window_size": 1000000
+        },
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Bash",
+        "tool_input": {
+          "command": "sleep 0",
+          "description": "Sleep for zero seconds"
+        },
+        "tool_response": {
+          "stdout": "",
+          "stderr": "",
+          "interrupted": false,
+          "isImage": false,
+          "noOutputExpected": false
+        },
+        "tool_use_id": "toolu_017TZRhxun4gZNBiSkgThvZc",
+        "duration_ms": "<number>"
+      }
+    },
+    {
+      "event": "PostToolUse",
+      "index": 17,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_EFFORT": "medium",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "prompt_id": "<uuid>",
+        "permission_mode": "default",
+        "effort": {
+          "level": "medium"
+        },
+        "model": "claude-haiku-5-5",
+        "context_window": {
+          "context_window_size": 1000000
+        },
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Bash",
+        "tool_input": {
+          "command": "git add notes.txt",
+          "description": "Stage notes.txt in git"
+        },
+        "tool_response": {
+          "stdout": "",
+          "stderr": "",
+          "interrupted": false,
+          "isImage": false,
+          "noOutputExpected": false
+        },
+        "tool_use_id": "toolu_014b5HnVtNwQPhZECNbwGW5e",
+        "duration_ms": "<number>"
+      }
+    },
+    {
+      "event": "PostToolUse",
+      "index": 18,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_EFFORT": "medium",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "prompt_id": "<uuid>",
+        "permission_mode": "default",
+        "effort": {
+          "level": "medium"
+        },
+        "model": "claude-haiku-5-5",
+        "context_window": {
+          "context_window_size": 1000000
+        },
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Bash",
+        "tool_input": {
+          "command": "mkdir -p a/b && cp notes.txt a/b",
+          "description": "Create a/b and copy notes.txt into it"
+        },
+        "tool_response": {
+          "stdout": "",
+          "stderr": "",
+          "interrupted": false,
+          "isImage": false,
+          "noOutputExpected": true
+        },
+        "tool_use_id": "toolu_01U6iyxhbGWJZCGjjXtQ5nJD",
+        "duration_ms": "<number>"
+      }
+    },
+    {
+      "event": "PostToolUse",
+      "index": 19,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_EFFORT": "medium",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "prompt_id": "<uuid>",
+        "permission_mode": "default",
+        "effort": {
+          "level": "medium"
+        },
+        "model": "claude-haiku-5-5",
+        "context_window": {
+          "context_window_size": 1000000
+        },
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Bash",
+        "tool_input": {
+          "command": "mkdir m2 && echo hi > m2/x",
+          "description": "Create m2 and write hi to m2/x"
+        },
+        "tool_response": {
+          "stdout": "",
+          "stderr": "",
+          "interrupted": false,
+          "isImage": false,
+          "noOutputExpected": false
+        },
+        "tool_use_id": "toolu_01C3shTvp1djYmzEMaENAiCm",
+        "duration_ms": "<number>"
+      }
+    },
+    {
+      "event": "PostToolUse",
+      "index": 20,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_EFFORT": "medium",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "prompt_id": "<uuid>",
+        "permission_mode": "default",
+        "effort": {
+          "level": "medium"
+        },
+        "model": "claude-haiku-5-5",
+        "context_window": {
+          "context_window_size": 1000000
+        },
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Bash",
+        "tool_input": {
+          "command": "FOO=1 mkdir envd",
+          "description": "Create envd with FOO=1 set for the command"
+        },
+        "tool_response": {
+          "stdout": "",
+          "stderr": "",
+          "interrupted": false,
+          "isImage": false,
+          "noOutputExpected": false
+        },
+        "tool_use_id": "toolu_018PLwd2NiWp11HS4tnmC9iP",
+        "duration_ms": "<number>"
+      }
+    },
+    {
+      "event": "PostToolUse",
+      "index": 21,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_EFFORT": "medium",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "prompt_id": "<uuid>",
+        "permission_mode": "default",
+        "effort": {
+          "level": "medium"
+        },
+        "model": "claude-haiku-5-5",
+        "context_window": {
+          "context_window_size": 1000000
+        },
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Bash",
+        "tool_input": {
+          "command": "/bin/mkdir absd",
+          "description": "Create absd using absolute /bin/mkdir path"
+        },
+        "tool_response": {
+          "stdout": "",
+          "stderr": "",
+          "interrupted": false,
+          "isImage": false,
+          "noOutputExpected": false
+        },
+        "tool_use_id": "toolu_01Rr6JBpjLMgBVaTdN3WYC6f",
+        "duration_ms": "<number>"
+      }
+    },
+    {
+      "event": "PostToolUse",
+      "index": 22,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_EFFORT": "medium",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "prompt_id": "<uuid>",
+        "permission_mode": "default",
+        "effort": {
+          "level": "medium"
+        },
+        "model": "claude-haiku-5-5",
+        "context_window": {
+          "context_window_size": 1000000
+        },
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Bash",
+        "tool_input": {
+          "command": "cp -r a c",
+          "description": "Recursively copy a to c"
+        },
+        "tool_response": {
+          "stdout": "",
+          "stderr": "",
+          "interrupted": false,
+          "isImage": false,
+          "noOutputExpected": true
+        },
+        "tool_use_id": "toolu_018YNFj7jD4HNTMgvwRBMzPa",
+        "duration_ms": "<number>"
+      }
+    },
+    {
+      "event": "PostToolUse",
+      "index": 23,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_EFFORT": "medium",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "prompt_id": "<uuid>",
+        "permission_mode": "default",
+        "effort": {
+          "level": "medium"
+        },
+        "model": "claude-haiku-5-5",
+        "context_window": {
+          "context_window_size": 1000000
+        },
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Bash",
+        "tool_input": {
+          "command": "touch u.txt; ls u.txt >/dev/null",
+          "description": "Create u.txt and confirm it exists quietly"
+        },
+        "tool_response": {
+          "stdout": "",
+          "stderr": "",
+          "interrupted": false,
+          "isImage": false,
+          "noOutputExpected": false
+        },
+        "tool_use_id": "toolu_015Q1F2CyTA8QfprspGGiwJ8",
+        "duration_ms": "<number>"
+      }
+    },
+    {
+      "event": "PostToolUse",
+      "index": 24,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_EFFORT": "medium",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {},
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "prompt_id": "<uuid>",
+        "permission_mode": "default",
+        "effort": {
+          "level": "medium"
+        },
+        "model": "claude-haiku-5-5",
+        "context_window": {
+          "context_window_size": 1000000
+        },
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Bash",
+        "tool_input": {
+          "command": "mkdir -p q || true",
+          "description": "Create q directory, ignoring failure"
+        },
+        "tool_response": {
+          "stdout": "",
+          "stderr": "",
+          "interrupted": false,
+          "isImage": false,
+          "noOutputExpected": false
+        },
+        "tool_use_id": "toolu_012uidFZzK3geXxy3izmkagZ",
+        "duration_ms": "<number>"
+      }
+    }
+  ],
+  "messages": [
+    {
+      "type": "system",
+      "subtype": "init",
+      "cwd": "<project>",
+      "session_id": "<uuid>",
+      "tools": [
+        "Task",
+        "Bash",
+        "CronCreate",
+        "CronDelete",
+        "CronList",
+        "Edit",
+        "EnterWorktree",
+        "ExitWorktree",
+        "ListAgents",
+        "Monitor",
+        "NotebookEdit",
+        "PublishPlugin",
+        "PushNotification",
+        "Read",
+        "RemoteTrigger",
+        "ReportFindings",
+        "SavePlugin",
+        "ScheduleWakeup",
+        "SendMessage",
+        "ShareOnboardingGuide",
+        "Skill",
+        "TaskStop",
+        "ToolSearch",
+        "WebFetch",
+        "WebSearch",
+        "Workflow",
+        "Write"
+      ],
+      "mcp_servers": [],
+      "model": "claude-haiku-5-5",
+      "permissionMode": "default",
+      "slash_commands": [
+        "compact",
+        "clear",
+        "goal",
+        "usage",
+        "code-review",
+        "advisor",
+        "context",
+        "loop",
+        "reload-skills",
+        "deep-research",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "schedule",
+        "eval-builder",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring",
+        "agents",
+        "auto-mode-setup",
+        "autocompact",
+        "color",
+        "config",
+        "output-style",
+        "effort",
+        "fast",
+        "focus",
+        "heapdump",
+        "init",
+        "mcp",
+        "import",
+        "model",
+        "__remote-workflow",
+        "workflow-launch-exec",
+        "reload-plugins",
+        "rename",
+        "ultrareview",
+        "security-review",
+        "usage-credits",
+        "extra-usage",
+        "insights",
+        "recap",
+        "skill-doctor",
+        "list-agents",
+        "team-onboarding"
+      ],
+      "terminal_slash_commands": [
+        "doctor",
+        "color",
+        "focus",
+        "reload-plugins"
+      ],
+      "apiKeySource": "none",
+      "claude_code_version": "2.1.358",
+      "output_style": "default",
+      "agents": [
+        "claude",
+        "Explore",
+        "general-purpose",
+        "Plan",
+        "statusline-setup"
+      ],
+      "skills": [
+        "deep-research",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "eval-builder",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "plugins": [
+        {
+          "name": "cc-plugin-sec-default",
+          "path": "builtin",
+          "source": "cc-plugin-sec-default@builtin"
+        },
+        {
+          "name": "cc-plugin-agents-md",
+          "path": "builtin",
+          "source": "cc-plugin-agents-md@builtin"
+        },
+        {
+          "name": "cc-plugin-telemetry",
+          "path": "builtin",
+          "source": "cc-plugin-telemetry@builtin"
+        },
+        {
+          "name": "cc-plugin-privacy",
+          "path": "builtin",
+          "source": "cc-plugin-privacy@builtin"
+        },
+        {
+          "name": "cc-plugin-plugin-authoring",
+          "path": "builtin",
+          "source": "cc-plugin-plugin-authoring@builtin"
+        },
+        {
+          "name": "cc-plugin-flag-gate",
+          "path": "builtin",
+          "source": "cc-plugin-flag-gate@builtin"
+        },
+        {
+          "name": "cc-plugin-flag",
+          "path": "builtin",
+          "source": "cc-plugin-flag@builtin"
+        },
+        {
+          "name": "cc-plugin-verbs",
+          "path": "builtin",
+          "source": "cc-plugin-verbs@builtin"
+        }
+      ],
+      "analytics_disabled": false,
+      "product_feedback_disabled": false,
+      "served_by_anthropic": true,
+      "uuid": "<uuid>",
+      "sandbox_enabled": false,
+      "memory_paths": {
+        "auto": "<home>/.claude/projects/<encoded-cwd>/memory/"
+      },
+      "original_cwd": "<project>",
+      "additional_directories": [],
+      "messaging_socket_path": "/tmp/cc-socks/45150.sock",
+      "fast_mode_state": "off",
+      "fast_mode_disabled_reason": "sdk_opt_in_required",
+      "per_turn_effort_active": true,
+      "ultrathink_available": false,
+      "ultrathink_typed_raises": false,
+      "view_mode": "default",
+      "written_at": "<timestamp>"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiVCxUMFETuYEkXFiYzWJ",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": ""
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiVCxUGnJqTbH6qTLRSJo",
+      "thinking_duration_ms": 1382,
+      "thinking_display": "updates"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiVCxUMFETuYEkXFiYzWJ",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_01KwYynip2uUzsMMrXTP5RCN",
+            "name": "Bash",
+            "input": {
+              "command": "true",
+              "description": "Run true"
+            },
+            "caller": {
+              "type": "direct"
+            }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiVCxUGnJqTbH6qTLRSJo",
+      "wire_tool_inputs": {
+        "toolu_01KwYynip2uUzsMMrXTP5RCN": {
+          "command": "true",
+          "description": "Run true"
+        }
+      }
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_01KwYynip2uUzsMMrXTP5RCN",
+            "type": "tool_result",
+            "content": "(Bash completed with no output)",
+            "is_error": false
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "tool_use_result": {
+        "stdout": "",
+        "stderr": "",
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": false
+      },
+      "tool_result_meta": [
+        {
+          "id": "toolu_01KwYynip2uUzsMMrXTP5RCN",
+          "permission_decision": {
+            "decision": "accept",
+            "source": "config",
+            "reason_type": "rule"
+          }
+        }
+      ]
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiVCxUMFETuYEkXFiYzWJ",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_01A5dwwtgUt298ywBQVf3jrP",
+            "name": "Bash",
+            "input": {
+              "command": "mkdir made",
+              "description": "Create directory made"
+            },
+            "caller": {
+              "type": "direct"
+            }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiVCxUGnJqTbH6qTLRSJo",
+      "wire_tool_inputs": {
+        "toolu_01A5dwwtgUt298ywBQVf3jrP": {
+          "command": "mkdir made",
+          "description": "Create directory made"
+        }
+      }
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_01A5dwwtgUt298ywBQVf3jrP",
+            "type": "tool_result",
+            "content": "(Bash completed with no output)",
+            "is_error": false
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "tool_use_result": {
+        "stdout": "",
+        "stderr": "",
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": true
+      },
+      "tool_result_meta": [
+        {
+          "id": "toolu_01A5dwwtgUt298ywBQVf3jrP",
+          "permission_decision": {
+            "decision": "accept",
+            "source": "config",
+            "reason_type": "rule"
+          }
+        }
+      ]
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiVCxdmnVJ5rZ6sp8nswQ",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": ""
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiVCxdfqA1YXM23KuMtYD",
+      "thinking_duration_ms": 410,
+      "thinking_display": "updates"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiVCxdmnVJ5rZ6sp8nswQ",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_01XBZqjaL3M4mZNohGxPMULy",
+            "name": "Bash",
+            "input": {
+              "command": "cp notes.txt copy.txt",
+              "description": "Copy notes.txt to copy.txt"
+            },
+            "caller": {
+              "type": "direct"
+            }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiVCxdfqA1YXM23KuMtYD",
+      "wire_tool_inputs": {
+        "toolu_01XBZqjaL3M4mZNohGxPMULy": {
+          "command": "cp notes.txt copy.txt",
+          "description": "Copy notes.txt to copy.txt"
+        }
+      }
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_01XBZqjaL3M4mZNohGxPMULy",
+            "type": "tool_result",
+            "content": "(Bash completed with no output)",
+            "is_error": false
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "tool_use_result": {
+        "stdout": "",
+        "stderr": "",
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": true
+      },
+      "tool_result_meta": [
+        {
+          "id": "toolu_01XBZqjaL3M4mZNohGxPMULy",
+          "permission_decision": {
+            "decision": "accept",
+            "source": "config",
+            "reason_type": "rule"
+          }
+        }
+      ]
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiVCxiptMtiBskiCc6DXS",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_01Mcq6nrQRszJQeCtE38dGA7",
+            "name": "Bash",
+            "input": {
+              "command": "printf ''",
+              "description": "Run printf with empty string"
+            },
+            "caller": {
+              "type": "direct"
+            }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiVCxiiwRivkcrpVh6ZTC",
+      "wire_tool_inputs": {
+        "toolu_01Mcq6nrQRszJQeCtE38dGA7": {
+          "command": "printf ''",
+          "description": "Run printf with empty string"
+        }
+      }
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_01Mcq6nrQRszJQeCtE38dGA7",
+            "type": "tool_result",
+            "content": "(Bash completed with no output)",
+            "is_error": false
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "tool_use_result": {
+        "stdout": "",
+        "stderr": "",
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": false
+      },
+      "tool_result_meta": [
+        {
+          "id": "toolu_01Mcq6nrQRszJQeCtE38dGA7",
+          "permission_decision": {
+            "decision": "accept",
+            "source": "config",
+            "reason_type": "rule"
+          }
+        }
+      ]
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiVCxmhnE2ZCdAiANG3Ji",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_014Ym9a8WnR84snb9vcMeGGX",
+            "name": "Bash",
+            "input": {
+              "command": "grep -q hello notes.txt",
+              "description": "Quietly grep notes.txt for hello"
+            },
+            "caller": {
+              "type": "direct"
+            }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiVCxmbL6PrutoUftm8LX",
+      "wire_tool_inputs": {
+        "toolu_014Ym9a8WnR84snb9vcMeGGX": {
+          "command": "grep -q hello notes.txt",
+          "description": "Quietly grep notes.txt for hello"
+        }
+      }
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_014Ym9a8WnR84snb9vcMeGGX",
+            "type": "tool_result",
+            "content": "(Bash completed with no output)",
+            "is_error": false
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "tool_use_result": {
+        "stdout": "",
+        "stderr": "",
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": false
+      },
+      "tool_result_meta": [
+        {
+          "id": "toolu_014Ym9a8WnR84snb9vcMeGGX",
+          "permission_decision": {
+            "decision": "accept",
+            "source": "config",
+            "reason_type": "rule"
+          }
+        }
+      ]
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiVCxphMdAMHQR52J9ZU3",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_01Bm2TDog2HyamnKYrpmE1RD",
+            "name": "Bash",
+            "input": {
+              "command": "echo hi > out.txt",
+              "description": "Write hi to out.txt"
+            },
+            "caller": {
+              "type": "direct"
+            }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiVCxpc9e7QpChBh3Enm5",
+      "wire_tool_inputs": {
+        "toolu_01Bm2TDog2HyamnKYrpmE1RD": {
+          "command": "echo hi > out.txt",
+          "description": "Write hi to out.txt"
+        }
+      }
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_01Bm2TDog2HyamnKYrpmE1RD",
+            "type": "tool_result",
+            "content": "(Bash completed with no output)",
+            "is_error": false
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "tool_use_result": {
+        "stdout": "",
+        "stderr": "",
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": false
+      },
+      "tool_result_meta": [
+        {
+          "id": "toolu_01Bm2TDog2HyamnKYrpmE1RD",
+          "permission_decision": {
+            "decision": "accept",
+            "source": "config",
+            "reason_type": "rule"
+          }
+        }
+      ]
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiVCxsH93ETwf7LgMuFMT",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_016U7vgLQ79P9odWzuFRyg5P",
+            "name": "Bash",
+            "input": {
+              "command": "ls made",
+              "description": "List made directory"
+            },
+            "caller": {
+              "type": "direct"
+            }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiVCxsAwWWvcgc5c5WTmi",
+      "wire_tool_inputs": {
+        "toolu_016U7vgLQ79P9odWzuFRyg5P": {
+          "command": "ls made",
+          "description": "List made directory"
+        }
+      }
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_016U7vgLQ79P9odWzuFRyg5P",
+            "type": "tool_result",
+            "content": "(Bash completed with no output)",
+            "is_error": false
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "tool_use_result": {
+        "stdout": "",
+        "stderr": "",
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": false
+      },
+      "tool_result_meta": [
+        {
+          "id": "toolu_016U7vgLQ79P9odWzuFRyg5P",
+          "permission_decision": {
+            "decision": "accept",
+            "source": "config",
+            "reason_type": "rule"
+          }
+        }
+      ]
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiVCxutQFj9CfuaAJck2X",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_01HGZ8pS9oHoJz6FbvnxTrbM",
+            "name": "Bash",
+            "input": {
+              "command": "mv copy.txt moved.txt",
+              "description": "Rename copy.txt to moved.txt"
+            },
+            "caller": {
+              "type": "direct"
+            }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiVCxuoCHYPuJG5X6rq6P",
+      "wire_tool_inputs": {
+        "toolu_01HGZ8pS9oHoJz6FbvnxTrbM": {
+          "command": "mv copy.txt moved.txt",
+          "description": "Rename copy.txt to moved.txt"
+        }
+      }
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_01HGZ8pS9oHoJz6FbvnxTrbM",
+            "type": "tool_result",
+            "content": "(Bash completed with no output)",
+            "is_error": false
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "tool_use_result": {
+        "stdout": "",
+        "stderr": "",
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": true
+      },
+      "tool_result_meta": [
+        {
+          "id": "toolu_01HGZ8pS9oHoJz6FbvnxTrbM",
+          "permission_decision": {
+            "decision": "accept",
+            "source": "config",
+            "reason_type": "rule"
+          }
+        }
+      ]
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiVCxxsVN1JRHWLGefVWL",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_01E7va2cZW3WUesFgkBTSn12",
+            "name": "Bash",
+            "input": {
+              "command": "rm moved.txt",
+              "description": "Remove moved.txt"
+            },
+            "caller": {
+              "type": "direct"
+            }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiVCxxnH9qwp7hJK9Zy9M",
+      "wire_tool_inputs": {
+        "toolu_01E7va2cZW3WUesFgkBTSn12": {
+          "command": "rm moved.txt",
+          "description": "Remove moved.txt"
+        }
+      }
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_01E7va2cZW3WUesFgkBTSn12",
+            "type": "tool_result",
+            "content": "(Bash completed with no output)",
+            "is_error": false
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "tool_use_result": {
+        "stdout": "",
+        "stderr": "",
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": true
+      },
+      "tool_result_meta": [
+        {
+          "id": "toolu_01E7va2cZW3WUesFgkBTSn12",
+          "permission_decision": {
+            "decision": "accept",
+            "source": "config",
+            "reason_type": "rule"
+          }
+        }
+      ]
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiVCy2EeW7hschtz2Kw59",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_018j85eNJ17M7fzyWPHa2HPJ",
+            "name": "Bash",
+            "input": {
+              "command": "rmdir made",
+              "description": "Remove empty made directory"
+            },
+            "caller": {
+              "type": "direct"
+            }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiVCy29gXwqfgs76Zo4Pp",
+      "wire_tool_inputs": {
+        "toolu_018j85eNJ17M7fzyWPHa2HPJ": {
+          "command": "rmdir made",
+          "description": "Remove empty made directory"
+        }
+      }
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_018j85eNJ17M7fzyWPHa2HPJ",
+            "type": "tool_result",
+            "content": "(Bash completed with no output)",
+            "is_error": false
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "tool_use_result": {
+        "stdout": "",
+        "stderr": "",
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": true
+      },
+      "tool_result_meta": [
+        {
+          "id": "toolu_018j85eNJ17M7fzyWPHa2HPJ",
+          "permission_decision": {
+            "decision": "accept",
+            "source": "config",
+            "reason_type": "rule"
+          }
+        }
+      ]
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiVCy4zatFw6eHnPc8g7W",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_01FsR1n1cjzZUXAfK6UuNYtX",
+            "name": "Bash",
+            "input": {
+              "command": "touch t.txt",
+              "description": "Create empty t.txt"
+            },
+            "caller": {
+              "type": "direct"
+            }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiVCy4tdugQGRTxLG2xMV",
+      "wire_tool_inputs": {
+        "toolu_01FsR1n1cjzZUXAfK6UuNYtX": {
+          "command": "touch t.txt",
+          "description": "Create empty t.txt"
+        }
+      }
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_01FsR1n1cjzZUXAfK6UuNYtX",
+            "type": "tool_result",
+            "content": "(Bash completed with no output)",
+            "is_error": false
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "tool_use_result": {
+        "stdout": "",
+        "stderr": "",
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": true
+      },
+      "tool_result_meta": [
+        {
+          "id": "toolu_01FsR1n1cjzZUXAfK6UuNYtX",
+          "permission_decision": {
+            "decision": "accept",
+            "source": "config",
+            "reason_type": "rule"
+          }
+        }
+      ]
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiVCy7pW7XfvzynpQP5Vr",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_01LJJY2C72Dd95hW1wns7ZkF",
+            "name": "Bash",
+            "input": {
+              "command": "chmod 644 t.txt",
+              "description": "Set t.txt permissions to 644"
+            },
+            "caller": {
+              "type": "direct"
+            }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiVCy7iJS3TcNUsEfXX2w",
+      "wire_tool_inputs": {
+        "toolu_01LJJY2C72Dd95hW1wns7ZkF": {
+          "command": "chmod 644 t.txt",
+          "description": "Set t.txt permissions to 644"
+        }
+      }
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_01LJJY2C72Dd95hW1wns7ZkF",
+            "type": "tool_result",
+            "content": "(Bash completed with no output)",
+            "is_error": false
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "tool_use_result": {
+        "stdout": "",
+        "stderr": "",
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": true
+      },
+      "tool_result_meta": [
+        {
+          "id": "toolu_01LJJY2C72Dd95hW1wns7ZkF",
+          "permission_decision": {
+            "decision": "accept",
+            "source": "config",
+            "reason_type": "rule"
+          }
+        }
+      ]
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiVCyAzVtMNc5q8rB1sPi",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_01ASs3bfaRibc57i3rmQ6fUi",
+            "name": "Bash",
+            "input": {
+              "command": "ln -s t.txt link.txt",
+              "description": "Create symlink link.txt to t.txt"
+            },
+            "caller": {
+              "type": "direct"
+            }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiVCyAu3UuniVeouMoyXb",
+      "wire_tool_inputs": {
+        "toolu_01ASs3bfaRibc57i3rmQ6fUi": {
+          "command": "ln -s t.txt link.txt",
+          "description": "Create symlink link.txt to t.txt"
+        }
+      }
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_01ASs3bfaRibc57i3rmQ6fUi",
+            "type": "tool_result",
+            "content": "(Bash completed with no output)",
+            "is_error": false
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "tool_use_result": {
+        "stdout": "",
+        "stderr": "",
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": true
+      },
+      "tool_result_meta": [
+        {
+          "id": "toolu_01ASs3bfaRibc57i3rmQ6fUi",
+          "permission_decision": {
+            "decision": "accept",
+            "source": "config",
+            "reason_type": "rule"
+          }
+        }
+      ]
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiVCyENeQc6xj5srwmqUP",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_01DHs4WxS5izwLY8tqKEu297",
+            "name": "Bash",
+            "input": {
+              "command": "cd .",
+              "description": "Change to current directory"
+            },
+            "caller": {
+              "type": "direct"
+            }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiVCyEFx6DaYRdj4WpvNR",
+      "wire_tool_inputs": {
+        "toolu_01DHs4WxS5izwLY8tqKEu297": {
+          "command": "cd .",
+          "description": "Change to current directory"
+        }
+      }
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_01DHs4WxS5izwLY8tqKEu297",
+            "type": "tool_result",
+            "content": "(Bash completed with no output)",
+            "is_error": false
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "tool_use_result": {
+        "stdout": "",
+        "stderr": "",
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": true
+      },
+      "tool_result_meta": [
+        {
+          "id": "toolu_01DHs4WxS5izwLY8tqKEu297",
+          "permission_decision": {
+            "decision": "accept",
+            "source": "config",
+            "reason_type": "rule"
+          }
+        }
+      ]
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiVCyGvwHM5gsC7uEi3HE",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_018WtDZKyjQoovWtwas6Zhd4",
+            "name": "Bash",
+            "input": {
+              "command": "export CAPTURE_X=1",
+              "description": "Export CAPTURE_X variable"
+            },
+            "caller": {
+              "type": "direct"
+            }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiVCyGqyMuHpushEZjQ7R",
+      "wire_tool_inputs": {
+        "toolu_018WtDZKyjQoovWtwas6Zhd4": {
+          "command": "export CAPTURE_X=1",
+          "description": "Export CAPTURE_X variable"
+        }
+      }
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_018WtDZKyjQoovWtwas6Zhd4",
+            "type": "tool_result",
+            "content": "(Bash completed with no output)",
+            "is_error": false
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "tool_use_result": {
+        "stdout": "",
+        "stderr": "",
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": true
+      },
+      "tool_result_meta": [
+        {
+          "id": "toolu_018WtDZKyjQoovWtwas6Zhd4",
+          "permission_decision": {
+            "decision": "accept",
+            "source": "config",
+            "reason_type": "rule"
+          }
+        }
+      ]
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiVCyL2DUE2L4mVfRzVU9",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_01VbmxoyxJjz2Z3zbsQoqDU4",
+            "name": "Bash",
+            "input": {
+              "command": "unset CAPTURE_X",
+              "description": "Unset CAPTURE_X variable"
+            },
+            "caller": {
+              "type": "direct"
+            }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiVCyKuXG9WZ5bEzPEJMk",
+      "wire_tool_inputs": {
+        "toolu_01VbmxoyxJjz2Z3zbsQoqDU4": {
+          "command": "unset CAPTURE_X",
+          "description": "Unset CAPTURE_X variable"
+        }
+      }
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_01VbmxoyxJjz2Z3zbsQoqDU4",
+            "type": "tool_result",
+            "content": "(Bash completed with no output)",
+            "is_error": false
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "tool_use_result": {
+        "stdout": "",
+        "stderr": "",
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": true
+      },
+      "tool_result_meta": [
+        {
+          "id": "toolu_01VbmxoyxJjz2Z3zbsQoqDU4",
+          "permission_decision": {
+            "decision": "accept",
+            "source": "config",
+            "reason_type": "rule"
+          }
+        }
+      ]
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiVCyP6G991Qm8NgCRpjc",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_017TZRhxun4gZNBiSkgThvZc",
+            "name": "Bash",
+            "input": {
+              "command": "sleep 0",
+              "description": "Sleep for zero seconds"
+            },
+            "caller": {
+              "type": "direct"
+            }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiVCyP1YrR7LbvUcv2o3T",
+      "wire_tool_inputs": {
+        "toolu_017TZRhxun4gZNBiSkgThvZc": {
+          "command": "sleep 0",
+          "description": "Sleep for zero seconds"
+        }
+      }
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_017TZRhxun4gZNBiSkgThvZc",
+            "type": "tool_result",
+            "content": "(Bash completed with no output)",
+            "is_error": false
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "tool_use_result": {
+        "stdout": "",
+        "stderr": "",
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": false
+      },
+      "tool_result_meta": [
+        {
+          "id": "toolu_017TZRhxun4gZNBiSkgThvZc",
+          "permission_decision": {
+            "decision": "accept",
+            "source": "config",
+            "reason_type": "rule"
+          }
+        }
+      ]
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiVCyS4cJJCxW7cKCfSkq",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_014b5HnVtNwQPhZECNbwGW5e",
+            "name": "Bash",
+            "input": {
+              "command": "git add notes.txt",
+              "description": "Stage notes.txt in git"
+            },
+            "caller": {
+              "type": "direct"
+            }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiVCyRy9qhdNuMZfgFLeK",
+      "wire_tool_inputs": {
+        "toolu_014b5HnVtNwQPhZECNbwGW5e": {
+          "command": "git add notes.txt",
+          "description": "Stage notes.txt in git"
+        }
+      }
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_014b5HnVtNwQPhZECNbwGW5e",
+            "type": "tool_result",
+            "content": "(Bash completed with no output)",
+            "is_error": false
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "tool_use_result": {
+        "stdout": "",
+        "stderr": "",
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": false
+      },
+      "tool_result_meta": [
+        {
+          "id": "toolu_014b5HnVtNwQPhZECNbwGW5e",
+          "permission_decision": {
+            "decision": "accept",
+            "source": "config",
+            "reason_type": "rule"
+          }
+        }
+      ]
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiVCyUtmb5u8ov8rDJmRm",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_01U6iyxhbGWJZCGjjXtQ5nJD",
+            "name": "Bash",
+            "input": {
+              "command": "mkdir -p a/b && cp notes.txt a/b",
+              "description": "Create a/b and copy notes.txt into it"
+            },
+            "caller": {
+              "type": "direct"
+            }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiVCyUoKCnrtKSTfMo5Vm",
+      "wire_tool_inputs": {
+        "toolu_01U6iyxhbGWJZCGjjXtQ5nJD": {
+          "command": "mkdir -p a/b && cp notes.txt a/b",
+          "description": "Create a/b and copy notes.txt into it"
+        }
+      }
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_01U6iyxhbGWJZCGjjXtQ5nJD",
+            "type": "tool_result",
+            "content": "(Bash completed with no output)",
+            "is_error": false
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "tool_use_result": {
+        "stdout": "",
+        "stderr": "",
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": true
+      },
+      "tool_result_meta": [
+        {
+          "id": "toolu_01U6iyxhbGWJZCGjjXtQ5nJD",
+          "permission_decision": {
+            "decision": "accept",
+            "source": "config",
+            "reason_type": "rule"
+          }
+        }
+      ]
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiVCyYmS6MXLwCC2a1skR",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_01C3shTvp1djYmzEMaENAiCm",
+            "name": "Bash",
+            "input": {
+              "command": "mkdir m2 && echo hi > m2/x",
+              "description": "Create m2 and write hi to m2/x"
+            },
+            "caller": {
+              "type": "direct"
+            }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiVCyYfERTHfZLXfjxXJw",
+      "wire_tool_inputs": {
+        "toolu_01C3shTvp1djYmzEMaENAiCm": {
+          "command": "mkdir m2 && echo hi > m2/x",
+          "description": "Create m2 and write hi to m2/x"
+        }
+      }
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_01C3shTvp1djYmzEMaENAiCm",
+            "type": "tool_result",
+            "content": "(Bash completed with no output)",
+            "is_error": false
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "tool_use_result": {
+        "stdout": "",
+        "stderr": "",
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": false
+      },
+      "tool_result_meta": [
+        {
+          "id": "toolu_01C3shTvp1djYmzEMaENAiCm",
+          "permission_decision": {
+            "decision": "accept",
+            "source": "config",
+            "reason_type": "rule"
+          }
+        }
+      ]
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiVCybqyQ9XEXgNQeF841",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_018PLwd2NiWp11HS4tnmC9iP",
+            "name": "Bash",
+            "input": {
+              "command": "FOO=1 mkdir envd",
+              "description": "Create envd with FOO=1 set for the command"
+            },
+            "caller": {
+              "type": "direct"
+            }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiVCybi39vrXM2Y7DJZg4",
+      "wire_tool_inputs": {
+        "toolu_018PLwd2NiWp11HS4tnmC9iP": {
+          "command": "FOO=1 mkdir envd",
+          "description": "Create envd with FOO=1 set for the command"
+        }
+      }
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_018PLwd2NiWp11HS4tnmC9iP",
+            "type": "tool_result",
+            "content": "(Bash completed with no output)",
+            "is_error": false
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "tool_use_result": {
+        "stdout": "",
+        "stderr": "",
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": false
+      },
+      "tool_result_meta": [
+        {
+          "id": "toolu_018PLwd2NiWp11HS4tnmC9iP",
+          "permission_decision": {
+            "decision": "accept",
+            "source": "config",
+            "reason_type": "rule"
+          }
+        }
+      ]
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiVCyfZTo4TirV8Kayxpa",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_01Rr6JBpjLMgBVaTdN3WYC6f",
+            "name": "Bash",
+            "input": {
+              "command": "/bin/mkdir absd",
+              "description": "Create absd using absolute /bin/mkdir path"
+            },
+            "caller": {
+              "type": "direct"
+            }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiVCyfUFiNW9WcB9S8YQR",
+      "wire_tool_inputs": {
+        "toolu_01Rr6JBpjLMgBVaTdN3WYC6f": {
+          "command": "/bin/mkdir absd",
+          "description": "Create absd using absolute /bin/mkdir path"
+        }
+      }
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_01Rr6JBpjLMgBVaTdN3WYC6f",
+            "type": "tool_result",
+            "content": "(Bash completed with no output)",
+            "is_error": false
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "tool_use_result": {
+        "stdout": "",
+        "stderr": "",
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": false
+      },
+      "tool_result_meta": [
+        {
+          "id": "toolu_01Rr6JBpjLMgBVaTdN3WYC6f",
+          "permission_decision": {
+            "decision": "accept",
+            "source": "config",
+            "reason_type": "rule"
+          }
+        }
+      ]
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiVCyiDi2FBcdGc9Y6ejx",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_018YNFj7jD4HNTMgvwRBMzPa",
+            "name": "Bash",
+            "input": {
+              "command": "cp -r a c",
+              "description": "Recursively copy a to c"
+            },
+            "caller": {
+              "type": "direct"
+            }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiVCyi7WDSKY94eRGNamg",
+      "wire_tool_inputs": {
+        "toolu_018YNFj7jD4HNTMgvwRBMzPa": {
+          "command": "cp -r a c",
+          "description": "Recursively copy a to c"
+        }
+      }
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_018YNFj7jD4HNTMgvwRBMzPa",
+            "type": "tool_result",
+            "content": "(Bash completed with no output)",
+            "is_error": false
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "tool_use_result": {
+        "stdout": "",
+        "stderr": "",
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": true
+      },
+      "tool_result_meta": [
+        {
+          "id": "toolu_018YNFj7jD4HNTMgvwRBMzPa",
+          "permission_decision": {
+            "decision": "accept",
+            "source": "config",
+            "reason_type": "rule"
+          }
+        }
+      ]
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiVCykk1XSuBQRXmCJQZS",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_015Q1F2CyTA8QfprspGGiwJ8",
+            "name": "Bash",
+            "input": {
+              "command": "touch u.txt; ls u.txt >/dev/null",
+              "description": "Create u.txt and confirm it exists quietly"
+            },
+            "caller": {
+              "type": "direct"
+            }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiVCykeZ7uRijLfoD4euZ",
+      "wire_tool_inputs": {
+        "toolu_015Q1F2CyTA8QfprspGGiwJ8": {
+          "command": "touch u.txt; ls u.txt >/dev/null",
+          "description": "Create u.txt and confirm it exists quietly"
+        }
+      }
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_015Q1F2CyTA8QfprspGGiwJ8",
+            "type": "tool_result",
+            "content": "(Bash completed with no output)",
+            "is_error": false
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "tool_use_result": {
+        "stdout": "",
+        "stderr": "",
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": false
+      },
+      "tool_result_meta": [
+        {
+          "id": "toolu_015Q1F2CyTA8QfprspGGiwJ8",
+          "permission_decision": {
+            "decision": "accept",
+            "source": "config",
+            "reason_type": "rule"
+          }
+        }
+      ]
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiVCyp99YjZ77e2SdcVJr",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_012uidFZzK3geXxy3izmkagZ",
+            "name": "Bash",
+            "input": {
+              "command": "mkdir -p q || true",
+              "description": "Create q directory, ignoring failure"
+            },
+            "caller": {
+              "type": "direct"
+            }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiVCyp2hms2ckKp9qepsA",
+      "wire_tool_inputs": {
+        "toolu_012uidFZzK3geXxy3izmkagZ": {
+          "command": "mkdir -p q || true",
+          "description": "Create q directory, ignoring failure"
+        }
+      }
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "tool_use_id": "toolu_012uidFZzK3geXxy3izmkagZ",
+            "type": "tool_result",
+            "content": "(Bash completed with no output)",
+            "is_error": false
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "tool_use_result": {
+        "stdout": "",
+        "stderr": "",
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": false
+      },
+      "tool_result_meta": [
+        {
+          "id": "toolu_012uidFZzK3geXxy3izmkagZ",
+          "permission_decision": {
+            "decision": "accept",
+            "source": "config",
+            "reason_type": "rule"
+          }
+        }
+      ]
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiVCysmvzCJzATnB4jPbp",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "text",
+            "text": "DONE\n\nOne slip: on the second command I put `mkdir made` in the same tool call as `true`, so those two ran together in one block rather than as separate calls. Both finished with no output, and every command after that ran alone and in order."
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiVCysfyaWQrbrtsVKVjZ"
+    },
+    {
+      "duration_api_ms": "<number>",
+      "stop_reason": "end_turn",
+      "session_id": "<uuid>",
+      "total_cost_usd": "<number>",
+      "permission_denials": [],
+      "terminal_reason": "completed",
+      "fast_mode_state": "off",
+      "fast_mode_disabled_reason": "sdk_opt_in_required",
+      "subagent_stats": {
+        "spawned": 0,
+        "requested": {
+          "background": 0,
+          "foreground": 0,
+          "unset": 0
+        },
+        "started_in_background": 0,
+        "max_depth": 0,
+        "spawned_by_subagents": 0,
+        "completed": 0,
+        "failed": 0,
+        "killed": {
+          "parent": 0,
+          "user": 0,
+          "system": 0
+        },
+        "refused": {
+          "depth_limit": 0,
+          "concurrency_limit": 0,
+          "budget": 0
+        },
+        "by_type": {}
+      },
+      "safety_stops": 0,
+      "is_error": false,
+      "num_turns": 26,
+      "subtype": "success",
+      "api_error_status": null,
+      "result": "DONE\n\nOne slip: on the second command I put `mkdir made` in the same tool call as `true`, so those two ran together in one block rather than as separate calls. Both finished with no output, and every command after that ran alone and in order.",
+      "ttft_ms": 1896,
+      "type": "result",
+      "duration_ms": "<number>",
+      "uuid": "<uuid>",
+      "ttft_stream_ms": 513,
+      "time_to_request_ms": 122,
+      "first_content_frame_ms": 513,
+      "queued_turn_count": 0,
+      "result_index": 0,
+      "credential_expires_at": "<timestamp>",
+      "written_at": "<timestamp>"
+    }
+  ],
+  "context": []
+}

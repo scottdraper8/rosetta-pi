@@ -56,7 +56,11 @@ test("X-15@claude: plain SessionStart stdout over 10,000 characters is saved to 
     undefined,
     execResult({ stdout: "short" }),
   );
-  assert.deepEqual(short.context, ["short"], "control: output within the cap is kept whole");
+  assert.deepEqual(
+    short.context,
+    ["SessionStart:startup hook success: short"],
+    "control: output within the cap is kept whole",
+  );
 });
 
 test("X-20@claude: on Windows without Git Bash a shell-form PreToolUse hook with onFailure unset blocks when it exits 1, while an exec-form one and one with onFailure continue do not (oracle: Claude hooks docs, Failed hooks on Windows without Git Bash)", async () => {
@@ -119,8 +123,13 @@ test("X-21@claude: an async SessionStart hook whose text matches what the model 
       execResult({ stdout }),
     ).context;
   };
-  assert.deepEqual(run("same text"), ["same text"]);
+  const worded = (source: string, text: string) => `SessionStart:${source} hook success: ${text}`;
+  assert.deepEqual(run("same text"), [worded("resume", "same text")]);
   assert.deepEqual(run("same text"), [], "repeated text is skipped");
-  assert.deepEqual(run("new text"), ["new text"], "changed text is delivered");
-  assert.deepEqual(run("new text", "compact_after"), ["new text"], "after compaction it is resent");
+  assert.deepEqual(run("new text"), [worded("resume", "new text")], "changed text is delivered");
+  assert.deepEqual(
+    run("new text", "compact_after"),
+    [worded("compact", "new text")],
+    "after compaction it is resent",
+  );
 });

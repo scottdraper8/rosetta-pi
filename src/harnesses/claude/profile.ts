@@ -513,7 +513,9 @@ export const WORDING = {
     `${event}:${tool} hook blocking error from command: "${command}": ${reason}`,
   context: (hook: string, text: string) => `${hook} hook additional context: ${text}`,
   plainStdout: (hook: string, text: string) => `${hook} hook success: ${text}`,
-  plainStdoutEvents: ["UserPromptSubmit"],
+  plainStdoutEvents: ["UserPromptSubmit", "SessionStart"],
+  /** Events whose plain-stdout label names the start source, as `SessionStart:startup`. */
+  plainStdoutSourced: ["SessionStart"],
   stopFeedback: (text: string, kind: "block" | "context") =>
     kind === "block"
       ? `Stop hook feedback:\n${text}`
@@ -553,6 +555,24 @@ export const TOOLS = {
   piNoMatches: "No matches found",
   /** Unchanged lines around each change in Write and Edit structuredPatch hunks. */
   patchContext: 3,
+  /** Commands Claude Code expects to print nothing; a Bash call is marked when every part starts with one. */
+  quietCommands: [
+    "mkdir",
+    "cp",
+    "mv",
+    "rm",
+    "rmdir",
+    "touch",
+    "chmod",
+    "chgrp",
+    "chown",
+    "ln",
+    "cd",
+    "export",
+    "unset",
+    "wait",
+  ],
+  quietSeparators: /&&|\|\||;|\|&?|(?<![<>])&(?!>)/,
 } as const;
 
 export const STANDARD_MATCHER: MatcherGrammar = {

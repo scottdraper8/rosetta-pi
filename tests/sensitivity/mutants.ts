@@ -33,6 +33,38 @@ const ALL_HARNESSES: readonly HarnessId[] = ["claude", "codex", "grok", "antigra
 
 export const mutants: readonly Mutant[] = [
   {
+    name: "codex-capture-hook-run-id-quote",
+    claims: ["X-29@codex"],
+    change: {
+      kind: "needle",
+      file: "harnesses/codex/hooks.ts",
+      find: '.replaceAll(\'"\', "&quot;")',
+      replace: "",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/codex-captures.test.ts",
+        title: "CX-19 X-29@codex: a Stop block and a Stop exit 2",
+      },
+    ],
+  },
+  {
+    name: "codex-capture-tool-block-text",
+    claims: ["CX-19"],
+    change: {
+      kind: "needle",
+      file: "harnesses/codex/profile.ts",
+      find: 'blockedTool: ". Tool: ",',
+      replace: 'blockedTool: " Tool: ",',
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/codex-captures.test.ts",
+        title: "CX-19: a PreToolUse deny on an MCP tool",
+      },
+    ],
+  },
+  {
     name: "nested-agents-on-write",
     claims: ["CC-4"],
     change: {
@@ -3225,7 +3257,7 @@ export const mutants: readonly Mutant[] = [
     change: {
       kind: "needle",
       file: "harnesses/claude/views.ts",
-      find: 'noOutputExpected: stdout === "",',
+      find: "noOutputExpected: quietCommand(input.command),",
       replace: "noOutputExpected: false,",
     },
     mustFail: [
@@ -3233,6 +3265,46 @@ export const mutants: readonly Mutant[] = [
         file: "tests/e2e/claude-captures.test.ts",
         title: "CC-35: a PreToolUse allow runs the call",
       },
+      { file: "tests/e2e/claude-captures.test.ts", title: "CC-30: Bash noOutputExpected" },
+    ],
+  },
+  {
+    name: "claude-capture-bash-quiet-by-output",
+    claims: ["CC-30"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/views.ts",
+      find: "noOutputExpected: quietCommand(input.command),",
+      replace: 'noOutputExpected: stdout === "",',
+    },
+    mustFail: [
+      { file: "tests/e2e/claude-captures.test.ts", title: "CC-30: Bash noOutputExpected" },
+    ],
+  },
+  {
+    name: "claude-capture-bash-quiet-pipe",
+    claims: ["CC-30"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/profile.ts",
+      find: "quietSeparators: /&&|\\|\\||;|\\|&?|",
+      replace: "quietSeparators: /&&|\\|\\||;|",
+    },
+    mustFail: [
+      { file: "tests/e2e/claude-captures.test.ts", title: "CC-30: Bash noOutputExpected" },
+    ],
+  },
+  {
+    name: "claude-capture-bash-quiet-wait",
+    claims: ["CC-30"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/profile.ts",
+      find: '    "unset",\n    "wait",\n',
+      replace: '    "unset",\n',
+    },
+    mustFail: [
+      { file: "tests/e2e/claude-captures.test.ts", title: "CC-30: Bash noOutputExpected" },
     ],
   },
   {
@@ -3463,13 +3535,45 @@ export const mutants: readonly Mutant[] = [
     change: {
       kind: "needle",
       file: "harnesses/claude/profile.ts",
-      find: 'plainStdoutEvents: ["UserPromptSubmit"],',
+      find: 'plainStdoutEvents: ["UserPromptSubmit", "SessionStart"],',
       replace: "plainStdoutEvents: [],",
     },
     mustFail: [
       {
         file: "tests/e2e/claude-captures.test.ts",
         title: "CC-34 CC-37 CC-68: UserPromptSubmit additionalContext",
+      },
+    ],
+  },
+  {
+    name: "claude-capture-session-start-plain-unsourced",
+    claims: ["CC-34", "CC-68"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/profile.ts",
+      find: 'plainStdoutSourced: ["SessionStart"],',
+      replace: "plainStdoutSourced: [],",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/claude-captures.test.ts",
+        title: "CC-34 CC-68: SessionStart plain stdout",
+      },
+    ],
+  },
+  {
+    name: "claude-capture-session-start-plain-bare",
+    claims: ["CC-34", "CC-68"],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/profile.ts",
+      find: 'plainStdoutEvents: ["UserPromptSubmit", "SessionStart"],',
+      replace: 'plainStdoutEvents: ["UserPromptSubmit"],',
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/claude-captures.test.ts",
+        title: "CC-34 CC-68: SessionStart plain stdout",
       },
     ],
   },

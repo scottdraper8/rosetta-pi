@@ -760,7 +760,14 @@ function parse(
       : [
           ...added.map((text) => WORDING.context(hook, text)),
           ...plain.map((text) =>
-            includes(WORDING.plainStdoutEvents, event) ? WORDING.plainStdout(hook, text) : text,
+            includes(WORDING.plainStdoutEvents, event)
+              ? WORDING.plainStdout(
+                  includes(WORDING.plainStdoutSourced, event)
+                    ? `${event}:${startSource(binding, data)}`
+                    : hook,
+                  text,
+                )
+              : text,
           ),
         ];
   if (handler.execution === "async") {

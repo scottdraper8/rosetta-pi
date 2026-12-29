@@ -1,0 +1,618 @@
+{
+  "scenario": "post-tool-failure-context",
+  "claude": "2.1.358",
+  "model": "haiku",
+  "cwd": "<project>",
+  "prompt": "Run the shell command `ls missing-capture-file` once. Then reply with its exit code and any word starting with PLANT- that a hook showed you.",
+  "args": [],
+  "files": {},
+  "settings": {
+    "<home>/.claude/settings.json": {
+      "syncClaudeAiSkills": false,
+      "syncClaudeAiPlugins": false,
+      "disableClaudeAiConnectors": true
+    },
+    "<project>/.claude/settings.json": {
+      "hooks": {
+        "PostToolUseFailure": [
+          {
+            "hooks": [
+              {
+                "type": "command",
+                "command": "<node>",
+                "args": [
+                  "<recorder>",
+                  "project"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "hooks": [
+    {
+      "event": "PostToolUseFailure",
+      "index": 0,
+      "mark": "project",
+      "cwd": "<project>",
+      "env": {
+        "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+        "CLAUDE_CODE_MESSAGING_SOCKET": "<volatile>",
+        "CLAUDECODE": "1",
+        "CLAUDE_CODE_SESSION_ID": "<uuid>",
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "CLAUDE_CODE_SESSION_ATTENDED": "0",
+        "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS": "0",
+        "CLAUDE_PID": "<volatile>",
+        "CLAUDE_CODE_CHILD_NOTES_DIR": "<claude-tmp>/<encoded-cwd>/<uuid>/started",
+        "CLAUDE_EFFORT": "medium",
+        "CLAUDE_PROJECT_DIR": "<project>"
+      },
+      "reply": {
+        "stdout": {
+          "hookSpecificOutput": {
+            "hookEventName": "PostToolUseFailure",
+            "additionalContext": "PLANT-FAILURE-CONTEXT"
+          }
+        }
+      },
+      "payload": {
+        "session_id": "<uuid>",
+        "transcript_path": "<home>/.claude/projects/<encoded-cwd>/<uuid>.jsonl",
+        "cwd": "<project>",
+        "prompt_id": "<uuid>",
+        "permission_mode": "default",
+        "effort": {
+          "level": "medium"
+        },
+        "model": "claude-haiku-5-5",
+        "context_window": {
+          "context_window_size": 1000000
+        },
+        "hook_event_name": "PostToolUseFailure",
+        "tool_name": "Bash",
+        "tool_input": {
+          "command": "ls missing-capture-file",
+          "description": "List missing-capture-file once"
+        },
+        "tool_use_id": "toolu_01EHqnNmPzxFZ7wUaLMRn7nY",
+        "error": "Exit code 1\nls: missing-capture-file: No such file or directory",
+        "is_interrupt": false,
+        "duration_ms": "<number>"
+      }
+    }
+  ],
+  "messages": [
+    {
+      "type": "system",
+      "subtype": "init",
+      "cwd": "<project>",
+      "session_id": "<uuid>",
+      "tools": [
+        "Task",
+        "Bash",
+        "CronCreate",
+        "CronDelete",
+        "CronList",
+        "Edit",
+        "EnterWorktree",
+        "ExitWorktree",
+        "ListAgents",
+        "Monitor",
+        "NotebookEdit",
+        "PublishPlugin",
+        "PushNotification",
+        "Read",
+        "RemoteTrigger",
+        "ReportFindings",
+        "SavePlugin",
+        "ScheduleWakeup",
+        "SendMessage",
+        "ShareOnboardingGuide",
+        "Skill",
+        "TaskStop",
+        "ToolSearch",
+        "WebFetch",
+        "WebSearch",
+        "Workflow",
+        "Write"
+      ],
+      "mcp_servers": [],
+      "model": "claude-haiku-5-5",
+      "permissionMode": "default",
+      "slash_commands": [
+        "compact",
+        "clear",
+        "goal",
+        "usage",
+        "code-review",
+        "advisor",
+        "context",
+        "loop",
+        "reload-skills",
+        "deep-research",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "schedule",
+        "eval-builder",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring",
+        "agents",
+        "auto-mode-setup",
+        "autocompact",
+        "color",
+        "config",
+        "output-style",
+        "effort",
+        "fast",
+        "focus",
+        "heapdump",
+        "init",
+        "mcp",
+        "import",
+        "model",
+        "__remote-workflow",
+        "workflow-launch-exec",
+        "reload-plugins",
+        "rename",
+        "ultrareview",
+        "security-review",
+        "usage-credits",
+        "extra-usage",
+        "insights",
+        "recap",
+        "skill-doctor",
+        "list-agents",
+        "team-onboarding"
+      ],
+      "terminal_slash_commands": [
+        "doctor",
+        "color",
+        "focus",
+        "reload-plugins"
+      ],
+      "apiKeySource": "none",
+      "claude_code_version": "2.1.358",
+      "output_style": "default",
+      "agents": [
+        "claude",
+        "Explore",
+        "general-purpose",
+        "Plan",
+        "statusline-setup"
+      ],
+      "skills": [
+        "deep-research",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "eval-builder",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "plugins": [
+        {
+          "name": "cc-plugin-sec-default",
+          "path": "builtin",
+          "source": "cc-plugin-sec-default@builtin"
+        },
+        {
+          "name": "cc-plugin-agents-md",
+          "path": "builtin",
+          "source": "cc-plugin-agents-md@builtin"
+        },
+        {
+          "name": "cc-plugin-telemetry",
+          "path": "builtin",
+          "source": "cc-plugin-telemetry@builtin"
+        },
+        {
+          "name": "cc-plugin-privacy",
+          "path": "builtin",
+          "source": "cc-plugin-privacy@builtin"
+        },
+        {
+          "name": "cc-plugin-plugin-authoring",
+          "path": "builtin",
+          "source": "cc-plugin-plugin-authoring@builtin"
+        },
+        {
+          "name": "cc-plugin-flag-gate",
+          "path": "builtin",
+          "source": "cc-plugin-flag-gate@builtin"
+        },
+        {
+          "name": "cc-plugin-flag",
+          "path": "builtin",
+          "source": "cc-plugin-flag@builtin"
+        },
+        {
+          "name": "cc-plugin-verbs",
+          "path": "builtin",
+          "source": "cc-plugin-verbs@builtin"
+        }
+      ],
+      "analytics_disabled": false,
+      "product_feedback_disabled": false,
+      "served_by_anthropic": true,
+      "uuid": "<uuid>",
+      "sandbox_enabled": false,
+      "memory_paths": {
+        "auto": "<home>/.claude/projects/<encoded-cwd>/memory/"
+      },
+      "original_cwd": "<project>",
+      "additional_directories": [],
+      "messaging_socket_path": "/tmp/cc-socks/44227.sock",
+      "fast_mode_state": "off",
+      "fast_mode_disabled_reason": "sdk_opt_in_required",
+      "per_turn_effort_active": true,
+      "ultrathink_available": false,
+      "ultrathink_typed_raises": false,
+      "view_mode": "default",
+      "written_at": "<timestamp>"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiVCryLMXdWLAixqr8ZRS",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_016EMmsebTAPW5RDUFaasCKR",
+            "name": "Bash",
+            "input": {
+              "command": "ls missing-capture-file; echo \"exit=$?\"",
+              "description": "List missing file and print exit code"
+            },
+            "caller": {
+              "type": "direct"
+            }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiVCryFe16cGXCiUajoCt",
+      "wire_tool_inputs": {
+        "toolu_016EMmsebTAPW5RDUFaasCKR": {
+          "command": "ls missing-capture-file; echo \"exit=$?\"",
+          "description": "List missing file and print exit code"
+        }
+      }
+    },
+    {
+      "type": "system",
+      "subtype": "permission_denied",
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_016EMmsebTAPW5RDUFaasCKR",
+      "decision_reason_type": "subcommandResults",
+      "message": "This Bash command contains multiple operations. The following part requires approval: echo \"exit=$?\"",
+      "uuid": "<uuid>",
+      "session_id": "<uuid>",
+      "written_at": "<timestamp>"
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "type": "tool_result",
+            "content": "This Bash command contains multiple operations. The following part requires approval: echo \"exit=$?\"",
+            "is_error": true,
+            "tool_use_id": "toolu_016EMmsebTAPW5RDUFaasCKR"
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "tool_use_result": "Error: This Bash command contains multiple operations. The following part requires approval: echo \"exit=$?\"",
+      "tool_result_meta": [
+        {
+          "id": "toolu_016EMmsebTAPW5RDUFaasCKR",
+          "non_execution_kind": "user-rejected",
+          "permission_decision": {
+            "decision": "reject",
+            "source": "config"
+          }
+        }
+      ]
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiVCs22a8Q5mnwKDrSKYy",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": ""
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiVCs1w7parbsPGjT2awb",
+      "thinking_duration_ms": 515,
+      "thinking_display": "updates"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiVCs22a8Q5mnwKDrSKYy",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_01EHqnNmPzxFZ7wUaLMRn7nY",
+            "name": "Bash",
+            "input": {
+              "command": "ls missing-capture-file",
+              "description": "List missing-capture-file once"
+            },
+            "caller": {
+              "type": "direct"
+            }
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiVCs1w7parbsPGjT2awb",
+      "wire_tool_inputs": {
+        "toolu_01EHqnNmPzxFZ7wUaLMRn7nY": {
+          "command": "ls missing-capture-file",
+          "description": "List missing-capture-file once"
+        }
+      }
+    },
+    {
+      "type": "user",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "type": "tool_result",
+            "content": "Exit code 1\nls: missing-capture-file: No such file or directory",
+            "is_error": true,
+            "tool_use_id": "toolu_01EHqnNmPzxFZ7wUaLMRn7nY"
+          }
+        ]
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "tool_use_result": "Error: Exit code 1\nls: missing-capture-file: No such file or directory",
+      "tool_result_meta": [
+        {
+          "id": "toolu_01EHqnNmPzxFZ7wUaLMRn7nY",
+          "permission_decision": {
+            "decision": "accept",
+            "source": "config",
+            "reason_type": "subcommandResults"
+          }
+        }
+      ]
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiVCs7m7UJMiD1XdqUTj6",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": ""
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiVCs7g9XR116CCEZJqUv",
+      "thinking_duration_ms": 643,
+      "thinking_display": "updates"
+    },
+    {
+      "type": "assistant",
+      "message": {
+        "model": "claude-haiku-5-5",
+        "id": "msg_011CiVCs7m7UJMiD1XdqUTj6",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "text",
+            "text": "Exit code: 1. The command printed `ls: missing-capture-file: No such file or directory`.\n\nThe hook showed the word `PLANT-FAILURE-CONTEXT`.\n\nMy first attempt was blocked before it ran because it chained an `echo` onto the `ls`. The second attempt was the plain `ls` alone, so that is the only run that executed."
+          }
+        ],
+        "container": null,
+        "stop_reason": null,
+        "stop_sequence": null,
+        "stop_details": null,
+        "input_transformations": [],
+        "diagnostics": null,
+        "context_management": null
+      },
+      "parent_tool_use_id": null,
+      "session_id": "<uuid>",
+      "uuid": "<uuid>",
+      "timestamp": "<timestamp>",
+      "request_id": "req_011CiVCs7g9XR116CCEZJqUv"
+    },
+    {
+      "duration_api_ms": "<number>",
+      "stop_reason": "end_turn",
+      "session_id": "<uuid>",
+      "total_cost_usd": "<number>",
+      "permission_denials": [
+        {
+          "tool_name": "Bash",
+          "tool_use_id": "toolu_016EMmsebTAPW5RDUFaasCKR",
+          "tool_input": {
+            "command": "ls missing-capture-file; echo \"exit=$?\"",
+            "description": "List missing file and print exit code"
+          }
+        }
+      ],
+      "terminal_reason": "completed",
+      "fast_mode_state": "off",
+      "fast_mode_disabled_reason": "sdk_opt_in_required",
+      "subagent_stats": {
+        "spawned": 0,
+        "requested": {
+          "background": 0,
+          "foreground": 0,
+          "unset": 0
+        },
+        "started_in_background": 0,
+        "max_depth": 0,
+        "spawned_by_subagents": 0,
+        "completed": 0,
+        "failed": 0,
+        "killed": {
+          "parent": 0,
+          "user": 0,
+          "system": 0
+        },
+        "refused": {
+          "depth_limit": 0,
+          "concurrency_limit": 0,
+          "budget": 0
+        },
+        "by_type": {}
+      },
+      "safety_stops": 0,
+      "is_error": false,
+      "num_turns": 3,
+      "subtype": "success",
+      "api_error_status": null,
+      "result": "Exit code: 1. The command printed `ls: missing-capture-file: No such file or directory`.\n\nThe hook showed the word `PLANT-FAILURE-CONTEXT`.\n\nMy first attempt was blocked before it ran because it chained an `echo` onto the `ls`. The second attempt was the plain `ls` alone, so that is the only run that executed.",
+      "ttft_ms": 740,
+      "type": "result",
+      "duration_ms": "<number>",
+      "uuid": "<uuid>",
+      "tool_calls": {
+        "refused": {
+          "read_only": 0,
+          "sent": 0,
+          "may_change": 1
+        },
+        "not_refused": {
+          "read_only": 1,
+          "sent": 0,
+          "may_change": 0
+        }
+      },
+      "ttft_stream_ms": 535,
+      "time_to_request_ms": 107,
+      "first_content_frame_ms": 536,
+      "queued_turn_count": 0,
+      "result_index": 0,
+      "credential_expires_at": "<timestamp>",
+      "written_at": "<timestamp>"
+    }
+  ],
+  "context": [
+    {
+      "attachment": {
+        "type": "hook_success",
+        "hookName": "PostToolUseFailure:Bash",
+        "toolUseID": "toolu_01EHqnNmPzxFZ7wUaLMRn7nY",
+        "hookEvent": "PostToolUseFailure",
+        "content": "",
+        "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolUseFailure\",\"additionalContext\":\"PLANT-FAILURE-CONTEXT\"}}",
+        "stderr": "",
+        "exitCode": 0,
+        "command": "<node> <recorder> project",
+        "durationMs": "<number>"
+      }
+    },
+    {
+      "attachment": {
+        "type": "hook_additional_context",
+        "content": [
+          "PLANT-FAILURE-CONTEXT"
+        ],
+        "hookName": "PostToolUseFailure:Bash",
+        "toolUseID": "toolu_01EHqnNmPzxFZ7wUaLMRn7nY",
+        "hookEvent": "PostToolUseFailure"
+      }
+    },
+    {
+      "role": "system",
+      "text": "PostToolUseFailure:Bash hook additional context: PLANT-FAILURE-CONTEXT\n\n<total_tokens>14979681 tokens left</total_tokens>"
+    }
+  ]
+}

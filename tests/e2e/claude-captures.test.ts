@@ -494,3 +494,49 @@ test("X-17@claude CC-14: the same handler in user and project settings runs once
     assert.deepEqual(marks(rosetta.runs), marks(capture.hooks), scenario);
   }
 });
+
+test("CC-37 CC-68: PreToolUse and PostToolUseFailure additionalContext reach the model as the captured 'PreToolUse:Bash hook additional context: …' and 'PostToolUseFailure:Bash hook additional context: …' (oracle: claude 2.1.358 captures pre-tool-context and post-tool-failure-context)", async () => {
+  for (const [scenario, command] of [
+    ["pre-tool-context", "cat notes.txt"],
+    ["post-tool-failure-context", "ls missing-capture-file"],
+  ] as const) {
+    const capture = claudeCapture(scenario);
+    const rosetta = await replay(capture, () => [bash(command), reply("done")]);
+    const [note] = contextTexts(capture);
+    assert.ok(note, `${scenario} captured the text the model read`);
+    const sent = rosetta.requests[1]?.map((message) => message.text).join("\n") ?? "";
+    assert.ok(sent.includes(note), `${scenario}: ${note}`);
+  }
+});
+
+test("CC-34 CC-68: SessionStart plain stdout reaches the model as the captured 'SessionStart:startup hook success: …' (oracle: claude 2.1.358 capture session-start-plain)", async () => {
+  const capture = claudeCapture("session-start-plain");
+  const rosetta = await replay(capture, () => [reply("PLANT-START-PLAIN-STDOUT")]);
+  const [text] = contextTexts(capture);
+  assert.equal(text, "SessionStart:startup hook success: PLANT-START-PLAIN-STDOUT");
+  assert.ok(rosetta.systemPrompts.at(-1)?.includes(text), "the system prompt carries the text");
+});
+
+test("CC-30: Bash noOutputExpected follows the command, not its output: it is true when every part split at &&, ||, ;, | and & starts with a command Claude Code expects to print nothing, whatever the call printed (oracle: claude 2.1.358 captures bash-quiet, bash-quiet-edges and bash-quiet-operators)", async () => {
+  for (const scenario of ["bash-quiet", "bash-quiet-edges", "bash-quiet-operators"]) {
+    const capture = claudeCapture(scenario);
+    const expected = capturedPayloads(capture, "PostToolUse").map((payload) => [
+      (payload.tool_input as { command: string }).command,
+      (payload.tool_response as { noOutputExpected: boolean }).noOutputExpected,
+    ]);
+    const rosetta = await replay(capture, () => [
+      ...expected.map(([command]) => bash(String(command))),
+      reply("DONE"),
+    ]);
+    const ours = new Map(
+      ofEvent(rosetta.runs, "PostToolUse").map((payload) => [
+        (payload.tool_input as { command: string }).command,
+        (payload.tool_response as { noOutputExpected: boolean }).noOutputExpected,
+      ]),
+    );
+    const compared = expected.filter(([command]) => ours.has(String(command)));
+    assert.ok(compared.length >= expected.length - 2, `${scenario}: most calls succeeded in Pi`);
+    for (const [command, flag] of compared)
+      assert.equal(ours.get(String(command)), flag, `${scenario}: ${command}`);
+  }
+});

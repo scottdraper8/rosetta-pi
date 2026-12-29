@@ -1863,7 +1863,7 @@ export const mutants: readonly Mutant[] = [
     change: {
       kind: "needle",
       file: "harnesses/grok/agents.ts",
-      find: "const name = data[AGENTS.nameKey] as string;",
+      find: "const name = textOf(data, scalars, AGENTS.nameKey) as string;",
       replace: "const name = basename(path, AGENTS.extension);",
     },
     mustFail: [
@@ -1879,8 +1879,8 @@ export const mutants: readonly Mutant[] = [
     change: {
       kind: "needle",
       file: "harnesses/grok/agents.ts",
-      find: 'return typeof value === "number" && Number.isFinite(value) ? String(value) : undefined;',
-      replace: "return undefined;",
+      find: "if (textOf(data, text, AGENTS.descriptionKey) === undefined)",
+      replace: 'if (typeof data[AGENTS.descriptionKey] !== "string")',
     },
     mustFail: [
       {

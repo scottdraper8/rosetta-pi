@@ -765,7 +765,7 @@
   },
   "GK-38": {
     "disposition": "diverges",
-    "note": "Agents load from .grok/agents in the working directory and each parent up to the repo root, closest first (the working directory alone outside a repo), then $GROK_HOME/agents; the first file of a name wins. Deliberate: .claude/agents and ~/.claude/agents, part of Grok's Claude Code compatibility, are left to the Claude Code adapter and reported as unsupported diagnostics, so a Claude Code agent does not take its place among Grok's folders; $GROK_HOME/bundled/agents is reported and not registered, because Grok counts those agents as built-in and spawn_subagent does not offer them (GK-43); plugin agents are not read, because rosetta loads no harness's plugins; and project agents wait for rosetta's trust decision, as every harness's project agents do, though Grok loads them in an untrusted folder.",
+    "note": "Agents load from .grok/agents in the working directory and each parent up to the repo root, closest first (the working directory alone outside a repo), then $GROK_HOME/agents; the first file of a name wins. Deliberate: .claude/agents and ~/.claude/agents (read after $GROK_HOME/agents), part of Grok's Claude Code compatibility, are left to the Claude Code adapter and reported as unsupported diagnostics, so a Claude Code agent does not take its place among Grok's folders; $GROK_HOME/bundled/agents is reported and not registered, because Grok counts those agents as built-in and spawn_subagent does not offer them (GK-43); plugin agents are not read, because rosetta loads no harness's plugins; and project agents wait for rosetta's trust decision, as every harness's project agents do, though Grok loads them in an untrusted folder.",
     "sites": [
       {
         "file": "src/harnesses/grok/agents.ts",
@@ -791,7 +791,7 @@
   },
   "GK-39": {
     "disposition": "diverges",
-    "note": "A file loads as Grok parses it: frontmatter required, a name string and a string or numeric description, the enumerated fields within their values; the agent registers under its frontmatter name whatever its file is called, and the trimmed body is the prompt. Not reproducible in Pi: pi-subagentura appends the prompt to Pi's own system prompt, so promptMode full cannot replace it, and permission modes, skills preload and the skill, project-instruction and default-tool switches, max turns, worktree isolation, background, color, initial prompt, MCP servers and inheritance, hooks, memory, completion requirements, tool overrides and user message templates have no pi-subagentura setting; each is listed as unsupported. Deliberate: name checks are pi-subagentura's, since which names 2.0.30 refuses is not tied to inputs.",
+    "note": "A file loads as Grok parses it: frontmatter required, a name and a description, each a string or a number read as written, the enumerated fields within their values; the agent registers under its frontmatter name whatever its file is called, and the trimmed body is the prompt. Not reproducible in Pi: pi-subagentura appends the prompt to Pi's own system prompt, so promptMode full cannot replace it, and permission modes, skills preload and the skill, project-instruction and default-tool switches, max turns, worktree isolation, background, color, initial prompt, MCP servers and inheritance, hooks, memory, completion requirements, tool overrides and user message templates have no pi-subagentura setting; each is listed as unsupported. Deliberate: name checks are pi-subagentura's, since which names 2.0.30 refuses is not tied to inputs.",
     "sites": [
       {
         "file": "src/harnesses/grok/agents.ts",
@@ -803,7 +803,7 @@
       },
       {
         "file": "src/harnesses/grok/agents.ts",
-        "symbol": "descriptionOf"
+        "symbol": "textOf"
       },
       {
         "file": "src/harnesses/grok/agents.ts",
@@ -1075,7 +1075,7 @@
   },
   "GK-79": {
     "disposition": "conforms",
-    "note": "The built-in names are general-purpose, explore and plan: a project agent with one of them registers, a user agent with one is skipped and reported, and other names, agent-profile names such as cursor included, register. The guide's 'Project- or user-defined agents can add new types or shadow these built-ins by name.' conflicts with the home-resources capture, where grok inspect keeps the built-in plan over $GROK_HOME/agents/plan.md; rosetta follows the capture.",
+    "note": "The built-in names are general-purpose, explore and plan: a project agent with one of them registers, a user agent with one is skipped and reported, and other names, agent-profile names such as cursor included, register. The guide's 'Project- or user-defined agents can add new types or shadow these built-ins by name.' conflicts with the home-resources and agent-precedence captures, where grok inspect keeps each built-in over a $GROK_HOME/agents file of its name; rosetta follows the capture.",
     "sites": [
       {
         "file": "src/harnesses/grok/agents.ts",

@@ -25,6 +25,7 @@ interface Inspect {
 
 type InspectCapture = Capture & {
   grokHome?: Record<string, string>;
+  homeFiles?: Record<string, string>;
   inspect: Inspect;
   inspectFrom?: Record<string, Inspect>;
 };
@@ -55,6 +56,8 @@ function replay(name: string, label: string, repo: boolean) {
   for (const [path, text] of Object.entries(capture.files)) env.write(join(s.repo, path), text);
   for (const [path, text] of Object.entries(capture.grokHome ?? {}))
     env.write(join(s.grokHome, path), text.split("<capture>").join(env.root));
+  for (const [path, text] of Object.entries(capture.homeFiles ?? {}))
+    env.write(join(s.home, path), text);
   const cwdOf = (placeholder: string) => placeholder.replace("<project>", s.repo);
   const expected = (inspect: Inspect, type: string) =>
     inspect.agents
@@ -122,6 +125,37 @@ describe("Grok agents", () => {
       ["agents", join(s.grokHome, "bundled", "agents")],
       ["plan", join(s.grokHome, "agents", "plan.md")],
     ]);
+  });
+
+  test("GK-38 GK-39 GK-79: a project agent wins over a user agent of its name (dup, codex) and a user agent over a bundled one, user agents named general-purpose, explore or plan are dropped while agent-profile names such as grok-build or codex load, a numeric name loads as its source text, and ~/.claude/agents, which Grok reads after $GROK_HOME/agents, is left to the Claude Code adapter (oracle: grok 2.0.30 capture agent-precedence, inspect agents lists dup from <project>/.grok/agents, ub from <grok-home>/agents, the three built-ins with source builtin, 7 and 1.50 with description 2.50, and hca from <home>/.claude/agents after cdup from <grok-home>/agents)", () => {
+    const { capture, s, expected } = replay("agent-precedence", "agents-precedence", true);
+    const listed = (type: string) =>
+      capture.inspect.agents.filter((agent) => agent.source.type === type).map((a) => a.name);
+    assert.deepEqual(listed("builtin"), ["general-purpose", "explore", "plan"]);
+    assert.ok(listed("user").includes("hca"), "precondition: grok read ~/.claude/agents");
+    const found = grok.agents(s.context());
+    assert.deepEqual(
+      summary(found.items),
+      [...expected(capture.inspect, "project"), ...expected(capture.inspect, "user")].sort(),
+    );
+    const skipped = found.diagnostics
+      .filter((item) => item.kind === "skipped")
+      .map((item) => [item.subject, item.path]);
+    assert.deepEqual(
+      skipped.sort(),
+      [
+        ["agents", join(s.grokHome, "bundled", "agents")],
+        ["codex", join(s.grokHome, "agents", "codex.md")],
+        ["dup", join(s.grokHome, "agents", "dup.md")],
+        ["explore", join(s.grokHome, "agents", "explore.md")],
+        ["general-purpose", join(s.grokHome, "agents", "general-purpose.md")],
+        ["plan", join(s.grokHome, "agents", "plan.md")],
+      ].sort(),
+    );
+    const reported = found.diagnostics
+      .filter((item) => item.kind === "unsupported")
+      .map((item) => item.path);
+    assert.deepEqual(reported, [join(s.home, ".claude", "agents")]);
   });
 
   test("GK-38: outside a repository only the working directory's .grok/agents is read, not its parent's (oracle: grok 2.0.30 capture no-repo, inspect agents lists ca from <project>/sub/.grok/agents and not pa from <project>/.grok/agents)", () => {

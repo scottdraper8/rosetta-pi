@@ -116,15 +116,16 @@ function mcpInheritanceValid(value: unknown): boolean {
   );
 }
 
-function descriptionOf(value: unknown): string | undefined {
+function textOf(data: Record<string, unknown>, text: Record<string, unknown>, key: string) {
+  const value = data[key];
   if (typeof value === "string") return value;
-  return typeof value === "number" && Number.isFinite(value) ? String(value) : undefined;
+  return typeof value === "number" && typeof text[key] === "string" ? text[key] : undefined;
 }
 
-function problem(data: Record<string, unknown>): string | undefined {
-  if (typeof data[AGENTS.nameKey] !== "string")
-    return `\`${AGENTS.nameKey}\` is required and must be a string`;
-  if (descriptionOf(data[AGENTS.descriptionKey]) === undefined)
+function problem(data: Record<string, unknown>, text: Record<string, unknown>): string | undefined {
+  if (textOf(data, text, AGENTS.nameKey) === undefined)
+    return `\`${AGENTS.nameKey}\` is required and must be a string or a number`;
+  if (textOf(data, text, AGENTS.descriptionKey) === undefined)
     return `\`${AGENTS.descriptionKey}\` is required and must be a string or a number`;
   for (const [key, allowed] of Object.entries(AGENTS.enums)) {
     const value = data[key];
@@ -304,7 +305,8 @@ export function grokAgents(ctx: DiscoveryContext): Discovery<AgentFile> {
     for (const path of agentFilesIn(dir)) {
       const file = basename(path);
       const text = readFile(path);
-      const found = text === undefined ? undefined : ctx.parse.frontmatter(text.trimStart());
+      const source = text?.trimStart();
+      const found = source === undefined ? undefined : ctx.parse.frontmatter(source);
       if (!found?.data) {
         diagnostics.push(
           diagnostic("invalid", path, file, "Grok skips an agent file without YAML frontmatter"),
@@ -318,12 +320,14 @@ export function grokAgents(ctx: DiscoveryContext): Discovery<AgentFile> {
         continue;
       }
       const data = found.data.value;
-      const wrong = problem(data);
+      const parsedText = ctx.parse.frontmatter(source as string, { scalars: "text" }).data;
+      const scalars = parsedText?.ok ? parsedText.value : {};
+      const wrong = problem(data, scalars);
       if (wrong) {
         diagnostics.push(diagnostic("invalid", path, file, `Grok skips this agent: ${wrong}`));
         continue;
       }
-      const name = data[AGENTS.nameKey] as string;
+      const name = textOf(data, scalars, AGENTS.nameKey) as string;
       if (scope !== "project" && (AGENTS.builtinNames as readonly string[]).includes(name)) {
         diagnostics.push(
           diagnostic(
@@ -384,7 +388,7 @@ export function grokAgents(ctx: DiscoveryContext): Discovery<AgentFile> {
         path,
         scope,
         name,
-        description: descriptionOf(data[AGENTS.descriptionKey]) as string,
+        description: textOf(data, scalars, AGENTS.descriptionKey) as string,
         systemPrompt: found.body.trim(),
         unsupported: [...translated.unsupported, ...unsupportedSettings(data)],
       };

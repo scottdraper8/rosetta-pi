@@ -58,9 +58,10 @@
       "kind": "capture",
       "binary": "grok-agent-host-macos-aarch64",
       "version": "2.0.30",
-      "captured": "2026-12-28",
+      "captured": "2026-12-29",
       "script": "scripts/capture/grok.ts",
       "files": {
+        "agent-precedence.json": "35d6907583605fd190e705aee5341969dc56472e8c1541c3ed5f0a9aa9822c03",
         "bash-nonzero.json": "b3a0e47467ffd46d2b62c9a8012660a67a786c4e699b0693f333389668f277fe",
         "claude-settings-hooks.json": "ded3d30884c5bf8819fa73f5436b7833a2a2825d47856b30835212c815ad201f",
         "core-worktree.json": "78130164e25b0f35b75714b17663117d30c3f3dc95bcb51079d64a39b29532f7",
@@ -1834,7 +1835,7 @@
     },
     {
       "id": "GK-38",
-      "claim": "Agent definitions are the *.md files directly in .grok/agents and, for Claude Code compatibility, .claude/agents, at the working directory and each parent up to the repo root, the working directory's level first and .grok/agents before .claude/agents within a level; outside a repo, or in a checkout whose core.worktree points elsewhere, only the working directory's are read. $GROK_HOME/agents holds user agents and $GROK_HOME/bundled/agents bundled ones, which grok inspect lists with source builtin. The first file of a name wins. Subfolders, .cursor/agents, .agents/agents and a .MD extension are not read, and project agents load in an untrusted folder.",
+      "claim": "Agent definitions are the *.md files directly in .grok/agents and, for Claude Code compatibility, .claude/agents, at the working directory and each parent up to the repo root, the working directory's level first and .grok/agents before .claude/agents within a level; outside a repo, or in a checkout whose core.worktree points elsewhere, only the working directory's are read. $GROK_HOME/agents holds user agents, read before ~/.claude/agents, and $GROK_HOME/bundled/agents bundled ones, which grok inspect lists with source builtin. The first file of a name wins: a project agent over a user agent of its name, and a user agent over a bundled one. Subfolders, .cursor/agents, .agents/agents and a .MD extension are not read, and project agents load in an untrusted folder.",
       "status": "partial",
       "evidence": [
         {
@@ -1930,15 +1931,57 @@
           "artifact": "grok-agent-host-macos-aarch64",
           "locator": "daemon-route agent bridge string (file offset 0x10c1a16d)",
           "quote": "native doesn't read .cursor/agents"
+        },
+        {
+          "artifact": "grok-capture",
+          "file": "agent-precedence.json",
+          "locator": "grokHome (beside <project>/.grok/agents/dup.md)",
+          "quote": "\"agents/dup.md\": \"---\\nname: dup\\ndescription: User dup.\\n---\\nD.\\n\""
+        },
+        {
+          "artifact": "grok-capture",
+          "file": "agent-precedence.json",
+          "locator": "inspect.agents[4]",
+          "quote": "        \"name\": \"dup\",\n        \"description\": \"Project dup.\",\n        \"source\": {\n          \"type\": \"project\",\n          \"path\": \"<project>/.grok/agents/dup.md\""
+        },
+        {
+          "artifact": "grok-capture",
+          "file": "agent-precedence.json",
+          "locator": "grokHome (beside agents/ub.md)",
+          "quote": "\"bundled/agents/ub.md\": \"---\\nname: ub\\ndescription: Bundled ub.\\n---\\nU.\\n\""
+        },
+        {
+          "artifact": "grok-capture",
+          "file": "agent-precedence.json",
+          "locator": "inspect.agents[11]",
+          "quote": "        \"name\": \"ub\",\n        \"description\": \"User ub.\",\n        \"source\": {\n          \"type\": \"user\",\n          \"path\": \"<grok-home>/agents/ub.md\""
+        },
+        {
+          "artifact": "grok-capture",
+          "file": "agent-precedence.json",
+          "locator": "homeFiles (beside <grok-home>/agents/cdup.md)",
+          "quote": "\".claude/agents/cdup.md\": \"---\\nname: cdup\\ndescription: Home Claude cdup.\\n---\\nC.\\n\""
+        },
+        {
+          "artifact": "grok-capture",
+          "file": "agent-precedence.json",
+          "locator": "inspect.agents[7]",
+          "quote": "        \"name\": \"cdup\",\n        \"description\": \"Grok home cdup.\",\n        \"source\": {\n          \"type\": \"user\",\n          \"path\": \"<grok-home>/agents/cdup.md\""
+        },
+        {
+          "artifact": "grok-capture",
+          "file": "agent-precedence.json",
+          "locator": "inspect.agents[16]",
+          "quote": "        \"name\": \"hca\",\n        \"description\": \"Home Claude agent.\",\n        \"source\": {\n          \"type\": \"user\",\n          \"path\": \"<home>/.claude/agents/hca.md\""
         }
       ],
-      "limits": "Which of a project and a user agent of one name wins, the order of the user and bundled folders, and whether ~/.claude/agents is read are not captured. grok inspect lists a folder's files in directory order. Plugin agents (plugin:agent), inline --agents JSON and agent.definition are other sources. Built-in names are GK-79, the spawn tool's list GK-43. 2.0.30 runs the daemon route; guide text ships byte-for-byte inside the binary and states intended behavior, which the captures confirm only where cited.",
+      "limits": "grok inspect lists a folder's files in directory order. Plugin agents (plugin:agent), inline --agents JSON and agent.definition are other sources. Built-in names are GK-79, the spawn tool's list GK-43. 2.0.30 runs the daemon route; guide text ships byte-for-byte inside the binary and states intended behavior, which the captures confirm only where cited.",
       "verification": "test",
       "reviewedAt": "2026-12-28T00:00:00Z"
     },
     {
       "id": "GK-39",
-      "claim": "An agent file is Markdown with YAML frontmatter; name and description are required, a numeric description is read as its text, and the body is the prompt, appended to Grok's base prompt (promptMode extend, the default) or replacing it. An agent takes its frontmatter name, whatever its file is called. A file that does not load is skipped with a warning: one without frontmatter, without description or with an effort outside its values; the loader refuses one that is not a regular file or not UTF-8. The definition has 27 fields: name, description, promptMode, toolConfig, capabilityMode, permissionMode, skills, discoverSkills, inheritSkills, agentsMd, injectDefaultTools, tools, disallowedTools, effort, isolation, background, color, initialPrompt, maxTurns, mcpServers, mcpInheritance, hooks, memory, model, completionRequirement, toolOverrides and userMessageTemplate.",
+      "claim": "An agent file is Markdown with YAML frontmatter; name and description are required, a numeric name or description is read as its source text (1.50 stays 1.50), and the body is the prompt, appended to Grok's base prompt (promptMode extend, the default) or replacing it. An agent takes its frontmatter name, whatever its file is called. A file that does not load is skipped with a warning: one without frontmatter, without description or with an effort outside its values; the loader refuses one that is not a regular file or not UTF-8. The definition has 27 fields: name, description, promptMode, toolConfig, capabilityMode, permissionMode, skills, discoverSkills, inheritSkills, agentsMd, injectDefaultTools, tools, disallowedTools, effort, isolation, background, color, initialPrompt, maxTurns, mcpServers, mcpInheritance, hooks, memory, model, completionRequirement, toolOverrides and userMessageTemplate.",
       "status": "partial",
       "evidence": [
         {
@@ -2005,9 +2048,21 @@
           "file": "resources-layout.json",
           "locator": "inspect.agents[7] (mismatch.md has name: other)",
           "quote": "        \"name\": \"other\",\n        \"description\": \"Mismatch.\",\n        \"source\": {\n          \"type\": \"project\",\n          \"path\": \"<project>/.grok/agents/mismatch.md\""
+        },
+        {
+          "artifact": "grok-capture",
+          "file": "agent-precedence.json",
+          "locator": "inspect.agents[3] (from name: 7)",
+          "quote": "        \"name\": \"7\",\n        \"description\": \"Bare numeric name.\",\n        \"source\": {\n          \"type\": \"project\",\n          \"path\": \"<project>/.grok/agents/bare.md\""
+        },
+        {
+          "artifact": "grok-capture",
+          "file": "agent-precedence.json",
+          "locator": "inspect.agents[6] (from name: 1.50 and description: 2.50)",
+          "quote": "        \"name\": \"1.50\",\n        \"description\": \"2.50\",\n        \"source\": {\n          \"type\": \"project\",\n          \"path\": \"<project>/.grok/agents/num.md\""
         }
       ],
-      "limits": "Field names and enum values are serde strings; short repeated ones (name, agentsMd, maxTurns, full, high, auto, plan, none, user, worktree) are linker-merged and not located beside them. Only the effort value, a missing frontmatter and a missing description are captured making a file fail; whether a numeric name loads, whether leading and trailing blank lines of the body are kept, and which names 'Agent name refused' covers are not shown. That a file listed under its frontmatter name also spawns under it is inferred from grok inspect. 2.0.30 runs the daemon route; guide text ships byte-for-byte inside the binary and states intended behavior, which the captures confirm only where cited.",
+      "limits": "Field names and enum values are serde strings; short repeated ones (name, agentsMd, maxTurns, full, high, auto, plan, none, user, worktree) are linker-merged and not located beside them. Only the effort value, a missing frontmatter and a missing description are captured making a file fail; whether leading and trailing blank lines of the body are kept, and which names 'Agent name refused' covers are not shown. That a file listed under its frontmatter name also spawns under it is inferred from grok inspect. 2.0.30 runs the daemon route; guide text ships byte-for-byte inside the binary and states intended behavior, which the captures confirm only where cited.",
       "verification": "test",
       "reviewedAt": "2026-12-28T00:00:00Z"
     },
@@ -2725,7 +2780,7 @@
     },
     {
       "id": "GK-79",
-      "claim": "grok inspect lists the built-in agent types general-purpose, explore and plan (source builtin). A project agent with a built-in's name is listed in its place, but a $GROK_HOME/agents file named plan is not, though the guide says user agents can shadow built-ins. A user agent named cursor, one of the binary's agent-profile names (grok-build, grok-build-concise, grok-build-plan, grok-build-plan-no-subagents, grok-build-ask-user, codex, explore, browser-use, cursor and grok-build-orchestrator), is listed as a user agent.",
+      "claim": "grok inspect lists the built-in agent types general-purpose, explore and plan (source builtin). A project agent with a built-in's name is listed in its place, but a $GROK_HOME/agents file named general-purpose, explore or plan is not, though the guide says user agents can shadow built-ins. User agents named with the binary's other agent-profile names (grok-build, grok-build-concise, grok-build-plan, grok-build-plan-no-subagents, grok-build-ask-user, codex, browser-use, cursor and grok-build-orchestrator) are listed as user agents.",
       "status": "partial",
       "evidence": [
         {
@@ -2780,9 +2835,39 @@
           "artifact": "grok-agent-host-macos-aarch64",
           "locator": "built-in agent profile name strings (file offset 0x1177333f)",
           "quote": "grok-buildgrok-build-concisegrok-build-plangrok-build-plan-no-subagentsgrok-build-ask-usercodexexplorebrowser-usecursorgrok-build-orchestrator"
+        },
+        {
+          "artifact": "grok-capture",
+          "file": "agent-precedence.json",
+          "locator": "grokHome",
+          "quote": "\"agents/general-purpose.md\": \"---\\nname: general-purpose\\ndescription: User general-purpose.\\n---\\nG.\\n\""
+        },
+        {
+          "artifact": "grok-capture",
+          "file": "agent-precedence.json",
+          "locator": "grokHome",
+          "quote": "\"agents/explore.md\": \"---\\nname: explore\\ndescription: User explore.\\n---\\nE.\\n\""
+        },
+        {
+          "artifact": "grok-capture",
+          "file": "agent-precedence.json",
+          "locator": "inspect.agents[1]",
+          "quote": "        \"name\": \"explore\",\n        \"description\": \"Fast, read-only agent specialized for codebase exploration.\",\n        \"source\": {\n          \"type\": \"builtin\""
+        },
+        {
+          "artifact": "grok-capture",
+          "file": "agent-precedence.json",
+          "locator": "inspect.agents[10]",
+          "quote": "        \"name\": \"grok-build\",\n        \"description\": \"User grok-build.\",\n        \"source\": {\n          \"type\": \"user\",\n          \"path\": \"<grok-home>/agents/grok-build.md\""
+        },
+        {
+          "artifact": "grok-capture",
+          "file": "agent-precedence.json",
+          "locator": "inspect.agents[15]",
+          "quote": "        \"name\": \"browser-use\",\n        \"description\": \"User browser-use.\",\n        \"source\": {\n          \"type\": \"user\",\n          \"path\": \"<grok-home>/agents/browser-use.md\""
         }
       ],
-      "limits": "Whether a user agent named general-purpose or explore is refused like plan, and whether the other agent-profile names leave a user agent of that name listed as cursor does, are not captured. The 05-configuration sentence is about the primary agent. 2.0.30 runs the daemon route; guide text ships byte-for-byte inside the binary and states intended behavior, which the captures confirm only where cited.",
+      "limits": "The 05-configuration sentence is about the primary agent. 2.0.30 runs the daemon route; guide text ships byte-for-byte inside the binary and states intended behavior, which the captures confirm only where cited.",
       "verification": "test",
       "reviewedAt": "2026-12-28T00:00:00Z"
     },

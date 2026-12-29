@@ -1699,6 +1699,38 @@ export const mutants: readonly Mutant[] = [
     mustFail: [{ file: "tests/unit/grok-workspace.test.ts", title: "GK-3:" }],
   },
   {
+    name: "grok-agents-numeric-name-typed",
+    claims: ["GK-39"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/agents.ts",
+      find: 'return typeof value === "number" && typeof text[key] === "string" ? text[key] : undefined;',
+      replace: 'return typeof value === "number" ? String(value) : undefined;',
+    },
+    mustFail: [
+      {
+        file: "tests/unit/grok-agents.test.ts",
+        title: "GK-38 GK-39 GK-79: a project agent wins over a user agent",
+      },
+    ],
+  },
+  {
+    name: "grok-agents-numeric-name-refused",
+    claims: ["GK-39"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/agents.ts",
+      find: "if (textOf(data, text, AGENTS.nameKey) === undefined)",
+      replace: 'if (typeof data[AGENTS.nameKey] !== "string")',
+    },
+    mustFail: [
+      {
+        file: "tests/unit/grok-agents.test.ts",
+        title: "GK-38 GK-39 GK-79: a project agent wins over a user agent",
+      },
+    ],
+  },
+  {
     name: "grok-agents-parent-first",
     claims: ["GK-38"],
     change: {
@@ -1831,7 +1863,7 @@ export const mutants: readonly Mutant[] = [
     change: {
       kind: "needle",
       file: "harnesses/grok/agents.ts",
-      find: "const name = data[AGENTS.nameKey] as string;",
+      find: "const name = textOf(data, scalars, AGENTS.nameKey) as string;",
       replace: "const name = basename(path, AGENTS.extension);",
     },
     mustFail: [
@@ -1847,8 +1879,8 @@ export const mutants: readonly Mutant[] = [
     change: {
       kind: "needle",
       file: "harnesses/grok/agents.ts",
-      find: 'return typeof value === "number" && Number.isFinite(value) ? String(value) : undefined;',
-      replace: "return undefined;",
+      find: "if (textOf(data, text, AGENTS.descriptionKey) === undefined)",
+      replace: 'if (typeof data[AGENTS.descriptionKey] !== "string")',
     },
     mustFail: [
       {

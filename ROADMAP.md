@@ -14,10 +14,6 @@ these were recorded; they need Premium, an organization plan or an API key:
 - Whether rule frontmatter reaches the model (today inferred from `grok inspect` sizes).
 - Whether a reply cut at the output limit fires StopFailure or completes.
 
-These need no model quota and can be recorded with `grok inspect` now: project against user agent
-precedence, user against bundled agents, other built-in and profile names, `~/.claude/agents`, and
-numeric agent names.
-
 Since `scripts/capture/grok.ts` moved onto the shared capture module, its `grok inspect` scenarios
 reproduce the recorded captures; its model-run scenarios wait on the same usage limit.
 

@@ -1699,6 +1699,38 @@ export const mutants: readonly Mutant[] = [
     mustFail: [{ file: "tests/unit/grok-workspace.test.ts", title: "GK-3:" }],
   },
   {
+    name: "grok-agents-numeric-name-typed",
+    claims: ["GK-39"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/agents.ts",
+      find: 'return typeof value === "number" && typeof text[key] === "string" ? text[key] : undefined;',
+      replace: 'return typeof value === "number" ? String(value) : undefined;',
+    },
+    mustFail: [
+      {
+        file: "tests/unit/grok-agents.test.ts",
+        title: "GK-38 GK-39 GK-79: a project agent wins over a user agent",
+      },
+    ],
+  },
+  {
+    name: "grok-agents-numeric-name-refused",
+    claims: ["GK-39"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/agents.ts",
+      find: "if (textOf(data, text, AGENTS.nameKey) === undefined)",
+      replace: 'if (typeof data[AGENTS.nameKey] !== "string")',
+    },
+    mustFail: [
+      {
+        file: "tests/unit/grok-agents.test.ts",
+        title: "GK-38 GK-39 GK-79: a project agent wins over a user agent",
+      },
+    ],
+  },
+  {
     name: "grok-agents-parent-first",
     claims: ["GK-38"],
     change: {

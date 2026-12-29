@@ -17,10 +17,15 @@ export interface Frontmatter {
   body: string;
 }
 
+export interface FrontmatterOptions {
+  /** "text" reads every scalar as its source text, as a YAML failsafe schema does. */
+  scalars?: "typed" | "text";
+}
+
 export interface Parsers {
   toml(text: string): ParseResult<Record<string, unknown>>;
   yaml(text: string): ParseResult<unknown>;
-  frontmatter(text: string): Frontmatter;
+  frontmatter(text: string, options?: FrontmatterOptions): Frontmatter;
 }
 
 export interface DiscoveryContext {

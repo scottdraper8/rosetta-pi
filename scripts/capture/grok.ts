@@ -38,6 +38,7 @@ interface Scenario {
   links?: Record<string, string>;
   outside?: Record<string, string>;
   grokHome?: Record<string, string>;
+  homeFiles?: Record<string, string>;
   expect: (capture: Capture) => string | undefined;
 }
 interface Capture {
@@ -485,6 +486,56 @@ scenarios.push(
     files: { ".grok/rules/token.md": "---\nsecret: FRONTMATTER-TOKEN-1\n---\nBODY-TOKEN-2\n" },
     expect: inspected,
   },
+  {
+    name: "agent-precedence",
+    inspect: true,
+    files: {
+      ".grok/agents/dup.md": md({ name: "dup", description: "Project dup." }, "D."),
+      ".grok/agents/num.md": md({ name: "1.50", description: "2.50" }, "N."),
+      ".grok/agents/bare.md": "---\nname: 7\ndescription: Bare numeric name.\n---\nB.\n",
+      ".grok/agents/codex.md": md({ name: "codex", description: "Project codex." }, "C."),
+    },
+    grokHome: {
+      "agents/dup.md": md({ name: "dup", description: "User dup." }, "D."),
+      "agents/ub.md": md({ name: "ub", description: "User ub." }, "U."),
+      "bundled/agents/ub.md": md({ name: "ub", description: "Bundled ub." }, "U."),
+      "agents/general-purpose.md": md(
+        { name: "general-purpose", description: "User general-purpose." },
+        "G.",
+      ),
+      "agents/explore.md": md({ name: "explore", description: "User explore." }, "E."),
+      "agents/plan.md": md({ name: "plan", description: "User plan." }, "P."),
+      "agents/grok-build.md": md({ name: "grok-build", description: "User grok-build." }, "P."),
+      "agents/grok-build-concise.md": md(
+        { name: "grok-build-concise", description: "User grok-build-concise." },
+        "P.",
+      ),
+      "agents/grok-build-plan.md": md(
+        { name: "grok-build-plan", description: "User grok-build-plan." },
+        "P.",
+      ),
+      "agents/grok-build-plan-no-subagents.md": md(
+        { name: "grok-build-plan-no-subagents", description: "User grok-build-plan-no-subagents." },
+        "P.",
+      ),
+      "agents/grok-build-ask-user.md": md(
+        { name: "grok-build-ask-user", description: "User grok-build-ask-user." },
+        "P.",
+      ),
+      "agents/codex.md": md({ name: "codex", description: "User codex." }, "P."),
+      "agents/browser-use.md": md({ name: "browser-use", description: "User browser-use." }, "P."),
+      "agents/grok-build-orchestrator.md": md(
+        { name: "grok-build-orchestrator", description: "User grok-build-orchestrator." },
+        "P.",
+      ),
+      "agents/cdup.md": md({ name: "cdup", description: "Grok home cdup." }, "C."),
+    },
+    homeFiles: {
+      ".claude/agents/hca.md": md({ name: "hca", description: "Home Claude agent." }, "H."),
+      ".claude/agents/cdup.md": md({ name: "cdup", description: "Home Claude cdup." }, "C."),
+    },
+    expect: initialized,
+  },
 );
 
 function hookConfig(scenario: Scenario, dir: string) {
@@ -514,6 +565,7 @@ function capture(scenario: Scenario): { raw: Capture; context: Context } {
   writeTree(project, scenario.files ?? {}, base);
   writeTree(base, scenario.outside ?? {}, base);
   if (scratchHome) writeTree(scratchHome, scenario.grokHome ?? {}, base);
+  writeTree(home, scenario.homeFiles ?? {}, base);
   linkTree(project, scenario.links ?? {});
   writeFileSync(join(records, "replies.json"), JSON.stringify(scenario.replies ?? {}));
   if (scenario.hooks) {
@@ -655,6 +707,7 @@ captureAll<Scenario, Capture>({
         ...(scenario.links ? { links: scenario.links } : {}),
         ...(scenario.outside ? { outside: scenario.outside } : {}),
         ...(scenario.grokHome ? { grokHome: scenario.grokHome } : {}),
+        ...(scenario.homeFiles ? { homeFiles: scenario.homeFiles } : {}),
         ...(scenario.git === false ? { git: false } : {}),
         ...(scenario.trust === false ? { trust: false } : {}),
         ...(scenario.worktree ? { worktree: scenario.worktree } : {}),

@@ -1,0 +1,314 @@
+{
+  "scenario": "agent-precedence",
+  "grok": "2.0.30",
+  "cwd": "<project>",
+  "prompt": null,
+  "files": {
+    ".grok/agents/dup.md": "---\nname: dup\ndescription: Project dup.\n---\nD.\n",
+    ".grok/agents/num.md": "---\nname: 1.50\ndescription: 2.50\n---\nN.\n",
+    ".grok/agents/bare.md": "---\nname: 7\ndescription: Bare numeric name.\n---\nB.\n",
+    ".grok/agents/codex.md": "---\nname: codex\ndescription: Project codex.\n---\nC.\n"
+  },
+  "grokHome": {
+    "agents/dup.md": "---\nname: dup\ndescription: User dup.\n---\nD.\n",
+    "agents/ub.md": "---\nname: ub\ndescription: User ub.\n---\nU.\n",
+    "bundled/agents/ub.md": "---\nname: ub\ndescription: Bundled ub.\n---\nU.\n",
+    "agents/general-purpose.md": "---\nname: general-purpose\ndescription: User general-purpose.\n---\nG.\n",
+    "agents/explore.md": "---\nname: explore\ndescription: User explore.\n---\nE.\n",
+    "agents/plan.md": "---\nname: plan\ndescription: User plan.\n---\nP.\n",
+    "agents/grok-build.md": "---\nname: grok-build\ndescription: User grok-build.\n---\nP.\n",
+    "agents/grok-build-concise.md": "---\nname: grok-build-concise\ndescription: User grok-build-concise.\n---\nP.\n",
+    "agents/grok-build-plan.md": "---\nname: grok-build-plan\ndescription: User grok-build-plan.\n---\nP.\n",
+    "agents/grok-build-plan-no-subagents.md": "---\nname: grok-build-plan-no-subagents\ndescription: User grok-build-plan-no-subagents.\n---\nP.\n",
+    "agents/grok-build-ask-user.md": "---\nname: grok-build-ask-user\ndescription: User grok-build-ask-user.\n---\nP.\n",
+    "agents/codex.md": "---\nname: codex\ndescription: User codex.\n---\nP.\n",
+    "agents/browser-use.md": "---\nname: browser-use\ndescription: User browser-use.\n---\nP.\n",
+    "agents/grok-build-orchestrator.md": "---\nname: grok-build-orchestrator\ndescription: User grok-build-orchestrator.\n---\nP.\n",
+    "agents/cdup.md": "---\nname: cdup\ndescription: Grok home cdup.\n---\nC.\n"
+  },
+  "homeFiles": {
+    ".claude/agents/hca.md": "---\nname: hca\ndescription: Home Claude agent.\n---\nH.\n",
+    ".claude/agents/cdup.md": "---\nname: cdup\ndescription: Home Claude cdup.\n---\nC.\n"
+  },
+  "hookFile": null,
+  "hookConfig": {
+    "hooks": {}
+  },
+  "hooks": [],
+  "messages": [
+    {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "",
+      "apiKeySource": "user",
+      "model": "unknown",
+      "cwd": "",
+      "permissionMode": "default",
+      "tools": [],
+      "slash_commands": [],
+      "mcp_servers": [],
+      "skills": [],
+      "uuid": "<uuid>"
+    }
+  ],
+  "inspect": {
+    "grokVersion": "2.0.30",
+    "channel": "unified",
+    "updateChannel": null,
+    "cwd": "<project>",
+    "projectRoot": "<project>/",
+    "projectTrusted": true,
+    "projectInstructions": [],
+    "permissions": {
+      "sources": [],
+      "loaded": 0,
+      "skipped": [],
+      "mcpServerAllowlist": [],
+      "mcpLockdownSources": [],
+      "mcpManagedServersOnly": "off",
+      "marketplaceAllowlist": [],
+      "marketplaceLockdownSources": [],
+      "managedMarketplaces": [],
+      "managedSettingsPath": "/Library/Application Support/ClaudeCode/managed-settings.json",
+      "managedSettingsExists": false,
+      "managedSettingsActive": false,
+      "claudeBypassLockAdvisory": false
+    },
+    "loginPolicy": {
+      "disableApiKeyAuth": null,
+      "forceLoginTeamUuid": null,
+      "apiKeyAuthDisabled": false,
+      "authProviderCommand": null,
+      "authProviderLabel": null,
+      "authTokenTtl": null
+    },
+    "hooks": [],
+    "skills": [],
+    "agents": [
+      {
+        "name": "general-purpose",
+        "description": "General purpose agent for multi-step tasks.",
+        "source": {
+          "type": "builtin"
+        }
+      },
+      {
+        "name": "explore",
+        "description": "Fast, read-only agent specialized for codebase exploration.",
+        "source": {
+          "type": "builtin"
+        }
+      },
+      {
+        "name": "plan",
+        "description": "Software architect for planning implementation strategies.",
+        "source": {
+          "type": "builtin"
+        }
+      },
+      {
+        "name": "7",
+        "description": "Bare numeric name.",
+        "source": {
+          "type": "project",
+          "path": "<project>/.grok/agents/bare.md"
+        }
+      },
+      {
+        "name": "dup",
+        "description": "Project dup.",
+        "source": {
+          "type": "project",
+          "path": "<project>/.grok/agents/dup.md"
+        }
+      },
+      {
+        "name": "codex",
+        "description": "Project codex.",
+        "source": {
+          "type": "project",
+          "path": "<project>/.grok/agents/codex.md"
+        }
+      },
+      {
+        "name": "1.50",
+        "description": "2.50",
+        "source": {
+          "type": "project",
+          "path": "<project>/.grok/agents/num.md"
+        }
+      },
+      {
+        "name": "cdup",
+        "description": "Grok home cdup.",
+        "source": {
+          "type": "user",
+          "path": "<grok-home>/agents/cdup.md"
+        }
+      },
+      {
+        "name": "grok-build-orchestrator",
+        "description": "User grok-build-orchestrator.",
+        "source": {
+          "type": "user",
+          "path": "<grok-home>/agents/grok-build-orchestrator.md"
+        }
+      },
+      {
+        "name": "grok-build-plan-no-subagents",
+        "description": "User grok-build-plan-no-subagents.",
+        "source": {
+          "type": "user",
+          "path": "<grok-home>/agents/grok-build-plan-no-subagents.md"
+        }
+      },
+      {
+        "name": "grok-build",
+        "description": "User grok-build.",
+        "source": {
+          "type": "user",
+          "path": "<grok-home>/agents/grok-build.md"
+        }
+      },
+      {
+        "name": "ub",
+        "description": "User ub.",
+        "source": {
+          "type": "user",
+          "path": "<grok-home>/agents/ub.md"
+        }
+      },
+      {
+        "name": "grok-build-plan",
+        "description": "User grok-build-plan.",
+        "source": {
+          "type": "user",
+          "path": "<grok-home>/agents/grok-build-plan.md"
+        }
+      },
+      {
+        "name": "grok-build-ask-user",
+        "description": "User grok-build-ask-user.",
+        "source": {
+          "type": "user",
+          "path": "<grok-home>/agents/grok-build-ask-user.md"
+        }
+      },
+      {
+        "name": "grok-build-concise",
+        "description": "User grok-build-concise.",
+        "source": {
+          "type": "user",
+          "path": "<grok-home>/agents/grok-build-concise.md"
+        }
+      },
+      {
+        "name": "browser-use",
+        "description": "User browser-use.",
+        "source": {
+          "type": "user",
+          "path": "<grok-home>/agents/browser-use.md"
+        }
+      },
+      {
+        "name": "hca",
+        "description": "Home Claude agent.",
+        "source": {
+          "type": "user",
+          "path": "<home>/.claude/agents/hca.md"
+        }
+      }
+    ],
+    "plugins": [],
+    "marketplaces": [],
+    "mcpServers": [],
+    "lspServers": [],
+    "configSources": {
+      "layers": []
+    },
+    "experiments": [],
+    "externalCompat": {
+      "remoteSettingsLoaded": false,
+      "cells": [
+        {
+          "vendor": "cursor",
+          "surface": "skills",
+          "enabled": true,
+          "source": "default"
+        },
+        {
+          "vendor": "cursor",
+          "surface": "rules",
+          "enabled": true,
+          "source": "default"
+        },
+        {
+          "vendor": "cursor",
+          "surface": "agents",
+          "enabled": true,
+          "source": "default"
+        },
+        {
+          "vendor": "cursor",
+          "surface": "mcps",
+          "enabled": true,
+          "source": "default"
+        },
+        {
+          "vendor": "cursor",
+          "surface": "hooks",
+          "enabled": true,
+          "source": "default"
+        },
+        {
+          "vendor": "cursor",
+          "surface": "sessions",
+          "enabled": true,
+          "source": "default"
+        },
+        {
+          "vendor": "claude",
+          "surface": "skills",
+          "enabled": true,
+          "source": "default"
+        },
+        {
+          "vendor": "claude",
+          "surface": "rules",
+          "enabled": true,
+          "source": "default"
+        },
+        {
+          "vendor": "claude",
+          "surface": "agents",
+          "enabled": true,
+          "source": "default"
+        },
+        {
+          "vendor": "claude",
+          "surface": "mcps",
+          "enabled": true,
+          "source": "default"
+        },
+        {
+          "vendor": "claude",
+          "surface": "hooks",
+          "enabled": true,
+          "source": "default"
+        },
+        {
+          "vendor": "claude",
+          "surface": "sessions",
+          "enabled": true,
+          "source": "default"
+        },
+        {
+          "vendor": "codex",
+          "surface": "sessions",
+          "enabled": true,
+          "source": "default"
+        }
+      ]
+    }
+  }
+}

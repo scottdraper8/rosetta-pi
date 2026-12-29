@@ -212,22 +212,22 @@ unless `features.multi_agent_v2` is on, and Codex's built-in `default`, `explore
 roles are not registered.
 
 Grok Build agents follow Grok's rules: frontmatter with `name` and `description` is required (a
-numeric description counts as text), and an `effort`, `permissionMode`, `isolation`, `memory`,
-`promptMode` or `capabilityMode` outside its values skips the file. An agent registers under its
-frontmatter `name`, whatever its file is called. The first file of a name wins, and a user agent
-named after one of Grok's built-in `general-purpose`, `explore` and `plan` is skipped, while a
-project agent of that name loads. Agents in `$GROK_HOME/bundled/agents` are not registered,
-because Grok counts them as built-in and does not offer them to its model. `tools` takes Grok
-names (`run_terminal_command`, `read_file`, `write`, `search_replace`, `grep`, `list_dir`, `glob`)
-and Claude Code names, which become Pi's `bash`, `read`, `write`, `edit`, `grep`, and `find` and
-`ls`; a name no Pi tool stands for grants nothing and the rest of the list still applies.
-`disallowedTools` removes nothing, because Grok's daemon route does not read it. `capabilityMode`
-keeps Pi's reading tools (`read-only`) and adds `edit` and `write` (`read-write`) or `bash`
-(`execute`). A `[subagents.models]` pin in `$GROK_HOME/config.toml` is the agent's model, and an
-agent with a pin Pi does not know runs on its parent's model; without a pin `model` is the model.
-`effort` becomes the thinking level of the same name. `GROK_SUBAGENTS` or
-`[subagents] enabled = false` turns Grok agents off, and `[subagents.toggle]` turns off one.
-Grok's `.claude/agents` folders are left to the Claude Code adapter.
+number is read as written, so `1.50` stays `1.50`), and an `effort`, `permissionMode`, `isolation`,
+`memory`, `promptMode` or `capabilityMode` outside its values skips the file. An agent registers
+under its frontmatter `name`, whatever its file is called. The first file of a name wins, and a user
+agent named after one of Grok's built-in `general-purpose`, `explore` and `plan` is skipped, while a
+project agent of that name loads. Agents in `$GROK_HOME/bundled/agents` are not registered, because
+Grok counts them as built-in and does not offer them to its model. `tools` takes Grok names
+(`run_terminal_command`, `read_file`, `write`, `search_replace`, `grep`, `list_dir`, `glob`) and
+Claude Code names, which become Pi's `bash`, `read`, `write`, `edit`, `grep`, and `find` and `ls`; a
+name no Pi tool stands for grants nothing and the rest of the list still applies. `disallowedTools`
+removes nothing, because Grok's daemon route does not read it. `capabilityMode` keeps Pi's reading
+tools (`read-only`) and adds `edit` and `write` (`read-write`) or `bash` (`execute`). A
+`[subagents.models]` pin in `$GROK_HOME/config.toml` is the agent's model, and an agent with a pin
+Pi does not know runs on its parent's model; without a pin `model` is the model. `effort` becomes
+the thinking level of the same name. `GROK_SUBAGENTS` or `[subagents] enabled = false` turns Grok
+agents off, and `[subagents.toggle]` turns off one. Grok's `.claude/agents` folders are left to the
+Claude Code adapter.
 
 Antigravity agents follow Antigravity's rules: `name` and `description` are required, the first
 folder's agent of a name wins, and `disabled: true` or `subagent: false` leaves an agent out. An

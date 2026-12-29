@@ -455,7 +455,7 @@
   },
   "CC-30": {
     "disposition": "diverges",
-    "note": "tool_response objects carry the captured fields in the captured order. Bash stdout drops trailing newlines and Pi's \"(no output)\" text, and noOutputExpected is true when stdout is empty. Write structuredPatch is empty for a new file, and Write and Edit hunks carry 3 lines of context, computed from the file's text read when the call started. Grep content lines are rewritten from Pi's `<file>:<line>: <text>`, relative to the searched folder, to Claude's `<path from cwd>:<line>:<text>`, with numFiles 0 and filenames empty as in content mode. Not reproducible in Pi: Bash stderr is empty, because Pi merges it into the output; noOutputExpected follows whether the command printed anything, because the captures show Claude's rule for it only for touch; Pi's grep prints no -- separator between context groups; one Pi edit call can make several edits, each shown as an Edit whose patch is its own change against the text from before all of them. Deliberate: the optional gitDiff is omitted, because rosetta runs no git command to build a hook payload.",
+    "note": "tool_response objects carry the captured fields in the captured order. Bash stdout drops trailing newlines and Pi's \"(no output)\" text, and noOutputExpected is true when every part of the command starts with a command Claude Code expects to print nothing. Write structuredPatch is empty for a new file, and Write and Edit hunks carry 3 lines of context, computed from the file's text read when the call started. Grep content lines are rewritten from Pi's `<file>:<line>: <text>`, relative to the searched folder, to Claude's `<path from cwd>:<line>:<text>`, with numFiles 0 and filenames empty as in content mode. Not reproducible in Pi: Bash stderr is empty, because Pi merges it into the output; Pi's grep prints no -- separator between context groups; one Pi edit call can make several edits, each shown as an Edit whose patch is its own change against the text from before all of them. Deliberate: the optional gitDiff is omitted, because rosetta runs no git command to build a hook payload.",
     "sites": [
       {
         "file": "src/harnesses/claude/views.ts",
@@ -1515,7 +1515,7 @@
   },
   "CC-68": {
     "disposition": "diverges",
-    "note": "Refusals, blocks, additionalContext, UserPromptSubmit plain stdout, Stop feedback and exit 2 reasons are worded as in the 2.1.358 captures, and rosetta adds no label of its own to them. PreToolUse and PostToolUseFailure additionalContext and PostToolUseFailure blocks take the PostToolUse wording. Not reproducible in Pi: PostToolUse texts ride in the tool result and SessionStart context in the system prompt, where Claude sends system messages.",
+    "note": "Refusals, blocks, additionalContext, UserPromptSubmit and SessionStart plain stdout, Stop feedback and exit 2 reasons are worded as in the 2.1.358 captures, and rosetta adds no label of its own to them. PostToolUseFailure blocks take the PostToolUse wording. Not reproducible in Pi: PostToolUse texts ride in the tool result and SessionStart context in the system prompt, where Claude sends system messages.",
     "sites": [
       {
         "file": "src/harnesses/claude/profile.ts",

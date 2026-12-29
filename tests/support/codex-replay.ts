@@ -61,9 +61,14 @@ export function layOut(
 ) {
   const env = createTestEnv();
   saveTrust(env, env.repo, true);
+  const codexHome = capture.codexHomeName ? join(env.root, capture.codexHomeName) : env.codexHome;
+  if (capture.codexHomeName) {
+    mkdirSync(codexHome, { recursive: true });
+    process.env.CODEX_HOME = codexHome;
+  }
   const recorder = options.record ? new Recorder(join(env.root, "hooks")) : undefined;
   const pairs: Array<[string, string]> = [
-    ["<codex-home>", env.codexHome],
+    ["<codex-home>", codexHome],
     ["<project>", env.repo],
     ["<home>", env.home],
     ["<capture>", env.root],
@@ -71,7 +76,7 @@ export function layOut(
   const fromCapture = (value: unknown) => placeholders(value, pairs);
   for (const [file, text] of Object.entries(capture.files)) env.write(join(env.repo, file), text);
   for (const [file, text] of Object.entries(capture.codexHome ?? {}))
-    env.write(join(env.codexHome, file), text);
+    env.write(join(codexHome, file), text);
   for (const [file, text] of Object.entries(capture.home ?? {}))
     env.write(join(env.home, file), text);
   for (const [file, text] of Object.entries(capture.outside ?? {}))
@@ -87,7 +92,7 @@ export function layOut(
   for (const [location, events] of Object.entries(capture.hookFiles)) {
     const slash = location.indexOf("/");
     const file = location.slice(slash + 1);
-    const path = join(location.startsWith("home/") ? env.codexHome : env.repo, file);
+    const path = join(location.startsWith("home/") ? codexHome : env.repo, file);
     const table = Object.fromEntries(
       Object.entries(events).map(([event, groups]) => [
         event,
@@ -129,7 +134,7 @@ export function layOut(
       ]),
     );
     if (path.endsWith(".json")) env.write(path, JSON.stringify({ hooks: table }, null, 2));
-    else if (path === join(env.codexHome, "config.toml")) Object.assign(homeToml, table);
+    else if (path === join(codexHome, "config.toml")) Object.assign(homeToml, table);
     else projectToml.set(path, table);
   }
   for (const [path, table] of projectToml) {
@@ -171,7 +176,7 @@ export function layOut(
     .trim();
   const hooks = Object.keys(homeToml).length || Object.keys(state).length;
   env.write(
-    join(env.codexHome, "config.toml"),
+    join(codexHome, "config.toml"),
     [
       extra,
       projects,
@@ -187,7 +192,7 @@ export function layOut(
 export async function replayCodex(
   capture: CodexCapture,
   responses: (repo: string) => NonNullable<StartOptions["responses"]>,
-  options: { tools?: string[] } = {},
+  options: { tools?: string[]; extensions?: ExtensionFactory[] } = {},
 ): Promise<CodexReplay> {
   const { env, recorder, pairs, marks } = layOut(capture, { record: true });
   if (!recorder) throw new Error("no recorder");
@@ -197,6 +202,7 @@ export async function replayCodex(
     cwd,
     responses: responses(env.repo),
     extension: await codexOnly(),
+    extensions: options.extensions ?? [],
     persist: true,
     tools: options.tools ?? ["read", "bash", "edit", "write"],
   });

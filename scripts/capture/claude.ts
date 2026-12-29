@@ -218,6 +218,43 @@ const scenarios: Scenario[] = [
     expect: (c) => need(toolUses(c, "Bash").length >= 1, "a Bash call"),
   },
   {
+    name: "pre-tool-context",
+    files: { "notes.txt": "hello\n" },
+    hooks: { PreToolUse: [{ matcher: "Bash" }], PostToolUse: [{}] },
+    replies: {
+      PreToolUse: [specific("PreToolUse", { additionalContext: `${PLANT}PRE-CONTEXT` })],
+    },
+    prompt: `${shellPrompt} Then also repeat any word starting with PLANT- that a hook showed you.`,
+    expect: (c) => need(events(c, "PostToolUse").length >= 1, "a Bash call"),
+  },
+  {
+    name: "bash-quiet",
+    files: { "notes.txt": "hello\n" },
+    hooks: { PostToolUse: [{ matcher: "Bash" }] },
+    args: ["--allowedTools", "Bash"],
+    prompt:
+      "Run each of these shell commands exactly as written, one Bash call per command, in this order, and do not combine or skip any: `true`, `mkdir made`, `cp notes.txt copy.txt`, `printf ''`, `grep -q hello notes.txt`, `echo hi > out.txt`, `ls made`, `mv copy.txt moved.txt`, `rm moved.txt`, `rmdir made`, `touch t.txt`, `chmod 644 t.txt`, `ln -s t.txt link.txt`, `cd .`, `export CAPTURE_X=1`, `unset CAPTURE_X`, `sleep 0`, `git add notes.txt`, `mkdir -p a/b && cp notes.txt a/b`, `mkdir m2 && echo hi > m2/x`, `FOO=1 mkdir envd`, `/bin/mkdir absd`, `cp -r a c`, `touch u.txt; ls u.txt >/dev/null`, `mkdir -p q || true`. Then reply DONE.",
+    expect: (c) => need(events(c, "PostToolUse").length >= 25, "25 Bash calls"),
+  },
+  {
+    name: "bash-quiet-edges",
+    files: { "notes.txt": "hello\n" },
+    hooks: { PostToolUse: [{ matcher: "Bash" }] },
+    args: ["--allowedTools", "Bash"],
+    prompt:
+      "Run each of these shell commands exactly as written, one Bash call per command, in this order, and do not combine or skip any: `chgrp staff notes.txt`, `chown \"$USER\" notes.txt`, `umask 022`, `wait`, `source /dev/null`, `. /dev/null`, `alias ll=ls`, `mkdir y; touch y/z`, `mkdir p | cat`, `cd . && mkdir w`, `rm -rf w`, `  mkdir lead`, `mkdir 'two words'`, `cd /`, `cp notes.txt notes.txt 2>/dev/null || true`. Then reply DONE.",
+    expect: (c) => need(events(c, "PostToolUse").length >= 15, "15 Bash calls"),
+  },
+  {
+    name: "bash-quiet-operators",
+    files: { "notes.txt": "hello\n" },
+    hooks: { PostToolUse: [{ matcher: "Bash" }] },
+    args: ["--allowedTools", "Bash"],
+    prompt:
+      "Run each of these shell commands exactly as written, one Bash call per command, in this order, and do not combine or skip any: `mkdir a1 | mkdir a2`, `mkdir b1 || mkdir b2`, `mkdir c1 2>/dev/null`, `mkdir d1 >/dev/null`, `(mkdir f1)`, `mkdir g1 && rm -r g1 && touch g2`, `kill -0 $$`, `mkfifo ff`, `rm -f nothing.txt`, `mkdir e1 & wait`, `cd a1 && ls`, `mkdir -v v1`. Then reply DONE.",
+    expect: (c) => need(events(c, "PostToolUse").length >= 12, "12 Bash calls"),
+  },
+  {
     name: "pre-tool-defer",
     files: { "notes.txt": "hello\n" },
     hooks: { PreToolUse: [{ matcher: "Bash" }], PostToolUse: [{}], Stop: [{}], SessionEnd: [{}] },
@@ -351,6 +388,18 @@ const scenarios: Scenario[] = [
       ),
   },
   {
+    name: "post-tool-failure-context",
+    hooks: { PostToolUseFailure: [{}] },
+    replies: {
+      PostToolUseFailure: [
+        specific("PostToolUseFailure", { additionalContext: `${PLANT}FAILURE-CONTEXT` }),
+      ],
+    },
+    prompt:
+      "Run the shell command `ls missing-capture-file` once. Then reply with its exit code and any word starting with PLANT- that a hook showed you.",
+    expect: (c) => need(events(c, "PostToolUseFailure").length >= 1, "a failed Bash call"),
+  },
+  {
     name: "stop-block",
     hooks: { Stop: [{}] },
     replies: {
@@ -421,6 +470,13 @@ const scenarios: Scenario[] = [
     prompt:
       "Run the shell command `printenv CAPTURE_PLANTED_ENV` once. Then reply with its output and every word starting with PLANT- that appears in your context.",
     expect: (c) => need(toolUses(c, "Bash").length >= 1, "a Bash call"),
+  },
+  {
+    name: "session-start-plain",
+    hooks: { SessionStart: [{}] },
+    replies: { SessionStart: [{ stdout: `${PLANT}START-PLAIN-STDOUT` }] },
+    prompt: echoPrompt,
+    expect: (c) => need(events(c, "SessionStart").length === 1, "the session hook ran"),
   },
   {
     name: "hook-cwd",

@@ -146,7 +146,7 @@
       "reviewNote": "Recorded by scripts/capture/codex.ts from codex exec --json on gpt-6-luna at low effort, codex debug prompt-input and codex app-server hooks/list, each in a scratch CODEX_HOME and project; hooks were trusted through app-server as Codex's TUI does, and every listed hook source lay inside the capture.",
       "binary": "codex-cli-macos-aarch64",
       "version": "0.180.0",
-      "captured": "2026-12-28",
+      "captured": "2026-12-29",
       "script": "scripts/capture/codex.ts",
       "files": {
         "agent-roles-none.json": "186f2c778bfb9acbf2082283ea35fec76d4c94ed0b016aeb878d5c2cdcf0c9de",
@@ -165,6 +165,7 @@
         "lifecycle.json": "615f130ec8b720f8099d4ac56cc9cbfa65f2611a4afc9b1efb5cee1f7ae3476e",
         "post-tool-block.json": "50c91835e5a90d9fba610fcd555c76329befdbaa7ab37d476fb1e1317412ef67",
         "post-tool-context.json": "aa02d5eff83fbc0bf33947af004f9d129ed755f248573da4af134cb57b7be557",
+        "pre-tool-deny-mcp.json": "97d0d9c2f3708ffdc4d9311b7948296228ae7ab5bd06a0a25fa123b9b73a8eaf",
         "pre-tool-deny.json": "8f000eb040aa2af44113abcb80d0d21656a7f06a837a2c0fa1a43bbf4cbbe9f5",
         "pre-tool-exit-2-empty.json": "f3d09bc5181f100753a4a37786a5af5ee614327ff0ec6e23edb55c176c1252a2",
         "pre-tool-exit-2.json": "9389539c484acde284a1085b5aec7e4becd6bc7bceb497ae13746d0cd7a000f9",
@@ -178,6 +179,7 @@
         "skills-bundled-off.json": "e9be27703c0488d32e4983ae272317a1caf30b3e3aaaee0efdd3665ebe074bac",
         "skills-trusted.json": "7d4ffe8f337750c26c9bfbf2b361253ed7b99f4327cebef47dc8112b85f553c1",
         "skills-untrusted.json": "58402ce45ebf8155e8fe90cb50db88417bf9b6d445d8b8883c53d17b6c083bbd",
+        "stop-block-quoted-source.json": "ecec22b964d6bf95b607fc6f7f8b2ea05baaf994399233527d862909060be030",
         "stop-block.json": "5d2896157d00839c16baab638b087a774ea7286661a0e62442c2071a9e4aa0b3",
         "stop-exit-2.json": "4f745d64b487a2516a39c8b589928a9505335f3591b0a2885eae04015ceb1351",
         "trust-hashes.json": "11fa750e688877f120c4acd62067c3135d87197f91cea7857a04163f143f5116"
@@ -924,6 +926,12 @@
           "file": "pre-tool-updated-input.json",
           "locator": "hooks[1].payload",
           "quote": "\"command\": \"echo REWRITTEN-BY-CAPTURE-HOOK\""
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "pre-tool-deny-mcp.json",
+          "locator": "transcript[] custom_tool_call_output (an MCP tool denied with the reason DENIED-BY-CAPTURE-HOOK.)",
+          "quote": "Tool call blocked by PreToolUse hook: DENIED-BY-CAPTURE-HOOK. Tool: mcp__capture__echo"
         }
       ],
       "limits": "Behaviour of PermissionRequest/Subagent outputs was not compared. A Codex PreToolUse deny with an empty permissionDecisionReason is invalid (failure), not a block.",
@@ -2077,7 +2085,7 @@
     },
     {
       "id": "X-29@codex",
-      "claim": "Codex has no cap on Stop-hook continuations: each block with a non-empty reason records the continuation prompt and loops with stop_hook_active=true. The continuation reaches the model as a user message <hook_prompt hook_run_id=\"stop:<displayOrder>:<source path>\">reason</hook_prompt>, with &, < and > escaped in the reason. displayOrder is the handler's position in Codex's hook list, which orders layers, then hooks.json before config.toml, then events in Codex's event order, then groups and handlers.",
+      "claim": "Codex has no cap on Stop-hook continuations: each block with a non-empty reason records the continuation prompt and loops with stop_hook_active=true. The continuation reaches the model as a user message <hook_prompt hook_run_id=\"stop:<displayOrder>:<source path>\">reason</hook_prompt>, with &, < and > escaped in the reason and \" escaped as &quot; in hook_run_id. displayOrder is the handler's position in Codex's hook list, which orders layers, then hooks.json before config.toml, then events in Codex's event order, then groups and handlers.",
       "status": "supported",
       "evidence": [
         {
@@ -2103,6 +2111,12 @@
           "file": "trust-hashes.json",
           "locator": "hookList.after.hooks[23], the config.toml PostToolUse hook (after every hooks.json hook, Interrupt last among them)",
           "quote": "\"sourcePath\": \"<codex-home>/config.toml\",\n          \"source\": \"user\",\n          \"pluginId\": null,\n          \"environmentId\": null,\n          \"displayOrder\": 23"
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "stop-block-quoted-source.json",
+          "locator": "transcript[] (CODEX_HOME in a folder named codex\"home)",
+          "quote": "<hook_prompt hook_run_id=\\\"stop:0:<capture>/codex&quot;home/hooks.json\\\">Reply with the single word AGAIN.</hook_prompt>"
         }
       ],
       "limits": "A grep found no MAX_STOP constant or limit in core/hooks. The captures run one Stop hook at a time.",

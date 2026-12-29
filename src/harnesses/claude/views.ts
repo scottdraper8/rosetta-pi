@@ -342,6 +342,20 @@ function isDirectory(path: string): boolean {
   }
 }
 
+function quietCommand(command: unknown): boolean {
+  if (typeof command !== "string") return false;
+  const parts = command
+    .split(TOOLS.quietSeparators)
+    .map((part) => part.trim())
+    .filter(Boolean);
+  return (
+    parts.length > 0 &&
+    parts.every((part) =>
+      (TOOLS.quietCommands as readonly string[]).includes(part.split(/\s/)[0] ?? ""),
+    )
+  );
+}
+
 export function toolResponse(
   shown: ToolView,
   call: PiToolCall,
@@ -359,7 +373,7 @@ export function toolResponse(
         stderr: "",
         interrupted: false,
         isImage: false,
-        noOutputExpected: stdout === "",
+        noOutputExpected: quietCommand(input.command),
       };
     }
     case TOOLS.read: {

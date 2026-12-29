@@ -417,7 +417,7 @@ Other tools keep Pi's name and input. A rewrite of a `read`, `grep`, `find` or `
 
 | Harness | Blocking exit | JSON on stdout | Plain stdout | Other failures |
 | --- | --- | --- | --- | --- |
-| Claude Code | 2, with `[<command>]: <stderr>` as the reason | Fields such as `decision`, `hookSpecificOutput`, `continue` and `systemMessage`, honored with any exit code | Context for `SessionStart` and `UserPromptSubmit` (`UserPromptSubmit hook success: <stdout>`); ignored elsewhere | Do not block, unless `onFailure: "block"` |
+| Claude Code | 2, with `[<command>]: <stderr>` as the reason | Fields such as `decision`, `hookSpecificOutput`, `continue` and `systemMessage`, honored with any exit code | Context for `SessionStart` and `UserPromptSubmit` (`SessionStart:<source> hook success: <stdout>`, `UserPromptSubmit hook success: <stdout>`); ignored elsewhere | Do not block, unless `onFailure: "block"` |
 | Codex | 2 with non-empty stderr, on `UserPromptSubmit`, `PreToolUse`, `PostToolUse` and `Stop`; exit 2 with empty stderr is a failure | Must match the event's output schema exactly; unknown keys and unsupported values are failures | Context for `SessionStart` and `UserPromptSubmit`, a failure for `Stop` and `Interrupt` | Do not block, unless `onFailure: "block"` |
 | Grok Build | 2 | Fields such as `decision`, `permissionDecision`, `continue`, `additionalContext` and `updatedInput` | Ignored | Do not block, unless `failClosed` on `UserPromptSubmit` or `PreToolUse` |
 | Antigravity | none | Fields such as `decision`, `overwrite`, `overwriteResult`, `injectSteps` and `terminationBehavior` | A failure | Never block |
@@ -581,7 +581,7 @@ where Claude Code names it by its folder, and skips a `SKILL.md` without a descr
 What a `SessionStart` hook writes to `CLAUDE_ENV_FILE` is not applied to later commands. `asyncRewake`
 deliberately runs as a plain `async` hook. Saved hook output goes to a temporary folder removed when
 Pi exits. `tool_response` objects have no `gitDiff`; Bash `stderr` is empty because Pi merges it
-into the output; `noOutputExpected` is true when the command printed nothing; Grep content has no
+into the output; Grep content has no
 `--` separators between context groups; and when one Pi `edit` call makes several edits, each Edit
 carries the original file of the whole call. Only `allowed-tools` and settings `Bash` rules decide
 whether an injected `` !`command` `` runs. Payloads carry

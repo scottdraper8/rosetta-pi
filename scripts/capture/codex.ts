@@ -26,6 +26,7 @@ import {
   type Reply,
   readRecords,
   recorder,
+  root,
   run,
   which,
   writeTree,
@@ -52,6 +53,8 @@ interface Scenario {
   name: string;
   files?: Record<string, string>;
   codexHome?: Record<string, string>;
+  /** The CODEX_HOME folder's name inside the capture folder; defaults to codex-home. */
+  codexHomeName?: string;
   home?: Record<string, string>;
   outside?: Record<string, string>;
   links?: Record<string, string>;
@@ -104,6 +107,8 @@ interface Context {
 }
 
 const codex = which(process.env.CODEX_BIN ?? "codex");
+const mcpServer = join(root, "scripts", "capture", "mcp-server.mjs");
+const mcpConfig = `[mcp_servers.capture]\ncommand = ${JSON.stringify(process.execPath)}\nargs = [${JSON.stringify(mcpServer)}]\n`;
 const authSource = join(process.env.CODEX_HOME ?? join(homedir(), ".codex"), "auth.json");
 const model = process.env.CAPTURE_MODEL ?? "gpt-6-luna";
 const effort = process.env.CAPTURE_EFFORT ?? "low";
@@ -299,6 +304,43 @@ const scenarios: Scenario[] = [
     replies: { Stop: [{ exit: 2, stderr: "Reply with the single word EXITTWO." }, {}] },
     prompt: "Reply with the single word START.",
     expect: (c) => need(events(c, "Stop").length >= 2, "the stop hook continued the run"),
+  },
+  {
+    name: "stop-block-quoted-source",
+    codexHomeName: 'codex"home',
+    hooks: { "home/hooks.json": { Stop: one() } },
+    replies: {
+      Stop: [{ stdout: { decision: "block", reason: "Reply with the single word AGAIN." } }, {}],
+    },
+    prompt: "Reply with the single word START.",
+    expect: (c) => need(events(c, "Stop").length >= 2, "the stop hook continued the run"),
+  },
+  {
+    name: "pre-tool-deny-mcp",
+    config: mcpConfig,
+    hooks: { "home/hooks.json": { PreToolUse: one(), PostToolUse: one() } },
+    replies: {
+      PreToolUse: [
+        {
+          stdout: {
+            hookSpecificOutput: {
+              hookEventName: "PreToolUse",
+              permissionDecision: "deny",
+              permissionDecisionReason: "DENIED-BY-CAPTURE-HOOK.",
+            },
+          },
+        },
+      ],
+    },
+    prompt:
+      "Call the echo tool of the capture MCP server once with the text hello, without using the shell, and reply with what it returned.",
+    expect: (c) =>
+      need(
+        events(c, "PreToolUse").some((h) =>
+          String(field(h.payload, "tool_name")).startsWith("mcp__"),
+        ),
+        "an MCP tool call",
+      ),
   },
   {
     name: "session-start-context",
@@ -869,7 +911,7 @@ async function capture(scenario: Scenario): Promise<Recorded<Capture>> {
     base,
     project: join(base, "project"),
     home: join(base, "home"),
-    codexHome: join(base, "codex-home"),
+    codexHome: join(base, scenario.codexHomeName ?? "codex-home"),
     records: join(base, "records"),
     cwd: join(base, "project", scenario.cwd ?? ""),
   };
@@ -958,6 +1000,7 @@ async function capture(scenario: Scenario): Promise<Recorded<Capture>> {
       projectTrust: scenario.projectTrust ?? "trusted",
       files: scenario.files ?? {},
       ...(scenario.codexHome ? { codexHome: scenario.codexHome } : {}),
+      ...(scenario.codexHomeName ? { codexHomeName: scenario.codexHomeName } : {}),
       ...(scenario.home ? { home: scenario.home } : {}),
       ...(scenario.outside ? { outside: scenario.outside } : {}),
       ...(scenario.links ? { links: scenario.links } : {}),
@@ -985,6 +1028,7 @@ function normalize(context: Context) {
   return normalizer(
     [
       [recorder, "<recorder>"],
+      [mcpServer, "<mcp-server>"],
       [process.execPath, "<node>"],
       [dirname(process.execPath), "<node-dir>"],
       [context.project, "<project>"],

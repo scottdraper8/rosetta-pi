@@ -7,7 +7,7 @@ import { asRecord, realOrResolved } from "./shared.js";
 
 export type ImportKind = "skill" | "command" | "rule" | "agent" | "hook";
 
-/** Something rosetta can load from another harness, as `/rosetta imports` lists it. */
+/** Something rosetta can load from another harness, as `/rosetta` lists it. */
 export interface ImportItem {
   key: string;
   kind: ImportKind;

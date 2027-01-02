@@ -51,7 +51,7 @@ export interface HarnessHooks {
   harness: Harness;
   handlers: HookHandler[];
   withheld: HookHandler[];
-  /** Handlers the user turned off in /rosetta imports. */
+  /** Handlers the user turned off in /rosetta. */
   off: HookHandler[];
   diagnostics: Diagnostic[];
 }

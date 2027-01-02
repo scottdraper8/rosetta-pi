@@ -1293,7 +1293,7 @@
   },
   "AG-62": {
     "disposition": "unsupported",
-    "note": "Not reproducible in Pi: agy mounts its built-in skills by the names its agent config lists, which rosetta cannot read, so none is imported or offered in /rosetta imports; the folder agy writes them to is not among the skill roots rosetta reads.",
+    "note": "Not reproducible in Pi: agy mounts its built-in skills by the names its agent config lists, which rosetta cannot read, so none is imported or offered in /rosetta; the folder agy writes them to is not among the skill roots rosetta reads.",
     "sites": [
       {
         "file": "src/harnesses/antigravity/profile.ts",

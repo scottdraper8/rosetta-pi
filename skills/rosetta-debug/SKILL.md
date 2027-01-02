@@ -5,10 +5,10 @@ description: Diagnose rosetta-pi, the Pi extension that loads Claude Code, Codex
 
 # Debugging rosetta-pi
 
-1. Ask the user to run `/rosetta`, or ask for its output. It lists the trust decision, each harness
-   and its target version, the rules loaded and skipped with reasons, skill folders, commands,
-   duplicates left out, hooks that run, run once or are withheld, hooks not run with the reason,
-   agents, and discovery problems.
+1. Ask the user to run `/rosetta status`, or ask for its output. It lists the trust decision, each
+   harness and its target version, the rules loaded and skipped with reasons, skill folders,
+   commands, duplicates left out, hooks that run, run once or are withheld, hooks not run with the
+   reason, agents, and discovery problems. `/rosetta` itself turns items on or off.
 2. Check project trust first. An undecided or untrusted project withholds project hooks, skills,
    commands and agents; rules always load. `/rosetta trust` saves trust; Pi's own saved decision
    takes precedence.
@@ -22,5 +22,6 @@ description: Diagnose rosetta-pi, the Pi extension that loads Claude Code, Codex
    `evidence/conformance/<harness>.json` says whether rosetta conforms, diverges or does not
    support it, and where the code is.
 
-Report the `/rosetta` lines that explain the problem, the harness rule that applies, and whether
-the fix is a user setting (trust, a harness switch, a file location) or a rosetta change.
+Report the `/rosetta status` lines that explain the problem, the harness rule that applies, and
+whether the fix is a user setting (trust, a harness switch, a file location, an item turned off in
+`/rosetta`) or a rosetta change.

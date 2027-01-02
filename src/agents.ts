@@ -62,7 +62,7 @@ export interface AgentEntry {
 export interface AgentReport {
   entries: AgentEntry[];
   withheld: AgentFile[];
-  /** Agents the user turned off in /rosetta imports. */
+  /** Agents the user turned off in /rosetta. */
   off: AgentFile[];
   duplicates: Array<{ agent: AgentFile; winner: AgentFile }>;
   diagnostics: Diagnostic[];
@@ -72,7 +72,7 @@ export interface AgentReport {
 export interface AgentsState {
   refresh(ctx: ExtensionContext): void;
   withheld(ctx: ExtensionContext): string[];
-  /** Every agent found, whether it is registered or not, for /rosetta imports. */
+  /** Every agent found, whether it is registered or not, for /rosetta. */
   items(ctx: ExtensionContext): ImportItem[];
   lines(): string[];
   diagnostics(): Diagnostic[];
@@ -344,7 +344,7 @@ export function registerAgents(pi: ExtensionAPI, harnesses: readonly Harness[]):
           `- ${agent.name} (${where(harnesses, agent)}) (not loaded until the project is trusted)`,
         );
       for (const agent of report?.off ?? [])
-        lines.push(`- ${agent.name} (${where(harnesses, agent)}) (turned off in /rosetta imports)`);
+        lines.push(`- ${agent.name} (${where(harnesses, agent)}) (turned off in /rosetta)`);
       if (report?.duplicates.length)
         lines.push(
           "",

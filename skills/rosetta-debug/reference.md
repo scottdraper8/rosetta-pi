@@ -5,7 +5,7 @@ What Rosetta loads from each harness and how it differs from the harness itself.
 ## Harnesses and target versions
 
 Rosetta is one engine that knows Pi and one adapter per harness that knows that harness. Each
-adapter follows a specific upstream release, recorded as its `target` and shown by `/rosetta`:
+adapter follows a specific upstream release, recorded as its `target` and shown by `/rosetta status`:
 
 | Harness | Label in Rosetta | Target | Vendor docs read |
 | --- | --- | --- | --- |
@@ -57,7 +57,7 @@ listed under [Hook sources](#hook-sources-and-switches).
 
 ## Choosing what loads
 
-`/rosetta imports` lists every skill, command, rule, hook and agent Rosetta found, with its harness,
+`/rosetta` lists every skill, command, rule, hook and agent Rosetta found, with its harness,
 scope and file, and turns each on or off. Its first row, provider-bundled skills, covers the skills
 a harness's vendor ships with it: `$CODEX_HOME/skills/.system`, `$GROK_HOME/bundled/skills` and
 `$GROK_HOME/managed-skills` (the `goal` and `loop` skills Grok pulls for the signed-in account). They
@@ -79,9 +79,9 @@ false}}`, holding only settings that differ from the default. A skill, command, 
 its kind and real path, such as `skill:/home/me/.codex/skills/.system/imagegen/SKILL.md`; a hook key
 adds the harness and a hash of its event, matcher and handler as declared, so editing a hook makes
 it a new item. Something turned off is skipped before the trust check, so it never prompts for trust,
-and `/rosetta` lists it as turned off in `/rosetta imports`. Hooks and agents follow a change at
-once; skills and commands on `/reload`, which `/rosetta imports` runs when it closes. Without a UI,
-`/rosetta imports` prints the list and its on or off state.
+and `/rosetta status` lists it as turned off in `/rosetta`. Hooks and agents follow a change at
+once; skills and commands on `/reload`, which `/rosetta` runs when it closes. Without a UI,
+`/rosetta` prints the list and its on or off state.
 
 ## Rules
 
@@ -139,7 +139,7 @@ directory's `AGENTS.md` when `AGENTS.md` is in use and the directory has no `CLA
 access brings the matching `paths` rules. The text is appended to that tool result once per file
 per session, each file cut to its first 40,000 characters with a note to read the rest. With a
 context window of 1M tokens or more the limit is 200,000 on Claude Opus 4.6 and Sonnet 4.6 and
-150,000 on other models. `/rosetta` lists what loaded.
+150,000 on other models. `/rosetta status` lists what loaded.
 
 Skills in a subdirectory's `.claude/skills` load the same way once the project is trusted: the first
 access below the working directory lists them in that tool result, they join Pi's skill list from
@@ -155,8 +155,8 @@ are scanned with that harness's rules, in its precedence order:
 | Harness | Skill folders, in order | How deep |
 | --- | --- | --- |
 | Claude Code | `.claude/skills` in the platform's managed settings folder, `skills` in `$CLAUDE_CONFIG_DIR` or `~/.claude`, then `.claude/skills` in the working directory and each parent up to the repository root | `<folder>/<name>/SKILL.md`; hidden folders, `synced` and `anthropic-skills` skipped |
-| Codex | `skills` in each project `.codex` folder (nearest first, whatever Codex's project trust), `$CODEX_HOME/skills`, the bundled skills Codex extracts to `$CODEX_HOME/skills/.system` (only when provider-bundled skills are on in `/rosetta imports`, and unless `[skills.bundled] enabled = false`), `/etc/codex/skills` | Nested, up to six folders deep; hidden folders skipped; bundled skills are direct child folders, symlinks not followed |
-| Grok Build | `.grok/skills` and `.agents/skills` from the working directory up to the repository root, `[skills] paths` entries inside the repository, `$GROK_HOME/skills`, `~/.agents/skills`, other `[skills] paths` entries, `$GROK_HOME/bundled/skills` and `$GROK_HOME/managed-skills` (only when provider-bundled skills are on in `/rosetta imports`); `[skills] ignore` and `disabled` in `$GROK_HOME/config.toml` leave skills out | Nested, up to six levels; hidden folders skipped |
+| Codex | `skills` in each project `.codex` folder (nearest first, whatever Codex's project trust), `$CODEX_HOME/skills`, the bundled skills Codex extracts to `$CODEX_HOME/skills/.system` (only when provider-bundled skills are on in `/rosetta`, and unless `[skills.bundled] enabled = false`), `/etc/codex/skills` | Nested, up to six folders deep; hidden folders skipped; bundled skills are direct child folders, symlinks not followed |
+| Grok Build | `.grok/skills` and `.agents/skills` from the working directory up to the repository root, `[skills] paths` entries inside the repository, `$GROK_HOME/skills`, `~/.agents/skills`, other `[skills] paths` entries, `$GROK_HOME/bundled/skills` and `$GROK_HOME/managed-skills` (only when provider-bundled skills are on in `/rosetta`); `[skills] ignore` and `disabled` in `$GROK_HOME/config.toml` leave skills out | Nested, up to six levels; hidden folders skipped |
 | Antigravity | `~/.gemini/antigravity-cli/skills`, `~/.gemini/skills`, `.agents/skills` in the personal folder, `skills` in the project's `.agents`, `.agent`, `_agents` and `_agent` folders (working directory outward), `~/.gemini/config/skills`, `~/.gemini/antigravity/skills`, `~/.agents/skills` | `<folder>/<name>/SKILL.md`, plus `<package>/<version>/SKILL.md`, which loads the highest stable version |
 
 Commands come from Claude Code, Grok Build and Antigravity:
@@ -179,7 +179,7 @@ Commands come from Claude Code, Grok Build and Antigravity:
   Python workflows (`workflow.json`) are reported and do not run.
 
 Codex `rust-v0.180.0` has no custom prompt loader, so `$CODEX_HOME/prompts` is not imported and
-`/rosetta` reports the folder.
+`/rosetta status` reports the folder.
 
 These commands use their harness's argument syntax (and Claude Code's namespaced names), so Rosetta
 renders them itself. When you submit
@@ -203,7 +203,7 @@ model and thinking level. The model calls it by name, for example `subagent_isol
 `{ "agent": "reviewer", "task": "..." }`, and `/subagentura-agents` lists it. Because
 pi-subagentura does not tell the model which named agents exist, Rosetta adds the registered agents
 to Pi's system prompt, one `- name: description (tools: ...)` line each, as each harness shows its
-own agents to its model. Without pi-subagentura, `/rosetta` still lists the agents it found and
+own agents to its model. Without pi-subagentura, `/rosetta status` still lists the agents it found and
 says that none were registered.
 
 | Harness | Agent files, in order | Format |
@@ -268,21 +268,21 @@ unknown `model` tier or `commandExecutionPolicy` skips the file. `tools` counts 
 and `inherit` keeps the parent's model.
 
 Tool names are translated to Pi's, and a tool or setting a Pi subagent cannot apply is listed as
-unsupported in `/rosetta`. A model is resolved against Pi's model registry, whatever a provider
-calls it: `claude-sonnet-5-6`, `anthropic/claude-sonnet-5.6` and `claude-sonnet-5.6` are the same
-model. Providers Pi has credentials for come first, preferring the session's own provider and then
-the harness's (`anthropic`, `openai` and `openai-codex`, `xai`, `google` and `google-vertex`), so a
-Claude agent runs on OpenRouter or Bedrock when that is where you are signed in; without
-credentials, the harness's own provider is used. When no provider has the model, the agent is
-registered without one and `/rosetta` reports the dropped model. Project agents load only when the
-project is trusted; otherwise they are listed as withheld. When two agents share a name, the one
-from the highest scope (managed, then project, then user) wins, and within a scope the earlier
-harness in registry order; the others are listed as duplicates. An agent whose name is also a
-pi-subagentura profile file (`agents/<name>.md` in Pi's agent directory, or `.pi/agents/<name>.md`
+unsupported in `/rosetta status`. A model is resolved against Pi's model registry, whatever a
+provider calls it: `claude-sonnet-5-6`, `anthropic/claude-sonnet-5.6` and `claude-sonnet-5.6` are
+the same model. Providers Pi has credentials for come first, preferring the session's own provider
+and then the harness's (`anthropic`, `openai` and `openai-codex`, `xai`, `google` and
+`google-vertex`), so a Claude agent runs on OpenRouter or Bedrock when that is where you are signed
+in; without credentials, the harness's own provider is used. When no provider has the model, the
+agent is registered without one and `/rosetta status` reports the dropped model. Project agents load
+only when the project is trusted; otherwise they are listed as withheld. When two agents share a
+name, the one from the highest scope (managed, then project, then user) wins, and within a scope the
+earlier harness in registry order; the others are listed as duplicates. An agent whose name is also
+a pi-subagentura profile file (`agents/<name>.md` in Pi's agent directory, or `.pi/agents/<name>.md`
 in a project Pi trusts when `PI_SUBAGENTURA_PROJECT_AGENTS=1`) is not registered, so that profile
-stays usable, and `/rosetta` reports the clash. An agent pi-subagentura refuses is reported with its
-error. A description becomes one line, cut at 1024 characters, because pi-subagentura accepts no
-longer or multi-line description.
+stays usable, and `/rosetta status` reports the clash. An agent pi-subagentura refuses is reported
+with its error. A description becomes one line, cut at 1024 characters, because pi-subagentura
+accepts no longer or multi-line description.
 
 ## Deduplication
 
@@ -305,7 +305,7 @@ normalizing line endings, trimming trailing spaces, and collapsing runs of blank
   merges copies that run the same thing with the same arguments and environment, as Grok does.
   Codex and Antigravity run every copy, as they do upstream.
 
-`/rosetta` lists every dropped copy and what it duplicates.
+`/rosetta status` lists every dropped copy and what it duplicates.
 
 ## Hooks
 
@@ -332,15 +332,15 @@ hooks loaded. A `CLAUDE_CONFIG_DIR` set in the `env` of managed settings applies
 environment variable.
 
 An Antigravity `hooks.json` is read as plain JSON: a file with comments or trailing commas is
-reported by `/rosetta` and its hooks do not run.
+reported by `/rosetta status` and its hooks do not run.
 
 Only command hooks run. Claude `http`, `mcp_tool`, `prompt` and `agent` handlers, Codex `mcp_tool`,
 `prompt` and `agent` handlers, Grok `http` and `prompt` handlers, Antigravity `prompt` handlers, and
-hooks for events with no Pi counterpart are listed by `/rosetta` and not run. A handler Rosetta does
-not run but that would block when it fails counts as failed every time it is selected, so it blocks
-every tool call or prompt it selects. That covers a Claude Code `http` or `mcp_tool` handler with
-`onFailure: "block"`, a trusted Codex `mcp_tool` handler with `onFailure: "block"`, and a Grok
-`http` or `prompt` handler with `failClosed` on `PreToolUse` or `UserPromptSubmit`.
+hooks for events with no Pi counterpart are listed by `/rosetta status` and not run. A handler
+Rosetta does not run but that would block when it fails counts as failed every time it is selected,
+so it blocks every tool call or prompt it selects. That covers a Claude Code `http` or `mcp_tool`
+handler with `onFailure: "block"`, a trusted Codex `mcp_tool` handler with `onFailure: "block"`, and
+a Grok `http` or `prompt` handler with `failClosed` on `PreToolUse` or `UserPromptSubmit`.
 
 ### Events
 
@@ -450,7 +450,7 @@ Other tools keep Pi's name and input. A rewrite of a `read`, `grep`, `find` or `
 | Grok Build | 2 | Fields such as `decision`, `permissionDecision`, `continue`, `additionalContext` and `updatedInput` | Ignored | Do not block, unless `failClosed` on `UserPromptSubmit` or `PreToolUse` |
 | Antigravity | none | Fields such as `decision`, `overwrite`, `overwriteResult`, `injectSteps` and `terminationBehavior` | A failure | Never block |
 
-Every hook's first failure in a session is shown once, and `/rosetta` lists it.
+Every hook's first failure in a session is shown once, and `/rosetta status` lists it.
 
 A Claude Code hook's context, `systemMessage` or plain output over 10,000 characters is saved to a
 file in a private per-session folder, and the model gets the path and the first 2,000 characters.
@@ -555,9 +555,9 @@ current session's, when that session has no goal record or a malformed one, when
 paused or was set outside this repository (or, outside a repository, this working directory), and
 when the current session already has a goal.
 
-## The `/rosetta` panel
+## The `/rosetta status` panel
 
-`/rosetta` shows the trust decision and how to change it; each harness with its target and home
+`/rosetta status` shows the trust decision and how to change it; each harness with its target and home
 folder; the rules loaded with their triggers, and the rules skipped with the reason; the skill
 folders with their skill counts and the ones withheld for trust; the commands; the duplicates left
 out; the hooks that run, the ones that run once as another harness's copy, and the ones withheld

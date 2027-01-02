@@ -885,7 +885,7 @@ export const mutants: readonly Mutant[] = [
       {
         file: "tests/e2e/codex-system-skills.test.ts",
         title:
-          "CX-4 X-8@codex: with provider-bundled skills turned on in /rosetta imports, bundled skills Codex extracted",
+          "CX-4 X-8@codex: with provider-bundled skills turned on in /rosetta, bundled skills Codex extracted",
       },
     ],
   },
@@ -902,7 +902,7 @@ export const mutants: readonly Mutant[] = [
       {
         file: "tests/e2e/codex-system-skills.test.ts",
         title:
-          "CX-4 X-8@codex: with provider-bundled skills turned on in /rosetta imports, bundled skills Codex extracted",
+          "CX-4 X-8@codex: with provider-bundled skills turned on in /rosetta, bundled skills Codex extracted",
       },
     ],
   },
@@ -4008,7 +4008,7 @@ export const mutants: readonly Mutant[] = [
     mustFail: [
       {
         file: "tests/e2e/import-toggles.test.ts",
-        title: "each skill, command, rule, hook and agent turned off in /rosetta imports",
+        title: "each skill, command, rule, hook and agent turned off in /rosetta",
       },
     ],
   },
@@ -4024,7 +4024,7 @@ export const mutants: readonly Mutant[] = [
     mustFail: [
       {
         file: "tests/e2e/import-toggles.test.ts",
-        title: "each skill, command, rule, hook and agent turned off in /rosetta imports",
+        title: "each skill, command, rule, hook and agent turned off in /rosetta",
       },
     ],
   },
@@ -4040,7 +4040,7 @@ export const mutants: readonly Mutant[] = [
     mustFail: [
       {
         file: "tests/e2e/import-toggles.test.ts",
-        title: "each skill, command, rule, hook and agent turned off in /rosetta imports",
+        title: "each skill, command, rule, hook and agent turned off in /rosetta",
       },
     ],
   },
@@ -4056,7 +4056,7 @@ export const mutants: readonly Mutant[] = [
     mustFail: [
       {
         file: "tests/e2e/import-toggles.test.ts",
-        title: "each skill, command, rule, hook and agent turned off in /rosetta imports",
+        title: "each skill, command, rule, hook and agent turned off in /rosetta",
       },
     ],
   },
@@ -4072,7 +4072,7 @@ export const mutants: readonly Mutant[] = [
     mustFail: [
       {
         file: "tests/e2e/import-toggles.test.ts",
-        title: "each skill, command, rule, hook and agent turned off in /rosetta imports",
+        title: "each skill, command, rule, hook and agent turned off in /rosetta",
       },
     ],
   },
@@ -4088,7 +4088,7 @@ export const mutants: readonly Mutant[] = [
     mustFail: [
       {
         file: "tests/e2e/import-toggles.test.ts",
-        title: "each skill, command, rule, hook and agent turned off in /rosetta imports",
+        title: "each skill, command, rule, hook and agent turned off in /rosetta",
       },
     ],
   },
@@ -4104,7 +4104,7 @@ export const mutants: readonly Mutant[] = [
     mustFail: [
       {
         file: "tests/e2e/import-toggles.test.ts",
-        title: "each skill, command, rule, hook and agent turned off in /rosetta imports",
+        title: "each skill, command, rule, hook and agent turned off in /rosetta",
       },
     ],
   },
@@ -4120,7 +4120,7 @@ export const mutants: readonly Mutant[] = [
     mustFail: [
       {
         file: "tests/e2e/import-toggles.test.ts",
-        title: "each skill, command, rule, hook and agent turned off in /rosetta imports",
+        title: "each skill, command, rule, hook and agent turned off in /rosetta",
       },
     ],
   },

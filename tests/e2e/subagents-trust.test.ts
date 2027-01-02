@@ -25,11 +25,11 @@ test("PI-43: a project agent waits for Rosetta's trust decision: it is listed in
     extensionPaths: [subagenturaExtension()],
   });
   const beforeTrust = await listedAgents(session);
-  await session.prompt("/rosetta");
+  await session.prompt("/rosetta status");
   const panel = [...(session.widgets.get("rosetta") ?? [])];
   await session.prompt("/rosetta trust");
   const afterTrust = await listedAgents(session);
-  await session.prompt("/rosetta");
+  await session.prompt("/rosetta status");
   const trustedPanel = [...(session.widgets.get("rosetta") ?? [])];
   await session.end();
   assert.equal(session.confirms.length, 1, "precondition: Rosetta asked about trust once");

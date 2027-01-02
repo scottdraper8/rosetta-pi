@@ -48,7 +48,7 @@ harnesses count anything in those folders as bundled, a skill you put there by h
 so does Rosetta. Claude Code's and Antigravity's built-in skills live inside those programs, so
 there is nothing to load. Everything else loads.
 
-`/rosetta imports` lists every skill, command, rule, hook and subagent Rosetta found, with its
+`/rosetta` lists every skill, command, rule, hook and subagent Rosetta found, with its
 harness and file, including a subfolder's Claude Code rules and skills that load once a file there
 is used. Space turns an item on or off, typing searches, and the first row turns
 provider-bundled skills on or off together. Choices are saved in `rosetta/imports.json` in Pi's
@@ -58,8 +58,8 @@ agent directory (`~/.pi/agent` by default).
 
 | Command | What it does |
 | --- | --- |
-| `/rosetta` | Shows what loaded from each harness, what was skipped, and why |
-| `/rosetta imports` | Turns individual skills, commands, rules, hooks and subagents on or off |
+| `/rosetta` | Turns individual skills, commands, rules, hooks and subagents on or off |
+| `/rosetta status` | Shows what loaded from each harness, what was skipped, and why |
 | `/goal set <objective>` | Sets a goal and starts working on it |
 | `/goal pause`, `/goal resume`, `/goal cancel` | Changes the goal's status |
 | `/goal import` | Continues a goal from another harness in this repository |

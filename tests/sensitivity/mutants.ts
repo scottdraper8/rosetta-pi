@@ -884,7 +884,8 @@ export const mutants: readonly Mutant[] = [
     mustFail: [
       {
         file: "tests/e2e/codex-system-skills.test.ts",
-        title: "CX-4 X-8@codex: bundled skills Codex extracted",
+        title:
+          "CX-4 X-8@codex: with provider-bundled skills turned on in /rosetta imports, bundled skills Codex extracted",
       },
     ],
   },
@@ -900,7 +901,8 @@ export const mutants: readonly Mutant[] = [
     mustFail: [
       {
         file: "tests/e2e/codex-system-skills.test.ts",
-        title: "CX-4 X-8@codex: bundled skills Codex extracted",
+        title:
+          "CX-4 X-8@codex: with provider-bundled skills turned on in /rosetta imports, bundled skills Codex extracted",
       },
     ],
   },
@@ -1693,8 +1695,8 @@ export const mutants: readonly Mutant[] = [
     change: {
       kind: "needle",
       file: "harnesses/grok/resources.ts",
-      find: '{ scope: "user" as const, paths: [join(home, SKILLS.bundledDir)] },',
-      replace: "",
+      find: "paths: [join(home, SKILLS.bundledDir), join(home, SKILLS.managedDir)],",
+      replace: "paths: [join(home, SKILLS.managedDir)],",
     },
     mustFail: [{ file: "tests/unit/grok-workspace.test.ts", title: "GK-3:" }],
   },

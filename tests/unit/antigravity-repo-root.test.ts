@@ -10,7 +10,7 @@ const env = createTestEnv();
 after(() => env.dispose());
 
 const ORACLE =
-  "oracle: agy 1.6.4 vcs.(*VcsCache).GetRepositoryForDir as decoded in AG-54 evidence and limits";
+  "oracle: agy 1.6.7 vcs.(*VcsCache).GetRepositoryForDir as decoded in AG-54 evidence and limits";
 
 describe("Antigravity repository root", () => {
   let antigravity: Harness;

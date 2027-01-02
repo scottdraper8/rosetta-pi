@@ -53,7 +53,9 @@ export interface StartOptions {
   /** A file-backed session to run instead of an in-memory one. */
   sessionManager?: SessionManager;
   tools?: string[];
-  mode?: "print";
+  mode?: "print" | "tui";
+  /** Answers ctx.ui.custom, as Pi's terminal UI would run the component; binds the UI as confirm does. */
+  custom?: ExtensionUIContext["custom"];
   /** Keeps the session in a file, as Pi does outside tests, so a transcript exists once a reply is saved. */
   persist?: boolean;
 }
@@ -196,8 +198,8 @@ export async function startSession(options: StartOptions): Promise<TestSession> 
   const widgets = new Map<string, readonly string[]>();
   const notifications: string[] = [];
   const bindings: Parameters<AgentSession["bindExtensions"]>[0] = {};
-  if (options.confirm !== undefined) {
-    const answer = options.confirm;
+  if (options.confirm !== undefined || options.custom !== undefined) {
+    const answer = options.confirm ?? false;
     bindings.uiContext = uiContext(
       async (title, message) => {
         confirms.push({ title, message });
@@ -209,13 +211,14 @@ export async function startSession(options: StartOptions): Promise<TestSession> 
         else widgets.delete(key);
       },
       (message) => notifications.push(message),
+      options.custom,
     );
   }
   const sessionActions: string[] = [];
   const refuse = async () => {
     throw new Error("not available in tests");
   };
-  if (options.mode === "print") bindings.mode = "print";
+  if (options.mode) bindings.mode = options.mode;
   bindings.shutdownHandler = () => {
     sessionActions.push("shutdown");
   };
@@ -266,6 +269,7 @@ function uiContext(
   setWorkingMessage: (message?: string) => void,
   setWidget: (key: string, lines: unknown) => void,
   notify: (message: string) => void,
+  custom: ExtensionUIContext["custom"] = async () => undefined as never,
 ): ExtensionUIContext {
   const noop = () => {};
   const base = {
@@ -283,7 +287,7 @@ function uiContext(
     setFooter: noop,
     setHeader: noop,
     setTitle: noop,
-    custom: async () => undefined,
+    custom,
     pasteToEditor: noop,
     setEditorText: noop,
     getEditorText: () => "",

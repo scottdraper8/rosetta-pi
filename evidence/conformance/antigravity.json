@@ -1,7 +1,7 @@
 {
   "AG-1": {
     "disposition": "conforms",
-    "note": "The home is ~/.gemini. ANTIGRAVITY_GEMINI_DIR is not honored: the references traced in the 1.6.4 binary are in the plugin-CLI and shim child-process setup, and whether the main process honors it for discovery was not traced.",
+    "note": "The home is ~/.gemini. ANTIGRAVITY_GEMINI_DIR is not honored: the references traced in the 1.6.7 binary are in the plugin-CLI and shim child-process setup, and whether the main process honors it for discovery was not traced.",
     "sites": [
       {
         "file": "src/harnesses/antigravity/paths.ts",
@@ -59,7 +59,7 @@
   },
   "AG-4": {
     "disposition": "conforms",
-    "note": "Context files are read from <dir>/AGENTS.md, <dir>/GEMINI.md, <dir>/.agents/AGENTS.md and <dir>/.agents/GEMINI.md at each level. AGENTS.md and GEMINI.md inside .agent/, _agents/ and _agent/ are not read: neither the docs nor the 1.6.4 strings show those folders for context files.",
+    "note": "Context files are read from <dir>/AGENTS.md, <dir>/GEMINI.md, <dir>/.agents/AGENTS.md and <dir>/.agents/GEMINI.md at each level. AGENTS.md and GEMINI.md inside .agent/, _agents/ and _agent/ are not read: neither the docs nor the 1.6.7 strings show those folders for context files.",
     "sites": [
       {
         "file": "src/harnesses/antigravity/rules.ts",
@@ -897,7 +897,7 @@
   },
   "AG-57": {
     "disposition": "diverges",
-    "note": "Typing /<name> with optional text sends the workflow body as the user message, with the typed text after a blank line, as the docs describe invoking a workflow with /workflow-name and as rosetta renders Claude Code and Grok Build commands. Deliberate: agy 1.6.4 instead lists workflows in its system prompt and leaves the model to read the file when the user names it; rosetta expands the body so that the typed command behaves the same in Pi whatever the model does, and the system prompt carries no workflow list.",
+    "note": "Typing /<name> with optional text sends the workflow body as the user message, with the typed text after a blank line, as the docs describe invoking a workflow with /workflow-name and as rosetta renders Claude Code and Grok Build commands. Deliberate: agy 1.6.7 instead lists workflows in its system prompt and leaves the model to read the file when the user names it; rosetta expands the body so that the typed command behaves the same in Pi whatever the model does, and the system prompt carries no workflow list.",
     "sites": [
       {
         "file": "src/harnesses/antigravity/resources.ts",
@@ -1288,6 +1288,16 @@
       {
         "file": "src/agents.ts",
         "symbol": "registerAgents"
+      }
+    ]
+  },
+  "AG-62": {
+    "disposition": "unsupported",
+    "note": "Not reproducible in Pi: agy mounts its built-in skills by the names its agent config lists, which rosetta cannot read, so none is imported or offered in /rosetta imports; the folder agy writes them to is not among the skill roots rosetta reads.",
+    "sites": [
+      {
+        "file": "src/harnesses/antigravity/profile.ts",
+        "symbol": "SKILLS"
       }
     ]
   }

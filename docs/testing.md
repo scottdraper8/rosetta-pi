@@ -8,6 +8,18 @@ uses and in the wrong implementations it would catch.
 The policy follows evidence-governed testing: derive oracles from documented contracts before
 looking at the implementation, keep observations apart from verdicts, state what every substitute
 leaves out, and challenge consequential checks with plausible faults.
+It draws on three documents, which share its vocabulary: the claim as proposition, exercised
+domain, included reality, oracle, sensitivity and provenance; mechanism, actuality, intent and
+correctness kept apart; evidence proportionate to a claim's scope; substitution as an evidence
+boundary; mutation as a sensitivity check; unknown as a valid result; and no coverage or count
+targets.
+
+- *Evidence-Governed Agentic Reverse Engineering: Behavioral Evidence, Claim Calibration, and an
+  Empirical Research Program for Autonomous Codebase Investigation*, working research synthesis,
+  October 2026.
+- *Interrogating the Codebase: A Critical Synthesis of Evidence for Behavioral Comprehension of
+  Existing Software Systems*, critical integrative research synthesis, September 2026.
+- *Behavioral Testing Overhaul Protocol for Autonomous Coding Agents*, prototype methodology.
 
 ## Claims and test titles
 
@@ -107,6 +119,7 @@ checks the trust hash, the timeouts and the hook order against the hooks `codex 
 | synthetic `ExecResult` (unit checks) | a spawned hook | process timing, signals, output limits |
 | captured schema strings, migrations, scenarios | the running harness | behavior the artifact does not encode |
 | test UI context | Pi's interactive UI | rendering; it answers confirmations as set and records notifications, widgets and working messages |
+| scripted `ctx.ui.custom` (`tests/support/tui.ts`) | Pi's terminal UI running a component | the terminal's size and colors, keys other than the raw sequences sent, and the reload Pi runs when asked (the test session refuses it) |
 
 A claim whose truth depends on an omitted semantic is not settled by the substitute; it stays a
 ledger-only claim or needs a different experiment.

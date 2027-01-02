@@ -5,7 +5,14 @@ import { shellWords } from "../common/arguments.js";
 import { fmString, readFrontmatter } from "../common/frontmatter.js";
 import { skillRoots } from "../common/skills.js";
 import { ancestorDirs } from "../common/walk.js";
-import type { Discovery, DiscoveryContext, FileAccess, RuleSource, SkillFile } from "../types.js";
+import type {
+  Discovery,
+  DiscoveryContext,
+  FileAccess,
+  OnAccessFolder,
+  RuleSource,
+  SkillFile,
+} from "../types.js";
 import {
   claudeRules,
   contextSources,
@@ -162,6 +169,40 @@ function belowCwd(realCwd: string, file: string): string[] {
   return below.map((_, index) => join(realCwd, ...below.slice(0, index + 1)));
 }
 
+function nestedSkills(
+  ctx: DiscoveryContext,
+  realCwd: string,
+  dir: string,
+  seen: Set<string>,
+): SkillFile[] {
+  const items: SkillFile[] = [];
+  for (const root of skillRoots("claude", "project", [join(dir, SKILLS.projectDir)], SCAN, seen))
+    for (const path of scanSkills(root.path, root.scan)) {
+      const text = readText(path);
+      if (text === undefined) continue;
+      const front = readFrontmatter(ctx.parse, text);
+      const named = fmString(front.data, SKILLS.nameKey);
+      const described = fmString(front.data, SKILLS.descriptionKey);
+      const name = named.kind === "ok" && named.value ? named.value : basename(dirname(path));
+      const description =
+        described.kind === "ok" && described.value
+          ? described.value
+          : (front.body.split("\n").find((line) => line.trim()) ?? "").trim();
+      items.push({
+        harness: "claude",
+        path,
+        scope: "project",
+        name,
+        qualifiedName: `${relative(realCwd, dir).split(sep).join("/")}${SKILLS.qualifierSeparator}${name}`,
+        directory: relative(realCwd, dir).split(sep).join("/"),
+        description,
+        modelInvocable: front.data?.[SKILLS.disableModelKey] !== true,
+        render: renderer(path, ctx, "project"),
+      });
+    }
+  return items;
+}
+
 export function claudeSkillsOnAccess(
   ctx: DiscoveryContext,
   access: FileAccess,
@@ -171,35 +212,43 @@ export function claudeSkillsOnAccess(
   const seen = new Set<string>();
   for (const file of accessed(access))
     for (const dir of belowCwd(realCwd, file.path))
-      for (const root of skillRoots(
-        "claude",
-        "project",
-        [join(dir, SKILLS.projectDir)],
-        SCAN,
-        seen,
-      ))
-        for (const path of scanSkills(root.path, root.scan)) {
-          const text = readText(path);
-          if (text === undefined) continue;
-          const front = readFrontmatter(ctx.parse, text);
-          const named = fmString(front.data, SKILLS.nameKey);
-          const described = fmString(front.data, SKILLS.descriptionKey);
-          const name = named.kind === "ok" && named.value ? named.value : basename(dirname(path));
-          const description =
-            described.kind === "ok" && described.value
-              ? described.value
-              : (front.body.split("\n").find((line) => line.trim()) ?? "").trim();
-          items.push({
-            harness: "claude",
-            path,
-            scope: "project",
-            name,
-            qualifiedName: `${relative(realCwd, dir).split(sep).join("/")}${SKILLS.qualifierSeparator}${name}`,
-            directory: relative(realCwd, dir).split(sep).join("/"),
-            description,
-            modelInvocable: front.data?.[SKILLS.disableModelKey] !== true,
-            render: renderer(path, ctx, "project"),
-          });
-        }
+      items.push(...nestedSkills(ctx, realCwd, dir, seen));
   return { items, diagnostics: [] };
+}
+
+/** What Claude would load from each folder below the working directory once a file in it is used. */
+export function claudeOnAccessInventory(
+  ctx: DiscoveryContext,
+  dirs: readonly string[],
+): OnAccessFolder[] {
+  const setup = memorySetup(ctx);
+  const { memory } = setup;
+  const readsAgents = agentsInUse(setup);
+  const seen = new Set<string>();
+  const folders: OnAccessFolder[] = [];
+  for (const dir of dirs) {
+    const real = realOrResolved(dir);
+    if (real === memory.realCwd || !isWithin(memory.realCwd, real)) continue;
+    const rules: RuleSource[] = [];
+    for (const name of NESTED_MEMORY.files) {
+      const path = join(real, name);
+      if (isFile(path) && !setup.isUserCopy(path))
+        rules.push(...contextSources(memory, path, "project"));
+    }
+    if (readsAgents && !MEMORY.projectFiles.some((name) => isFile(join(real, name))))
+      rules.push(...contextSources(memory, join(real, NESTED_MEMORY.agentsFile), "project"));
+    const rulesDir = join(real, RULES.projectDir);
+    if (!setup.isUserRules(rulesDir)) rules.push(...ruleSources(memory, rulesDir, "project", real));
+    const skills = nestedSkills(ctx, memory.realCwd, real, seen);
+    if (rules.length || skills.length)
+      folders.push({
+        folder: real,
+        rules: rules.map((rule) => ({
+          ...rule,
+          name: rule.kind === "context" ? relative(memory.realCwd, rule.path) : rule.name,
+        })),
+        skills,
+      });
+  }
+  return folders;
 }

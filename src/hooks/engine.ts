@@ -27,6 +27,7 @@ import type {
   ToolView,
   TurnInfo,
 } from "../harnesses/types.js";
+import { hookKey, readSelection } from "../imports.js";
 import {
   discoveryContext,
   mcpToolOf,
@@ -50,6 +51,8 @@ export interface HarnessHooks {
   harness: Harness;
   handlers: HookHandler[];
   withheld: HookHandler[];
+  /** Handlers the user turned off in /rosetta imports. */
+  off: HookHandler[];
   diagnostics: Diagnostic[];
 }
 
@@ -73,11 +76,13 @@ export function discoverHooks(
   only?: (harness: Harness) => boolean,
 ): HookDiscoveryResult {
   const trust = readTrust(cwd);
+  const selection = readSelection();
   const results: HarnessHooks[] = [];
   for (const harness of harnesses) {
     if (only && !only(harness)) continue;
     const handlers: HookHandler[] = [];
     const withheld: HookHandler[] = [];
+    const off: HookHandler[] = [];
     const diagnostics: Diagnostic[] = [];
     try {
       const found = harness.hooks.discover({
@@ -86,13 +91,14 @@ export function discoverHooks(
       });
       diagnostics.push(...found.diagnostics);
       for (const handler of found.handlers) {
-        if (needsTrust(handler) && trust.state !== "trusted") withheld.push(handler);
+        if (!selection.on(hookKey(handler), false)) off.push(handler);
+        else if (needsTrust(handler) && trust.state !== "trusted") withheld.push(handler);
         else handlers.push(handler);
       }
     } catch (error) {
       diagnostics.push(diagnostic(harness, `hook discovery failed: ${errorMessage(error)}`));
     }
-    results.push({ harness, handlers, withheld, diagnostics });
+    results.push({ harness, handlers, withheld, off, diagnostics });
   }
   return { trust, harnesses: results };
 }

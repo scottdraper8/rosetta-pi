@@ -3,7 +3,7 @@ import type { BindingRole, Moment } from "../types.js";
 
 export const target = {
   product: "Antigravity CLI (agy)",
-  version: "1.6.4",
+  version: "1.6.7",
   docsRetrieved: "2026-12-28",
 } as const;
 

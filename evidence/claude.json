@@ -172,13 +172,14 @@
       "kind": "capture",
       "binary": "claude-code-darwin-arm64",
       "version": "2.1.358",
-      "captured": "2026-12-29",
+      "captured": "2027-01-02",
       "script": "scripts/capture/claude.ts",
       "files": {
         "agents-md.json": "e880c532d3277c91b711daeafc84aa33ff65e0327cab877dbb7785f30594d76f",
         "bash-quiet-edges.json": "d6988027b2150b149641c36d95bb9bc16388563142c307748dcf4f2c29ec07e7",
         "bash-quiet-operators.json": "120b61de1f6500c8d72ba2887fdf84fbead109b0df7525e822f79dc5c48a916b",
         "bash-quiet.json": "b3026f1c82c77c54454daa5cb43945f76370e14db63a5b2a1d6fce98d537b689",
+        "bundled-skills.json": "edae9e3f84c269dd67c0549ae0f77e930e10683d725595f5d00b0c2274a1e98a",
         "disable-all-hooks-local-false.json": "d25aa5c1af961f87baa930142ea4465b1ca7a43278383a7a9d260100db252b83",
         "disable-all-hooks.json": "64b4016ae227e8633af09748d6c646199a1a346bfd904fec21958fe006df5357",
         "file-tools.json": "569b96a6ceb7a6f971fb3a359ae8302905b351655efc0dd39d463d00f736855d",
@@ -3300,6 +3301,59 @@
       "limits": "The wording of a PostToolUseFailure block was not captured; rosetta words it like a PostToolUse block.",
       "verification": "test",
       "reviewedAt": "2026-12-28T00:00:00Z"
+    },
+    {
+      "id": "CC-69",
+      "claim": "Claude Code's bundled skills are not files in the user's home: with only a personal skill planted, a session lists the bundled skills beside it and builtin plugins with path \"builtin\", while the only SKILL.md in the home is the planted one. disableBundledSkills turns the bundled skills off. Skills synced from claude.ai, Anthropic's pdf and xlsx among them, are downloaded into ~/.claude/skills/synced/, a name Claude Code reserves and skips as a skill folder. Every synced skill can be invoked as anthropic-skills:<name>, the user's own and Anthropic's alike.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "claude-docs-skills",
+          "locator": "Bundled skills",
+          "quote": "Claude Code includes a set of bundled skills, such as `/doctor`, `/code-review`, `/batch`, `/debug`, `/loop`, and `/claude-api`."
+        },
+        {
+          "artifact": "claude-docs-skills",
+          "locator": "Bundled skills",
+          "quote": "To turn bundled skills off, use the [`disableBundledSkills`](https://code.claude.com/docs/en/settings-reference#disablebundledskills) setting."
+        },
+        {
+          "artifact": "claude-docs-skills",
+          "locator": "Skill names",
+          "quote": "Claude Code uses `~/.claude/skills/synced/` for [skills downloaded from claude.ai](#where-synced-skills-load) and skips a skill you author at that name in the enterprise, personal, and project locations."
+        },
+        {
+          "artifact": "claude-docs-skills",
+          "locator": "Skills from claude.ai",
+          "quote": "Those skills include the ones you create or turn on in your claude.ai settings, skills your organization provides there, and Anthropic's built-in skills such as `pdf` and `xlsx`."
+        },
+        {
+          "artifact": "claude-capture",
+          "file": "bundled-skills.json",
+          "locator": "messages[] init skills",
+          "quote": "\"mine\",\n        \"deep-research\","
+        },
+        {
+          "artifact": "claude-capture",
+          "file": "bundled-skills.json",
+          "locator": "messages[] init plugins",
+          "quote": "\"path\": \"builtin\",\n          \"source\": \"cc-plugin-sec-default@builtin\""
+        },
+        {
+          "artifact": "claude-capture",
+          "file": "bundled-skills.json",
+          "locator": "homeFiles",
+          "quote": "\".claude/skills/mine/SKILL.md\""
+        },
+        {
+          "artifact": "claude-code-darwin-arm64",
+          "locator": "collision notice string (file offset 0x4c7046c)",
+          "quote": "synced skill(s) answer only to anthropic-skills:<name> this session because their bare names cannot be checked for collisions"
+        }
+      ],
+      "limits": "The capture records one -p session on haiku signed in with a claude.ai account; which bundled skills appear varies with enabled features, and no claude.ai skill synced during it, so what ~/.claude/skills/synced/ holds is known from the docs only. The namespace does not separate Anthropic's skills from the user's, and on the machine examined ~/.claude/skills/synced/ held only an empty bucket folder named by organization and account ids, so how synced skills are laid out and whether Anthropic's can be told apart on disk is unknown.",
+      "verification": "ledger",
+      "reviewedAt": "2027-01-02T02:05:00Z"
     }
   ]
 }

@@ -262,12 +262,22 @@ export function grokSkills(ctx: DiscoveryContext): Discovery<SkillRoot> {
     ws.repo && !ws.worktreeMoved ? settings.paths.filter((dir) => isWithin(ws.root, dir)) : [];
   const [project, users] = configRoots(ctx, SKILLS.projectDirs, user);
   const groups = [
-    { scope: "project" as const, paths: [...(project?.paths ?? []), ...inRepo] },
-    { scope: "user" as const, paths: users?.paths ?? [] },
-    { scope: "user" as const, paths: settings.paths.filter((dir) => !inRepo.includes(dir)) },
-    { scope: "user" as const, paths: [join(home, SKILLS.bundledDir)] },
+    { scope: "project" as const, paths: [...(project?.paths ?? []), ...inRepo], bundled: false },
+    { scope: "user" as const, paths: users?.paths ?? [], bundled: false },
+    {
+      scope: "user" as const,
+      paths: settings.paths.filter((dir) => !inRepo.includes(dir)),
+      bundled: false,
+    },
+    {
+      scope: "user" as const,
+      paths: [join(home, SKILLS.bundledDir), join(home, SKILLS.managedDir)],
+      bundled: true,
+    },
   ];
-  const roots = groups.flatMap((group) => skillRoots("grok", group.scope, group.paths, SCAN, seen));
+  const roots = groups.flatMap((group) =>
+    skillRoots("grok", group.scope, group.paths, SCAN, seen, group.bundled),
+  );
   const items = roots.map((root) => {
     const skipPaths = [...settings.ignore];
     if (settings.disabled.size)

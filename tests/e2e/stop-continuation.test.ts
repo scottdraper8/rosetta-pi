@@ -54,7 +54,7 @@ test("CC-40 X-29@claude: the consecutive-continuation count resets when the mode
   );
 });
 
-test("X-29@antigravity AG-32: an Antigravity Stop hook returning continue is capped at 10 consecutive continuations (oracle: agy 1.6.4 changelog, stop-hook continuation limit default 10)", async () => {
+test("X-29@antigravity AG-32: an Antigravity Stop hook returning continue is capped at 10 consecutive continuations (oracle: agy 1.6.7 changelog, stop-hook continuation limit default 10)", async () => {
   const stop = recorder.script("antigravity-stop", {
     stdout: JSON.stringify({ decision: "continue", reason: "not done yet" }),
   });

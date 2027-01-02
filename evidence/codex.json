@@ -28,6 +28,15 @@
       "reviewedAt": "2026-12-21T12:00:00Z",
       "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
     },
+    "codex-docs-skills": {
+      "kind": "docs",
+      "url": "https://learn.chatgpt.com/docs/build-skills.md",
+      "retrieved": "2027-01-02",
+      "normalization": "markdown-v1",
+      "sha256": "c9f87d84b77a3940b3f8d84b3ceaf71eacfc1fb35405b73ff865e210ed17457e",
+      "reviewedAt": "2027-01-02T03:00:00Z",
+      "reviewNote": "Vendor documentation page fetched as markdown; every quote citing it is present in this body."
+    },
     "codex-docs-subagents": {
       "kind": "docs",
       "url": "https://learn.chatgpt.com/docs/agent-configuration/subagents.md",
@@ -146,7 +155,7 @@
       "reviewNote": "Recorded by scripts/capture/codex.ts from codex exec --json on gpt-6-luna at low effort, codex debug prompt-input and codex app-server hooks/list, each in a scratch CODEX_HOME and project; hooks were trusted through app-server as Codex's TUI does, and every listed hook source lay inside the capture.",
       "binary": "codex-cli-macos-aarch64",
       "version": "0.180.0",
-      "captured": "2026-12-29",
+      "captured": "2027-01-02",
       "script": "scripts/capture/codex.ts",
       "files": {
         "agent-roles-none.json": "186f2c778bfb9acbf2082283ea35fec76d4c94ed0b016aeb878d5c2cdcf0c9de",
@@ -177,6 +186,7 @@
         "prompt-context.json": "ad1263ce23508cb8212ea56af34621f717a5d039f72af4c16db9beab3142a361",
         "session-start-context.json": "2fe064866570af18fa79e06fce178fdf2f9d4b05b47ad0878c1c8ce1b45c61da",
         "skills-bundled-off.json": "e9be27703c0488d32e4983ae272317a1caf30b3e3aaaee0efdd3665ebe074bac",
+        "skills-system-kept.json": "5cd0b0a40c93f891799587f1cab41decf2a3b745a21f53fffac459eac7ec8216",
         "skills-trusted.json": "7d4ffe8f337750c26c9bfbf2b361253ed7b99f4327cebef47dc8112b85f553c1",
         "skills-untrusted.json": "58402ce45ebf8155e8fe90cb50db88417bf9b6d445d8b8883c53d17b6c083bbd",
         "stop-block-quoted-source.json": "ecec22b964d6bf95b607fc6f7f8b2ea05baaf994399233527d862909060be030",
@@ -302,7 +312,7 @@
     },
     {
       "id": "CX-4",
-      "claim": "Codex skill roots: <each project .codex layer>/skills (Repo scope), whatever the project's trust level; $CODEX_HOME/skills (User, marked deprecated in source); ~/.agents/skills (User); $CODEX_HOME/skills/.system (bundled System); /etc/codex/skills (Admin, the System config layer's folder); <dir>/.agents/skills for every dir from cwd up to the project root (Repo); plus plugin skill roots. The model's skill-roots table lists the nearest project .codex/skills first, then outer ones, $CODEX_HOME/skills, ~/.agents/skills, .system, then .agents/skills from the project root down. Bundled skills are read only while [skills.bundled] enabled is true (the default), as direct child folders, without following symlinks. A skill whose agents/openai.yaml disallows implicit invocation is kept out of the model's prompt.",
+      "claim": "Codex skill roots: <each project .codex layer>/skills (Repo scope), whatever the project's trust level; $CODEX_HOME/skills (User, marked deprecated in source); ~/.agents/skills (User); $CODEX_HOME/skills/.system (bundled System); /etc/codex/skills (Admin, the System config layer's folder); <dir>/.agents/skills for every dir from cwd up to the project root (Repo); plus plugin skill roots. The model's skill-roots table lists the nearest project .codex/skills first, then outer ones, $CODEX_HOME/skills, ~/.agents/skills, .system, then .agents/skills from the project root down. Codex writes the skills embedded in its binary into .system at startup, clearing the folder first, unless the folder's marker already matches the embedded set; a skill placed there by hand while the marker matches stays and is listed in the System scope. Bundled skills are read only while [skills.bundled] enabled is true (the default), as direct child folders, without following symlinks. A skill whose agents/openai.yaml disallows implicit invocation is kept out of the model's prompt.",
       "status": "supported",
       "evidence": [
         {
@@ -376,11 +386,34 @@
           "file": "skills-bundled-off.json",
           "locator": "promptInput[\"\"] skills_instructions ([skills.bundled] enabled = false)",
           "quote": "### Skill roots\\n- `r0` = `<codex-home>/skills`\\n### Available skills\\n- us: (file: r0/us/SKILL.md)\\n</skills_instructions>"
+        },
+        {
+          "artifact": "codex-docs-skills",
+          "locator": "Where to save skills, SYSTEM row",
+          "quote": "Bundled with Codex by OpenAI."
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/skills/src/lib.rs",
+          "locator": "codex-rs/skills/src/lib.rs:78",
+          "quote": "/// Clears any existing system skills directory first and then writes the embedded\n/// skills directory into place."
+        },
+        {
+          "artifact": "codex-repo",
+          "file": "codex-rs/skills/src/lib.rs",
+          "locator": "codex-rs/skills/src/lib.rs:82",
+          "quote": "/// with a fingerprint of the embedded directory. When the marker matches, the\n/// install is skipped."
+        },
+        {
+          "artifact": "codex-capture",
+          "file": "skills-system-kept.json",
+          "locator": "promptInput[\"\"] skills_instructions (marker 1c4a52356a7ca1c0 planted)",
+          "quote": "- `r1` = `<codex-home>/skills/.system`\\n### Available skills\\n- handmade: (file: r1/handmade/SKILL.md)"
         }
       ],
-      "limits": "Plugin skill roots and /etc/codex/skills were not captured. Codex writes its bundled skills into $CODEX_HOME/skills/.system at startup, replacing what is there, so a capture cannot show a skill placed in .system by hand. Whether Pi loads .agents/skills is settled by PI-5.",
+      "limits": "Plugin skill roots and /etc/codex/skills were not captured. The skills-system-kept capture plants the marker that 0.180.0 writes for its embedded set; a marker from another version would make Codex clear the folder. Nothing in a .system folder tells a skill Codex wrote from one placed there by hand. Whether Pi loads .agents/skills is settled by PI-5.",
       "verification": "test",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T03:00:00Z"
     },
     {
       "id": "CX-5",

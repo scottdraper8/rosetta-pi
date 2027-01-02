@@ -1530,5 +1530,15 @@
         "symbol": "noteText"
       }
     ]
+  },
+  "CC-69": {
+    "disposition": "unsupported",
+    "note": "Claude Code's bundled skills live in the binary, not in a folder rosetta reads, so none is imported or offered in /rosetta imports. Not reproducible in Pi: skills synced from claude.ai into ~/.claude/skills/synced/ are not imported or offered, because their layout on disk is not recorded and nothing known tells the user's own synced skills from Anthropic's pdf and xlsx; rosetta skips the folder, as Claude Code skips a hand-made skill of that name.",
+    "sites": [
+      {
+        "file": "src/harnesses/claude/profile.ts",
+        "symbol": "SKILLS"
+      }
+    ]
   }
 }

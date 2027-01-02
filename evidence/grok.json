@@ -54,15 +54,27 @@
       "reviewedAt": "2026-12-28T00:00:00Z",
       "reviewNote": "The user guide the 2.0.30 installer writes under ~/.grok/docs/user-guide; every file is embedded byte-for-byte in the agent-host binary. It states intended behavior; claims lean on the grok-capture runs where they observe it."
     },
+    "grok-agent-host-runtime": {
+      "kind": "installed",
+      "binary": "grok-agent-host-macos-aarch64",
+      "version": "2.0.30",
+      "root": "~/.grok/runtime/e441b493329dabb960eacd84f1c33d4c80c4cf47b899c4fcd69b39abc2b87ca1/host-dist/bin",
+      "files": {
+        "xai-grok-agent-host.cjs": "8a35efd65e6cd917d331aa42ad2eaeea24014548312ca3e9b73244293a44893b"
+      },
+      "reviewedAt": "2027-01-02T03:30:00Z",
+      "reviewNote": "The agent host's JavaScript, which the 2.0.30 binary extracts under ~/.grok/runtime/<mirror id> at startup; the same mirror id e441b493… is what 2.0.30 wrote to bundled/skills/.agent-host-mirror in a scratch GROK_HOME. Quotes are verbatim from this file."
+    },
     "grok-capture": {
       "kind": "capture",
       "binary": "grok-agent-host-macos-aarch64",
       "version": "2.0.30",
-      "captured": "2026-12-29",
+      "captured": "2027-01-02",
       "script": "scripts/capture/grok.ts",
       "files": {
         "agent-precedence.json": "35d6907583605fd190e705aee5341969dc56472e8c1541c3ed5f0a9aa9822c03",
         "bash-nonzero.json": "b3a0e47467ffd46d2b62c9a8012660a67a786c4e699b0693f333389668f277fe",
+        "bundled-skill-kept.json": "987030e5e33c260fd46ecc01c4419593f43f11c85dcd2fcdcbbdbae49eb133a1",
         "claude-settings-hooks.json": "ded3d30884c5bf8819fa73f5436b7833a2a2825d47856b30835212c815ad201f",
         "core-worktree.json": "78130164e25b0f35b75714b17663117d30c3f3dc95bcb51079d64a39b29532f7",
         "discovery.json": "cf92d05c29de940bbc1457d4e679c7bd09efd333c2a7b8fe609de380261b53d2",
@@ -214,7 +226,7 @@
     },
     {
       "id": "GK-3",
-      "claim": "Skills are the folders holding a SKILL.md, nested folders included, under skills/ in .grok/, .agents/, .claude/ and .cursor/ (in that order) at the working directory, each parent up to the repo root, and home ($GROK_HOME, ~/.agents, ~/.claude, ~/.cursor); outside a git repo only the working directory and home. A config folder's skills/ comes before its commands/ (GK-4). A [skills] paths entry inside the repo ranks after the parent directories and before home, any other entry after home; then come skills synced from a managed workspace's skill store, the bundled skills cached in $GROK_HOME/bundled/skills, and enabled plugins' skills. Skills dedupe by name, the higher-priority location winning.",
+      "claim": "Skills are the folders holding a SKILL.md, nested folders included, under skills/ in .grok/, .agents/, .claude/ and .cursor/ (in that order) at the working directory, each parent up to the repo root, and home ($GROK_HOME, ~/.agents, ~/.claude, ~/.cursor); outside a git repo only the working directory and home. A config folder's skills/ comes before its commands/ (GK-4). A [skills] paths entry inside the repo ranks after the parent directories and before home, any other entry after home; then come skills synced from a managed workspace's skill store, the bundled skills cached in $GROK_HOME/bundled/skills, and enabled plugins' skills. Skills dedupe by name, the higher-priority location winning. grok inspect labels every skill under $GROK_HOME/bundled/skills as bundled, one placed there by hand included.",
       "status": "supported",
       "evidence": [
         {
@@ -288,11 +300,17 @@
           "file": "home-resources.json",
           "locator": "inspect.skills (home skill)",
           "quote": "\"path\": \"<grok-home>/skills/hs/SKILL.md\""
+        },
+        {
+          "artifact": "grok-capture",
+          "file": "bundled-skill-kept.json",
+          "locator": "inspect.skills[1].source",
+          "quote": "\"type\": \"bundled\",\n          \"path\": \"<grok-home>/bundled/skills/handmade/SKILL.md\""
         }
       ],
-      "limits": "resources-layout, launched from <project>/pkg, shows the working directory's dup ahead of the root's, .grok/skills ahead of .agents/skills and .claude/skills ahead of .cursor/skills, a skill six folders below skills/ but not seven, a gitignored skill listed and .codex/skills not read; home-resources shows $GROK_HOME/skills as user and a [skills] paths entry as configToml; no-repo shows only the working directory's skills outside a repository. Where a [skills] paths entry inside the repository ranks, managed-workspace skills and plugins are not captured. Folder trust is GK-77; [skills] ignore and disabled and the vendor cells are GK-74. 2.0.30 runs the daemon route; guide text ships byte-for-byte inside the binary and states intended behavior, which the captures confirm only where cited.",
+      "limits": "resources-layout, launched from <project>/pkg, shows the working directory's dup ahead of the root's, .grok/skills ahead of .agents/skills and .claude/skills ahead of .cursor/skills, a skill six folders below skills/ but not seven, a gitignored skill listed and .codex/skills not read; home-resources shows $GROK_HOME/skills as user and a [skills] paths entry as configToml; no-repo shows only the working directory's skills outside a repository. Where a [skills] paths entry inside the repository ranks, managed-workspace skills and plugins are not captured. Folder trust is GK-77; [skills] ignore and disabled and the vendor cells are GK-74. 2.0.30 runs the daemon route; guide text ships byte-for-byte inside the binary and states intended behavior, which the captures confirm only where cited. The bundled-skill-kept capture ran without a login, so Grok did not refresh its bundled cache during it; whether a refresh removes a skill placed there by hand is not recorded.",
       "verification": "test",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T03:00:00Z"
     },
     {
       "id": "GK-4",
@@ -3800,6 +3818,46 @@
       "limits": "Every captured reply was well-formed JSON or empty.",
       "verification": "ledger",
       "reviewedAt": "2026-12-28T00:00:00Z"
+    },
+    {
+      "id": "GK-80",
+      "claim": "Grok's agent host pulls account-gated skills with the ids goal and loop from xAI's dashboard service into $GROK_HOME/managed-skills, tracked by a .sync-manifest.json; goal backs /goal and is withheld when the account has it disabled. grok inspect does not list these skills, while a session's init message names the loop skill as builtin:loop.",
+      "status": "supported",
+      "evidence": [
+        {
+          "artifact": "grok-agent-host-runtime",
+          "file": "xai-grok-agent-host.cjs",
+          "locator": "grokManagedSkillsDir",
+          "quote": "var GROK_MANAGED_SKILL_IDS=new Set([\"goal\",\"loop\"]);function grokManagedSkillsDir(env2){return(0,import_node_path299.join)(grokHomeDirFromEnv(env2),\"managed-skills\")}"
+        },
+        {
+          "artifact": "grok-agent-host-runtime",
+          "file": "xai-grok-agent-host.cjs",
+          "locator": "pull, managed skills request",
+          "quote": "createClient(DashboardService,transport).getManagedSkills("
+        },
+        {
+          "artifact": "grok-agent-host-runtime",
+          "file": "xai-grok-agent-host.cjs",
+          "locator": "describeGoal",
+          "quote": "return goal.enabled===false?\"goal disabled for this account, so /goal is unavailable\":\"goal ready\""
+        },
+        {
+          "artifact": "grok-agent-host-runtime",
+          "file": "xai-grok-agent-host.cjs",
+          "locator": "skill-sync-manifest",
+          "quote": "MANIFEST_FILENAME=\".sync-manifest.json\""
+        },
+        {
+          "artifact": "grok-capture",
+          "file": "resources-layout.json",
+          "locator": "messages[] init skills",
+          "quote": "\"builtin:imagine-video\",\n        \"builtin:loop\","
+        }
+      ],
+      "limits": "Where Grok ranks these skills against same-named skills elsewhere is not recorded, and the contents pulled depend on the account. The resources-layout capture read the real GROK_HOME, which held goal and loop in managed-skills when it ran.",
+      "verification": "ledger",
+      "reviewedAt": "2027-01-02T03:30:00Z"
     }
   ]
 }

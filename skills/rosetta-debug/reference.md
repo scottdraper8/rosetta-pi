@@ -55,6 +55,34 @@ discovered at session start and on `/reload`.
 Each harness's own switches apply on top of Rosetta's decision and are always honored; they are
 listed under [Hook sources](#hook-sources-and-switches).
 
+## Choosing what loads
+
+`/rosetta imports` lists every skill, command, rule, hook and agent Rosetta found, with its harness,
+scope and file, and turns each on or off. Its first row, provider-bundled skills, covers the skills
+a harness's vendor ships with it: `$CODEX_HOME/skills/.system`, `$GROK_HOME/bundled/skills` and
+`$GROK_HOME/managed-skills` (the `goal` and `loop` skills Grok pulls for the signed-in account). They
+are off unless that row is on; everything else is on unless turned off. Rosetta goes by folder, as
+Codex and Grok do: they list any skill in `.system` or `bundled/skills` as bundled, one placed there
+by hand included. Codex also clears `.system` whenever the skills embedded in it change, so a skill
+kept there does not last. Claude Code's bundled skills and Antigravity's built-in skills are inside
+those programs and are never listed.
+
+Rules and skills in a subfolder that Claude Code loads once a file there is used are listed as
+well, with the folder they wait for. They are found by searching up to 5,000 folders below the
+working directory, leaving out hidden folders and `node_modules`; the list says so when the search
+stopped early. Skills synced from claude.ai into `~/.claude/skills/synced` are neither loaded nor
+listed: how they are laid out there is not recorded, and nothing known tells your own from
+Anthropic's.
+
+Choices are kept in `<agent dir>/rosetta/imports.json` as `{"bundled": true, "items": {"<key>":
+false}}`, holding only settings that differ from the default. A skill, command, rule or agent key is
+its kind and real path, such as `skill:/home/me/.codex/skills/.system/imagegen/SKILL.md`; a hook key
+adds the harness and a hash of its event, matcher and handler as declared, so editing a hook makes
+it a new item. Something turned off is skipped before the trust check, so it never prompts for trust,
+and `/rosetta` lists it as turned off in `/rosetta imports`. Hooks and agents follow a change at
+once; skills and commands on `/reload`, which `/rosetta imports` runs when it closes. Without a UI,
+`/rosetta imports` prints the list and its on or off state.
+
 ## Rules
 
 Rules and context files are added to the system prompt in a `rosetta-rules` section, ordered by
@@ -127,8 +155,8 @@ are scanned with that harness's rules, in its precedence order:
 | Harness | Skill folders, in order | How deep |
 | --- | --- | --- |
 | Claude Code | `.claude/skills` in the platform's managed settings folder, `skills` in `$CLAUDE_CONFIG_DIR` or `~/.claude`, then `.claude/skills` in the working directory and each parent up to the repository root | `<folder>/<name>/SKILL.md`; hidden folders, `synced` and `anthropic-skills` skipped |
-| Codex | `skills` in each project `.codex` folder (nearest first, whatever Codex's project trust), `$CODEX_HOME/skills`, the bundled skills Codex extracts to `$CODEX_HOME/skills/.system` (unless `[skills.bundled] enabled = false`), `/etc/codex/skills` | Nested, up to six folders deep; hidden folders skipped; bundled skills are direct child folders, symlinks not followed |
-| Grok Build | `.grok/skills` and `.agents/skills` from the working directory up to the repository root, `[skills] paths` entries inside the repository, `$GROK_HOME/skills`, `~/.agents/skills`, other `[skills] paths` entries, `$GROK_HOME/bundled/skills`; `[skills] ignore` and `disabled` in `$GROK_HOME/config.toml` leave skills out | Nested, up to six levels; hidden folders skipped |
+| Codex | `skills` in each project `.codex` folder (nearest first, whatever Codex's project trust), `$CODEX_HOME/skills`, the bundled skills Codex extracts to `$CODEX_HOME/skills/.system` (only when provider-bundled skills are on in `/rosetta imports`, and unless `[skills.bundled] enabled = false`), `/etc/codex/skills` | Nested, up to six folders deep; hidden folders skipped; bundled skills are direct child folders, symlinks not followed |
+| Grok Build | `.grok/skills` and `.agents/skills` from the working directory up to the repository root, `[skills] paths` entries inside the repository, `$GROK_HOME/skills`, `~/.agents/skills`, other `[skills] paths` entries, `$GROK_HOME/bundled/skills` and `$GROK_HOME/managed-skills` (only when provider-bundled skills are on in `/rosetta imports`); `[skills] ignore` and `disabled` in `$GROK_HOME/config.toml` leave skills out | Nested, up to six levels; hidden folders skipped |
 | Antigravity | `~/.gemini/antigravity-cli/skills`, `~/.gemini/skills`, `.agents/skills` in the personal folder, `skills` in the project's `.agents`, `.agent`, `_agents` and `_agent` folders (working directory outward), `~/.gemini/config/skills`, `~/.gemini/antigravity/skills`, `~/.agents/skills` | `<folder>/<name>/SKILL.md`, plus `<package>/<version>/SKILL.md`, which loads the highest stable version |
 
 Commands come from Claude Code, Grok Build and Antigravity:

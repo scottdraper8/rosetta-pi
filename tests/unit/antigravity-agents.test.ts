@@ -50,7 +50,7 @@ describe("Antigravity agents", () => {
     assert.ok(items.every((item) => item.harness === "antigravity"));
   });
 
-  test("AG-59: a file without a name or a description is reported invalid; a folder with only agent.json is reported unsupported; the trimmed body is the system prompt (oracle: agy 1.6.4 loadMDAgent 'Markdown agent at %s is missing name or description in frontmatter'; subagents docs, 'The content following the YAML `---` delimiter defines the subagent’s system prompt.')", () => {
+  test("AG-59: a file without a name or a description is reported invalid; a folder with only agent.json is reported unsupported; the trimmed body is the system prompt (oracle: agy 1.6.7 loadMDAgent 'Markdown agent at %s is missing name or description in frontmatter'; subagents docs, 'The content following the YAML `---` delimiter defines the subagent’s system prompt.')", () => {
     const repo = env.makeRepo("agent-required");
     const dir = join(repo, ".agents", "agents");
     env.write(join(dir, "nameless.md"), "---\ndescription: No name\n---\nBody\n");
@@ -68,7 +68,7 @@ describe("Antigravity agents", () => {
     );
   });
 
-  test("AG-60: disabled: true and subagent: false leave the agent out; an unknown model tier or commandExecutionPolicy makes it invalid (oracle: agy 1.6.4 changelog 1.1.5 'custom agents that declare `subagent: false`'; modelutils.ParseModelTier 'Invalid model tier %v'; subagents docs, commandExecutionPolicy off, auto, eager, sandbox)", () => {
+  test("AG-60: disabled: true and subagent: false leave the agent out; an unknown model tier or commandExecutionPolicy makes it invalid (oracle: agy 1.6.7 changelog 1.1.5 'custom agents that declare `subagent: false`'; modelutils.ParseModelTier 'Invalid model tier %v'; subagents docs, commandExecutionPolicy off, auto, eager, sandbox)", () => {
     const repo = env.makeRepo("agent-excluded");
     const dir = join(repo, ".agents", "agents");
     env.write(join(dir, "off.md"), agentFile("off", "disabled: true\n"));
@@ -95,7 +95,7 @@ describe("Antigravity agents", () => {
     );
   });
 
-  test("AG-60: model tiers flash, pro and flash_lite (trimmed, any case) name the Gemini family of the tier under google and google-vertex, and inherit keeps the parent's model (oracle: subagents docs, '`model` | `string` | `inherit` | Model tier used when invoked (`inherit`, `flash`, or `pro`)'; agy 1.6.4 MODEL_TIER_FLASH_LITE)", () => {
+  test("AG-60: model tiers flash, pro and flash_lite (trimmed, any case) name the Gemini family of the tier under google and google-vertex, and inherit keeps the parent's model (oracle: subagents docs, '`model` | `string` | `inherit` | Model tier used when invoked (`inherit`, `flash`, or `pro`)'; agy 1.6.7 MODEL_TIER_FLASH_LITE)", () => {
     const repo = env.makeRepo("agent-model");
     const dir = join(repo, ".agents", "agents");
     env.write(join(dir, "fast.md"), agentFile("fast", "model: ' Flash '\n"));
@@ -113,7 +113,7 @@ describe("Antigravity agents", () => {
     assert.equal(named(items, "parent").model, undefined);
   });
 
-  test("AG-60: with excludeDefaultComponents the listed Antigravity tools become exactly the Pi tools, otherwise the usual tools are kept; tools Pi lacks, MCP tools and unsupported fields are listed as unsupported (oracle: agy 1.6.4 changelog 1.2.1 excludeDefaultComponents 'opt out of default prompt sections and built-in tools' and 1.2.7 legacy tools 'available to custom agents that explicitly list them in `tools`')", () => {
+  test("AG-60: with excludeDefaultComponents the listed Antigravity tools become exactly the Pi tools, otherwise the usual tools are kept; tools Pi lacks, MCP tools and unsupported fields are listed as unsupported (oracle: agy 1.6.7 changelog 1.2.1 excludeDefaultComponents 'opt out of default prompt sections and built-in tools' and 1.2.7 legacy tools 'available to custom agents that explicitly list them in `tools`')", () => {
     const repo = env.makeRepo("agent-tools");
     const dir = join(repo, ".agents", "agents");
     const list =

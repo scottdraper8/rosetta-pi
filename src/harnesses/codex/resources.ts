@@ -97,7 +97,7 @@ export function codexSkills(ctx: DiscoveryContext): Discovery<SkillRoot> {
     const roots = skillRoots("codex", SCOPE[layer.kind], [skills], SCAN, seen);
     if (layer.kind !== "user" || !bundled) return roots;
     const system = join(skills, SKILLS.systemDir);
-    return [...roots, ...skillRoots("codex", "user", [system], SYSTEM_SCAN, seen)];
+    return [...roots, ...skillRoots("codex", "user", [system], SYSTEM_SCAN, seen, true)];
   });
   return {
     items,

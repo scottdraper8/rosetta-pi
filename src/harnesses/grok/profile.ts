@@ -63,7 +63,7 @@ export const RULES = {
 } as const;
 
 export const SKILLS = {
-  claims: ["GK-3", "X-8@grok"],
+  claims: ["GK-3", "GK-80", "X-8@grok"],
   file: "SKILL.md",
   projectDirs: [".grok/skills", ".agents/skills"],
   userDir: "skills",
@@ -75,6 +75,7 @@ export const SKILLS = {
   ignoreKey: "ignore",
   disabledKey: "disabled",
   bundledDir: "bundled/skills",
+  managedDir: "managed-skills",
 } as const;
 
 export const COMMANDS = {

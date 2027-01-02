@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { createTestEnv, json } from "../support/env.ts";
 import { discoveryContext, loadHarness } from "../support/harness.ts";
 
-test("AG-53 AG-9: .gemini/config.json at the repository root names a personal folder whose {user} is $USER; its .agents/ rules load and its skills precede the project's own (oracle: Antigravity customization-discovery docs, Personal folders in a shared repository and Which customization wins; agy 1.6.4 customizations.personalConfigDirs replaces only the first {user})", async () => {
+test("AG-53 AG-9: .gemini/config.json at the repository root names a personal folder whose {user} is $USER; its .agents/ rules load and its skills precede the project's own (oracle: Antigravity customization-discovery docs, Personal folders in a shared repository and Which customization wins; agy 1.6.7 customizations.personalConfigDirs replaces only the first {user})", async () => {
   const env = createTestEnv();
   try {
     const harness = await loadHarness("antigravity");

@@ -29,7 +29,7 @@ function enumOf(description: string): string[] {
   return [...line.matchAll(/enum=([a-z_]+)/g)].map((m) => m[1] ?? "");
 }
 
-test("AG-32 AG-51: precondition, the captured agy 1.6.4 schema strings enumerate Stop and PreInvocation outputs (oracle: agy 1.6.4 binary, provenance.json)", () => {
+test("AG-32 AG-51: precondition, the captured agy 1.6.7 schema strings enumerate Stop and PreInvocation outputs (oracle: agy 1.6.7 binary, provenance.json)", () => {
   assert.deepEqual(enumOf("Decision on whether to stop execution"), ["stop", "continue", "block"]);
   assert.deepEqual(enumOf("stop the turn before calling the model"), ["terminate"]);
 });
@@ -106,7 +106,7 @@ describe("Antigravity hook output parsing", () => {
     );
   }
 
-  test("AG-33: SessionStart hookUserMessage.content and hookEphemeralMessage.content reach the model; a step of no handled type (modelApiContentId alone, or empty) fails the hook (oracle: agy 1.6.4 hooks.BuildInjectedSteps type switch and its error unknown injected step type: %T; hooks.proto HookUserMessage and HookEphemeralMessage content)", () => {
+  test("AG-33: SessionStart hookUserMessage.content and hookEphemeralMessage.content reach the model; a step of no handled type (modelApiContentId alone, or empty) fails the hook (oracle: agy 1.6.7 hooks.BuildInjectedSteps type switch and its error unknown injected step type: %T; hooks.proto HookUserMessage and HookEphemeralMessage content)", () => {
     const outcome = parse("SessionStart", {
       injectSteps: [
         { hookUserMessage: { content: "from hook user" } },
@@ -148,7 +148,7 @@ describe("Antigravity hook output parsing", () => {
     });
   }
 
-  test('AG-28: PreToolUse decision "" counts as no decision and the call proceeds (oracle: agy 1.6.4 embedded changelog, empty decision strings handled safely)', () => {
+  test('AG-28: PreToolUse decision "" counts as no decision and the call proceeds (oracle: agy 1.6.7 embedded changelog, empty decision strings handled safely)', () => {
     const outcome = parse("PreToolUse", { decision: "", reason: "x" });
     assert.equal(outcome.failure, undefined);
     assert.equal(outcome.block, undefined);
@@ -162,7 +162,7 @@ describe("Antigravity hook output parsing", () => {
     });
   }
 
-  test("AG-51: PreInvocation terminationBehavior terminate halts the turn (oracle: agy 1.6.4 PreInvocation output schema string; hooks.proto JSON name)", () => {
+  test("AG-51: PreInvocation terminationBehavior terminate halts the turn (oracle: agy 1.6.7 PreInvocation output schema string; hooks.proto JSON name)", () => {
     const outcome = parse("PreInvocation", { terminationBehavior: "terminate" });
     assert.equal(outcome.failure, undefined);
     assert.ok(outcome.halt !== undefined);

@@ -15,3 +15,4 @@ allowBuilds:
   protobufjs@7.6.6: false
 overrides:
   katex@0.16.47: 0.18.2
+  minimatch@11.0.13: 11.0.31

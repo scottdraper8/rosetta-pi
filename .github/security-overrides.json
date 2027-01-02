@@ -4,10 +4,25 @@
       "selector": "katex@0.16.47",
       "target": "0.18.2",
       "affected": "katex@0.16.47",
-      "advisories": ["GHSA-238p-pmpm-9mq7"],
+      "advisories": [
+        "GHSA-238p-pmpm-9mq7"
+      ],
       "reason": "markdownlint-cli2 reaches katex through micromark-extension-math ^0.16.0, and 0.16.47, the newest 0.16 release, is affected; 0.18.2 is not.",
       "created": "2026-12-24",
       "expires": "2027-03-24"
+    },
+    {
+      "selector": "minimatch@11.0.13",
+      "target": "11.0.31",
+      "affected": "minimatch@11.0.13",
+      "advisories": [
+        "GHSA-p9q2-3w37-w9wr",
+        "GHSA-69rp-mmxg-f33g",
+        "GHSA-x3pc-7mcg-p4r2"
+      ],
+      "reason": "@earendil-works/pi-coding-agent 1.12.0, the newest release, pins minimatch to exactly 11.0.13, which is affected; 11.0.31 is not, and it takes @isaacs/nonrecursive-glob-match ^1.1.14, past that package's affected range.",
+      "created": "2027-01-01",
+      "expires": "2027-04-01"
     }
   ]
 }

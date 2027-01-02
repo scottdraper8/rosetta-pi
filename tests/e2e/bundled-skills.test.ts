@@ -33,7 +33,7 @@ async function loadedSkills(keys?: readonly string[]) {
     ...(keys ? { mode: "tui" as const, custom: scriptedCustom(keys, renders) } : {}),
   });
   const paths = session.session.resourceLoader.getSkills().skills.map((s) => s.filePath);
-  if (keys) await session.prompt("/rosetta imports");
+  if (keys) await session.prompt("/rosetta");
   const notifications = [...session.notifications];
   await session.end();
   return { paths, renders, notifications };
@@ -42,7 +42,7 @@ async function loadedSkills(keys?: readonly string[]) {
 const row = (renders: string[][], label: string) =>
   renders[0]?.find((line) => line.includes(label))?.trim();
 
-test("CX-4 GK-3 GK-80: skills Codex keeps in $CODEX_HOME/skills/.system and Grok in $GROK_HOME/bundled/skills and $GROK_HOME/managed-skills stay out of Pi while user skills in the same homes load, until /rosetta imports turns provider-bundled skills on; a bundled skill set off on its own stays off (oracle: codex-capture skills-trusted.json skill root r4, grok-guide 08-skills.md Bundled and Plugin Skills, grok-agent-host-runtime grokManagedSkillsDir; reason: rosetta leaves skills a harness ships with itself out by default)", async () => {
+test("CX-4 GK-3 GK-80: skills Codex keeps in $CODEX_HOME/skills/.system and Grok in $GROK_HOME/bundled/skills and $GROK_HOME/managed-skills stay out of Pi while user skills in the same homes load, until /rosetta turns provider-bundled skills on; a bundled skill set off on its own stays off (oracle: codex-capture skills-trusted.json skill root r4, grok-guide 08-skills.md Bundled and Plugin Skills, grok-agent-host-runtime grokManagedSkillsDir; reason: rosetta leaves skills a harness ships with itself out by default)", async () => {
   const first = await loadedSkills([KEY.enter, KEY.escape]);
   assert.ok(first.paths.includes(codexOwn), "control: a $CODEX_HOME/skills skill loads");
   assert.ok(first.paths.includes(grokOwn), "control: a $GROK_HOME/skills skill loads");

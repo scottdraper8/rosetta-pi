@@ -122,7 +122,7 @@ class ImportsView implements Component {
   render(width: number): string[] {
     return [
       this.theme.fg("border", "─".repeat(width)),
-      truncateToWidth(` ${this.theme.bold(this.theme.fg("accent", "Rosetta imports"))}`, width),
+      truncateToWidth(` ${this.theme.bold(this.theme.fg("accent", "Rosetta"))}`, width),
       truncateToWidth(
         this.theme.fg(
           "dim",
@@ -169,10 +169,10 @@ export function importLines(
 ): string[] {
   const selection = readSelection();
   const lines = [
-    "**Rosetta imports**",
+    "**Rosetta**",
     "",
     `Provider-bundled skills: ${selection.bundled ? ON : OFF}`,
-    "Change these in Pi's terminal UI with /rosetta imports.",
+    "Change these in Pi's terminal UI with /rosetta; /rosetta status shows what loaded and why.",
     ...notes,
     "",
   ];

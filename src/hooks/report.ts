@@ -58,7 +58,7 @@ export function hookReport(
     for (const handler of off) {
       any = true;
       lines.push(
-        `- ${harness.label} ${describeHandler(handler)} (${displayPath(handler.source)}) (turned off in /rosetta imports)`,
+        `- ${harness.label} ${describeHandler(handler)} (${displayPath(handler.source)}) (turned off in /rosetta)`,
       );
     }
   }

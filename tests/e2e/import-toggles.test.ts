@@ -49,7 +49,7 @@ const KEPT = [
   "deepkeeprule",
 ];
 
-test("each skill, command, rule, hook and agent turned off in /rosetta imports, a subfolder's rules and skills that load once a file there is read included, stays out of the next session while one of the same kind from the same place still loads (reason: the user chooses item by item what rosetta imports)", async () => {
+test("each skill, command, rule, hook and agent turned off in /rosetta, a subfolder's rules and skills that load once a file there is read included, stays out of the next session while one of the same kind from the same place still loads (reason: the user chooses item by item what rosetta imports)", async () => {
   const renders: string[][] = [];
   const chooser = await startSession({
     env,
@@ -57,7 +57,7 @@ test("each skill, command, rule, hook and agent turned off in /rosetta imports, 
     custom: scriptedCustom([...TURNED_OFF.flatMap(toggleFirstMatch), KEY.escape], renders),
     extensionPaths: [subagenturaExtension()],
   });
-  await chooser.prompt("/rosetta imports");
+  await chooser.prompt("/rosetta");
   await chooser.end();
   const shown = renders[0] ?? [];
   for (const name of [...TURNED_OFF, ...KEPT])

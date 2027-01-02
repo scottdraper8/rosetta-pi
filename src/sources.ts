@@ -90,14 +90,14 @@ function readFile(path: string): string | undefined {
 export interface RuleSet {
   kept: RuleSource[];
   skipped: Array<{ rule: RuleSource; reason: string }>;
-  /** Rules the user turned off in /rosetta imports. */
+  /** Rules the user turned off in /rosetta. */
   off: RuleSource[];
   diagnostics: Diagnostic[];
 }
 
 const ON_ACCESS_FOLDERS = 5000;
 
-export const OFF_REASON = "turned off in /rosetta imports";
+export const OFF_REASON = "turned off in /rosetta";
 
 export function collectRules(
   harnesses: readonly Harness[],
@@ -250,7 +250,7 @@ export interface Resources {
   skipped: Array<{ path: string; duplicateOf: string }>;
   /** Every skill and command found, whether it loads or not. */
   items: ImportItem[];
-  /** The skills and commands left out because they are off in /rosetta imports. */
+  /** The skills and commands left out because they are off in /rosetta. */
   off: ImportItem[];
   diagnostics: Diagnostic[];
 }
@@ -749,7 +749,7 @@ export function registerSources(
       "**Rosetta**",
       "",
       ...trustLines(hookState.trust),
-      "Run /rosetta imports to choose which skills, commands, rules, hooks and agents load.",
+      "Run /rosetta to choose which skills, commands, rules, hooks and agents load.",
       "",
     ];
     lines.push("**Harnesses**");
@@ -975,15 +975,19 @@ export function registerSources(
 
   pi.registerCommand("rosetta", {
     description:
-      "Show what Rosetta loaded from other agent harnesses; /rosetta imports chooses what loads; /rosetta trust or untrust decides project trust",
+      "Choose what Rosetta loads from other agent harnesses; /rosetta status shows what loaded and why; /rosetta trust or untrust decides project trust",
     getArgumentCompletions: (prefix: string) =>
-      ["imports", "trust", "untrust"]
+      ["status", "trust", "untrust"]
         .filter((item) => item.startsWith(prefix))
         .map((value) => ({ value, label: value })),
     handler: async (args, ctx) => {
       const action = args.trim().toLowerCase();
-      if (action === "imports") {
+      if (action === "") {
         await imports(ctx);
+        return;
+      }
+      if (action === "status") {
+        await panel(ctx);
         return;
       }
       if (action === "trust" || action === "untrust") {
@@ -1013,7 +1017,10 @@ export function registerSources(
           );
         return;
       }
-      await panel(ctx);
+      ctx.ui.notify(
+        `Unknown /rosetta argument "${args.trim()}". Use /rosetta, /rosetta status, /rosetta trust or /rosetta untrust.`,
+        "warning",
+      );
     },
   });
 

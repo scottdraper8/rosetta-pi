@@ -41,7 +41,7 @@ async function session(cwd: string, options: Partial<StartOptions> = {}) {
 }
 
 async function panelLines(started: Awaited<ReturnType<typeof session>>): Promise<string[]> {
-  await started.prompt("/rosetta");
+  await started.prompt("/rosetta status");
   return [...(started.widgets.get("rosetta") ?? [])];
 }
 

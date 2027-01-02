@@ -3946,6 +3946,182 @@ export const mutants: readonly Mutant[] = [
       },
     ],
   },
+  {
+    name: "imports-bundled-default-on",
+    claims: ["CX-4", "GK-3"],
+    change: {
+      kind: "needle",
+      file: "imports.ts",
+      find: "store.items[key] ?? (isBundled ? bundled : true)",
+      replace: "store.items[key] ?? true",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/bundled-skills.test.ts",
+        title: "CX-4 GK-3 GK-80: skills Codex keeps in $CODEX_HOME/skills/.system",
+      },
+    ],
+  },
+  {
+    name: "codex-system-root-not-bundled",
+    claims: ["CX-4"],
+    change: {
+      kind: "needle",
+      file: "harnesses/codex/resources.ts",
+      find: "SYSTEM_SCAN, seen, true)",
+      replace: "SYSTEM_SCAN, seen)",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/bundled-skills.test.ts",
+        title: "CX-4 GK-3 GK-80: skills Codex keeps in $CODEX_HOME/skills/.system",
+      },
+    ],
+  },
+  {
+    name: "grok-bundled-root-not-bundled",
+    claims: ["GK-3", "GK-80"],
+    change: {
+      kind: "needle",
+      file: "harnesses/grok/resources.ts",
+      find: "join(home, SKILLS.managedDir)],\n      bundled: true,",
+      replace: "join(home, SKILLS.managedDir)],\n      bundled: false,",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/bundled-skills.test.ts",
+        title: "CX-4 GK-3 GK-80: skills Codex keeps in $CODEX_HOME/skills/.system",
+      },
+    ],
+  },
+  {
+    name: "imports-skill-off-ignored",
+    claims: [],
+    change: {
+      kind: "needle",
+      file: "sources.ts",
+      find: "if (selection.on(item.key, item.bundled)) return true;",
+      replace: "if (selection.on(item.key, item.bundled) || !item.bundled) return true;",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/import-toggles.test.ts",
+        title: "each skill, command, rule, hook and agent turned off in /rosetta imports",
+      },
+    ],
+  },
+  {
+    name: "imports-command-off-ignored",
+    claims: [],
+    change: {
+      kind: "needle",
+      file: "sources.ts",
+      find: "if (!selection.on(item.key, false)) {",
+      replace: "if (false) {",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/import-toggles.test.ts",
+        title: "each skill, command, rule, hook and agent turned off in /rosetta imports",
+      },
+    ],
+  },
+  {
+    name: "imports-rule-off-ignored",
+    claims: [],
+    change: {
+      kind: "needle",
+      file: "sources.ts",
+      find: "if (!selection.on(ruleKey(rule.path), false)) {",
+      replace: "if (false) {",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/import-toggles.test.ts",
+        title: "each skill, command, rule, hook and agent turned off in /rosetta imports",
+      },
+    ],
+  },
+  {
+    name: "imports-hook-off-ignored",
+    claims: [],
+    change: {
+      kind: "needle",
+      file: "hooks/engine.ts",
+      find: "if (!selection.on(hookKey(handler), false)) off.push(handler);",
+      replace: "if (false) off.push(handler);",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/import-toggles.test.ts",
+        title: "each skill, command, rule, hook and agent turned off in /rosetta imports",
+      },
+    ],
+  },
+  {
+    name: "imports-agent-off-ignored",
+    claims: [],
+    change: {
+      kind: "needle",
+      file: "agents.ts",
+      find: "if (!selection.on(agentKey(agent.path), false)) {",
+      replace: "if (false) {",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/import-toggles.test.ts",
+        title: "each skill, command, rule, hook and agent turned off in /rosetta imports",
+      },
+    ],
+  },
+  {
+    name: "imports-nested-skill-off-ignored",
+    claims: [],
+    change: {
+      kind: "needle",
+      file: "sources.ts",
+      find: "if (!selection.on(skillKey(skill.path), false)) continue;",
+      replace: "",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/import-toggles.test.ts",
+        title: "each skill, command, rule, hook and agent turned off in /rosetta imports",
+      },
+    ],
+  },
+  {
+    name: "imports-nested-rule-off-ignored",
+    claims: [],
+    change: {
+      kind: "needle",
+      file: "sources.ts",
+      find: "if (!selection.on(ruleKey(rule.path), false)) continue;",
+      replace: "",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/import-toggles.test.ts",
+        title: "each skill, command, rule, hook and agent turned off in /rosetta imports",
+      },
+    ],
+  },
+  {
+    name: "imports-nested-items-unlisted",
+    claims: [],
+    change: {
+      kind: "needle",
+      file: "harnesses/claude/index.ts",
+      find: "  inventoryOnAccess: claudeOnAccessInventory,\n",
+      replace: "",
+    },
+    mustFail: [
+      {
+        file: "tests/e2e/import-toggles.test.ts",
+        title: "each skill, command, rule, hook and agent turned off in /rosetta imports",
+      },
+    ],
+  },
 ];
 
 function withoutEnableState(parse: Parsers): Parsers {

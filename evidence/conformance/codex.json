@@ -38,7 +38,7 @@
   },
   "CX-4": {
     "disposition": "diverges",
-    "note": "Roots imported: <project .codex layer>/skills (nearest first, whatever the project's Codex trust level), $CODEX_HOME/skills, the bundled skills Codex extracts to $CODEX_HOME/skills/.system (direct child folders, symlinks not followed, dropped when [skills.bundled] enabled = false) and /etc/codex/skills. Deliberate: ~/.agents/skills and <dir>/.agents/skills are left to Pi, which searches them natively (PI-5), and plugin skill roots are not imported, because rosetta loads no harness's plugins. Not reproducible in Pi: a skill whose agents/openai.yaml sets allow_implicit_invocation false still appears in the model's prompt, because Pi lists every skill from the roots it is given.",
+    "note": "Roots imported: <project .codex layer>/skills (nearest first, whatever the project's Codex trust level), $CODEX_HOME/skills, the bundled skills Codex extracts to $CODEX_HOME/skills/.system (direct child folders, symlinks not followed, dropped when [skills.bundled] enabled = false) and /etc/codex/skills. Deliberate: the .system skills are left out unless provider-bundled skills are turned on in /rosetta imports, because Codex's vendor ships them with Codex, and, like the harness, rosetta counts every skill in that folder as bundled, one placed there by hand included; ~/.agents/skills and <dir>/.agents/skills are left to Pi, which searches them natively (PI-5), and plugin skill roots are not imported, because rosetta loads no harness's plugins. Not reproducible in Pi: a skill whose agents/openai.yaml sets allow_implicit_invocation false still appears in the model's prompt, because Pi lists every skill from the roots it is given.",
     "sites": [
       {
         "file": "src/harnesses/codex/resources.ts",
@@ -55,6 +55,10 @@
       {
         "file": "src/harnesses/codex/resources.ts",
         "symbol": "bundledSkills"
+      },
+      {
+        "file": "src/imports.ts",
+        "symbol": "readSelection"
       }
     ]
   },

@@ -96,6 +96,8 @@ export interface SkillRoot {
   path: string;
   scope: Scope;
   scan: ScanPolicy;
+  /** The harness's vendor ships these skills with the harness; rosetta leaves them out unless the user turns them on. */
+  bundled?: true;
 }
 
 export interface CommandContext {
@@ -524,6 +526,13 @@ export interface FileAccess {
   model: string | undefined;
 }
 
+/** A folder below the working directory and what the harness loads once a file in it is used. */
+export interface OnAccessFolder {
+  folder: string;
+  rules: RuleSource[];
+  skills: SkillFile[];
+}
+
 export interface Harness {
   id: HarnessId;
   label: string;
@@ -533,6 +542,8 @@ export interface Harness {
   rulesOnAccess(ctx: DiscoveryContext, access: FileAccess): Discovery<RuleSource>;
   skills(ctx: DiscoveryContext): Discovery<SkillRoot>;
   skillsOnAccess?(ctx: DiscoveryContext, access: FileAccess): Discovery<SkillFile>;
+  /** What rulesOnAccess and skillsOnAccess would load from each of these folders, for listing. */
+  inventoryOnAccess?(ctx: DiscoveryContext, dirs: readonly string[]): OnAccessFolder[];
   commands(ctx: DiscoveryContext): Discovery<CommandFile>;
   agents(ctx: DiscoveryContext): Discovery<AgentFile>;
   hooks: HookProtocol;

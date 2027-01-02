@@ -265,7 +265,7 @@ test("PI-44: an agent pi-subagentura refuses is reported with its error, and a m
   );
 });
 
-test("PI-49 CC-67 CX-42 GK-43 AG-61: the model is shown each registered agent of every harness by name, description and Pi tools, and none that pi-subagentura did not register (oracle: Claude sub-agents docs, Claude uses each subagent's description to decide when to delegate; codex-rs/core/src/agent/role.rs:270 Available roles; Grok 2.0.30 user guide, Built-in Agent Types, '`spawn_subagent` has an optional `subagent_type` enum when plugin, project, or user agents exist. Its values are those agents'; agy 1.6.4 'Available subagents:')", async () => {
+test("PI-49 CC-67 CX-42 GK-43 AG-61: the model is shown each registered agent of every harness by name, description and Pi tools, and none that pi-subagentura did not register (oracle: Claude sub-agents docs, Claude uses each subagent's description to decide when to delegate; codex-rs/core/src/agent/role.rs:270 Available roles; Grok 2.0.30 user guide, Built-in Agent Types, '`spawn_subagent` has an optional `subagent_type` enum when plugin, project, or user agents exist. Its values are those agents'; agy 1.6.7 'Available subagents:')", async () => {
   const cwd = repo("listing");
   claudeAgent(env.home, "lister", "description: Lists things\ntools: Read");
   claudeAgent(env.home, "refused name", "description: refused");

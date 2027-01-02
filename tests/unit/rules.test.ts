@@ -52,7 +52,7 @@ describe("Antigravity rule frontmatter and globs", () => {
     diagnostics = JSON.stringify(found.diagnostics);
   });
 
-  test("AG-6: triggers always_on, model_decision and manual are read exactly after trimming (oracle: agy 1.6.4 parseRuleFile; Antigravity rules docs)", () => {
+  test("AG-6: triggers always_on, model_decision and manual are read exactly after trimming (oracle: agy 1.6.7 parseRuleFile; Antigravity rules docs)", () => {
     assert.equal(triggerOf(rules.get("always.md")), "always");
     assert.equal(triggerOf(rules.get("trimmed.md")), "always");
     assert.equal(triggerOf(rules.get("decision.md")), "model_decision");
@@ -65,7 +65,7 @@ describe("Antigravity rule frontmatter and globs", () => {
     }
   });
 
-  test("AG-7: globs wins over glob when non-empty, and glob is used when globs is empty (oracle: agy 1.6.4 RuleFrontmatter, globStringToGlobList)", () => {
+  test("AG-7: globs wins over glob when non-empty, and glob is used when globs is empty (oracle: agy 1.6.7 RuleFrontmatter, globStringToGlobList)", () => {
     const globs = rules.get("globs.md");
     assert.equal(matches(globs, join(env.repo, "a.py")), true);
     assert.equal(matches(globs, join(env.repo, "a_test.py")), true);
@@ -73,12 +73,12 @@ describe("Antigravity rule frontmatter and globs", () => {
     assert.equal(matches(rules.get("glob-fallback.md"), join(env.repo, "a.md")), true);
   });
 
-  test("AG-7: a YAML list in globs fails frontmatter decoding: the rule is not loaded and is reported (oracle: agy 1.6.4 globs is a Go string; failed to parse frontmatter yaml)", () => {
+  test("AG-7: a YAML list in globs fails frontmatter decoding: the rule is not loaded and is reported (oracle: agy 1.6.7 globs is a Go string; failed to parse frontmatter yaml)", () => {
     assert.equal(rules.has("list.md"), false);
     assert.ok(diagnostics.includes("list.md"), diagnostics);
   });
 
-  test("X-4@antigravity: globs match absolute paths and file names, so a workspace-relative pattern needs **/ and braces are not expanded (oracle: agy 1.6.4 embedded rule-migration skill)", () => {
+  test("X-4@antigravity: globs match absolute paths and file names, so a workspace-relative pattern needs **/ and braces are not expanded (oracle: agy 1.6.7 embedded rule-migration skill)", () => {
     const relative = rules.get("relative.md");
     assert.equal(matches(relative, join(env.repo, "src", "a", "x.ts")), false);
     assert.equal(matches(relative, join(env.repo, "pkg", "lib", "x.ts")), true);
@@ -86,7 +86,7 @@ describe("Antigravity rule frontmatter and globs", () => {
     assert.equal(matches(rules.get("globs.md"), join(env.repo, "deep", "dir", "a.py")), true);
   });
 
-  test("AG-8 X-3@antigravity: a rule's description comes from description, as YAML (block scalars included), never from summary (oracle: agy 1.6.4 RuleFrontmatter yaml tags, yaml.v3)", () => {
+  test("AG-8 X-3@antigravity: a rule's description comes from description, as YAML (block scalars included), never from summary (oracle: agy 1.6.7 RuleFrontmatter yaml tags, yaml.v3)", () => {
     assert.equal(rules.get("decision.md")?.description, "when relevant");
     assert.equal(rules.get("summary.md")?.description, undefined);
     const block = rules.get("block.md")?.description ?? "";
@@ -111,7 +111,7 @@ describe("Antigravity global context files that resolve to workspace rules", () 
       .map((item) => item.scope);
   }
 
-  test("AG-54: a global AGENTS.md or GEMINI.md that resolves to an always-on workspace rule is skipped, and the workspace copy loads (oracle: agy 1.6.4 customizations.readGlobalRules and globalRuleSkipKeys)", () => {
+  test("AG-54: a global AGENTS.md or GEMINI.md that resolves to an always-on workspace rule is skipped, and the workspace copy loads (oracle: agy 1.6.7 customizations.readGlobalRules and globalRuleSkipKeys)", () => {
     const linked = scenario("linked", (home, repo) => {
       const target = env.write(join(repo, "AGENTS.md"), "workspace context\n");
       symlinkSync(target, join(home, ".gemini", "config", "GEMINI.md"));
@@ -139,7 +139,7 @@ describe("Antigravity global context files that resolve to workspace rules", () 
     assert.deepEqual(viaParent, ["project"], "a global file reached through a linked folder");
   });
 
-  test("AG-54: a global file stays when the file it resolves to is not an always-on workspace rule that resolves inside its repository and outside the config folder (oracle: agy 1.6.4 customizations.globalRuleSkipKeys and isGlobalRulePathCanonical)", () => {
+  test("AG-54: a global file stays when the file it resolves to is not an always-on workspace rule that resolves inside its repository and outside the config folder (oracle: agy 1.6.7 customizations.globalRuleSkipKeys and isGlobalRulePathCanonical)", () => {
     const decision = scenario("decision", (home, repo) => {
       const target = env.write(
         join(repo, ".agents", "rules", "maybe.md"),
@@ -171,7 +171,7 @@ describe("Antigravity global context files that resolve to workspace rules", () 
     assert.ok(outside.includes("user"), "the workspace file itself resolves outside the workspace");
   });
 
-  test("AG-54: a global file that resolves to an always-on rule of a working directory lying inside ~/.gemini is skipped, and the workspace copy loads (oracle: agy 1.6.4 customizations.isGlobalRulePathCanonical and isNestedWorkspaceDir)", () => {
+  test("AG-54: a global file that resolves to an always-on rule of a working directory lying inside ~/.gemini is skipped, and the workspace copy loads (oracle: agy 1.6.7 customizations.isGlobalRulePathCanonical and isNestedWorkspaceDir)", () => {
     const home = join(env.root, "home-nested");
     mkdirSync(join(home, ".gemini", "config"), { recursive: true });
     const repo = env.makeRepo(join("home-nested", ".gemini", "projects", "nested"));
@@ -206,7 +206,7 @@ describe("Antigravity global context files that resolve to workspace rules", () 
       .map((item) => item.scope);
   }
 
-  test("AG-54: a global file that resolves to a subfolder AGENTS.md linked elsewhere inside the repository is skipped, and the workspace copy loads (oracle: agy 1.6.4 customizations.resolveWorkspaceDirs and globalRuleSkipKeys)", () => {
+  test("AG-54: a global file that resolves to a subfolder AGENTS.md linked elsewhere inside the repository is skipped, and the workspace copy loads (oracle: agy 1.6.7 customizations.resolveWorkspaceDirs and globalRuleSkipKeys)", () => {
     const home = join(env.root, "home-repo-root");
     mkdirSync(join(home, ".gemini", "config"), { recursive: true });
     const repo = env.makeRepo("repo-root-confined");
@@ -219,7 +219,7 @@ describe("Antigravity global context files that resolve to workspace rules", () 
     assert.deepEqual(scopesIn(cwd, home, target), ["project"]);
   });
 
-  test("AG-54: a global file that resolves to an always-on rule at the root of a repository lying inside ~/.gemini is skipped when the session starts in a subfolder (oracle: agy 1.6.4 customizations.nestedWorkspaceRoots and resolveWorkspaceDirs)", () => {
+  test("AG-54: a global file that resolves to an always-on rule at the root of a repository lying inside ~/.gemini is skipped when the session starts in a subfolder (oracle: agy 1.6.7 customizations.nestedWorkspaceRoots and resolveWorkspaceDirs)", () => {
     const home = join(env.root, "home-nested-root");
     mkdirSync(join(home, ".gemini", "config"), { recursive: true });
     const repo = env.makeRepo(join("home-nested-root", ".gemini", "projects", "nested"));
@@ -234,7 +234,7 @@ describe("Antigravity global context files that resolve to workspace rules", () 
     assert.deepEqual(scopesIn(cwd, home, context), ["project"]);
   });
 
-  test("AG-54: with the working directory equal to ~/.gemini, ~/.gemini/AGENTS.md is a nested workspace rule, so its global copies are skipped and it loads as the workspace copy (oracle: agy 1.6.4 fs.Path.RelativeTo and fs.ComputeRelativePath on equal paths)", () => {
+  test("AG-54: with the working directory equal to ~/.gemini, ~/.gemini/AGENTS.md is a nested workspace rule, so its global copies are skipped and it loads as the workspace copy (oracle: agy 1.6.7 fs.Path.RelativeTo and fs.ComputeRelativePath on equal paths)", () => {
     const home = join(env.root, "home-equal");
     const gemini = env.makeRepo(join("home-equal", ".gemini"));
     mkdirSync(join(gemini, "config"), { recursive: true });

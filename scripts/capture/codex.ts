@@ -566,6 +566,17 @@ scenarios.push({
   expect: prompted,
 });
 
+scenarios.push({
+  name: "skills-system-kept",
+  codexHome: {
+    "skills/.system/.codex-system-skills.marker": "1c4a52356a7ca1c0\n",
+    "skills/.system/handmade/SKILL.md": skill("handmade"),
+    "skills/us/SKILL.md": skill("us"),
+  },
+  promptInput: [""],
+  expect: prompted,
+});
+
 const role = (name: string, description: string, extra = "") =>
   `name = "${name}"\ndescription = "${description}"\ndeveloper_instructions = "Act as ${name}."\n${extra}`;
 const rolesHome = {

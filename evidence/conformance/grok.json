@@ -33,7 +33,7 @@
   },
   "GK-3": {
     "disposition": "diverges",
-    "note": "Skill roots .grok/skills and .agents/skills from cwd up to the repo root, then a [skills] paths entry inside the repository, then $GROK_HOME/skills and ~/.agents/skills, then other [skills] paths entries, then $GROK_HOME/bundled/skills, Grok's cache of bundled skills. Deliberate: the .claude and .cursor skill folders, part of Grok's Claude and Cursor compatibility, are not read (unsupported diagnostics); plugin skills are not read, because rosetta loads no harness's plugins; and skills synced from a managed workspace's skill store are not read, because the evidence does not say where Grok keeps them on disk.",
+    "note": "Skill roots .grok/skills and .agents/skills from cwd up to the repo root, then a [skills] paths entry inside the repository, then $GROK_HOME/skills and ~/.agents/skills, then other [skills] paths entries, then $GROK_HOME/bundled/skills, Grok's cache of bundled skills. Deliberate: the bundled skills are left out unless provider-bundled skills are turned on in /rosetta imports, because xAI ships them with Grok, and, like the harness, rosetta counts every skill in that folder as bundled, one placed there by hand included; the .claude and .cursor skill folders, part of Grok's Claude and Cursor compatibility, are not read (unsupported diagnostics); plugin skills are not read, because rosetta loads no harness's plugins; and skills synced from a managed workspace's skill store are not read, because the evidence does not say where Grok keeps them on disk.",
     "sites": [
       {
         "file": "src/harnesses/grok/resources.ts",
@@ -46,6 +46,10 @@
       {
         "file": "src/harnesses/grok/profile.ts",
         "symbol": "SKILLS"
+      },
+      {
+        "file": "src/imports.ts",
+        "symbol": "readSelection"
       }
     ]
   },
@@ -1558,6 +1562,20 @@
       {
         "file": "src/harnesses/grok/reply.ts",
         "symbol": "typeProblem"
+      }
+    ]
+  },
+  "GK-80": {
+    "disposition": "diverges",
+    "note": "Deliberate: the skills in $GROK_HOME/managed-skills are provider-bundled, so they load only when provider-bundled skills are turned on in /rosetta imports, after $GROK_HOME/bundled/skills. Not reproducible in Pi: they call Grok's own tools, such as CreateGoal, which Pi does not have.",
+    "sites": [
+      {
+        "file": "src/harnesses/grok/resources.ts",
+        "symbol": "grokSkills"
+      },
+      {
+        "file": "src/harnesses/grok/profile.ts",
+        "symbol": "SKILLS"
       }
     ]
   }

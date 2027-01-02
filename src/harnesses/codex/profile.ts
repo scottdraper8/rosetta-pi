@@ -4,7 +4,7 @@ import type { AgentThinkingLevel, BindingRole, ImportedGoalStatus, Moment } from
 export const target = {
   product: "Codex CLI",
   version: "rust-v0.180.0, cc8ab2ea5654c15673ca3095fee461c88429a0c3",
-  docsRetrieved: "2026-12-27",
+  docsRetrieved: "2027-01-02",
 } as const;
 
 export const HOME = {

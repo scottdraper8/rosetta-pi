@@ -8,6 +8,7 @@ import type {
   Harness,
   Scope,
 } from "./harnesses/types.js";
+import { agentKey, type ImportItem, readSelection } from "./imports.js";
 import { type KnownModel, type ParentModel, resolveModel } from "./models.js";
 import { agentDir, discoveryContext, piProjectTrusted } from "./pi.js";
 import { displayPath, errorMessage } from "./shared.js";
@@ -61,6 +62,8 @@ export interface AgentEntry {
 export interface AgentReport {
   entries: AgentEntry[];
   withheld: AgentFile[];
+  /** Agents the user turned off in /rosetta imports. */
+  off: AgentFile[];
   duplicates: Array<{ agent: AgentFile; winner: AgentFile }>;
   diagnostics: Diagnostic[];
   notLoaded: boolean;
@@ -69,6 +72,8 @@ export interface AgentReport {
 export interface AgentsState {
   refresh(ctx: ExtensionContext): void;
   withheld(ctx: ExtensionContext): string[];
+  /** Every agent found, whether it is registered or not, for /rosetta imports. */
+  items(ctx: ExtensionContext): ImportItem[];
   lines(): string[];
   diagnostics(): Diagnostic[];
 }
@@ -208,6 +213,7 @@ export function registerAgents(pi: ExtensionAPI, harnesses: readonly Harness[]):
     const next: AgentReport = {
       entries: [],
       withheld: [],
+      off: [],
       duplicates: [],
       diagnostics: found.diagnostics,
       notLoaded: false,
@@ -220,7 +226,12 @@ export function registerAgents(pi: ExtensionAPI, harnesses: readonly Harness[]):
     );
     const winners = new Map<string, AgentFile>();
     const known = knownModels(ctx);
+    const selection = readSelection();
     for (const { agent } of ordered) {
+      if (!selection.on(agentKey(agent.path), false)) {
+        next.off.push(agent);
+        continue;
+      }
       if (agent.scope === "project" && !trusted) {
         next.withheld.push(agent);
         continue;
@@ -292,14 +303,31 @@ export function registerAgents(pi: ExtensionAPI, harnesses: readonly Harness[]):
   return {
     refresh,
     withheld(ctx) {
+      const selection = readSelection();
       return discoverAgents(harnesses, ctx.cwd)
-        .agents.filter(({ agent }) => agent.scope === "project")
+        .agents.filter(
+          ({ agent }) => agent.scope === "project" && selection.on(agentKey(agent.path), false),
+        )
         .map(({ agent }) => `${agent.harness} agent ${agent.name}: ${displayPath(agent.path)}`);
+    },
+    items(ctx) {
+      const trusted = readTrust(ctx.cwd).state === "trusted";
+      return discoverAgents(harnesses, ctx.cwd).agents.map(({ agent }) => ({
+        key: agentKey(agent.path),
+        kind: "agent" as const,
+        harness: agent.harness,
+        name: agent.name,
+        path: agent.path,
+        scope: agent.scope,
+        bundled: false,
+        ...(agent.scope === "project" && !trusted ? { held: "waits for project trust" } : {}),
+      }));
     },
     diagnostics: () => report?.diagnostics ?? [],
     lines() {
       const lines = ["**Agents**"];
-      if (!report || report.entries.length + report.withheld.length === 0) lines.push("- none");
+      if (!report || report.entries.length + report.withheld.length + report.off.length === 0)
+        lines.push("- none");
       for (const entry of report?.entries ?? []) {
         const parts = [statusText(entry.status)];
         if (entry.model) parts.push(`model ${entry.model}`);
@@ -315,6 +343,8 @@ export function registerAgents(pi: ExtensionAPI, harnesses: readonly Harness[]):
         lines.push(
           `- ${agent.name} (${where(harnesses, agent)}) (not loaded until the project is trusted)`,
         );
+      for (const agent of report?.off ?? [])
+        lines.push(`- ${agent.name} (${where(harnesses, agent)}) (turned off in /rosetta imports)`);
       if (report?.duplicates.length)
         lines.push(
           "",

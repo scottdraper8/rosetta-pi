@@ -4,17 +4,17 @@
     "agy-darwin-arm64": {
       "kind": "binary",
       "name": "antigravity",
-      "version": "1.6.4",
+      "version": "1.6.7",
       "platform": "darwin-arm64",
-      "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.4-4620199824064512/darwin-arm/cli_mac_arm64.tar.gz",
+      "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.7-6098544143237120/darwin-arm/cli_mac_arm64.tar.gz",
       "member": "antigravity",
-      "sha256": "13582618a5470511c1fdecfb77f725757076785defb807e6803a06413e43f926",
+      "sha256": "dc6d00ab3927a299eb2acaab8495966a5546b2b03301f11f4ef174e44ce16aa5",
       "watch": {
         "versionUrl": "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/darwin_arm64.json",
         "pattern": "\"version\"\\s*:\\s*\"([0-9]+\\.[0-9]+\\.[0-9]+)\""
       },
-      "reviewedAt": "2026-12-24T22:30:00Z",
-      "reviewNote": "agy 1.6.4 from the release manifest named by the watch (archive sha512 matches the manifest); quotes re-derived from these bytes. Against 1.6.3, hooks.proto decodes identically and the cited hook, rule-parsing and MCP-loader functions are instruction-identical. isGlobalRulePathCanonical now calls isNestedWorkspaceDir: a workspace rule inside a workspace that itself lies in ~/.gemini, the config folder or a global folder is no longer global and can be a global-rule skip key (AG-54). Rule-manifest paths, plugin directories and plugin hook folders gained the same nested-workspace and confinement checks; hooks.json is now read through the customization file cache before the unchanged jsonhook.ParseHooks. No 1.6.4 changelog entry is embedded or published."
+      "reviewedAt": "2027-01-02T05:00:00Z",
+      "reviewNote": "agy 1.6.7 from the release manifest named by the watch (archive sha512 matches the manifest); quotes re-derived from these bytes. Against 1.6.4, hooks.proto decodes identically (the serialized descriptor is byte-identical) and 44 of the 47 cited functions are instruction-identical once addresses, data-page offsets and stack slots are set aside. The other three keep every cited call and string: GetJSONHookPaths copies a per-root entry 16 bytes longer and no longer joins hooks.json onto a root whose new field is set (AG-12); marshalHookArgs builds protojson MarshalOptions one field longer, still passing EmitUnpopulated true in the same register (AG-26); launchCLI's frame and launch config moved, with WorkingDir still at Config+0x230. The embedded changelog has 1.6.5 and 1.6.6 entries and none for 1.6.7; the one hook item (an empty PreToolUse denial reason now reads no reason provided by hook \"<name>\") touches no claim, as rosetta does not reproduce that text."
     },
     "antigravity-docs-artifacts": {
       "kind": "docs",
@@ -137,7 +137,7 @@
   "claims": [
     {
       "id": "AG-1",
-      "claim": "Antigravity documents only ~/.gemini as its home and names no override. The 1.6.4 binary reads ANTIGRAVITY_GEMINI_DIR in plugincli.setDirsFromEnv (plugin-CLI and shim child processes) and GEMINI_HOME in the legacy conversation importer.",
+      "claim": "Antigravity documents only ~/.gemini as its home and names no override. The 1.6.7 binary reads ANTIGRAVITY_GEMINI_DIR in plugincli.setDirsFromEnv (plugin-CLI and shim child processes) and GEMINI_HOME in the legacy conversation importer.",
       "status": "partial",
       "evidence": [
         {
@@ -147,18 +147,18 @@
         },
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "string referenced by jetski/language_server/plugincli/plugincli.setDirsFromEnv (adrp+add at 0x104c61588) and jetski/cortex/command/command.pluginShimEnv (0x101734898); found with agy-tools/xrefaddr.py",
+          "locator": "string referenced by jetski/language_server/plugincli/plugincli.setDirsFromEnv (adrp+add at 0x104d44258) and jetski/cortex/command/command.pluginShimEnv (0x101745868); found with agy-tools/xrefaddr.py",
           "quote": "ANTIGRAVITY_GEMINI_DIR"
         },
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "string referenced by jetski/cli/acp/legacyimport/legacyimport.LegacyConversationsDirs (0x1047956c4)",
+          "locator": "string referenced by jetski/cli/acp/legacyimport/legacyimport.LegacyConversationsDirs (0x10483e484)",
           "quote": "GEMINI_HOME"
         }
       ],
       "limits": "Whether the main CLI process honours ANTIGRAVITY_GEMINI_DIR for its customization roots was not traced, so whether an override of the home exists for discovery is not established either way.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-2",
@@ -188,13 +188,13 @@
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "customizations.(*Manager).parseRuleInfo @0x101a61540; instruction 0x101a617dc (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (the markdown-rule branch assigns the literal always_on)",
-          "quote": "101a617dc: add\tx1, x1, #0xe51 ; 0x1051c7e51 always_on"
+          "locator": "customizations.(*Manager).parseRuleInfo @0x101a76a80; instruction 0x101a76d1c (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (the markdown-rule branch assigns the literal always_on)",
+          "quote": "101a76d1c: add\tx1, x1, #0x2b5 ; 0x1052ab2b5 always_on"
         }
       ],
       "limits": "The docs do not say whether a well-formed frontmatter block is removed from the injected text; that was not verified in code. \"Without modifying the rule content\" for malformed frontmatter is read as the file being injected unchanged, frontmatter lines included; the page does not spell that out.",
       "verification": "test",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-3",
@@ -279,26 +279,26 @@
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "customizations.(*Manager).parseRuleFile @0x101a60d20; instruction 0x101a61240 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (len==4 compare against 0x626f6c67 = 'glob' little-endian -> 4)",
-          "quote": "101a61240: mov\tx3, #0x6c67"
+          "locator": "customizations.(*Manager).parseRuleFile @0x101a76260; instruction 0x101a76780 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (len==4 compare against 0x626f6c67 = 'glob' little-endian -> 4)",
+          "quote": "101a76780: mov\tx3, #0x6c67"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "customizations.(*Manager).parseRuleFile @0x101a60d20; instruction 0x101a61298 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (len==9 compare against 'always_o' + byte 'n' -> 1)",
-          "quote": "101a61298: mov\tx3, #0x6c61"
+          "locator": "customizations.(*Manager).parseRuleFile @0x101a76260; instruction 0x101a767d8 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (len==9 compare against 'always_o' + byte 'n' -> 1)",
+          "quote": "101a767d8: mov\tx3, #0x6c61"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "customizations.(*Manager).parseRuleFile @0x101a60d20; instruction 0x101a61314 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (fallthrough: any other trigger -> 0 = invalid; there is no strings.ToLower or replace call in parseRuleInfo/parseRuleFile, which only call strings.TrimSpace)",
-          "quote": "101a61314: mov\tx2, xzr"
+          "locator": "customizations.(*Manager).parseRuleFile @0x101a76260; instruction 0x101a76854 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (fallthrough: any other trigger -> 0 = invalid; there is no strings.ToLower or replace call in parseRuleInfo/parseRuleFile, which only call strings.TrimSpace)",
+          "quote": "101a76854: mov\tx2, xzr"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "customizations.(*Manager).parseRuleInfo @0x101a61540; instruction 0x101a618f0 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
-          "quote": "101a618f0: bl\t0x100137470 ; strings.TrimSpace"
+          "locator": "customizations.(*Manager).parseRuleInfo @0x101a76a80; instruction 0x101a76e30 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
+          "quote": "101a76e30: bl\t0x100137560 ; strings.TrimSpace"
         },
         {
           "artifact": "antigravity-docs-rules",
@@ -308,7 +308,7 @@
       ],
       "limits": "Static reading of the parseRuleFile switch (length then byte comparison); not observed at runtime.",
       "verification": "test",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-7",
@@ -323,20 +323,20 @@
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "customizations.(*Manager).parseRuleInfo @0x101a61540; instruction 0x101a618cc (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (frontmatter is decoded with yaml.v3 into RuleFrontmatter whose trigger/description/globs/glob fields are all Go string)",
-          "quote": "101a618cc: bl\t0x101044ab0 ; google3/third_party/golang/yamlv3/yaml.unmarshal"
+          "locator": "customizations.(*Manager).parseRuleInfo @0x101a76a80; instruction 0x101a76e0c (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (frontmatter is decoded with yaml.v3 into RuleFrontmatter whose trigger/description/globs/glob fields are all Go string)",
+          "quote": "101a76e0c: bl\t0x10104aa90 ; google3/third_party/golang/yamlv3/yaml.unmarshal"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "customizations.(*Manager).parseRuleInfo @0x101a61540; instruction 0x101a6192c (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
-          "quote": "101a6192c: add\tx3, x3, #0x8e3 ; 0x1053878e3 failed to parse frontmatter yamlCustomizations::convertSkillPathFa"
+          "locator": "customizations.(*Manager).parseRuleInfo @0x101a76a80; instruction 0x101a76e6c (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
+          "quote": "101a76e6c: add\tx3, x3, #0x48c ; 0x10546c48c failed to parse frontmatter yamlCustomizations::convertSkillPathFa"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "customizations.(*Manager).parseRuleFile @0x101a60d20; instruction 0x101a61320 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (the selected globs string is split on ',' and trimmed)",
-          "quote": "101a61320: bl\t0x101a60b60 ; customizations/customizations.globStringToGlobList"
+          "locator": "customizations.(*Manager).parseRuleFile @0x101a76260; instruction 0x101a76860 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (the selected globs string is split on ',' and trimmed)",
+          "quote": "101a76860: bl\t0x101a760a0 ; customizations/customizations.globStringToGlobList"
         },
         {
           "artifact": "antigravity-docs-rules",
@@ -345,13 +345,13 @@
         },
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "embedded built-in rule-migration skill text (rodata, file offset ~0x5801d2c; newlines are literal in the binary)",
+          "locator": "embedded built-in rule-migration skill text (rodata, file offset ~0x58f3bdc; newlines are literal in the binary)",
           "quote": "`globs` must be one comma-separated string\n    matched against absolute paths and file names: flatten YAML lists, expand\n    braces (`**/*.{ts,tsx}` to `**/*.ts, **/*.tsx`), and prefix\n    workspace-relative paths with `**/` (`src/**/*.ts` to `**/src/**/*.ts`)."
         }
       ],
       "limits": "The list failure is inferred from the field type, not observed at runtime. What upstream does with trigger: glob and empty globs (dropped, inert or manual) is not established.",
       "verification": "test",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-8",
@@ -371,13 +371,13 @@
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "customizations.(*Manager).parseRuleInfo @0x101a61540; instruction 0x101a617b8 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (only the AGENTS.md/GEMINI.md branch calls extractMarkdownRuleDescription)",
-          "quote": "101a617b8: bl\t0x101a35540 ; customizations/customizations.extractMarkdownRuleDescription"
+          "locator": "customizations.(*Manager).parseRuleInfo @0x101a76a80; instruction 0x101a76cf8 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (only the AGENTS.md/GEMINI.md branch calls extractMarkdownRuleDescription)",
+          "quote": "101a76cf8: bl\t0x101a4a850 ; customizations/customizations.extractMarkdownRuleDescription"
         }
       ],
       "limits": "The internals of extractMarkdownRuleDescription were not decoded; the summary fallback for context files rests on the docs.",
       "verification": "test",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-9",
@@ -482,18 +482,28 @@
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "customizations.(*Manager).GetJSONHookPaths @0x101a26fa0; instruction 0x101a27314 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (each aggregated customization root is joined with \"hooks.json\"; plugin hook dirs are appended after via pluginHookSources/explicitPluginHookDirs)",
-          "quote": "101a27314: add\tx7, x7, #0x36a ; 0x1051e136a hooks.json"
+          "locator": "customizations.(*Manager).GetJSONHookPaths @0x101a3ba40; instruction 0x101a3bdc4 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (each aggregated customization root is joined with \"hooks.json\"; plugin hook dirs are appended after via pluginHookSources/explicitPluginHookDirs)",
+          "quote": "101a3bdc4: add\tx7, x7, #0x845 ; 0x1052c4845 hooks.json"
         },
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "embedded CLI changelog text in rodata, 1.0.8 entry (file offset 0x5e0a02e)",
+          "locator": "embedded CLI changelog text in rodata, 1.0.8 entry (file offset 0x5ecfcb3)",
           "quote": "instead of the shared `~/.gemini/config/hooks.json`"
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "locator": "embedded hooks guide, Lifecycle Hooks (file offset 0x5a11f04)",
+          "quote": "Hooks are configured in a single `hooks.json` file placed in your customization\nroot directory (e.g., `.agents/hooks.json`)."
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "locator": "embedded hooks guide, Sharing Hooks Across Repositories (file offset 0x5a12533)",
+          "quote": "Because `hooks.json` does not support `inherits`, a repository cannot inherit a\nshared `hooks.json` file directly."
         }
       ],
-      "limits": "Per-level discovery rests on the general customization-root rule plus GetJSONHookPaths joining hooks.json onto every aggregated root; the root list was not enumerated at runtime. hooks.json is taken to be plain JSON, without comments or trailing commas: jsonhook.ParseHooks was not seen calling hujson.Standardize, as the MCP loader does (AG-11), but its path was not traced to json.Unmarshal. Whether it drops a leading BOM is unknown.",
+      "limits": "Per-level discovery rests on the general customization-root rule plus GetJSONHookPaths joining hooks.json onto each aggregated root; the root list was not enumerated at runtime. GetJSONHookPaths skips a root whose entry has a field that 1.6.7 added; which roots carry it was not traced, and the guide still places hooks.json in the customization root while saying a repository cannot inherit one. hooks.json is taken to be plain JSON, without comments or trailing commas: jsonhook.ParseHooks was not seen calling hujson.Standardize, as the MCP loader does (AG-11), but its path was not traced to json.Unmarshal. Whether it drops a leading BOM is unknown.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-13",
@@ -512,7 +522,7 @@
         },
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "embedded hooks reference doc in rodata (file offset 0x5904af4)",
+          "locator": "embedded hooks reference doc in rodata (file offset 0x5a12421)",
           "quote": "Multiple named hooks (e.g., from different plugins or configs)"
         },
         {
@@ -523,7 +533,7 @@
       ],
       "limits": "What upstream does with a flat handler under a tool event or a group under a non-tool event was not established (likely a parse error). The page says only that a `matcher` field under SessionStart, PreInvocation, PostInvocation or Stop is ignored.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-14",
@@ -568,13 +578,13 @@
         {
           "artifact": "agy-darwin-arm64",
           "view": "descriptor",
-          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x5719755), message PostToolHookArgs, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
+          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x580611c), message PostToolHookArgs, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
           "quote": "error = 3 type=9  json=error"
         }
       ],
       "limits": "The documented `error` field implies it; core.runPostToolHooks was not traced for every failure path (denied or cancelled calls). The changelog notes a fix that stopped PostToolUse firing on non-tool steps.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-16",
@@ -584,26 +594,26 @@
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "hookspec.CompileToolMatcher @0x1019d7ff0; instruction 0x1019d8020 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (len==1 && byte=='*' -> nil matcher = match all; len==0 also -> nil at 0x1019d8010)",
-          "quote": "1019d8020: cmp\tw3, #0x2a"
+          "locator": "hookspec.CompileToolMatcher @0x1019ec3d0; instruction 0x1019ec400 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (len==1 && byte=='*' -> nil matcher = match all; len==0 also -> nil at 0x1019ec3f0)",
+          "quote": "1019ec400: cmp\tw3, #0x2a"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "hookspec.CompileToolMatcher @0x1019d7ff0; instruction 0x1019d8048 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (regexp/syntax.parse with flags 0xd4 = Go's Perl syntax)",
-          "quote": "1019d8048: mov\tx2, #0xd4"
+          "locator": "hookspec.CompileToolMatcher @0x1019ec3d0; instruction 0x1019ec428 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (regexp/syntax.parse with flags 0xd4 = Go's Perl syntax)",
+          "quote": "1019ec428: mov\tx2, #0xd4"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "hookspec.CompileToolMatcher @0x1019d7ff0; instruction 0x1019d8128 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (the parsed regexp is re-wrapped as \\A(?: ... )\\z and compiled: full-string match)",
-          "quote": "1019d8128: add\tx1, x1, #0xae6 ; 0x105182ae6 \\\\A(?:"
+          "locator": "hookspec.CompileToolMatcher @0x1019ec3d0; instruction 0x1019ec508 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (the parsed regexp is re-wrapped as \\A(?: ... )\\z and compiled: full-string match)",
+          "quote": "1019ec508: add\tx1, x1, #0xdb6 ; 0x105265db6 \\\\A(?:"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "jsonhook.MatchesToolName @0x1019e2910; instruction 0x1019e2a40 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (an invalid regex is logged and the group does not match)",
-          "quote": "1019e2a40: add\tx6, x6, #0xbc1 ; 0x105359bc1 Invalid matcher regex %q: %vEXECUTOR"
+          "locator": "jsonhook.MatchesToolName @0x1019f7130; instruction 0x1019f7260 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (an invalid regex is logged and the group does not match)",
+          "quote": "1019f7260: add\tx6, x6, #0x237 ; 0x10543e237 Invalid matcher regex %q: %vEXECUTOR"
         },
         {
           "artifact": "antigravity-docs-hooks",
@@ -612,13 +622,13 @@
         },
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "embedded hooks reference doc in rodata (file offset 0x5905682), which contradicts the code and the web doc",
+          "locator": "embedded hooks reference doc in rodata (file offset 0x5a132c1), which contradicts the code and the web doc",
           "quote": "*   `\"matcher\": \"run_command\\|view_file\"`: Matches either tool."
         }
       ],
       "limits": "The embedded doc example using `\\|` is wrong relative to the code. The syntax beyond what the matcher code shows is AG-55.",
       "verification": "test",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-17",
@@ -647,13 +657,13 @@
         },
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "read_file tool description in rodata (referenced from tools.(*ViewFileToolConverter).GetToolDefinition @0x10285fa10, instruction 0x10285fd0c)",
+          "locator": "read_file tool description in rodata (referenced from tools.(*ViewFileToolConverter).GetToolDefinition @0x10288c9b0, instruction 0x10288ccac)",
           "quote": "\nText file usage:\n- The lines of the file are 1-indexed"
         }
       ],
       "limits": "Whether EndLine is inclusive is not stated in the docs.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-19",
@@ -738,13 +748,13 @@
         {
           "artifact": "agy-darwin-arm64",
           "view": "descriptor",
-          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x5719755), message HookArgsCommon, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
+          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x580611c), message HookArgsCommon, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
           "quote": "artifact_directory_path = 4 type=9  json=artifactDirectoryPath opts="
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "descriptor",
-          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x5719755), message HookArgsCommon, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
+          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x580611c), message HookArgsCommon, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
           "quote": "cwd = 14 type=9  json=cwd opts="
         },
         {
@@ -760,7 +770,7 @@
       ],
       "limits": "",
       "verification": "test",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-23",
@@ -770,7 +780,7 @@
         {
           "artifact": "agy-darwin-arm64",
           "view": "descriptor",
-          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x5719755), message PostToolHookArgs, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
+          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x580611c), message PostToolHookArgs, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
           "quote": "result = 4 type=9  json=result opts=a0a0f09801ec0e"
         },
         {
@@ -780,24 +790,24 @@
         },
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "embedded CLI changelog text in rodata, 1.5.22 entry (file offset 0x5dc7b97)",
+          "locator": "embedded CLI changelog text in rodata, 1.5.22 entry (file offset 0x5e8d81c)",
           "quote": "Fixed custom `hooks.json` command hooks omitting `rootConversationId` (including inside subagents) and `PostToolUse result` fields from their JSON input payloads."
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "core/posttoolhooks.NewProviderHook.func1 @0x102759280; instruction 0x1027594e0 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (builds PostToolHookArgs, including result from the tool output, then calls hookcaller.CallPostToolHook)",
-          "quote": "1027594e0: bl\t0x1019891e0 ; customization/hooks/hookcaller/hookcaller.CallPostToolHook"
+          "locator": "core/posttoolhooks.NewProviderHook.func1 @0x102787a70; instruction 0x102787cd0 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (builds PostToolHookArgs, including result from the tool output, then calls hookcaller.CallPostToolHook)",
+          "quote": "102787cd0: bl\t0x10199d2b0 ; customization/hooks/hookcaller/hookcaller.CallPostToolHook"
         },
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "embedded hooks reference doc in rodata (file offset 0x5906f0d): stale and contradicted by the proto, web doc and changelog",
+          "locator": "embedded hooks reference doc in rodata (file offset 0x5a14b4c): stale and contradicted by the proto, web doc and changelog",
           "quote": "The hook doesn't get the original result in its input,"
         }
       ],
       "limits": "The embedded hooks doc says hooks do not get the result; the web doc, changelog and proto say they do. The 1.5.22 date comes from the embedded changelog; the web doc states no version.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-24",
@@ -807,20 +817,20 @@
         {
           "artifact": "agy-darwin-arm64",
           "view": "descriptor",
-          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x5719755), message PostInvocationHookArgs, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
+          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x580611c), message PostInvocationHookArgs, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
           "quote": "model_output = 3 type=9  json=modelOutput opts=e0c7fcfb0f01"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "descriptor",
-          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x5719755), message PostInvocationHookArgs, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
+          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x580611c), message PostInvocationHookArgs, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
           "quote": "model_thinking = 4 type=9  json=modelThinking opts=e0c7fcfb0f01"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "jsonhook.marshalHookArgs @0x1019e10a0; instruction 0x1019e1668 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (unless the Caller's useFullHookInterface flag is set, every internal-marked JSON name is deleted from the flattened payload)",
-          "quote": "1019e1668: bl\t0x101571b90 ; utils/utils.GetInternalFieldsJSONNames"
+          "locator": "jsonhook.marshalHookArgs @0x1019f58b0; instruction 0x1019f5e84 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (unless the Caller's useFullHookInterface flag is set, every internal-marked JSON name is deleted from the flattened payload)",
+          "quote": "1019f5e84: bl\t0x10157b790 ; utils/utils.GetInternalFieldsJSONNames"
         },
         {
           "artifact": "antigravity-docs-hooks",
@@ -835,7 +845,7 @@
       ],
       "limits": "components.(*JSONHookLoader).Load @0x102a7b494 builds the Caller with no options, so useFullHookInterface is false; the option name that enables it was not decoded.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-25",
@@ -845,13 +855,13 @@
         {
           "artifact": "agy-darwin-arm64",
           "view": "descriptor",
-          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x5719755), message StopHookArgs, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
+          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x580611c), message StopHookArgs, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
           "quote": "final_model_output = 5 type=9  json=finalModelOutput opts=e0c7fcfb0f01"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "descriptor",
-          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x5719755), message StopHookArgs, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
+          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x580611c), message StopHookArgs, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
           "quote": "continuation_active = 6 type=8  json=continuationActive opts="
         },
         {
@@ -867,13 +877,13 @@
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "jsonhook.marshalHookArgs @0x1019e10a0; instruction 0x1019e1668 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
-          "quote": "1019e1668: bl\t0x101571b90 ; utils/utils.GetInternalFieldsJSONNames"
+          "locator": "jsonhook.marshalHookArgs @0x1019f58b0; instruction 0x1019f5e84 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
+          "quote": "1019f5e84: bl\t0x10157b790 ; utils/utils.GetInternalFieldsJSONNames"
         }
       ],
       "limits": "Same internal-field mechanism as AG-24.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-26",
@@ -883,14 +893,14 @@
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "jsonhook.marshalHookArgs @0x1019e10a0; instruction 0x1019e1158 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (sets MarshalOptions byte at offset 0x1b, EmitUnpopulated, to true before marshalling the common args; same at 0x1019e1374 for the inner args)",
-          "quote": "1019e1158: strb\tw6, [sp, #0xbb]"
+          "locator": "jsonhook.marshalHookArgs @0x1019f58b0; instruction 0x1019f5968 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (sets MarshalOptions byte at offset 0x1b, EmitUnpopulated, to true before marshalling the common args; same at 0x1019f5b8c for the inner args)",
+          "quote": "1019f5968: strb\tw6, [sp, #0xc3]"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "jsonhook.marshalHookArgs @0x1019e10a0; instruction 0x1019e1190 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
-          "quote": "1019e1190: bl\t0x1002af000 ; google3/third_party/golang/protobuf/v2/encoding/protojson/protojson.MarshalOptions.marshal"
+          "locator": "jsonhook.marshalHookArgs @0x1019f58b0; instruction 0x1019f59a4 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
+          "quote": "1019f59a4: bl\t0x1002af2b0 ; google3/third_party/golang/protobuf/v2/encoding/protojson/protojson.MarshalOptions.marshal"
         },
         {
           "artifact": "antigravity-docs-hooks",
@@ -905,7 +915,7 @@
       ],
       "limits": "The byte offset of EmitUnpopulated in MarshalOptions was inferred from the struct layout, not observed at runtime.",
       "verification": "test",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-27",
@@ -915,14 +925,14 @@
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "jsonhook.(*LocalCommandRunner).Run @0x1019db0c0; instruction 0x1019db2a4 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
-          "quote": "1019db2a4: add\tx0, x0, #0xc6c ; 0x105372c6c command failed: %w, stderr: %sfailed to parse hooks.json"
+          "locator": "jsonhook.(*LocalCommandRunner).Run @0x1019ef8c0; instruction 0x1019efaa4 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
+          "quote": "1019efaa4: add\tx0, x0, #0x5e2 ; 0x1054575e2 command failed: %w, stderr: %sfailed to parse hooks.json"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "jsonhook.executeCommandModeHook @0x1019da640; instruction 0x1019da758 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (stdout is TrimSpace'd; empty means no result)",
-          "quote": "1019da758: bl\t0x10012ed10 ; bytes.TrimSpace"
+          "locator": "jsonhook.executeCommandModeHook @0x1019eee40; instruction 0x1019eef58 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (stdout is TrimSpace'd; empty means no result)",
+          "quote": "1019eef58: bl\t0x10012ed10 ; bytes.TrimSpace"
         },
         {
           "artifact": "agy-darwin-arm64",
@@ -942,7 +952,7 @@
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-28",
@@ -967,18 +977,18 @@
         {
           "artifact": "agy-darwin-arm64",
           "view": "descriptor",
-          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x5719755), message PreToolHookResult, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
+          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x580611c), message PreToolHookResult, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
           "quote": "decision = 4 type=9  json=decision opts=a0a0f09801f015"
         },
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "embedded CLI changelog text in rodata, 1.0.16 entry (file offset 0x5e070b6)",
+          "locator": "embedded CLI changelog text in rodata, 1.0.16 entry (file offset 0x5eccd3b)",
           "quote": "Fixed a permission manager hook error by safely handling empty decision strings returned by pre-tool hooks instead of failing with an \"unknown pre-tool hook decision\" error."
         }
       ],
       "limits": "The full decision enum was not re-derived from code; it rests on the docs plus the decision proto field.",
       "verification": "test",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-29",
@@ -988,30 +998,30 @@
         {
           "artifact": "agy-darwin-arm64",
           "view": "descriptor",
-          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x5719755), message PreToolHookResult, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
+          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x580611c), message PreToolHookResult, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
           "quote": "allow_tool = 1 type=8  json=allowTool opts=a0a0f09801f0151801"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "descriptor",
-          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x5719755), message PreToolHookResult, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
+          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x580611c), message PreToolHookResult, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
           "quote": "deny_reason = 2 type=9  json=denyReason opts=a0a0f09801ec0e1801"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "hookcaller.inspectPreToolDecisionJSON @0x101988400; instruction 0x1019885c0 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (inspects allowTool/allow_tool and denyReason/deny_reason keys in the raw JSON)",
-          "quote": "1019885c0: add\tx4, x4, #0xf74 ; 0x1051dff74 allowTool"
+          "locator": "hookcaller.inspectPreToolDecisionJSON @0x10199c4d0; instruction 0x10199c690 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (inspects allowTool/allow_tool and denyReason/deny_reason keys in the raw JSON)",
+          "quote": "10199c690: add\tx4, x4, #0x432 ; 0x1052c3432 allowTool"
         },
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "embedded CLI changelog text in rodata, 1.5.30 entry (file offset 0x5db8bfa)",
+          "locator": "embedded CLI changelog text in rodata, 1.5.30 entry (file offset 0x5e7e87f)",
           "quote": "while keeping explicit legacy deny fields and organization-required hooks fail-closed."
         }
       ],
       "limits": "The exact predicate in inspectPreToolDecisionJSON (e.g. whether denyReason alone without allowTool denies) was not decoded.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-30",
@@ -1026,36 +1036,36 @@
         {
           "artifact": "agy-darwin-arm64",
           "view": "descriptor",
-          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x5719755), message PreToolHookResult, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
+          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x580611c), message PreToolHookResult, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
           "quote": "overwrite = 3 type=11 .google.protobuf.Struct json=overwrite opts=a0a0f09801ec0e"
         },
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "rodata string (file offset 0x548fe50), the 70-byte string whose header at 0x10d826200 core.preToolHookNotices passes to fmt.Sprintf",
+          "locator": "rodata string (file offset 0x5576c57), the 70-byte string whose header at 0x10d826200 core.preToolHookNotices passes to fmt.Sprintf",
           "quote": "A pre-tool hook changed the arguments of this tool call before it ran."
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "core.preToolHookNotices @0x1017f1b10; instruction 0x1017f1b7c (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (the 15-byte format given to fmt.Sprintf at 0x1017f1b90 with the notice above and strings.Join(changedArgKeys(...), \", \") built at 0x1017f1b44)",
-          "quote": "1017f1b7c: add\tx0, x0, #0xa8d ; 0x105268a8d %s Changed: %s."
+          "locator": "core.preToolHookNotices @0x101805cd0; instruction 0x101805d3c (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (the 15-byte format given to fmt.Sprintf at 0x101805d50 with the notice above and strings.Join(changedArgKeys(...), \", \") built at 0x101805d04)",
+          "quote": "101805d3c: add\tx0, x0, #0x3dc ; 0x10534c3dc %s Changed: %s."
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "core.changedArgKeys @0x1017f1c30; instruction 0x1017f1f88 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (keys of the new arguments missing from the old or with unequal jsonValuesEqual values, then keys of the old missing from the new, sorted)",
-          "quote": "1017f1f88: bl\t0x1001556f0 ; sort.Strings"
+          "locator": "core.changedArgKeys @0x101805df0; instruction 0x101806148 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (keys of the new arguments missing from the old or with unequal jsonValuesEqual values, then keys of the old missing from the new, sorted)",
+          "quote": "101806148: bl\t0x100155990 ; sort.Strings"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "core.(*toolRunner).completeWithOptions @0x1017f26d0; instruction 0x1017f2984 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (after runPostToolHooks (0x1017f2808), the notices joined with \"\\n\" (0x1017f2948) are formatted with fmt.Sprintf at 0x1017f2998 ahead of the outcome's first string field and stored back at 0x1017f29bc)",
-          "quote": "1017f2984: add\tx0, x0, #0x8c8 ; 0x1051858c8 %s\\n\\n%s"
+          "locator": "core.(*toolRunner).completeWithOptions @0x101806890; instruction 0x101806b44 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (after runPostToolHooks (0x1018069c8), the notices joined with \"\\n\" (0x101806b08) are formatted with fmt.Sprintf at 0x101806b58 ahead of the outcome's first string field and stored back at 0x101806b7c)",
+          "quote": "101806b44: add\tx0, x0, #0xbd9 ; 0x105268bd9 %s\\n\\n%s"
         }
       ],
       "limits": "Behaviour of overwrite alongside a deny is not documented. completeWithOptions skips the notices on a flag (byte +0x50 of a structure reached from its first argument) that was not identified, so whether the notice is added to a failed tool's result was not established.",
       "verification": "test",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-31",
@@ -1070,13 +1080,13 @@
         {
           "artifact": "agy-darwin-arm64",
           "view": "descriptor",
-          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x5719755), message PostToolHookResult, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
+          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x580611c), message PostToolHookResult, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
           "quote": "overwrite_result = 1 type=9  json=overwriteResult opts=a0a0f09801ec0e"
         }
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-32",
@@ -1101,13 +1111,13 @@
         {
           "artifact": "agy-darwin-arm64",
           "view": "descriptor",
-          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x5719755), message StopHookResult, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
+          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x580611c), message StopHookResult, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
           "quote": "decision = 1 type=9  json=decision opts=a0a0f09801f015"
         }
       ],
-      "limits": "The page and the binary disagree on `block`: agy 1.6.4 holds a Stop schema string enumerating stop, continue and block (\"'continue' or 'block' to continue execution\", captured in tests/fixtures/upstream/antigravity/hook-output-schema-strings.txt), but its snake_case JSON names and allow/deny-only PreToolUse sibling suggest it describes prompt-hook model output, and how native command hooks treat `block`, an unknown value or an omitted decision (which the page marks required) was not re-derived from code. For the continuation cap, see X-29@antigravity.",
+      "limits": "The page and the binary disagree on `block`: agy 1.6.7 holds a Stop schema string enumerating stop, continue and block (\"'continue' or 'block' to continue execution\", captured in tests/fixtures/upstream/antigravity/hook-output-schema-strings.txt), but its snake_case JSON names and allow/deny-only PreToolUse sibling suggest it describes prompt-hook model output, and how native command hooks treat `block`, an unknown value or an omitted decision (which the page marks required) was not re-derived from code. For the continuation cap, see X-29@antigravity.",
       "verification": "test",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-33",
@@ -1117,25 +1127,25 @@
         {
           "artifact": "agy-darwin-arm64",
           "view": "descriptor",
-          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x5719755), message HookInjectedStep, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
+          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x580611c), message HookInjectedStep, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
           "quote": "user_message = 2 type=9  json=userMessage opts=a0a0f09801ec0e"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "descriptor",
-          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x5719755), message HookInjectedStep, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
+          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x580611c), message HookInjectedStep, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
           "quote": "ephemeral_message = 3 type=9  json=ephemeralMessage opts=a0a0f09801ec0e1801"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "descriptor",
-          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x5719755), message HookInjectedStep, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
+          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x580611c), message HookInjectedStep, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
           "quote": "system_message = 4 type=11 .exa.hooks_pb.HookSystemMessage json=systemMessage opts="
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "descriptor",
-          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x5719755), message HookErrorMessage, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
+          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x580611c), message HookErrorMessage, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
           "quote": "model_message = 1 type=9  json=modelMessage opts=a0a0f09801ec0ee0c7fcfb0f01"
         },
         {
@@ -1146,37 +1156,37 @@
         {
           "artifact": "agy-darwin-arm64",
           "view": "descriptor",
-          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x5719755), message HookInjectedStep, decoded by hand from the descriptor bytes (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
+          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x580611c), message HookInjectedStep, decoded by hand from the descriptor bytes (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
           "quote": "hook_user_message = 7 type=11 .exa.hooks_pb.HookUserMessage json=hookUserMessage opts=e0c7fcfb0f01"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "descriptor",
-          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x5719755), message HookUserMessage, decoded by hand from the descriptor bytes (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
+          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x580611c), message HookUserMessage, decoded by hand from the descriptor bytes (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
           "quote": "content = 1 type=9  json=content opts=a0a0f09801ec0e"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "hooks.BuildInjectedSteps @0x1019d3360; instruction 0x1019d3c4c (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (the oneof wrapper's itab is compared with that of *HookInjectedStep_HookUserMessage (0x10faea940, at 0x1019d3bf4) before this call; *HookInjectedStep_UserMessage (0x10faea9a0) leads to the same builder at 0x1019d3dbc)",
-          "quote": "1019d3c4c: bl\t0x1019d45b0 ; google3/third_party/jetski/cortex/customization/hooks/hooks.buildUserMessageStep"
+          "locator": "hooks.BuildInjectedSteps @0x1019e7740; instruction 0x1019e802c (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (the oneof wrapper's itab is compared with that of *HookInjectedStep_HookUserMessage (0x10fbaac70, at 0x1019e7fd4) before this call; *HookInjectedStep_UserMessage (0x10fbaacd0) leads to the same builder at 0x1019e819c)",
+          "quote": "1019e802c: bl\t0x1019e8990 ; google3/third_party/jetski/cortex/customization/hooks/hooks.buildUserMessageStep"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "hooks.BuildInjectedSteps @0x1019d3360; instruction 0x1019d3854 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (reached when the itab is that of *HookInjectedStep_HookEphemeralMessage (0x10faea920, at 0x1019d3788); EphemeralMessage and SystemMessage reach the same builder at 0x1019d3638 and 0x1019d3704, ToolCall reaches buildToolCallStep at 0x1019d3d0c, Checkpoint buildCheckpointStep at 0x1019d39a8)",
-          "quote": "1019d3854: bl\t0x1019d4820 ; google3/third_party/jetski/cortex/customization/hooks/hooks.buildSystemMessageStep"
+          "locator": "hooks.BuildInjectedSteps @0x1019e7740; instruction 0x1019e7c34 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (reached when the itab is that of *HookInjectedStep_HookEphemeralMessage (0x10fbaac50, at 0x1019e7b68); EphemeralMessage and SystemMessage reach the same builder at 0x1019e7a18 and 0x1019e7ae4, ToolCall reaches buildToolCallStep at 0x1019e80ec, Checkpoint buildCheckpointStep at 0x1019e7d88)",
+          "quote": "1019e7c34: bl\t0x1019e8c00 ; google3/third_party/jetski/cortex/customization/hooks/hooks.buildSystemMessageStep"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "hooks.BuildInjectedSteps @0x1019d3360; instruction 0x1019d3fa8 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (the default of the type switch, also taken for a nil step (0x1019d357c); the error is returned with no steps)",
-          "quote": "1019d3fa8: add\tx1, x1, #0xf64 ; 0x105377f64 unknown injected step type: %T"
+          "locator": "hooks.BuildInjectedSteps @0x1019e7740; instruction 0x1019e8388 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (the default of the type switch, also taken for a nil step (0x1019e795c); the error is returned with no steps)",
+          "quote": "1019e8388: add\tx1, x1, #0x8da ; 0x10545c8da unknown injected step type: %T"
         }
       ],
       "limits": "Pre/PostInvocation injectSteps are AG-51. The variant-to-builder mapping is read from the type switch's itab comparisons; what each builder's step does in the conversation, and how the caller reports the error, were not traced.",
       "verification": "test",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-34",
@@ -1186,8 +1196,8 @@
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "hookspec.NormalizeAndValidateHandler @0x1019d9120; instruction 0x1019d9190 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (timeout <= 0 is replaced by 0x1e = 30; the caller later multiplies by 1e9 in jsonhook.runCommandHook)",
-          "quote": "1019d9190: orr\tx3, xzr, #0x1e"
+          "locator": "hookspec.NormalizeAndValidateHandler @0x1019ed920; instruction 0x1019ed990 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (timeout <= 0 is replaced by 0x1e = 30; the caller later multiplies by 1e9 in jsonhook.runCommandHook)",
+          "quote": "1019ed990: orr\tx3, xzr, #0x1e"
         },
         {
           "artifact": "antigravity-docs-hooks",
@@ -1197,7 +1207,7 @@
       ],
       "limits": "",
       "verification": "test",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-35",
@@ -1206,31 +1216,31 @@
       "evidence": [
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "embedded hooks reference doc in rodata (file offset 0x5905921)",
+          "locator": "embedded hooks reference doc in rodata (file offset 0x5a13560)",
           "quote": "    The working directory is set to the directory containing `hooks.json`."
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "jsonhook.runCommandHook @0x1019da820; instruction 0x1019dab04 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (env map gets ANTIGRAVITY_CONVERSATION_ID; PLUGIN_ROOT/PLUGIN_DATA follow at 0x1019dab68/0x1019dabcc when set)",
-          "quote": "1019dab04: add\tx2, x2, #0xba ; 0x10534b0ba ANTIGRAVITY_CONVERSATION_IDwrite trusted CLI grant: %wco"
+          "locator": "jsonhook.runCommandHook @0x1019ef020; instruction 0x1019ef304 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (env map gets ANTIGRAVITY_CONVERSATION_ID; PLUGIN_ROOT/PLUGIN_DATA follow at 0x1019ef368/0x1019ef3cc when set)",
+          "quote": "1019ef304: add\tx2, x2, #0x6f5 ; 0x10542f6f5 ANTIGRAVITY_CONVERSATION_IDwrite trusted CLI grant: %wco"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "jsonhook.runCommandHook @0x1019da820; instruction 0x1019dab68 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
-          "quote": "1019dab68: add\tx2, x2, #0x37f ; 0x1051fd37f PLUGIN_ROOTPLUGIN_DATA%s (%s, %s)"
+          "locator": "jsonhook.runCommandHook @0x1019ef020; instruction 0x1019ef368 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
+          "quote": "1019ef368: add\tx2, x2, #0x8d2 ; 0x1052e08d2 PLUGIN_ROOTPLUGIN_DATA%s (%s, %s)"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "hookexec.newShellCommand @0x101987e40; instruction 0x101987e78 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (exec.CommandContext(ctx, \"sh\", \"-c\", cmd))",
-          "quote": "101987e78: add\tx2, x2, #0x1ce ; 0x1051611ce sh-b-d-H-L-p-P-Q-r-u-v-x-z"
+          "locator": "hookexec.newShellCommand @0x10199bf10; instruction 0x10199bf48 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (exec.CommandContext(ctx, \"sh\", \"-c\", cmd))",
+          "quote": "10199bf48: add\tx2, x2, #0x42e ; 0x10524442e sh-b-d-H-L-p-P-Q-r-u-v-x-z"
         }
       ],
       "limits": "Keys added by callers outside jsonhook were not enumerated.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-36",
@@ -1259,7 +1269,7 @@
         },
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "built-in prompt text in rodata, delegation-mode plan artifacts (file offset 0x5533192)",
+          "locator": "built-in prompt text in rodata, delegation-mode plan artifacts (file offset 0x561caba)",
           "quote": "If you plan to write an `implementation_plan.md` before delegating"
         },
         {
@@ -1269,13 +1279,13 @@
         },
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "embedded CLI changelog text in rodata, 1.2.10 entry (file offset 0x5df104c)",
+          "locator": "embedded CLI changelog text in rodata, 1.2.10 entry (file offset 0x5eb6cd1)",
           "quote": "left `.metadata.json` files in the worktree"
         }
       ],
       "limits": "No doc gives the exact file layout inside brain/<id>/.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-37",
@@ -1299,7 +1309,7 @@
       "evidence": [
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "embedded CLI changelog text in rodata, 1.5.25 entry (file offset 0x5dc41cc)",
+          "locator": "embedded CLI changelog text in rodata, 1.5.25 entry (file offset 0x5e89e51)",
           "quote": "in-progress `[/]` task markers rendering as literal text instead of checkboxes"
         },
         {
@@ -1315,7 +1325,7 @@
       ],
       "limits": "No primary source defines an objective or completion rule for the markdown artifacts.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-39",
@@ -1324,7 +1334,7 @@
       "evidence": [
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x5719755), message HookArgsCommon, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
+          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x580611c), message HookArgsCommon, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
           "quote": "conversation_id"
         },
         {
@@ -1335,7 +1345,7 @@
       ],
       "limits": "Goal elapsed time cannot be read from files.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-40",
@@ -1345,14 +1355,14 @@
         {
           "artifact": "agy-darwin-arm64",
           "view": "descriptor",
-          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x5719755), message PostToolHookArgs, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
+          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x580611c), message PostToolHookArgs, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
           "quote": "result = 4 type=9  json=result opts=a0a0f09801ec0e"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "core/posttoolhooks.NewProviderHook.func1 @0x102759280; instruction 0x1027594e0 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
-          "quote": "1027594e0: bl\t0x1019891e0 ; customization/hooks/hookcaller/hookcaller.CallPostToolHook"
+          "locator": "core/posttoolhooks.NewProviderHook.func1 @0x102787a70; instruction 0x102787cd0 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
+          "quote": "102787cd0: bl\t0x10199d2b0 ; customization/hooks/hookcaller/hookcaller.CallPostToolHook"
         },
         {
           "artifact": "antigravity-docs-hooks",
@@ -1361,13 +1371,13 @@
         },
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "embedded CLI changelog text in rodata, 1.5.22 entry (file offset 0x5dc7b97)",
+          "locator": "embedded CLI changelog text in rodata, 1.5.22 entry (file offset 0x5e8d81c)",
           "quote": "Fixed custom `hooks.json` command hooks omitting `rootConversationId` (including inside subagents) and `PostToolUse result` fields from their JSON input payloads."
         }
       ],
-      "limits": "The embedded changelog places this at 1.5.22, so it applies to 1.6.4. The embedded hooks doc says hooks do not get the original result, which the changelog contradicts. The review did not trace the exact source of ctx.Result.Output for every tool type.",
+      "limits": "The embedded changelog places this at 1.5.22, so it applies to 1.6.7. The embedded hooks doc says hooks do not get the original result, which the changelog contradicts. The review did not trace the exact source of ctx.Result.Output for every tool type.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-41",
@@ -1377,25 +1387,25 @@
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "jsonhook.marshalHookArgs @0x1019e10a0; instruction 0x1019e10c8 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (if useFullHookInterface is false, ScrubInternalFields runs on the common args)",
-          "quote": "1019e10c8: tbnz\tw1, #0x0, 0x1019e10dc"
+          "locator": "jsonhook.marshalHookArgs @0x1019f58b0; instruction 0x1019f58d8 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (if useFullHookInterface is false, ScrubInternalFields runs on the common args)",
+          "quote": "1019f58d8: tbnz\tw1, #0x0, 0x1019f58ec"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "jsonhook.marshalHookArgs @0x1019e10a0; instruction 0x1019e1668 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (then each internal JSON name is deleted from the flattened map by mapdelete_faststr at 0x1019e1758)",
-          "quote": "1019e1668: bl\t0x101571b90 ; utils/utils.GetInternalFieldsJSONNames"
+          "locator": "jsonhook.marshalHookArgs @0x1019f58b0; instruction 0x1019f5e84 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (then each internal JSON name is deleted from the flattened map by mapdelete_faststr at 0x1019f5f74)",
+          "quote": "1019f5e84: bl\t0x10157b790 ; utils/utils.GetInternalFieldsJSONNames"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "descriptor",
-          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x5719755), message StopHookArgs, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
+          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x580611c), message StopHookArgs, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
           "quote": "final_model_output = 5 type=9  json=finalModelOutput opts=e0c7fcfb0f01"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "descriptor",
-          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x5719755), message PostInvocationHookArgs, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
+          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x580611c), message PostInvocationHookArgs, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
           "quote": "model_thinking = 4 type=9  json=modelThinking opts=e0c7fcfb0f01"
         },
         {
@@ -1406,7 +1416,7 @@
       ],
       "limits": "useFullHookInterface is set only through a Caller option. components.(*JSONHookLoader).Load @0x102a7b494 calls NewCallerFromHooks without options, so user, workspace and plugin hooks.json hooks get the stripped interface. Internal (Google-built) hook callers may see the full fields. Which option name enables it was not decoded.",
       "verification": "test",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-42",
@@ -1416,8 +1426,8 @@
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "customizations.(*Manager).GetJSONHookPaths @0x101a26fa0; instruction 0x101a27314 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
-          "quote": "101a27314: add\tx7, x7, #0x36a ; 0x1051e136a hooks.json"
+          "locator": "customizations.(*Manager).GetJSONHookPaths @0x101a3ba40; instruction 0x101a3bdc4 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
+          "quote": "101a3bdc4: add\tx7, x7, #0x845 ; 0x1052c4845 hooks.json"
         },
         {
           "artifact": "antigravity-docs-customization-discovery",
@@ -1437,7 +1447,7 @@
       ],
       "limits": "GetJSONHookPaths joins hooks.json onto aggregated customization roots, then appends plugin hook dirs (pluginHookSources, explicitPluginHookDirs). Plugin files declaring the Agent Plugins schema are routed elsewhere (declaresAgentPluginsSchema). The review did not enumerate the aggregated roots at runtime, so the per-parent .agents/hooks.json behaviour is inferred from that call plus the general discovery docs. The hooks page itself names only the project-root file.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-43",
@@ -1447,35 +1457,35 @@
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "jsonhook.NewCallerFromHooks @0x1019ddf20; instruction 0x1019de028 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (slices.Sorted over maps.Keys of map[string]JSONHookSpec)",
-          "quote": "1019de028: bl\t0x1004d33a0 ; slices.Sorted[go.shape.string]"
+          "locator": "jsonhook.NewCallerFromHooks @0x1019f2730; instruction 0x1019f2838 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (slices.Sorted over maps.Keys of map[string]JSONHookSpec)",
+          "quote": "1019f2838: bl\t0x1004d45e0 ; slices.Sorted[go.shape.string]"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "jsonhook.NewCallerFromHooks @0x1019ddf20; instruction 0x1019de000 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
-          "quote": "1019de000: add\tx0, x0, #0x950 ; 0x1019e9950 maps.Keys[go.shape.map[string]customization/hooks/jsonhook/jsonhoo"
+          "locator": "jsonhook.NewCallerFromHooks @0x1019f2730; instruction 0x1019f2810 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
+          "quote": "1019f2810: add\tx0, x0, #0x170 ; 0x1019fe170 maps.Keys[go.shape.map[string]customization/hooks/jsonhook/jsonhoo"
         },
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "embedded hooks reference doc in rodata (file offset 0x5904b37)",
+          "locator": "embedded hooks reference doc in rodata (file offset 0x5a12464)",
           "quote": "for the same event type are merged and executed sequentially."
         },
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "embedded hooks reference doc in rodata (file offset 0x5908fd0)",
+          "locator": "embedded hooks reference doc in rodata (file offset 0x5a16c0f)",
           "quote": "Hooks run synchronously and block the agent loop (no async execution)."
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "customizations.(*Manager).GetJSONHookPaths @0x101a26fa0; instruction 0x101a27338 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
-          "quote": "101a27338: bl\t0x100b80970 ; google3/third_party/oneharness/internal/fs/fs.Path.Join"
+          "locator": "customizations.(*Manager).GetJSONHookPaths @0x101a3ba40; instruction 0x101a3bde8 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
+          "quote": "101a3bde8: bl\t0x100b836c0 ; google3/third_party/oneharness/internal/fs/fs.Path.Join"
         }
       ],
       "limits": "File discovery order does not decide execution order: hooks are keyed by name in a map and then sorted. The review did not establish what happens when two files define the same hook name (overwrite vs keep-first), nor whether a PreToolUse deny short-circuits later handlers.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-44",
@@ -1485,24 +1495,24 @@
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "jsonhook.runCommandHook @0x1019da820; instruction 0x1019dab04 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
-          "quote": "1019dab04: add\tx2, x2, #0xba ; 0x10534b0ba ANTIGRAVITY_CONVERSATION_IDwrite trusted CLI grant: %wco"
+          "locator": "jsonhook.runCommandHook @0x1019ef020; instruction 0x1019ef304 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
+          "quote": "1019ef304: add\tx2, x2, #0x6f5 ; 0x10542f6f5 ANTIGRAVITY_CONVERSATION_IDwrite trusted CLI grant: %wco"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "jsonhook.runCommandHook @0x1019da820; instruction 0x1019dabcc (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
-          "quote": "1019dabcc: add\tx2, x2, #0x38a ; 0x1051fd38a PLUGIN_DATA%s (%s, %s)"
+          "locator": "jsonhook.runCommandHook @0x1019ef020; instruction 0x1019ef3cc (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
+          "quote": "1019ef3cc: add\tx2, x2, #0x8dd ; 0x1052e08dd PLUGIN_DATA%s (%s, %s)"
         },
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "embedded CLI changelog text in rodata, 1.5.3 entry (file offset 0x5ddbe02)",
+          "locator": "embedded CLI changelog text in rodata, 1.5.3 entry (file offset 0x5ea1a87)",
           "quote": "Added the `PLUGIN_ROOT` and `PLUGIN_DATA` environment variables to hook commands that come from a plugin"
         }
       ],
       "limits": "The value is presumably the conversation id (the map key is set from the hook context); The review did not decode the value source. PLUGIN_DATA is set only for installed plugins. No other env keys are added in runCommandHook. hookexec.buildEnv merges this map over the inherited process env.",
       "verification": "test",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-45",
@@ -1512,25 +1522,25 @@
         {
           "artifact": "agy-darwin-arm64",
           "view": "descriptor",
-          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x5719755), message PreToolHookArgs, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
+          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x580611c), message PreToolHookArgs, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
           "quote": "invoked_by = 3 type=9  json=invokedBy opts=a0a0f09801f015"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "descriptor",
-          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x5719755), message PostToolHookArgs, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
+          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x580611c), message PostToolHookArgs, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
           "quote": "invoked_by = 5 type=9  json=invokedBy opts=a0a0f09801f015"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "descriptor",
-          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x5719755), message PreToolHookArgs/PostToolHookArgs (synthetic oneof = proto3 optional), decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
+          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x580611c), message PreToolHookArgs/PostToolHookArgs (synthetic oneof = proto3 optional), decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
           "quote": "oneof _invoked_by"
         }
       ],
       "limits": "The field exists and is not marked internal, so user hooks can receive it. The web hooks page does not document it, and The review did not determine what values it takes (e.g. subagent or workflow caller) or when it is set.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-46",
@@ -1544,7 +1554,7 @@
         },
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "embedded CLI changelog text in rodata, 1.5.7 entry (file offset 0x5dd8994)",
+          "locator": "embedded CLI changelog text in rodata, 1.5.7 entry (file offset 0x5e9e619)",
           "quote": "Fixed a `PreToolUse` hook returning `auto_approve`, or a wildcard `command(*)` allow rule, bypassing an organization's admin-enforced review"
         },
         {
@@ -1555,34 +1565,34 @@
       ],
       "limits": "Docs and changelog. The review did not decode the decision-validation table in code. Pi has no default prompting policy for tools, so mapping auto_approve to allow (no-op) is the closest equivalent.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-47",
-      "claim": "agy 1.6.4 supports `type: \"prompt\"` hook handlers with `prompt` and optional `model` (inherit | flash | pro | flash_lite). They are not allowed on PostToolUse. The public hooks page says only \"command\" is supported.",
+      "claim": "agy 1.6.7 supports `type: \"prompt\"` hook handlers with `prompt` and optional `model` (inherit | flash | pro | flash_lite). They are not allowed on PostToolUse. The public hooks page says only \"command\" is supported.",
       "status": "partial",
       "evidence": [
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "hookspec.NormalizeAndValidateHandler @0x1019d9120; instruction 0x1019d92b4 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
-          "quote": "1019d92b4: add\tx0, x0, #0xf9a ; 0x1054a7f9a unsupported model: %q, must be one of 'inherit', 'flash', 'pro', 'flash_lite'age"
+          "locator": "hookspec.NormalizeAndValidateHandler @0x1019ed920; instruction 0x1019edab4 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
+          "quote": "1019edab4: add\tx0, x0, #0x1e9 ; 0x10558f1e9 unsupported model: %q, must be one of 'inherit', 'flash', 'pro', 'flash_lite'age"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "hookspec.NormalizeAndValidateHandler @0x1019d9120; instruction 0x1019d9268 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
-          "quote": "1019d9268: add\tx3, x3, #0x7d ; 0x1054b907d prompt hooks are not supported for the PostToolUse event; use a command hook ins"
+          "locator": "hookspec.NormalizeAndValidateHandler @0x1019ed920; instruction 0x1019eda68 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
+          "quote": "1019eda68: add\tx3, x3, #0x874 ; 0x1055a0874 prompt hooks are not supported for the PostToolUse event; use a command hook ins"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "hookspec.NormalizeAndValidateHandler @0x1019d9120; instruction 0x1019d9328 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
-          "quote": "1019d9328: add\tx3, x3, #0x70c ; 0x10539970c prompt hook must specify 'prompt'"
+          "locator": "hookspec.NormalizeAndValidateHandler @0x1019ed920; instruction 0x1019edb28 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
+          "quote": "1019edb28: add\tx3, x3, #0x3ba ; 0x10547e3ba prompt hook must specify 'prompt'"
         },
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "function symbol, entry 0x1019db870 size 0x1250",
+          "locator": "function symbol, entry 0x1019f0070 size 0x1250",
           "quote": "customization/hooks/jsonhook/jsonhook.executePromptModeHook"
         },
         {
@@ -1593,7 +1603,7 @@
       ],
       "limits": "Validation and an execution path exist in the binary. The public docs disagree, and the review did not trace whether a feature flag gates prompt hooks for user hooks.json. The prompt hook's output contract (what the model must return) was not decoded beyond the hookInjectedStepResponse JSON schema types.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-48",
@@ -1623,18 +1633,18 @@
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "customizations.(*Manager).GetJSONHookPaths @0x101a26fa0; instruction 0x101a27564 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (plugin hooks.json files that declare the Agent Plugins $schema are separated from native ones)",
-          "quote": "101a27564: bl\t0x101a27b80 ; customizations/customizations.declaresAgentPluginsSchema"
+          "locator": "customizations.(*Manager).GetJSONHookPaths @0x101a3ba40; instruction 0x101a3c00c (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (plugin hooks.json files that declare the Agent Plugins $schema are separated from native ones)",
+          "quote": "101a3c00c: bl\t0x101a3c8d0 ; customizations/customizations.declaresAgentPluginsSchema"
         },
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "embedded CLI changelog text in rodata, 1.6.2 entry (file offset 0x5da98c3)",
+          "locator": "embedded CLI changelog text in rodata, 1.6.2 entry (file offset 0x5e6f548)",
           "quote": "Improved `/hooks` to list hooks from Agent Plugins 1.1 plugins, marked read-only."
         }
       ],
       "limits": "The docs name only Antigravity App for 1.1.0 (1.0.0 names App and CLI). The CLI binary contains GetAgentPluginsHooksFiles @0x101a27e50, gated by an agentPluginsSpec1Point1Enabled check, so CLI support depends on that flag (not resolved); since 1.6.2 the CLI's /hooks list also shows these hooks, read-only, through the same call. Files that declare this $schema use the snake_case protocol; a native hooks.json parser would treat '$schema' and 'hooks' as hook names, the bug the agy changelog records for its own plugin list.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-49",
@@ -1644,14 +1654,14 @@
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "jsonhook.marshalHookArgs @0x1019e10a0; instruction 0x1019e1158 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (MarshalOptions.EmitUnpopulated byte set before marshal of common args)",
-          "quote": "1019e1158: strb\tw6, [sp, #0xbb]"
+          "locator": "jsonhook.marshalHookArgs @0x1019f58b0; instruction 0x1019f5968 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (MarshalOptions.EmitUnpopulated byte set before marshal of common args)",
+          "quote": "1019f5968: strb\tw6, [sp, #0xc3]"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "jsonhook.marshalHookArgs @0x1019e10a0; instruction 0x1019e1374 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (same for inner args)",
-          "quote": "1019e1374: strb\tw6, [sp, #0xbb]"
+          "locator": "jsonhook.marshalHookArgs @0x1019f58b0; instruction 0x1019f5b8c (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (same for inner args)",
+          "quote": "1019f5b8c: strb\tw6, [sp, #0xc3]"
         },
         {
           "artifact": "antigravity-docs-hooks",
@@ -1661,7 +1671,7 @@
       ],
       "limits": "Same finding as AG-26, recorded separately for upstream behaviour. Proto3 `optional` fields (invokedBy, allowTool) are the exception. The EmitUnpopulated offset was inferred from struct layout.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-50",
@@ -1671,7 +1681,7 @@
         {
           "artifact": "agy-darwin-arm64",
           "view": "descriptor",
-          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x5719755), message HookArgsCommon, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
+          "locator": "embedded FileDescriptorProto third_party/jetski/hooks_pb/hooks.proto (file offset ~0x580611c), message HookArgsCommon, decoded by agy-tools/desc.py (opts e0c7fcfb0f01 = custom field option 535815292, the 'internal' marker)",
           "quote": "artifact_directory_path = 4 type=9  json=artifactDirectoryPath opts="
         },
         {
@@ -1692,7 +1702,7 @@
       ],
       "limits": "Docs and proto.",
       "verification": "test",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-51",
@@ -1711,7 +1721,7 @@
         },
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "embedded CLI changelog text in rodata, 1.4.11 entry (file offset 0x5ddfcfc)",
+          "locator": "embedded CLI changelog text in rodata, 1.4.11 entry (file offset 0x5ea5981)",
           "quote": "Added `terminationBehavior` to `PreInvocation` hooks: returning `\"terminate\"` stops the turn before the model is called"
         },
         {
@@ -1722,7 +1732,7 @@
       ],
       "limits": "Upstream behaviour comes from the docs and changelog. What force_continue does after a model response with no tool call (whether another model call follows) is not detailed.",
       "verification": "test",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-52",
@@ -1731,19 +1741,19 @@
       "evidence": [
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "embedded CLI changelog text in rodata, 1.5.5 entry (file offset 0x5ddab96)",
+          "locator": "embedded CLI changelog text in rodata, 1.5.5 entry (file offset 0x5ea081b)",
           "quote": "with tool names in matchers mapped to built-in tools (for example `Bash` to `run_command`)"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "jetski/cli/plugins/claude.TranslateToolMatcher @0x10435a8a0; instruction 0x10435a9a0 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
-          "quote": "10435a9a0: add\tx1, x1, #0x2bb ; 0x10516b2bb ^(?:"
+          "locator": "jetski/cli/plugins/claude.TranslateToolMatcher @0x1043d0960; instruction 0x1043d0a60 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
+          "quote": "1043d0a60: add\tx1, x1, #0x56a ; 0x10524e56a ^(?:"
         }
       ],
       "limits": "The full mapping table is in claude.map.init.0 @0x104353790 and is not quoted. Read, Write and Edit map to both legacy and current names; TodoWrite has no mapping. This documents how Antigravity itself bridges Claude names.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-53",
@@ -1783,13 +1793,13 @@
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "customizations.personalConfigDirs @0x101a05270; instruction 0x101a052cc (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (the template's \"{user}\" (0x105184104, 6 bytes, at 0x101a052ac) is replaced by go_utils.GetUsername's result (0x101a05298) with n = 1 (x6 at 0x101a052c0); an empty template or user name yields no folder)",
-          "quote": "101a052cc: bl\t0x1001376b0 ; strings.Replace"
+          "locator": "customizations.personalConfigDirs @0x101a19b70; instruction 0x101a19bcc (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (the template's \"{user}\" (0x10526740f, 6 bytes, at 0x101a19bac) is replaced by go_utils.GetUsername's result (0x101a19b98) with n = 1 (x6 at 0x101a19bc0); an empty template or user name yields no folder)",
+          "quote": "101a19bcc: bl\t0x1001377a0 ; strings.Replace"
         }
       ],
       "limits": "Docs only for manifests. The docs leave open how an inherited manifest outside an .agents/ folder resolves relative paths, whether manifests in .agent/, _agents/ and _agent/ count, how include_only and exclude name a versioned skill package, and what an invalid or cyclic manifest does. Whether hooks.json and mcp_config.json in the personal folder are read is not established. personalConfigDirs also derives an internal second folder from a resolved LDAP name, which does not apply outside Google.",
       "verification": "test",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-54",
@@ -1798,146 +1808,146 @@
       "evidence": [
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "embedded CLI changelog text in rodata, 1.6.2 entry (file offset 0x5dab42f)",
+          "locator": "embedded CLI changelog text in rodata, 1.6.2 entry (file offset 0x5e710b4)",
           "quote": "Fixed global rules files (such as `~/.gemini/config/AGENTS.md`) being loaded twice when they are symlinks to a rule already loaded from the workspace."
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "customizations.(*Manager).globalRuleSkipKeys @0x101a5f540; instruction 0x101a5f61c (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (isGlobalRulePathCanonical resolves the workspace rule's path with canonicalizePath and tests whether it lies in the config folder, a global folder or ~/.gemini; such a rule is not a skip key unless it lies in a nested workspace)",
-          "quote": "101a5f61c: bl\t0x101a5f080 ; customizations/customizations.(*Manager).isGlobalRulePathCanonical"
+          "locator": "customizations.(*Manager).globalRuleSkipKeys @0x101a74a80; instruction 0x101a74b5c (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (isGlobalRulePathCanonical resolves the workspace rule's path with canonicalizePath and tests whether it lies in the config folder, a global folder or ~/.gemini; such a rule is not a skip key unless it lies in a nested workspace)",
+          "quote": "101a74b5c: bl\t0x101a745c0 ; customizations/customizations.(*Manager).isGlobalRulePathCanonical"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "customizations.(*Manager).globalRuleSkipKeys @0x101a5f540; instruction 0x101a5f704 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (an untrusted candidate, a workspace rule, becomes a skip key only when its resolved path is confined to its own owning root; the key is MapKey(canonicalizePath(rule path)))",
-          "quote": "101a5f704: bl\t0x101a14120 ; customizations/customizations.isConfinedToAnyRootWithDepotOption"
+          "locator": "customizations.(*Manager).globalRuleSkipKeys @0x101a74a80; instruction 0x101a74c44 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (an untrusted candidate, a workspace rule, becomes a skip key only when its resolved path is confined to its own owning root; the key is MapKey(canonicalizePath(rule path)))",
+          "quote": "101a74c44: bl\t0x101a28a50 ; customizations/customizations.isConfinedToAnyRootWithDepotOption"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "customizations.(*Manager).isGlobalRulePathCanonical @0x101a5f080; instruction 0x101a5f104 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (the config folder is resolved and compared with IsRelativeTo at 0x101a5f158)",
-          "quote": "101a5f104: bl\t0x100b87d20 ; google3/third_party/oneharness/internal/fs/fs.ConfigDir"
+          "locator": "customizations.(*Manager).isGlobalRulePathCanonical @0x101a745c0; instruction 0x101a74644 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (the config folder is resolved and compared with IsRelativeTo at 0x101a74698)",
+          "quote": "101a74644: bl\t0x100b8aa70 ; google3/third_party/oneharness/internal/fs/fs.ConfigDir"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "customizations.(*Manager).getRules @0x101a5b850; instruction 0x101a5ca00 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (a workspace rule file becomes a skip candidate only when its parsed trigger is ALWAYS_ON (enum value 1); parseRuleInfo makes a file named GEMINI.md or AGENTS.md always_on)",
-          "quote": "101a5ca00: cmp\tw4, #0x1"
+          "locator": "customizations.(*Manager).getRules @0x101a70d90; instruction 0x101a71f40 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (a workspace rule file becomes a skip candidate only when its parsed trigger is ALWAYS_ON (enum value 1); parseRuleInfo makes a file named GEMINI.md or AGENTS.md always_on)",
+          "quote": "101a71f40: cmp\tw4, #0x1"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "customizations.(*Manager).readGlobalRules @0x101a5f8a0; instruction 0x101a5fcec (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (each global GEMINI.md and AGENTS.md is resolved and keyed with MapKey at 0x101a5fd00, then looked up in the skip set at 0x101a5fd58 and dropped silently on a hit)",
-          "quote": "101a5fcec: bl\t0x101a63510 ; customizations/customizations.canonicalizePath"
+          "locator": "customizations.(*Manager).readGlobalRules @0x101a74de0; instruction 0x101a7522c (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (each global GEMINI.md and AGENTS.md is resolved and keyed with MapKey at 0x101a75240, then looked up in the skip set at 0x101a75298 and dropped silently on a hit)",
+          "quote": "101a7522c: bl\t0x101a78a50 ; customizations/customizations.canonicalizePath"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "customizations.(*Manager).isGlobalRulePathCanonical @0x101a5f080; instruction 0x101a5f1ac (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (every global-folder match passes through this call; a true result returns false, not global, before the cache and plugin_data check)",
-          "quote": "101a5f1ac: bl\t0x101a502f0 ; customizations/customizations.(*Manager).isNestedWorkspaceDir"
+          "locator": "customizations.(*Manager).isGlobalRulePathCanonical @0x101a745c0; instruction 0x101a746ec (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (every global-folder match passes through this call; a true result returns false, not global, before the cache and plugin_data check)",
+          "quote": "101a746ec: bl\t0x101a65670 ; customizations/customizations.(*Manager).isNestedWorkspaceDir"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "customizations.(*Manager).isNestedWorkspaceDir @0x101a502f0; instruction 0x101a5036c (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (nestedWorkspaceRoots keeps the workspace roots that lie in the resolved config folder, ~/.gemini or a global folder; the path is then tested with IsRelativeTo against each, lexically and after resolving symlinks)",
-          "quote": "101a5036c: bl\t0x101a4fd30 ; customizations/customizations.(*Manager).nestedWorkspaceRoots"
+          "locator": "customizations.(*Manager).isNestedWorkspaceDir @0x101a65670; instruction 0x101a656ec (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (nestedWorkspaceRoots keeps the workspace roots that lie in the resolved config folder, ~/.gemini or a global folder; the path is then tested with IsRelativeTo against each, lexically and after resolving symlinks)",
+          "quote": "101a656ec: bl\t0x101a650b0 ; customizations/customizations.(*Manager).nestedWorkspaceRoots"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "customizations.(*Manager).nestedWorkspaceRoots @0x101a4fd30; instruction 0x101a501b4 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (the workspace roots are read from Manager.workspaceInfos, field +0x10 of customizations.Manager in its Go type descriptor; for each WorkspaceInfoEntry the inlined GetCustomizationRootDir (CustomizationRootDir, else Repository.RepoInfo.RootFolder, else WorkspaceFolder; 0x101a50254-0x101a5029c) and then WorkspaceFolder (0x101a501ec) go to func3, which also resolves each with resolveSymlinkCached)",
-          "quote": "101a501b4: ldp\tx0, x1, [x0, #0x10]"
+          "locator": "customizations.(*Manager).nestedWorkspaceRoots @0x101a650b0; instruction 0x101a65534 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (the workspace roots are read from Manager.workspaceInfos, field +0x10 of customizations.Manager in its Go type descriptor; for each WorkspaceInfoEntry the inlined GetCustomizationRootDir (CustomizationRootDir, else Repository.RepoInfo.RootFolder, else WorkspaceFolder; 0x101a655d4-0x101a6561c) and then WorkspaceFolder (0x101a6556c) go to func3, which also resolves each with resolveSymlinkCached)",
+          "quote": "101a65534: ldp\tx0, x1, [x0, #0x10]"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "customizations.(*Manager).nestedWorkspaceRoots.func2.1 @0x101a84fb0; instruction 0x101a85034 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (a root is nested when root.IsRelativeTo(global folder) holds: the workspace root, lexical or resolved, is the receiver (x0-x3) and the lexical global folder the argument (x4-x7); the resolved global folder is tested at 0x101a85070)",
-          "quote": "101a85034: bl\t0x100b83510 ; google3/third_party/oneharness/internal/fs/fs.Path.IsRelativeTo"
+          "locator": "customizations.(*Manager).nestedWorkspaceRoots.func2.1 @0x101a9aa10; instruction 0x101a9aa94 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (a root is nested when root.IsRelativeTo(global folder) holds: the workspace root, lexical or resolved, is the receiver (x0-x3) and the lexical global folder the argument (x4-x7); the resolved global folder is tested at 0x101a9aad0)",
+          "quote": "101a9aa94: bl\t0x100b86260 ; google3/third_party/oneharness/internal/fs/fs.Path.IsRelativeTo"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "oneharness/internal/fs.Path.IsRelativeTo @0x100b83510; instruction 0x100b83538 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (p.IsRelativeTo(base) returns the ok result of p.RelativeTo(base), which calls fs.Rel(base, p))",
-          "quote": "100b83538: bl\t0x100b833f0 ; google3/third_party/oneharness/internal/fs/fs.Path.RelativeTo"
+          "locator": "oneharness/internal/fs.Path.IsRelativeTo @0x100b86260; instruction 0x100b86288 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (p.IsRelativeTo(base) returns the ok result of p.RelativeTo(base), which calls fs.Rel(base, p))",
+          "quote": "100b86288: bl\t0x100b86140 ; google3/third_party/oneharness/internal/fs/fs.Path.RelativeTo"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "oneharness/internal/fs.Path.RelativeTo @0x100b833f0; instruction 0x100b834bc (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (ok is false only when Rel fails or the relative path is \"..\" (0x100b83454) or starts with \"../\" (0x100b83470); any other result, \".\" included, returns true)",
-          "quote": "100b834bc: orr\tx2, xzr, #0x1"
+          "locator": "oneharness/internal/fs.Path.RelativeTo @0x100b86140; instruction 0x100b8620c (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (ok is false only when Rel fails or the relative path is \"..\" (0x100b861a4) or starts with \"../\" (0x100b861c0); any other result, \".\" included, returns true)",
+          "quote": "100b8620c: orr\tx2, xzr, #0x1"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "oneharness/internal/fs.ComputeRelativePath @0x100b814b0; instruction 0x100b817ac (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (once the common components of base and target are dropped, nothing remains for equal paths and the result is \".\" (length 1), so a workspace root equal to a global folder is nested)",
-          "quote": "100b817ac: add\tx0, x0, #0xb38 ; 0x10660db38 ."
+          "locator": "oneharness/internal/fs.ComputeRelativePath @0x100b84200; instruction 0x100b844fc (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (once the common components of base and target are dropped, nothing remains for equal paths and the result is \".\" (length 1), so a workspace root equal to a global folder is nested)",
+          "quote": "100b844fc: add\tx0, x0, #0x7b8 ; 0x1066d37b8 ."
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "cli/entrypoints.MaybeLaunchCLI @0x104c54930; instruction 0x104c54968 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (an empty launchparams.Config.WorkingDir (+0x230) is set to the process working directory)",
-          "quote": "104c54968: bl\t0x10010e050 ; os.Getwd"
+          "locator": "cli/entrypoints.MaybeLaunchCLI @0x104d37240; instruction 0x104d37278 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (an empty launchparams.Config.WorkingDir (+0x230) is set to the process working directory)",
+          "quote": "104d37278: bl\t0x10010e050 ; os.Getwd"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "cli/entrypoints.launchCLI @0x104c4daf0; instruction 0x104c4e384 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (WorkingDir, read from launchparams.Config+0x230 at 0x104c4de20, followed by the resolved --add-dir paths (0x104c4e1cc-0x104c4e2dc) is passed in x4-x6 and stored as ServerBackendConfig.WorkspaceDirs (+0x18) at 0x104c56204)",
-          "quote": "104c4e384: bl\t0x104c55ed0 ; google3/third_party/jetski/cli/entrypoints/entrypoints.newServerBackendConfig"
+          "locator": "cli/entrypoints.launchCLI @0x104d304a0; instruction 0x104d30d34 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (WorkingDir, read from launchparams.Config+0x230 at 0x104d307d0, followed by the resolved --add-dir paths (0x104d30b7c-0x104d30c8c) is passed in x4-x6 and stored as ServerBackendConfig.WorkspaceDirs (+0x18) at 0x104d38c60)",
+          "quote": "104d30d34: bl\t0x104d388f0 ; google3/third_party/jetski/cli/entrypoints/entrypoints.newServerBackendConfig"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "fs/workspace_manager.workspaceInfoForPathCached @0x10146bdf0; instruction 0x10146be74 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (a workspace folder's WorkspaceInfo takes its Repository from the VCS walk up from the folder; getDefaultCustomizationRootDirForRepository sets CustomizationRootDir only for Vcs 6 (Cog in vcs.Vcs.String); registerWorkspace builds the same fields for registered folders)",
-          "quote": "10146be74: bl\t0x10144f7a0 ; google3/third_party/jetski/vcs/vcs.(*VcsCache).GetRepositoryForDir"
+          "locator": "fs/workspace_manager.workspaceInfoForPathCached @0x101476640; instruction 0x1014766c4 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (a workspace folder's WorkspaceInfo takes its Repository from the VCS walk up from the folder; getDefaultCustomizationRootDirForRepository sets CustomizationRootDir only for Vcs 6 (Cog in vcs.Vcs.String); registerWorkspace builds the same fields for registered folders)",
+          "quote": "1014766c4: bl\t0x101459d00 ; google3/third_party/jetski/vcs/vcs.(*VcsCache).GetRepositoryForDir"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "customizations.WorkspaceFoldersConfigurer.func1 @0x101a8f0a0; instruction 0x101a8f148 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (each workspace's working-directory context takes its baseDir (+0x20, stored at 0x101a8f300) from resolveWorkspaceDirs: CustomizationRootDir, else Repository.RepoInfo.RootFolder, else WorkspaceFolder; the CLI backend and DiscoverTurn both pass this configurer (funcval 0x10fb5c190) to NewManager)",
-          "quote": "101a8f148: bl\t0x101a049b0 ; customizations/customizations.resolveWorkspaceDirs"
+          "locator": "customizations.WorkspaceFoldersConfigurer.func1 @0x101aa47b0; instruction 0x101aa4858 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (each workspace's working-directory context takes its baseDir (+0x20, stored at 0x101aa4a10) from resolveWorkspaceDirs: CustomizationRootDir, else Repository.RepoInfo.RootFolder, else WorkspaceFolder; the CLI backend and DiscoverTurn both pass this configurer (funcval 0x10fc1c6d0) to NewManager)",
+          "quote": "101aa4858: bl\t0x101a192b0 ; customizations/customizations.resolveWorkspaceDirs"
         }
       ],
       "limits": "Rules loaded from the global rules folder or from plugins also feed the skip set upstream; rosetta reads neither as a skip source. The global rules folder has a separate resolved-path dedupe in getRules whose winner was not decoded. On case-insensitive filesystems MapKey lowercases the key. matchAppDataSubpath (the cache and plugin_data exclusion) and categorizeRule were not read. Rosetta models one workspace, the working directory, so --add-dir folders are neither roots nor nested workspaces. The repository root comes from the VCS walk up from the workspace folder (GetRepositoryForDir): the lexical folder, at most 20 levels up, a .git directory only with HEAD inside, and .hg and .repo as well. Whether the folder itself counts among the 20 levels, whether a .git file (a worktree or submodule gitfile) or a .jj directory counts, whether .hg and .repo must be directories, and which marker wins when markers of different systems sit at different levels were not established.",
       "verification": "test",
-      "reviewedAt": "2026-12-25T12:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-55",
-      "claim": "agy 1.6.4 links Go's regexp/syntax from the go1.28 toolchain, so hook matchers have that package's Perl syntax: \\s is [\\t\\n\\f\\r ] and . excludes only \\n unless (?s); flags set with (?flags) or (?flags:re) apply from where they appear to the end of their group; (?i) matches by simple case folding; counted repetitions above 1000, or nested counted repetitions whose combined count exceeds 1000, are rejected; \\p names are matched by canonical form (first letter upper case, the rest lower case, without _, - or spaces) against Any, Assigned, ASCII, the Unicode 17.0.0 categories, category aliases and scripts.",
+      "claim": "agy 1.6.7 links Go's regexp/syntax from the go1.28 toolchain, so hook matchers have that package's Perl syntax: \\s is [\\t\\n\\f\\r ] and . excludes only \\n unless (?s); flags set with (?flags) or (?flags:re) apply from where they appear to the end of their group; (?i) matches by simple case folding; counted repetitions above 1000, or nested counted repetitions whose combined count exceeds 1000, are rejected; \\p names are matched by canonical form (first letter upper case, the rest lower case, without _, - or spaces) against Any, Assigned, ASCII, the Unicode 17.0.0 categories, category aliases and scripts.",
       "status": "partial",
       "evidence": [
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "Go build information (__go_buildinfo section, file offset 0xfb6ce41)",
+          "locator": "Go build information (__go_buildinfo section, file offset 0xfc2ce41)",
           "quote": "go1.28-20261220-RC00 cl/1049412699"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "regexp/syntax.parse @0x10015de60; instruction 0x10015e80c (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (a counted repetition whose minimum exceeds 1000 is ErrInvalidRepeatSize; the maximum is compared at 0x10015e814)",
-          "quote": "10015e80c: cmp\tx0, #0x3e8"
+          "locator": "regexp/syntax.parse @0x10015e100; instruction 0x10015eaac (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (a counted repetition whose minimum exceeds 1000 is ErrInvalidRepeatSize; the maximum is compared at 0x10015eab4)",
+          "quote": "10015eaac: cmp\tx0, #0x3e8"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "regexp/syntax.(*parser).repeat @0x10015bc10; instruction 0x10015bf74 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (repeatIsValid(re, 1000) bounds the combined count of nested counted repetitions)",
-          "quote": "10015bf74: bl\t0x10015c080 ; regexp/syntax.repeatIsValid"
+          "locator": "regexp/syntax.(*parser).repeat @0x10015beb0; instruction 0x10015c214 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (repeatIsValid(re, 1000) bounds the combined count of nested counted repetitions)",
+          "quote": "10015c214: bl\t0x10015c320 ; regexp/syntax.repeatIsValid"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "regexp/syntax.unicodeTable @0x100160a60; instruction 0x100160a80 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (a \\p name is canonicalized before the Any, Assigned, Ascii and Lc cases and the category, script and alias lookups)",
-          "quote": "100160a80: bl\t0x100160870 ; regexp/syntax.canonicalName"
+          "locator": "regexp/syntax.unicodeTable @0x100160d00; instruction 0x100160d20 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (a \\p name is canonicalized before the Any, Assigned, Ascii and Lc cases and the category, script and alias lookups)",
+          "quote": "100160d20: bl\t0x100160b10 ; regexp/syntax.canonicalName"
         }
       ],
       "limits": "The syntax details beyond these instructions come from Go's public go1.28rc1 sources of regexp/syntax (doc.go, parse.go) and unicode (tables.go, Version 17.0.0), whose functions match the linked package's by name; those sources are not a ledger artifact, and the internal go1.28 RC build linked into agy may differ from them.",
       "verification": "test",
-      "reviewedAt": "2026-12-26T12:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-56",
-      "claim": "A Markdown workflow is a <name>.md file directly inside the workflows folder of a customization folder (.agents and its aliases) or ~/.gemini/config/global_workflows; a folder holding workflow.json is a Python workflow. agy 1.6.4 splits the file on ---, needs at least three parts, reads the YAML of the second (name, description, disable-model-invocation, disable-slash-command, metadata), quotes an unquoted description holding \": \" when it does not parse, and takes the remaining parts, rejoined and trimmed, as the body. The name defaults to the file name without .md. The spec content is truncated at 24,000 characters; the docs limit files to 12,000.",
+      "claim": "A Markdown workflow is a <name>.md file directly inside the workflows folder of a customization folder (.agents and its aliases) or ~/.gemini/config/global_workflows; a folder holding workflow.json is a Python workflow. agy 1.6.7 splits the file on ---, needs at least three parts, reads the YAML of the second (name, description, disable-model-invocation, disable-slash-command, metadata), quotes an unquoted description holding \": \" when it does not parse, and takes the remaining parts, rejoined and trimmed, as the body. The name defaults to the file name without .md. The spec content is truncated at 24,000 characters; the docs limit files to 12,000.",
       "status": "supported",
       "evidence": [
         {
@@ -1948,40 +1958,40 @@
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "workflowparse.ParseWorkflowContent @0x10119bb90; instruction 0x10119bbe0 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (the separator \"---\" is stored at 0x10119bbbc-0x10119bbc8 and n = -1; fewer than three parts (0x10119bbe4) return \"invalid frontmatter format\" (0x10119bd58); parts[2:] are rejoined with \"---\" (0x10119bc0c) and passed to strings.TrimSpace (0x10119bc20))",
-          "quote": "10119bbe0: bl\t0x10012cf50 ; bytes.genSplit"
+          "locator": "workflowparse.ParseWorkflowContent @0x1011a54e0; instruction 0x1011a5530 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (the separator \"---\" is stored at 0x1011a550c-0x1011a5518 and n = -1; fewer than three parts (0x1011a5534) return \"invalid frontmatter format\" (0x1011a56a8); parts[2:] are rejoined with \"---\" (0x1011a555c) and passed to strings.TrimSpace (0x1011a5570))",
+          "quote": "1011a5530: bl\t0x10012cf50 ; bytes.genSplit"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "workflowparse.ParseWorkflowContent @0x10119bb90; instruction 0x10119bd58 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name)",
-          "quote": "10119bd58: add\tx1, x1, #0x59a ; 0x10533b59a invalid frontmatter format"
+          "locator": "workflowparse.ParseWorkflowContent @0x1011a54e0; instruction 0x1011a56a8 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name)",
+          "quote": "1011a56a8: add\tx1, x1, #0xc2f ; 0x105421c2f invalid frontmatter format"
         },
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "workflowparse frontmatter struct tag of field DisableSlashCommand (file offset 0xe8924b2)",
+          "locator": "workflowparse frontmatter struct tag of field DisableSlashCommand (file offset 0xe9402a0)",
           "quote": "yaml:\"disable-slash-command\""
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "customizations.DefaultSkillName @0x101a6d090; instruction 0x101a6d0b4 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (a file not named SKILL.md is named by its base name without .md; customizations.workflowSpecFromParsed @0x101a6d700 takes the parsed name when it is not empty, else this default, and truncates the content with go_utils.Truncate at 24000 (0x101a6d764))",
-          "quote": "101a6d0b4: add\tx2, x2, #0x1c6 ; 0x1051ae1c6 SKILL.md"
+          "locator": "customizations.DefaultSkillName @0x101a825d0; instruction 0x101a825f4 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (a file not named SKILL.md is named by its base name without .md; customizations.workflowSpecFromParsed @0x101a82c40 takes the parsed name when it is not empty, else this default, and truncates the content with go_utils.Truncate at 24000 (0x101a82ca4))",
+          "quote": "101a825f4: add\tx2, x2, #0x576 ; 0x105291576 SKILL.md"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "customizations.getWorkflows.func1; instruction 0x101a89f98 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (Markdown workflow files are read through the same path conversion as skills; customizations.collectWorkflows.func1 sends folders holding workflow.json to convertWorkflowPath, the Python workflow loader)",
-          "quote": "101a89f98: bl\t0x101a6d150 ; customizations.convertSkillPath"
+          "locator": "customizations.getWorkflows.func1; instruction 0x101a9f9f8 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (Markdown workflow files are read through the same path conversion as skills; customizations.collectWorkflows.func1 sends folders holding workflow.json to convertWorkflowPath, the Python workflow loader)",
+          "quote": "101a9f9f8: bl\t0x101a82690 ; customizations.convertSkillPath"
         }
       ],
       "limits": "The folder list comes from the customization kind table (kind \"workflow\", folder \"workflows\", global folder \"global_workflows\") shared with skills and agents; that the .agent, _agents and _agent aliases apply to workflows is inferred from that shared table rather than a doc. The description quoting regex was read from workflowparse.NormalizeFrontmatterDescription's init and is reproduced, not tested against agy.",
       "verification": "test",
-      "reviewedAt": "2026-12-27T12:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-57",
-      "claim": "The docs say a saved workflow is invoked by typing /workflow-name. agy 1.6.4 does not register Markdown workflows as slash commands (its slash command types are SKILL and SYSTEM, and an unknown single-line /command is reported as unknown); it lists them in the system prompt as \"- /name (path): description\" under \"Legacy markdown workflows\" and tells the model to view the workflow file when the user types its slash command.",
+      "claim": "The docs say a saved workflow is invoked by typing /workflow-name. agy 1.6.7 does not register Markdown workflows as slash commands (its slash command types are SKILL and SYSTEM, and an unknown single-line /command is reported as unknown); it lists them in the system prompt as \"- /name (path): description\" under \"Legacy markdown workflows\" and tells the model to view the workflow file when the user types its slash command.",
       "status": "partial",
       "evidence": [
         {
@@ -1996,28 +2006,28 @@
         },
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "mixins.(*WorkflowsSection).Content system prompt instruction (file offset 0x54f81b6)",
+          "locator": "mixins.(*WorkflowsSection).Content system prompt instruction (file offset 0x55e1068)",
           "quote": "If a workflow looks relevant, or the user explicitly uses a slash command like /slash-command to invoke a workflow, then view the workflow file."
         },
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "mixins.(*WorkflowsSection).Content entry format (file offset 0x5278aaa)",
+          "locator": "mixins.(*WorkflowsSection).Content entry format (file offset 0x535c3f9)",
           "quote": "- /%s (%s): %s"
         },
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "model.PromptModel.handleInputWithOptions message after commands.(*Registry).Lookup fails (file offset 0x52a864c)",
+          "locator": "model.PromptModel.handleInputWithOptions message after commands.(*Registry).Lookup fails (file offset 0x538c34c)",
           "quote": "Unknown command: /"
         },
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "slash command type enum names (file offset 0x531c49c)",
+          "locator": "slash command type enum names (file offset 0x5400722)",
           "quote": "SLASH_COMMAND_TYPE_SKILL"
         }
       ],
       "limits": "Static inspection only: whether the App or IDE expands a workflow into the conversation, and what agy shows for a typed /name that is only a workflow, were not observed.",
       "verification": "test",
-      "reviewedAt": "2026-12-27T12:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-58",
@@ -2092,25 +2102,25 @@
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "customizations.loadMDAgent; instruction 0x1019fa4a8 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name)",
-          "quote": "1019fa4a8: add\tx6, x6, #0xfed ; 0x10547dfed Markdown agent at %s is missing name or description in frontmatter"
+          "locator": "customizations.loadMDAgent; instruction 0x101a0ecc8 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name)",
+          "quote": "101a0ecc8: add\tx6, x6, #0xbd1 ; 0x105564bd1 Markdown agent at %s is missing name or description in frontmatter"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "customizations.deduplicateAgentsByName; instruction 0x1019f9114 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name)",
-          "quote": "1019f9114: add\tx6, x6, #0x5b3 ; 0x1053f05b3 customizations: dropping duplicate agent %q"
+          "locator": "customizations.deduplicateAgentsByName; instruction 0x101a0d934 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name)",
+          "quote": "101a0d934: add\tx6, x6, #0xc7f ; 0x1054d5c7f customizations: dropping duplicate agent %q"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "customizations.newAgentsCustomization @0x1019f6b40; instruction 0x1019f6c30 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (the folder marker files are agent.json, when the caller allows JSON agents, and agent.md (0x1019f6cdc); top-level files end in .md (0x1019f6d50))",
-          "quote": "1019f6c30: add\tx5, x5, #0x9aa ; 0x1051e19aa agent.json"
+          "locator": "customizations.newAgentsCustomization @0x101a0b360; instruction 0x101a0b450 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (the folder marker files are agent.json, when the caller allows JSON agents, and agent.md (0x101a0b4fc); top-level files end in .md (0x101a0b570))",
+          "quote": "101a0b450: add\tx5, x5, #0xe8f ; 0x1052c4e8f agent.json"
         }
       ],
       "limits": "The order of project folders between the working directory and the repository root, and of the .agent, _agents and _agent aliases, is taken from the shared customization walk used for skills (AG-9), not from an agent-specific doc. JSON agents (agent.json) were not decoded.",
       "verification": "test",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-60",
@@ -2124,12 +2134,12 @@
         },
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "embedded changelog 1.2.7 (file offset 0x5df26b7)",
+          "locator": "embedded changelog 1.2.7 (file offset 0x5eb833c)",
           "quote": "Improved the default agent and subagent toolset by retiring the legacy `find_by_name`, `grep_search`, and `list_dir` tools from the default baseline while keeping them available to custom agents that explicitly list them in `tools`"
         },
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "embedded changelog 1.2.1 (file offset 0x5df5106)",
+          "locator": "embedded changelog 1.2.1 (file offset 0x5ebad8b)",
           "quote": "Added support for `excludeDefaultComponents: true` in custom agent Markdown frontmatter, allowing custom agents to opt out of default prompt sections and built-in tools while preserving post-invocation hooks."
         },
         {
@@ -2154,25 +2164,25 @@
         },
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "embedded changelog 1.1.5 (file offset 0x5e04406)",
+          "locator": "embedded changelog 1.1.5 (file offset 0x5eca08b)",
           "quote": "Fixed custom agents that declare `subagent: false` still appearing in the available-subagents list and being invocable as subagents."
         },
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "customizations agent frontmatter struct tag of field Subagent, after Disabled (file offset 0xe7c3376)",
+          "locator": "customizations agent frontmatter struct tag of field Subagent, after Disabled (file offset 0xe86f66b)",
           "quote": "yaml:\"subagent,omitempty\""
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "customizations.ParseAgentScriptItemFromMarkdown; instruction 0x1019fd7d8 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (an error returns from the parse; utils.ParseCommandExecutionPolicy is called the same way at 0x1019fd800)",
-          "quote": "1019fd7d8: bl\t0x101984b50 ; modelutils.ParseModelTier"
+          "locator": "customizations.ParseAgentScriptItemFromMarkdown; instruction 0x101a120d8 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (an error returns from the parse; utils.ParseCommandExecutionPolicy is called the same way at 0x101a12100)",
+          "quote": "101a120d8: bl\t0x101998c20 ; modelutils.ParseModelTier"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "modelutils.ParseModelTier @0x101984b50; instruction 0x101984bb8 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (the value is trimmed and lower-cased first; the enum names MODEL_TIER_FLASH_LITE besides flash and pro)",
-          "quote": "101984bb8: add\tx1, x1, #0xe67 ; 0x1052e2e67 Invalid model tier %v"
+          "locator": "modelutils.ParseModelTier @0x101998c20; instruction 0x101998c88 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address or the called function's pclntab name) (the value is trimmed and lower-cased first; the enum names MODEL_TIER_FLASH_LITE besides flash and pro)",
+          "quote": "101998c88: add\tx1, x1, #0xf1c ; 0x1053c6f1c Invalid model tier %v"
         },
         {
           "artifact": "antigravity-docs-subagents",
@@ -2182,11 +2192,11 @@
       ],
       "limits": "The full field list comes from the agent frontmatter struct's yaml tags; what hidden and the inherit* fields do is not documented, and the page lists only inherit, flash and pro as tiers (flash_lite comes from the binary). That tools adds to the defaults rather than replacing them is read from the excludeDefaultComponents description, not stated for tools itself. Which models the tiers resolve to is decided by Antigravity's service, not the binary.",
       "verification": "test",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "X-1@antigravity",
-      "claim": "Antigravity's repo root is the nearest ancestor of the working directory with a .git entry or a non-colocated Jujutsu .jj directory (docs). agy 1.6.4's walk checks the working directory as given and at most 20 parents, needs HEAD inside a .git directory, and also recognizes .hg and .repo (AG-54).",
+      "claim": "Antigravity's repo root is the nearest ancestor of the working directory with a .git entry or a non-colocated Jujutsu .jj directory (docs). agy 1.6.7's walk checks the working directory as given and at most 20 parents, needs HEAD inside a .git directory, and also recognizes .hg and .repo (AG-54).",
       "status": "supported",
       "evidence": [
         {
@@ -2197,7 +2207,7 @@
       ],
       "limits": "The docs give no walk details; the walk is decoded in AG-54. The binary's walk does not show whether the documented .jj directory counts, whether a .git file counts, or whether the working directory itself is one of the 20 levels.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-21T12:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "X-2@antigravity",
@@ -2217,13 +2227,13 @@
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "customizations.(*Manager).discoverRulesForDir @0x101a62a10; instruction 0x101a62a10 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (uses visitParentDirs / discoverCustomizationsForDirInDotDirs)",
-          "quote": "101a62a10: ldr\tx16, [x28, #0x10]"
+          "locator": "customizations.(*Manager).discoverRulesForDir @0x101a77f50; instruction 0x101a77f50 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (uses visitParentDirs / discoverCustomizationsForDirInDotDirs)",
+          "quote": "101a77f50: ldr\tx16, [x28, #0x10]"
         }
       ],
       "limits": "What upstream does outside any repo (workspace folder only, or more) was not established.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "X-3@antigravity",
@@ -2233,19 +2243,19 @@
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "customizations.(*Manager).parseRuleInfo @0x101a61540; instruction 0x101a618cc (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (rule frontmatter is parsed with a full YAML v3 decoder)",
-          "quote": "101a618cc: bl\t0x101044ab0 ; google3/third_party/golang/yamlv3/yaml.unmarshal"
+          "locator": "customizations.(*Manager).parseRuleInfo @0x101a76a80; instruction 0x101a76e0c (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (rule frontmatter is parsed with a full YAML v3 decoder)",
+          "quote": "101a76e0c: bl\t0x10104aa90 ; google3/third_party/golang/yamlv3/yaml.unmarshal"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "customizations.(*Manager).parseRuleInfo @0x101a61540; instruction 0x101a618a4 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (a regex rewrite quotes description values before decoding, via workflowparse.NormalizeFrontmatterDescription)",
-          "quote": "101a618a4: bl\t0x10016dc00 ; regexp.(*Regexp).ReplaceAllString"
+          "locator": "customizations.(*Manager).parseRuleInfo @0x101a76a80; instruction 0x101a76de4 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (a regex rewrite quotes description values before decoding, via workflowparse.NormalizeFrontmatterDescription)",
+          "quote": "101a76de4: bl\t0x10016dea0 ; regexp.(*Regexp).ReplaceAllString"
         }
       ],
       "limits": "The exact pre-normalisation regex was not decoded.",
       "verification": "test",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "X-4@antigravity",
@@ -2325,14 +2335,14 @@
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "hookspec.(*Handler).UnmarshalJSON @0x1019d82d0; instruction 0x1019d83d0 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (empty type defaults to \"command\")",
-          "quote": "1019d83d0: add\tx4, x4, #0x276 ; 0x105196276 command<other>panic: .%s.tmpforcegca"
+          "locator": "hookspec.(*Handler).UnmarshalJSON @0x1019ec6b0; instruction 0x1019ec7b0 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (empty type defaults to \"command\")",
+          "quote": "1019ec7b0: add\tx4, x4, #0x5ca ; 0x1052795ca command<other>panic: .%s.tmpforcegca"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "hookspec.(*Handler).UnmarshalJSON @0x1019d82d0; instruction 0x1019d85d0 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
-          "quote": "1019d85d0: add\tx3, x3, #0x472 ; 0x1053ad472 command hook cannot specify 'model'command hook must specify 'command'result"
+          "locator": "hookspec.(*Handler).UnmarshalJSON @0x1019ec6b0; instruction 0x1019ec9b0 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
+          "quote": "1019ec9b0: add\tx3, x3, #0x2bb ; 0x1054922bb command hook cannot specify 'model'command hook must specify 'command'result"
         },
         {
           "artifact": "antigravity-docs-hooks",
@@ -2342,7 +2352,7 @@
       ],
       "limits": "Whether upstream rejects unknown keys was not determined.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "X-14@antigravity",
@@ -2352,8 +2362,8 @@
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "hookexec.newShellCommand @0x101987e40; instruction 0x101987e78 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (exec.CommandContext(ctx, \"sh\", \"-c\", command); the \"-c\" literal is loaded at 0x101987e64)",
-          "quote": "101987e78: add\tx2, x2, #0x1ce ; 0x1051611ce sh-b-d-H-L-p-P-Q-r-u-v-x-z"
+          "locator": "hookexec.newShellCommand @0x10199bf10; instruction 0x10199bf48 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (exec.CommandContext(ctx, \"sh\", \"-c\", command); the \"-c\" literal is loaded at 0x10199bf34)",
+          "quote": "10199bf48: add\tx2, x2, #0x42e ; 0x10524442e sh-b-d-H-L-p-P-Q-r-u-v-x-z"
         },
         {
           "artifact": "antigravity-docs-hooks",
@@ -2362,13 +2372,13 @@
         },
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "embedded CLI changelog text in rodata, 1.5.14 entry (file offset 0x5dd00b8)",
+          "locator": "embedded CLI changelog text in rodata, 1.5.14 entry (file offset 0x5e95d3d)",
           "quote": "stopping a hook now terminates its entire process group."
         }
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "X-15@antigravity",
@@ -2378,14 +2388,14 @@
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "hookexec.(*LocalCommandRunner).Run @0x101986810; instruction 0x1019869d8 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (default stdout limit 0x100000 = 1 MiB)",
-          "quote": "1019869d8: orr\tx4, xzr, #0x100000"
+          "locator": "hookexec.(*LocalCommandRunner).Run @0x10199a8e0; instruction 0x10199aaa8 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (default stdout limit 0x100000 = 1 MiB)",
+          "quote": "10199aaa8: orr\tx4, xzr, #0x100000"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "jsonhook.(*LocalCommandRunner).Run @0x1019db0c0; instruction 0x1019db3c8 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
-          "quote": "1019db3c8: add\tx0, x0, #0x38c ; 0x10543238c command failed: stdout exceeded %d bytes, stderr: %sjsonhook__agen"
+          "locator": "jsonhook.(*LocalCommandRunner).Run @0x1019ef8c0; instruction 0x1019efbc8 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
+          "quote": "1019efbc8: add\tx0, x0, #0x43a ; 0x10551843a command failed: stdout exceeded %d bytes, stderr: %sjsonhook__agen"
         },
         {
           "artifact": "antigravity-docs-hooks",
@@ -2395,7 +2405,7 @@
       ],
       "limits": "Kill-signal details on timeout were not decoded.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "X-16@antigravity",
@@ -2405,19 +2415,19 @@
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "jsonhook.runCommandHook @0x1019da820; instruction 0x1019dab04 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
-          "quote": "1019dab04: add\tx2, x2, #0xba ; 0x10534b0ba ANTIGRAVITY_CONVERSATION_IDwrite trusted CLI grant: %wco"
+          "locator": "jsonhook.runCommandHook @0x1019ef020; instruction 0x1019ef304 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
+          "quote": "1019ef304: add\tx2, x2, #0x6f5 ; 0x10542f6f5 ANTIGRAVITY_CONVERSATION_IDwrite trusted CLI grant: %wco"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "jsonhook.runCommandHook @0x1019da820; instruction 0x1019dab68 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
-          "quote": "1019dab68: add\tx2, x2, #0x37f ; 0x1051fd37f PLUGIN_ROOTPLUGIN_DATA%s (%s, %s)"
+          "locator": "jsonhook.runCommandHook @0x1019ef020; instruction 0x1019ef368 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
+          "quote": "1019ef368: add\tx2, x2, #0x8d2 ; 0x1052e08d2 PLUGIN_ROOTPLUGIN_DATA%s (%s, %s)"
         }
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "X-18@antigravity",
@@ -2426,19 +2436,19 @@
       "evidence": [
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "embedded hooks reference doc in rodata (file offset 0x5904b37)",
+          "locator": "embedded hooks reference doc in rodata (file offset 0x5a12464)",
           "quote": "for the same event type are merged and executed sequentially."
         },
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "embedded hooks reference doc in rodata (file offset 0x5908fd0)",
+          "locator": "embedded hooks reference doc in rodata (file offset 0x5a16c0f)",
           "quote": "Hooks run synchronously and block the agent loop (no async execution)."
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "jsonhook.NewCallerFromHooks @0x1019ddf20; instruction 0x1019de028 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (named hooks are ordered by slices.Sorted(maps.Keys(map[string]JSONHookSpec)), i.e. lexical hook-name order)",
-          "quote": "1019de028: bl\t0x1004d33a0 ; slices.Sorted[go.shape.string]"
+          "locator": "jsonhook.NewCallerFromHooks @0x1019f2730; instruction 0x1019f2838 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (named hooks are ordered by slices.Sorted(maps.Keys(map[string]JSONHookSpec)), i.e. lexical hook-name order)",
+          "quote": "1019f2838: bl\t0x1004d45e0 ; slices.Sorted[go.shape.string]"
         },
         {
           "artifact": "antigravity-docs-hooks",
@@ -2448,7 +2458,7 @@
       ],
       "limits": "What happens when two files define the same hook name, and whether a deny stops later handlers, was not established.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "X-19@antigravity",
@@ -2462,13 +2472,13 @@
         },
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "embedded CLI changelog text in rodata, 1.5.27 entry (file offset 0x5dbfddd)",
+          "locator": "embedded CLI changelog text in rodata, 1.5.27 entry (file offset 0x5e85a62)",
           "quote": "those calls now prompt for a one-time approval in interactive sessions and are denied in headless (`-p`) or autonomous runs."
         }
       ],
       "limits": "How several PreToolUse decisions or overwrites combine (deny over ask, overwrite merge order) was not established from code.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "X-20@antigravity",
@@ -2488,13 +2498,13 @@
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "jsonhook.runCommandHook @0x1019da820; instruction 0x1019daf18 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (failures are routed to reportCommandFailure)",
-          "quote": "1019daf18: bl\t0x1019da460 ; customization/hooks/jsonhook/jsonhook.reportCommandFailure"
+          "locator": "jsonhook.runCommandHook @0x1019ef020; instruction 0x1019ef718 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py) (failures are routed to reportCommandFailure)",
+          "quote": "1019ef718: bl\t0x1019eec60 ; customization/hooks/jsonhook/jsonhook.reportCommandFailure"
         }
       ],
       "limits": "",
       "verification": "ledger",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "X-21@antigravity",
@@ -2503,7 +2513,7 @@
       "evidence": [
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "embedded hooks reference doc in rodata (file offset 0x5908fd0)",
+          "locator": "embedded hooks reference doc in rodata (file offset 0x5a16c0f)",
           "quote": "Hooks run synchronously and block the agent loop (no async execution)."
         },
         {
@@ -2514,28 +2524,28 @@
       ],
       "limits": "Whether upstream rejects an unknown async key was not checked.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "X-24@antigravity",
-      "claim": "The public docs say only type command is supported, but agy 1.6.4 has a prompt-handler path: model must be inherit, flash, pro or flash_lite, and prompt hooks are rejected on PostToolUse.",
+      "claim": "The public docs say only type command is supported, but agy 1.6.7 has a prompt-handler path: model must be inherit, flash, pro or flash_lite, and prompt hooks are rejected on PostToolUse.",
       "status": "partial",
       "evidence": [
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "hookspec.NormalizeAndValidateHandler @0x1019d9120; instruction 0x1019d92b4 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
-          "quote": "1019d92b4: add\tx0, x0, #0xf9a ; 0x1054a7f9a unsupported model: %q, must be one of 'inherit', 'flash', 'pro', 'flash_lite'age"
+          "locator": "hookspec.NormalizeAndValidateHandler @0x1019ed920; instruction 0x1019edab4 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
+          "quote": "1019edab4: add\tx0, x0, #0x1e9 ; 0x10558f1e9 unsupported model: %q, must be one of 'inherit', 'flash', 'pro', 'flash_lite'age"
         },
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "hookspec.NormalizeAndValidateHandler @0x1019d9120; instruction 0x1019d9268 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
-          "quote": "1019d9268: add\tx3, x3, #0x7d ; 0x1054b907d prompt hooks are not supported for the PostToolUse event; use a command hook ins"
+          "locator": "hookspec.NormalizeAndValidateHandler @0x1019ed920; instruction 0x1019eda68 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
+          "quote": "1019eda68: add\tx3, x3, #0x874 ; 0x1055a0874 prompt hooks are not supported for the PostToolUse event; use a command hook ins"
         },
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "function name (entry 0x1019db870, size 0x1250)",
+          "locator": "function name (entry 0x1019f0070, size 0x1250)",
           "quote": "customization/hooks/jsonhook/jsonhook.executePromptModeHook"
         },
         {
@@ -2546,7 +2556,7 @@
       ],
       "limits": "Whether prompt hooks are enabled for user hooks.json in release builds was not established (no flag trace).",
       "verification": "ledger",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "X-25@antigravity",
@@ -2560,13 +2570,13 @@
         },
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "embedded hooks reference doc in rodata (file offset 0x59074b7)",
+          "locator": "embedded hooks reference doc in rodata (file offset 0x5a150f6)",
           "quote": "`PreInvocation` fires before **every** model call, not"
         }
       ],
       "limits": "Whether Pi turn_start/turn_end are per model call is a Pi question.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-28T00:00:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "X-29@antigravity",
@@ -2575,23 +2585,23 @@
       "evidence": [
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "embedded CLI changelog text in rodata, 1.5.22 entry (file offset 0x5dc7ccd)",
+          "locator": "embedded CLI changelog text in rodata, 1.5.22 entry (file offset 0x5e8d952)",
           "quote": "Fixed dynamically defined subagents ignoring the stop-hook continuation limit (default 10)"
         },
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "embedded CLI changelog text in rodata, 1.1.9 entry (file offset 0x5e01f92)",
+          "locator": "embedded CLI changelog text in rodata, 1.1.9 entry (file offset 0x5ec7c17)",
           "quote": "after a configurable number of consecutive continuations, the hook can no longer block"
         },
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "Go struct tag in rodata (file offset 0xf2a67ec); the field belongs to message exa.cortex_pb.CascadeExecutorConfig in the embedded descriptor (message at file offset 0x5c92cd1, field max_stop_hook_continuations at 0x5c931b3)",
+          "locator": "Go struct tag in rodata (file offset 0xf36271c); the field belongs to message exa.cortex_pb.CascadeExecutorConfig in the embedded descriptor (message at file offset 0x5c92cd1, field max_stop_hook_continuations at 0x5c931b3)",
           "quote": "protobuf:\"varint,20,opt,name=max_stop_hook_continuations,json=maxStopHookContinuations,proto3,oneof\""
         }
       ],
       "limits": "The default of 10 is from the changelog. The configurable limit is the max_stop_hook_continuations field of agy's internal executor configuration; no user-facing setting (hooks.json, settings or flag) that sets it was found. Whether the count resets per user prompt was not established.",
       "verification": "test",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "X-30@antigravity",
@@ -2656,8 +2666,8 @@
         {
           "artifact": "agy-darwin-arm64",
           "view": "disassembly",
-          "locator": "jsonhook.executeCommandModeHook @0x1019da640; instruction 0x1019da758 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
-          "quote": "1019da758: bl\t0x10012ed10 ; bytes.TrimSpace"
+          "locator": "jsonhook.executeCommandModeHook @0x1019eee40; instruction 0x1019eef58 (objdump -d of the binary; trailing text after \";\" is the annotated rodata at that address, printed by agy-tools/dis.py)",
+          "quote": "1019eef58: bl\t0x10012ed10 ; bytes.TrimSpace"
         },
         {
           "artifact": "agy-darwin-arm64",
@@ -2667,7 +2677,7 @@
       ],
       "limits": "Edge cases such as a UTF-8 BOM were not checked.",
       "verification": "ledger",
-      "reviewedAt": "2026-12-24T22:30:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
     },
     {
       "id": "AG-61",
@@ -2676,23 +2686,53 @@
       "evidence": [
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "system prompt string (file offset 0x52efa55)",
+          "locator": "system prompt string (file offset 0x53d3a77)",
           "quote": "Available subagents:"
         },
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "embedded changelog (file offset 0x5df37d5)",
+          "locator": "embedded changelog (file offset 0x5eb945a)",
           "quote": "Added automatic subagent guidance for custom agents defined in Markdown: agents that list `invoke_subagent` in their tools now receive the roster of available subagents and usage instructions in their system prompt, so they can actually delegate to the subagents they declared."
         },
         {
           "artifact": "agy-darwin-arm64",
-          "locator": "subagent instructions string (file offset 0x556c825)",
+          "locator": "subagent instructions string (file offset 0x5656ae3)",
           "quote": "Subagents can be invoked using the %[1]s tool. You can invoke an existing subagent by name, or define a new subagent for this conversation using the %[2]s tool, and then invoke it."
         }
       ],
-      "limits": "The strings do not show whether a roster entry carries the description or tools, and the changelog entry is not tied to 1.6.4.",
+      "limits": "The strings do not show whether a roster entry carries the description or tools, and the changelog entry is not tied to 1.6.7.",
       "verification": "test",
-      "reviewedAt": "2026-12-27T21:30:00Z"
+      "reviewedAt": "2027-01-02T05:00:00Z"
+    },
+    {
+      "id": "AG-62",
+      "claim": "agy ships its own built-in skills inside the binary and mounts them by the names its agent config lists (builtin_skill_names), not by discovering them in a folder the user keeps; its embedded customization guide says built-in customizations are not found by directory discovery.",
+      "status": "partial",
+      "evidence": [
+        {
+          "artifact": "agy-darwin-arm64",
+          "locator": "embedded agy-customizations guide (file offset 0x57ffca5)",
+          "quote": "Built-in customizations are not found this way: the agent\nconfig names the ones it mounts."
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "locator": "embedded agy-customizations guide (file offset 0x5800394)",
+          "quote": "Default skills bundled with the application,\n    mounted by name rather than discovered."
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "locator": "config field path string (file offset 0x557d655)",
+          "quote": "planner_config.customization_discovery_config.skills.builtin_skill_names"
+        },
+        {
+          "artifact": "agy-darwin-arm64",
+          "locator": "function symbol (file offset 0x7212c3f)",
+          "quote": "customizations/builtin/builtin.LookupSkillAsset"
+        }
+      ],
+      "limits": "Which built-in skills a given agent config mounts is not visible in the strings. A run of agy 1.6.4 under a scratch HOME was seen to write them to ~/.gemini/antigravity-cli/builtin/, but that run was not recorded as an artifact, and the guide says the mounted set comes from the agent config rather than that folder.",
+      "verification": "ledger",
+      "reviewedAt": "2027-01-02T05:00:00Z"
     }
   ]
 }

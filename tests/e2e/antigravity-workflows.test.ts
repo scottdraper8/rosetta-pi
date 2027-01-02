@@ -21,7 +21,7 @@ async function firstUserText(cwd: string, input: string): Promise<string> {
   );
 }
 
-test("AG-57 AG-56: typing /<name> with text sends an Antigravity workflow's body, without its frontmatter, followed by the text after a blank line (oracle: Antigravity workflows docs, 'invoke workflows in the agent using a slash command with the format `/workflow-name`'; agy 1.6.4 workflowparse.ParseWorkflowContent takes the text after the second --- as the body)", async () => {
+test("AG-57 AG-56: typing /<name> with text sends an Antigravity workflow's body, without its frontmatter, followed by the text after a blank line (oracle: Antigravity workflows docs, 'invoke workflows in the agent using a slash command with the format `/workflow-name`'; agy 1.6.7 workflowparse.ParseWorkflowContent takes the text after the second --- as the body)", async () => {
   const repo = env.makeRepo("workflow-e2e");
   saveTrust(env, repo, true);
   env.write(

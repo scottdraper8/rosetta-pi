@@ -487,6 +487,17 @@ scenarios.push(
     expect: inspected,
   },
   {
+    name: "bundled-skill-kept",
+    inspect: true,
+    grokHome: {
+      "bundled/skills/.agent-host-mirror":
+        "e441b493329dabb960eacd84f1c33d4c80c4cf47b899c4fcd69b39abc2b87ca1",
+      "bundled/skills/handmade/SKILL.md": skill("handmade", "Placed by hand."),
+      "skills/mine/SKILL.md": skill("mine", "User skill."),
+    },
+    expect: inspected,
+  },
+  {
     name: "agent-precedence",
     inspect: true,
     files: {

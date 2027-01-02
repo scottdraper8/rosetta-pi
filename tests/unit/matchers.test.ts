@@ -89,7 +89,7 @@ describe("hook matcher grammars", () => {
     );
   });
 
-  test("AG-16: Antigravity matchers are RE2 anchored to the whole name; '' and '*' match all; \\| is a literal pipe; ' * ' is not trimmed (oracle: agy 1.6.4 hookspec.CompileToolMatcher)", async () => {
+  test("AG-16: Antigravity matchers are RE2 anchored to the whole name; '' and '*' match all; \\| is a literal pipe; ' * ' is not trimmed (oracle: agy 1.6.7 hookspec.CompileToolMatcher)", async () => {
     await check(
       "antigravity",
       [
@@ -120,7 +120,7 @@ describe("hook matcher grammars", () => {
     );
   });
 
-  test("AG-16 AG-55: RE2 semantics: \\s is [\\t\\n\\f\\r ], . excludes only \\n unless (?s), inline flags apply from where they appear to the end of their group, (?i) folds by simple case folding (Kelvin K, long s), \\p classes, negated POSIX classes, \\x{...} above U+FFFF and (?U) are evaluated (oracle: Go go1.28rc1 src/regexp/syntax/doc.go lines 18-138, the regexp/syntax linked into agy 1.6.4)", async () => {
+  test("AG-16 AG-55: RE2 semantics: \\s is [\\t\\n\\f\\r ], . excludes only \\n unless (?s), inline flags apply from where they appear to the end of their group, (?i) folds by simple case folding (Kelvin K, long s), \\p classes, negated POSIX classes, \\x{...} above U+FFFF and (?U) are evaluated (oracle: Go go1.28rc1 src/regexp/syntax/doc.go lines 18-138, the regexp/syntax linked into agy 1.6.7)", async () => {
     await check(
       "antigravity",
       [
@@ -166,7 +166,7 @@ describe("hook matcher grammars", () => {
     );
   });
 
-  test("AG-16: a matcher RE2 rejects is reported and matches nothing; a valid RE2 matcher rosetta does not evaluate is reported, and on a PreToolUse gate still runs for a tool Antigravity would match (oracle: agy 1.6.4 jsonhook.MatchesToolName logs an invalid matcher and does not match; reason: an expression over 1000 characters, which Go's size limits could reject, is not evaluated)", async () => {
+  test("AG-16: a matcher RE2 rejects is reported and matches nothing; a valid RE2 matcher rosetta does not evaluate is reported, and on a PreToolUse gate still runs for a tool Antigravity would match (oracle: agy 1.6.7 jsonhook.MatchesToolName logs an invalid matcher and does not match; reason: an expression over 1000 characters, which Go's size limits could reject, is not evaluated)", async () => {
     const env = createTestEnv();
     const LONG = `run_command|${"x".repeat(1000)}`;
     try {

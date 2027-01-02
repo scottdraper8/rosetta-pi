@@ -38,7 +38,7 @@ export function hookReport(
   const duplicates = crossHarnessDuplicates(found.harnesses);
   const dropped = new Map(duplicates.map((pair) => [pair.dropped, pair.kept]));
   let any = false;
-  for (const { harness, handlers, withheld } of found.harnesses) {
+  for (const { harness, handlers, withheld, off } of found.harnesses) {
     for (const handler of handlers) {
       any = true;
       const kept = dropped.get(handler);
@@ -53,6 +53,12 @@ export function hookReport(
       any = true;
       lines.push(
         `- ${harness.label} ${describeHandler(handler)} (${displayPath(handler.source)}) (not run until the project is trusted)`,
+      );
+    }
+    for (const handler of off) {
+      any = true;
+      lines.push(
+        `- ${harness.label} ${describeHandler(handler)} (${displayPath(handler.source)}) (turned off in /rosetta imports)`,
       );
     }
   }

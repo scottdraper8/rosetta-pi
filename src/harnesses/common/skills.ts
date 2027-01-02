@@ -20,6 +20,7 @@ export function skillRoots(
   paths: readonly string[],
   scan: ScanPolicy,
   seen: Set<string> = new Set(),
+  bundled = false,
 ): SkillRoot[] {
   const roots: SkillRoot[] = [];
   for (const path of paths) {
@@ -27,7 +28,7 @@ export function skillRoots(
     const real = realOrResolved(path);
     if (seen.has(real)) continue;
     seen.add(real);
-    roots.push({ harness, path, scope, scan });
+    roots.push({ harness, path, scope, scan, ...(bundled ? { bundled: true as const } : {}) });
   }
   return roots;
 }

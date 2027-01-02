@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { basename, dirname, extname } from "node:path";
+import { basename, dirname, extname, relative, sep } from "node:path";
 import type {
   ExtensionAPI,
   ExtensionCommandContext,
@@ -7,19 +7,31 @@ import type {
 } from "@earendil-works/pi-coding-agent";
 import type { AutocompleteItem, AutocompleteProvider } from "@earendil-works/pi-tui";
 import type { AgentsState } from "./agents.js";
+import { foldersBelow } from "./harnesses/common/walk.js";
 import type {
   CommandFile,
   Diagnostic,
   Discovery,
   FileAccess,
   Harness,
+  HookHandler,
   RuleSource,
   Scope,
   SkillFile,
   SkillRoot,
 } from "./harnesses/types.js";
-import { discoverHooks, type HookEngine } from "./hooks/engine.js";
+import { describeHandler, discoverHooks, type HookEngine } from "./hooks/engine.js";
 import { diagnosticLine, hookReport, trustLines } from "./hooks/report.js";
+import {
+  commandKey,
+  hookKey,
+  type ImportItem,
+  readSelection,
+  ruleKey,
+  type Selection,
+  skillKey,
+} from "./imports.js";
+import { importLines, showImports } from "./imports-panel.js";
 import { showPanel } from "./panel.js";
 import { parsers } from "./parse.js";
 import { discoveryContext, piCommandFiles, resolvePiPath } from "./pi.js";
@@ -78,13 +90,20 @@ function readFile(path: string): string | undefined {
 export interface RuleSet {
   kept: RuleSource[];
   skipped: Array<{ rule: RuleSource; reason: string }>;
+  /** Rules the user turned off in /rosetta imports. */
+  off: RuleSource[];
   diagnostics: Diagnostic[];
 }
+
+const ON_ACCESS_FOLDERS = 5000;
+
+export const OFF_REASON = "turned off in /rosetta imports";
 
 export function collectRules(
   harnesses: readonly Harness[],
   cwd: string,
   contextFiles: readonly ContextFile[],
+  selection: Selection = readSelection(),
 ): RuleSet {
   const all: Array<{ rule: RuleSource; registry: number; order: number }> = [];
   const diagnostics: Diagnostic[] = [];
@@ -110,10 +129,15 @@ export function collectRules(
   const seenBodies = new Map<string, RuleSource>();
   const kept: RuleSource[] = [];
   const skipped: RuleSet["skipped"] = [];
+  const off: RuleSource[] = [];
   for (const { rule } of all) {
     const path = realOrResolved(rule.path);
     const body = normalizeText(rule.body);
     if (!body) continue;
+    if (!selection.on(ruleKey(rule.path), false)) {
+      off.push(rule);
+      continue;
+    }
     if (loadedPaths.has(path) || loadedBodies.has(body)) {
       skipped.push({ rule, reason: "Pi already loads the same file or text" });
       continue;
@@ -127,11 +151,26 @@ export function collectRules(
     seenBodies.set(body, rule);
     kept.push(rule);
   }
-  return { kept, skipped, diagnostics };
+  return { kept, skipped, off, diagnostics };
+}
+
+/** A hook's command with each path cut to its file name, then the event and matcher it runs on. */
+function hookName(handler: HookHandler): string {
+  const command = handler.command
+    .trim()
+    .split(/\s+/)
+    .map((word) => (word.includes("/") ? basename(word.replace(/^['"]|['"]$/g, "")) : word))
+    .join(" ");
+  const matcher = handler.matcher?.trim() ? ` ${handler.matcher.trim()}` : "";
+  return `${command} on ${handler.nativeEvent}${matcher}`;
+}
+
+function harnessName(harnesses: readonly Harness[], id: Harness["id"]): string {
+  return harnesses.find((harness) => harness.id === id)?.label ?? id;
 }
 
 function harnessLabel(harnesses: readonly Harness[], rule: RuleSource): string {
-  return harnesses.find((harness) => harness.id === rule.harness)?.label ?? rule.harness;
+  return harnessName(harnesses, rule.harness);
 }
 
 export function ruleCommand(rule: RuleSource): string {
@@ -205,11 +244,23 @@ export interface Resources {
   skillPaths: string[];
   promptPaths: string[];
   commands: CommandFile[];
-  roots: Array<{ root: SkillRoot; count: number }>;
+  roots: Array<{ root: SkillRoot; count: number; off: number }>;
   withheldRoots: SkillRoot[];
   withheldCommands: CommandFile[];
   skipped: Array<{ path: string; duplicateOf: string }>;
+  /** Every skill and command found, whether it loads or not. */
+  items: ImportItem[];
+  /** The skills and commands left out because they are off in /rosetta imports. */
+  off: ImportItem[];
   diagnostics: Diagnostic[];
+}
+
+const WAITS_FOR_TRUST = "waits for project trust";
+
+function skillName(file: string): string {
+  const front = parsers.frontmatter(readFile(file) ?? "");
+  const name = front.data?.ok ? front.data.value.name : undefined;
+  return typeof name === "string" && name.trim() ? name.trim() : basename(dirname(file));
 }
 
 export function discoverResources(
@@ -218,6 +269,7 @@ export function discoverResources(
   trusted: boolean,
   piSkills: readonly string[],
   piPrompts: readonly string[],
+  selection: Selection = readSelection(),
 ): Resources {
   const skills = new Deduper();
   for (const file of piSkills) skills.seed(file);
@@ -231,6 +283,8 @@ export function discoverResources(
     withheldRoots: [],
     withheldCommands: [],
     skipped: [],
+    items: [],
+    off: [],
     diagnostics: [],
   };
   const ctx = discoveryContext(cwd);
@@ -239,18 +293,51 @@ export function discoverResources(
     resources.diagnostics.push(...roots.diagnostics);
     for (const root of roots.items) {
       const files = scanSkills(root.path, root.scan);
-      if (root.scope === "project" && !trusted) {
-        if (files.length) resources.withheldRoots.push(root);
+      const held = root.scope === "project" && !trusted;
+      const chosen = files.filter((file) => {
+        const item: ImportItem = {
+          key: skillKey(file),
+          kind: "skill",
+          harness: root.harness,
+          name: skillName(file),
+          path: file,
+          scope: root.scope,
+          bundled: root.bundled === true,
+          ...(held ? { held: WAITS_FOR_TRUST } : {}),
+        };
+        resources.items.push(item);
+        if (selection.on(item.key, item.bundled)) return true;
+        resources.off.push(item);
+        return false;
+      });
+      if (held) {
+        if (chosen.length) resources.withheldRoots.push(root);
         continue;
       }
-      const admitted = files.filter((file) => skills.admit(file));
+      const admitted = chosen.filter((file) => skills.admit(file));
       resources.skillPaths.push(...admitted);
-      resources.roots.push({ root, count: admitted.length });
+      resources.roots.push({ root, count: admitted.length, off: files.length - chosen.length });
     }
     const commands = collect(harness, "command", () => harness.commands(ctx));
     resources.diagnostics.push(...commands.diagnostics);
     for (const command of commands.items) {
-      if (command.scope === "project" && !trusted) {
+      const held = command.scope === "project" && !trusted;
+      const item: ImportItem = {
+        key: commandKey(command.path),
+        kind: "command",
+        harness: command.harness,
+        name: command.name,
+        path: command.path,
+        scope: command.scope,
+        bundled: false,
+        ...(held ? { held: WAITS_FOR_TRUST } : {}),
+      };
+      resources.items.push(item);
+      if (!selection.on(item.key, false)) {
+        resources.off.push(item);
+        continue;
+      }
+      if (held) {
         resources.withheldCommands.push(command);
         continue;
       }
@@ -373,6 +460,7 @@ export function registerSources(
   ): string[] => {
     const texts: string[] = [];
     const eager = new Set((resources?.skillPaths ?? []).map(realOrResolved));
+    const selection = readSelection();
     for (const harness of harnesses) {
       if (!harness.skillsOnAccess) continue;
       const found = collect(
@@ -391,6 +479,7 @@ export function registerSources(
         const key = realOrResolved(skill.path);
         if (lazySeen.has(key) || eager.has(key)) continue;
         if (skill.scope === "project" && !isTrusted) continue;
+        if (!selection.on(skillKey(skill.path), false)) continue;
         lazySeen.add(key);
         const taken = new Set([...commandFiles.keys(), ...lazySkills.map((known) => known.name)]);
         try {
@@ -606,12 +695,14 @@ export function registerSources(
       model: ctx.model?.id,
     };
     const loaded = new Set(contextFiles.map((file) => normalizeText(file.content)));
+    const selection = readSelection();
     for (const harness of harnesses) {
       const found = collect(harness, "on-access rule", () =>
         harness.rulesOnAccess(discoveryContext(ctx.cwd), access),
       );
       noteAccessProblems(found.diagnostics);
       for (const rule of found.items) {
+        if (!selection.on(ruleKey(rule.path), false)) continue;
         if (!normalizeText(rule.body) || loaded.has(normalizeText(rule.body)) || !first(rule))
           continue;
         accessRules.push(rule);
@@ -654,7 +745,13 @@ export function registerSources(
     const native = piCommandFiles(pi);
     const fresh = discoverResources(harnesses, ctx.cwd, isTrusted, native.skills, native.prompts);
     const hookState = discoverHooks(harnesses, ctx.cwd, ctx.hasUI);
-    const lines = ["**Rosetta**", "", ...trustLines(hookState.trust), ""];
+    const lines = [
+      "**Rosetta**",
+      "",
+      ...trustLines(hookState.trust),
+      "Run /rosetta imports to choose which skills, commands, rules, hooks and agents load.",
+      "",
+    ];
     lines.push("**Harnesses**");
     if (harnesses.length === 0) lines.push("- none");
     for (const harness of harnesses) {
@@ -690,16 +787,22 @@ export function registerSources(
           (rule) => `- ${rule.name} (${harnessLabel(harnesses, rule)}, ${displayPath(rule.path)})`,
         ),
       );
-    if (ruleSet.skipped.length)
-      lines.push(
-        "",
-        "Rules skipped:",
-        ...ruleSet.skipped.map(({ rule, reason }) => `- ${displayPath(rule.path)}: ${reason}`),
-      );
+    const rulesSkipped = [
+      ...ruleSet.skipped.map(({ rule, reason }) => `- ${displayPath(rule.path)}: ${reason}`),
+      ...ruleSet.off.map((rule) => `- ${displayPath(rule.path)}: ${OFF_REASON}`),
+    ];
+    if (rulesSkipped.length) lines.push("", "Rules skipped:", ...rulesSkipped);
     lines.push("", "**Skill directories**");
     if (fresh.roots.length === 0) lines.push("- none");
-    for (const { root, count } of fresh.roots)
-      lines.push(`- ${root.harness} ${root.scope}: ${displayPath(root.path)}: ${count}`);
+    for (const { root, count, off } of fresh.roots) {
+      const notes = [
+        ...(root.bundled ? [`bundled with ${harnessName(harnesses, root.harness)}`] : []),
+        ...(off ? [`${off} ${OFF_REASON}`] : []),
+      ];
+      lines.push(
+        `- ${root.harness} ${root.scope}: ${displayPath(root.path)}: ${count}${notes.length ? ` (${notes.join("; ")})` : ""}`,
+      );
+    }
     for (const root of fresh.withheldRoots)
       lines.push(
         `- ${root.harness} ${root.scope}: ${displayPath(root.path)} (not loaded until the project is trusted)`,
@@ -716,6 +819,11 @@ export function registerSources(
         (command) =>
           `- /${command.name} (${command.harness}, ${displayPath(command.path)}) (not loaded until the project is trusted)`,
       ),
+      ...fresh.off
+        .filter((item) => item.kind === "command")
+        .map(
+          (item) => `- /${item.name} (${item.harness}, ${displayPath(item.path)}) (${OFF_REASON})`,
+        ),
     ];
     lines.push(...(commandLines.length ? commandLines : ["- none"]));
     const skipped = [...fresh.skipped, ...lateSkipped];
@@ -750,15 +858,134 @@ export function registerSources(
     await showPanel(ctx, lines);
   };
 
+  const onAccessItems = (
+    ctx: ExtensionCommandContext,
+    isTrusted: boolean,
+  ): { items: ImportItem[]; notes: string[] } => {
+    const inventories = harnesses.filter((harness) => harness.inventoryOnAccess);
+    if (inventories.length === 0) return { items: [], notes: [] };
+    const walk = foldersBelow(ctx.cwd, ON_ACCESS_FOLDERS);
+    const base = realOrResolved(ctx.cwd);
+    const items: ImportItem[] = [];
+    for (const harness of inventories) {
+      const found = collect(harness, "on-access inventory", () => ({
+        items: harness.inventoryOnAccess?.(discoveryContext(ctx.cwd), walk.dirs) ?? [],
+        diagnostics: [],
+      }));
+      for (const { folder, rules, skills } of found.items) {
+        const detail = `loads once a file in ${relative(base, folder).split(sep).join("/")}/ is used`;
+        for (const rule of rules)
+          items.push({
+            key: ruleKey(rule.path),
+            kind: "rule",
+            harness: rule.harness,
+            name: rule.name,
+            path: rule.path,
+            scope: rule.scope,
+            bundled: false,
+            detail,
+          });
+        for (const skill of skills)
+          items.push({
+            key: skillKey(skill.path),
+            kind: "skill",
+            harness: skill.harness,
+            name: skill.name,
+            path: skill.path,
+            scope: skill.scope,
+            bundled: false,
+            detail,
+            ...(skill.scope === "project" && !isTrusted ? { held: WAITS_FOR_TRUST } : {}),
+          });
+      }
+    }
+    const notes = walk.truncated
+      ? [
+          `Only the first ${ON_ACCESS_FOLDERS.toLocaleString("en-US")} folders below the working directory were searched for rules and skills that load once a file there is used; ones further down are not listed.`,
+        ]
+      : [];
+    return { items, notes };
+  };
+
+  const importItems = (ctx: ExtensionCommandContext): { items: ImportItem[]; notes: string[] } => {
+    let loaded = contextFiles;
+    try {
+      loaded = ctx.getSystemPromptOptions().contextFiles ?? contextFiles;
+    } catch {}
+    const isTrusted = trusted(ctx);
+    const native = piCommandFiles(pi);
+    const fresh = discoverResources(harnesses, ctx.cwd, isTrusted, native.skills, native.prompts);
+    const ruleSet = collectRules(harnesses, ctx.cwd, loaded);
+    const hookState = discoverHooks(harnesses, ctx.cwd, ctx.hasUI);
+    const rule = (item: RuleSource): ImportItem => ({
+      key: ruleKey(item.path),
+      kind: "rule",
+      harness: item.harness,
+      name: item.name,
+      path: item.path,
+      scope: item.scope,
+      bundled: false,
+    });
+    const hook = (handler: HookHandler, held?: string): ImportItem => ({
+      key: hookKey(handler),
+      kind: "hook",
+      harness: handler.harness,
+      name: hookName(handler),
+      path: handler.source,
+      scope: handler.scope,
+      bundled: false,
+      detail: describeHandler(handler),
+      ...(held ? { held } : {}),
+    });
+    const onAccess = onAccessItems(ctx, isTrusted);
+    const items = [
+      ...fresh.items,
+      ...[...ruleSet.kept, ...ruleSet.off].map(rule),
+      ...hookState.harnesses.flatMap((found) => [
+        ...found.handlers.map((handler) => hook(handler)),
+        ...found.withheld.map((handler) => hook(handler, WAITS_FOR_TRUST)),
+        ...found.off.map((handler) => hook(handler)),
+      ]),
+      ...(agents?.items(ctx) ?? []),
+    ];
+    const known = new Set(items.map((item) => item.key));
+    return {
+      items: [...items, ...onAccess.items.filter((item) => !known.has(item.key))],
+      notes: onAccess.notes,
+    };
+  };
+
+  const imports = async (ctx: ExtensionCommandContext) => {
+    const { items, notes } = importItems(ctx);
+    const label = (id: Harness["id"]) => harnessName(harnesses, id);
+    if (ctx.mode !== "tui") {
+      await showPanel(ctx, importLines(items, label, notes));
+      return;
+    }
+    const changed = await showImports(ctx, items, label, notes);
+    if (changed.has("hook")) hooks.refresh(ctx);
+    if (changed.has("agent")) agents?.refresh(ctx);
+    if (changed.has("skill") || changed.has("command"))
+      try {
+        await ctx.reload();
+      } catch {
+        ctx.ui.notify("Run /reload to load the skill and command changes.", "info");
+      }
+  };
+
   pi.registerCommand("rosetta", {
     description:
-      "Show what Rosetta loaded from other agent harnesses; /rosetta trust or untrust decides project trust",
+      "Show what Rosetta loaded from other agent harnesses; /rosetta imports chooses what loads; /rosetta trust or untrust decides project trust",
     getArgumentCompletions: (prefix: string) =>
-      ["trust", "untrust"]
+      ["imports", "trust", "untrust"]
         .filter((item) => item.startsWith(prefix))
         .map((value) => ({ value, label: value })),
     handler: async (args, ctx) => {
       const action = args.trim().toLowerCase();
+      if (action === "imports") {
+        await imports(ctx);
+        return;
+      }
       if (action === "trust" || action === "untrust") {
         try {
           saveTrust(ctx.cwd, action === "trust");

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
-import { createTestEnv } from "../support/env.ts";
+import { createTestEnv, json } from "../support/env.ts";
 import { disableGrokClaudeCompat, saveTrust } from "../support/files.ts";
 import { startSession } from "../support/session.ts";
 
@@ -36,7 +36,8 @@ async function loadedSkills(): Promise<string[]> {
   return paths;
 }
 
-test("CX-4 X-8@codex: bundled skills Codex extracted to $CODEX_HOME/skills/.system load as direct child folders, without following symlinks, and [skills.bundled] enabled = false drops them (oracle: codex-rs/skills/src/lib.rs:70-86; ext/skills/src/host_roots.rs:166-170; ext/skills/src/loader/discovery.rs:69-74, :110-148; config/src/skills_config.rs:143-161)", async () => {
+test("CX-4 X-8@codex: with provider-bundled skills turned on in /rosetta imports, bundled skills Codex extracted to $CODEX_HOME/skills/.system load as direct child folders, without following symlinks, and [skills.bundled] enabled = false drops them (oracle: codex-rs/skills/src/lib.rs:70-86; ext/skills/src/host_roots.rs:166-170; ext/skills/src/loader/discovery.rs:69-74, :110-148; config/src/skills_config.rs:143-161)", async () => {
+  env.write(join(env.agentDir, "rosetta", "imports.json"), json({ bundled: true }));
   const on = await loadedSkills();
   assert.ok(on.includes(user), "control: a $CODEX_HOME/skills skill loads");
   assert.ok(on.includes(bundled), "a bundled skill loads");

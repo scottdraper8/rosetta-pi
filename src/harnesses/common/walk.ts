@@ -1,4 +1,4 @@
-import { existsSync, statSync } from "node:fs";
+import { type Dirent, existsSync, readdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { isFile, realOrResolved } from "../../shared.js";
 
@@ -52,4 +52,31 @@ export function ancestorDirs(range: AncestorRange): string[] {
 
 export function filesIn(dirs: readonly string[], names: readonly string[]): string[] {
   return dirs.flatMap((dir) => names.map((name) => join(dir, name)).filter(isFile));
+}
+
+/**
+ * Folders below root, breadth first, leaving out hidden folders, node_modules and symbolic links,
+ * up to limit folders; truncated says whether more were left unvisited.
+ */
+export function foldersBelow(root: string, limit: number): { dirs: string[]; truncated: boolean } {
+  const dirs: string[] = [];
+  const queue = [realOrResolved(root)];
+  while (queue.length) {
+    const dir = queue.shift() as string;
+    let entries: Dirent[];
+    try {
+      entries = readdirSync(dir, { withFileTypes: true });
+    } catch {
+      continue;
+    }
+    for (const entry of entries) {
+      if (!entry.isDirectory() || entry.name.startsWith(".") || entry.name === "node_modules")
+        continue;
+      if (dirs.length === limit) return { dirs, truncated: true };
+      const path = join(dir, entry.name);
+      dirs.push(path);
+      queue.push(path);
+    }
+  }
+  return { dirs, truncated: false };
 }

@@ -1,0 +1,200 @@
+{
+  "scenario": "bundled-skill-kept",
+  "grok": "2.0.30",
+  "cwd": "<project>",
+  "prompt": null,
+  "files": {},
+  "grokHome": {
+    "bundled/skills/.agent-host-mirror": "e441b493329dabb960eacd84f1c33d4c80c4cf47b899c4fcd69b39abc2b87ca1",
+    "bundled/skills/handmade/SKILL.md": "---\nname: handmade\ndescription: Placed by hand.\n---\nhandmade body.\n",
+    "skills/mine/SKILL.md": "---\nname: mine\ndescription: User skill.\n---\nmine body.\n"
+  },
+  "hookFile": null,
+  "hookConfig": {
+    "hooks": {}
+  },
+  "hooks": [],
+  "messages": [
+    {
+      "type": "system",
+      "subtype": "init",
+      "session_id": "",
+      "apiKeySource": "user",
+      "model": "unknown",
+      "cwd": "",
+      "permissionMode": "default",
+      "tools": [],
+      "slash_commands": [],
+      "mcp_servers": [],
+      "skills": [],
+      "uuid": "<uuid>"
+    }
+  ],
+  "inspect": {
+    "grokVersion": "2.0.30",
+    "channel": "unified",
+    "updateChannel": null,
+    "cwd": "<project>",
+    "projectRoot": "<project>/",
+    "projectTrusted": true,
+    "projectInstructions": [],
+    "permissions": {
+      "sources": [],
+      "loaded": 0,
+      "skipped": [],
+      "mcpServerAllowlist": [],
+      "mcpLockdownSources": [],
+      "mcpManagedServersOnly": "off",
+      "marketplaceAllowlist": [],
+      "marketplaceLockdownSources": [],
+      "managedMarketplaces": [],
+      "managedSettingsPath": "/Library/Application Support/ClaudeCode/managed-settings.json",
+      "managedSettingsExists": false,
+      "managedSettingsActive": false,
+      "claudeBypassLockAdvisory": false
+    },
+    "loginPolicy": {
+      "disableApiKeyAuth": null,
+      "forceLoginTeamUuid": null,
+      "apiKeyAuthDisabled": false,
+      "authProviderCommand": null,
+      "authProviderLabel": null,
+      "authTokenTtl": null
+    },
+    "hooks": [],
+    "skills": [
+      {
+        "name": "mine",
+        "description": "User skill.",
+        "source": {
+          "type": "user",
+          "path": "<grok-home>/skills/mine/SKILL.md"
+        },
+        "userInvocable": true
+      },
+      {
+        "name": "handmade",
+        "description": "Placed by hand.",
+        "source": {
+          "type": "bundled",
+          "path": "<grok-home>/bundled/skills/handmade/SKILL.md"
+        },
+        "userInvocable": true
+      }
+    ],
+    "agents": [
+      {
+        "name": "general-purpose",
+        "description": "General purpose agent for multi-step tasks.",
+        "source": {
+          "type": "builtin"
+        }
+      },
+      {
+        "name": "explore",
+        "description": "Fast, read-only agent specialized for codebase exploration.",
+        "source": {
+          "type": "builtin"
+        }
+      },
+      {
+        "name": "plan",
+        "description": "Software architect for planning implementation strategies.",
+        "source": {
+          "type": "builtin"
+        }
+      }
+    ],
+    "plugins": [],
+    "marketplaces": [],
+    "mcpServers": [],
+    "lspServers": [],
+    "configSources": {
+      "layers": []
+    },
+    "experiments": [],
+    "externalCompat": {
+      "remoteSettingsLoaded": false,
+      "cells": [
+        {
+          "vendor": "cursor",
+          "surface": "skills",
+          "enabled": true,
+          "source": "default"
+        },
+        {
+          "vendor": "cursor",
+          "surface": "rules",
+          "enabled": true,
+          "source": "default"
+        },
+        {
+          "vendor": "cursor",
+          "surface": "agents",
+          "enabled": true,
+          "source": "default"
+        },
+        {
+          "vendor": "cursor",
+          "surface": "mcps",
+          "enabled": true,
+          "source": "default"
+        },
+        {
+          "vendor": "cursor",
+          "surface": "hooks",
+          "enabled": true,
+          "source": "default"
+        },
+        {
+          "vendor": "cursor",
+          "surface": "sessions",
+          "enabled": true,
+          "source": "default"
+        },
+        {
+          "vendor": "claude",
+          "surface": "skills",
+          "enabled": true,
+          "source": "default"
+        },
+        {
+          "vendor": "claude",
+          "surface": "rules",
+          "enabled": true,
+          "source": "default"
+        },
+        {
+          "vendor": "claude",
+          "surface": "agents",
+          "enabled": true,
+          "source": "default"
+        },
+        {
+          "vendor": "claude",
+          "surface": "mcps",
+          "enabled": true,
+          "source": "default"
+        },
+        {
+          "vendor": "claude",
+          "surface": "hooks",
+          "enabled": true,
+          "source": "default"
+        },
+        {
+          "vendor": "claude",
+          "surface": "sessions",
+          "enabled": true,
+          "source": "default"
+        },
+        {
+          "vendor": "codex",
+          "surface": "sessions",
+          "enabled": true,
+          "source": "default"
+        }
+      ]
+    }
+  }
+}

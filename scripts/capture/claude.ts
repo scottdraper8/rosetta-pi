@@ -53,12 +53,15 @@ interface Scenario {
   git?: boolean;
   args?: string[];
   mcp?: boolean;
+  /** Records the files the run left under the scratch home, transcripts and the keychain link aside. */
+  recordHome?: boolean;
   expect: (capture: Capture) => string | undefined;
 }
 interface Capture {
   hooks: HookRecord[];
   messages: Json[];
   context: Json[];
+  homeFiles?: string[];
 }
 interface Context {
   base: string;
@@ -702,6 +705,18 @@ const scenarios: Scenario[] = [
         "init message",
       ),
   },
+  {
+    name: "bundled-skills",
+    home: { ".claude/skills/mine/SKILL.md": skill("mine") },
+    recordHome: true,
+    prompt: "Reply with the single word OK.",
+    expect: (c) =>
+      need(
+        c.messages.some((m) => field(m, "subtype") === "init") &&
+          c.context.some((entry) => JSON.stringify(entry).includes("skill_listing")),
+        "init message and skill listing",
+      ),
+  },
 ];
 
 function cwdHooks(): Record<string, Group[]> {
@@ -912,9 +927,23 @@ function capture(scenario: Scenario): { raw: Capture; context: Context } {
       hooks: readRecords(records),
       messages,
       context: transcriptContext(home, scenario.prompt),
+      ...(scenario.recordHome ? { homeFiles: filesUnder(home) } : {}),
     },
     context: { base, project, home, cwd },
   };
+}
+
+const UNRECORDED = new Set(["Library", join(".claude", "projects")]);
+
+function filesUnder(home: string, dir = ""): string[] {
+  const out: string[] = [];
+  for (const entry of readdirSync(join(home, dir), { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    if (UNRECORDED.has(path)) continue;
+    if (entry.isDirectory()) out.push(...filesUnder(home, path));
+    else out.push(path);
+  }
+  return out.sort();
 }
 
 function walker(context: Context) {
@@ -993,6 +1022,9 @@ captureAll<Scenario, Capture>({
         hooks: raw.hooks.map((h) => walk(steady(h) as unknown as Json)),
         messages: raw.messages.map((m) => walk(m)),
         context: raw.context.map((c) => walk(c)),
+        ...(raw.homeFiles
+          ? { homeFiles: raw.homeFiles.map((file) => file.replace(/\d{10,}/g, "<timestamp>")) }
+          : {}),
       }),
     };
   },

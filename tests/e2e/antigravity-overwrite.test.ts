@@ -9,7 +9,7 @@ const env = createTestEnv();
 after(() => env.dispose());
 const recorder = new Recorder(join(env.root, "hooks"));
 
-test("AG-30: an overwrite runs the merged arguments and the tool result starts with agy's notice naming the changed keys in sorted order, then a blank line, then the output (oracle: agy 1.6.4 core.preToolHookNotices format %s Changed: %s. with sort.Strings, and completeWithOptions %s\\n\\n%s)", async () => {
+test("AG-30: an overwrite runs the merged arguments and the tool result starts with agy's notice naming the changed keys in sorted order, then a blank line, then the output (oracle: agy 1.6.7 core.preToolHookNotices format %s Changed: %s. with sort.Strings, and completeWithOptions %s\\n\\n%s)", async () => {
   const pre = recorder.script("overwrite", {
     stdout: JSON.stringify({
       decision: "allow",
